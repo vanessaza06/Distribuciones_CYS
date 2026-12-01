@@ -573,6 +573,8 @@ def ventas_dia(request):
     fecha_inicio_str = request.GET.get('fecha_inicio', '').strip()
     fecha_fin_str = request.GET.get('fecha_fin', '').strip()
     q = request.GET.get('q', '').strip()
+    estado = request.GET.get('estado', '').strip().lower()
+    metodo = request.GET.get('metodo', '').strip().lower()
 
     fecha_inicio = hoy
     fecha_fin = hoy
@@ -605,6 +607,14 @@ def ventas_dia(request):
             ).distinct().order_by('-fecha')
         else:
             ventas_qs = Venta.objects.filter(fecha__range=(start_dt, end_dt)).order_by('-fecha')
+
+    if estado == 'pendiente':
+        ventas_qs = ventas_qs.filter(saldo_pendiente__gt=0)
+    elif estado == 'pagada':
+        ventas_qs = ventas_qs.filter(Q(saldo_pendiente__lte=0) | Q(saldo_pendiente__isnull=True))
+
+    if metodo:
+        ventas_qs = ventas_qs.filter(metodo_pago__icontains=metodo)
 
     if q:
         filtro_q = (
@@ -752,6 +762,8 @@ def ventas_dia(request):
         'fecha_inicio': fecha_inicio.strftime('%Y-%m-%d'),
         'fecha_fin': fecha_fin.strftime('%Y-%m-%d'),
         'q': q,
+        'estado': estado,
+        'metodo': metodo,
         'franjas_horarias_resumen': franjas_horarias_resumen,
         'hora_pico_nombre': hora_pico_nombre,
         'productos_top': productos_top,
@@ -1560,6 +1572,8 @@ def _filtrar_ventas_export(request, modo='ventas'):
     fi_str = request.GET.get('fecha_inicio', '').strip()
     ff_str = request.GET.get('fecha_fin', '').strip()
     q = request.GET.get('q', '').strip()
+    estado = request.GET.get('estado', '').strip().lower()
+    metodo = request.GET.get('metodo', '').strip().lower()
 
     fi = _parse_fecha(fi_str)
     ff = _parse_fecha(ff_str)
@@ -1590,6 +1604,14 @@ def _filtrar_ventas_export(request, modo='ventas'):
         if ff:
             ventas_qs = ventas_qs.filter(fecha__lte=_fin_dia(ff))
 
+    if estado == 'pendiente':
+        ventas_qs = ventas_qs.filter(saldo_pendiente__gt=0)
+    elif estado == 'pagada':
+        ventas_qs = ventas_qs.filter(Q(saldo_pendiente__lte=0) | Q(saldo_pendiente__isnull=True))
+
+    if metodo:
+        ventas_qs = ventas_qs.filter(metodo_pago__icontains=metodo)
+
     if q:
         filtro_q = (
             Q(cliente_nombre__icontains=q) |
@@ -1610,6 +1632,8 @@ def _texto_filtros_ventas(request, modo='ventas'):
     q = request.GET.get('q', '').strip()
     fi = request.GET.get('fecha_inicio', '').strip()
     ff = request.GET.get('fecha_fin', '').strip()
+    estado = request.GET.get('estado', '').strip().lower()
+    metodo = request.GET.get('metodo', '').strip().lower()
 
     if q:
         partes.append(f"Búsqueda: {q}")
@@ -1617,6 +1641,10 @@ def _texto_filtros_ventas(request, modo='ventas'):
         partes.append(f"Desde: {fi}")
     if ff:
         partes.append(f"Hasta: {ff}")
+    if estado:
+        partes.append(f"Estado: {'Pendientes' if estado == 'pendiente' else 'Pagadas'}")
+    if metodo:
+        partes.append(f"Método: {metodo.capitalize()}")
 
     if not partes:
         if modo == 'dia':
@@ -2049,3 +2077,345 @@ def exportar_ventas_pdf(request):
 @session_required
 def exportar_ventas_dia_pdf(request):
     return _pdf_ventas(request, 'dia')
+
+
+# ---------------------------------------------------------------
+# WORD (.docx nativo OOXML sin dependencias externas)
+# ---------------------------------------------------------------
+def _construir_docx_bytes(body_xml, landscape_mode=True):
+    """Empaqueta un documento OOXML .docx completamente válido en memoria."""
+    import zipfile
+
+    if landscape_mode:
+        sect_pr = (
+            '<w:sectPr>'
+            '<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>'
+            '<w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="450" w:footer="450" w:gutter="0"/>'
+            '</w:sectPr>'
+        )
+    else:
+        sect_pr = (
+            '<w:sectPr>'
+            '<w:pgSz w:w="11906" w:h="16838"/>'
+            '<w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850" w:header="450" w:footer="450" w:gutter="0"/>'
+            '</w:sectPr>'
+        )
+
+    document_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        '<w:body>'
+        f'{body_xml}'
+        f'{sect_pr}'
+        '</w:body>'
+        '</w:document>'
+    )
+
+    content_types_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        '<Default Extension="xml" ContentType="application/xml"/>'
+        '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+        '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
+        '</Types>'
+    )
+
+    rels_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
+        '</Relationships>'
+    )
+
+    doc_rels_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+        '</Relationships>'
+    )
+
+    styles_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        '<w:docDefaults>'
+        '<w:rPrDefault><w:rPr>'
+        '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>'
+        '<w:sz w:val="20"/><w:color w:val="1F2937"/>'
+        '</w:rPr></w:rPrDefault>'
+        '</w:docDefaults>'
+        '</w:styles>'
+    )
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr('[Content_Types].xml', content_types_xml)
+        zf.writestr('_rels/.rels', rels_xml)
+        zf.writestr('word/_rels/document.xml.rels', doc_rels_xml)
+        zf.writestr('word/styles.xml', styles_xml)
+        zf.writestr('word/document.xml', document_xml)
+    buf.seek(0)
+    return buf.getvalue()
+
+
+def _docx_p(texto, bold=False, italic=False, size_pt=10, color="1F2937", align="left", space_before=0, space_after=60):
+    from xml.sax.saxutils import escape as xml_escape
+    b_tag = '<w:b/>' if bold else ''
+    i_tag = '<w:i/>' if italic else ''
+    sz = int(size_pt * 2)
+    return (
+        f'<w:p>'
+        f'<w:pPr><w:jc w:val="{align}"/><w:spacing w:before="{space_before}" w:after="{space_after}"/></w:pPr>'
+        f'<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>{b_tag}{i_tag}'
+        f'<w:color w:val="{color}"/><w:sz w:val="{sz}"/></w:rPr>'
+        f'<w:t xml:space="preserve">{xml_escape(str(texto))}</w:t></w:r>'
+        f'</w:p>'
+    )
+
+
+def _docx_cell(texto, width_dxa=1500, bold=False, color="1F2937", bg=None, align="left", size_pt=9.5):
+    shd = f'<w:shd w:val="clear" w:color="auto" w:fill="{bg}"/>' if bg else ''
+    return (
+        f'<w:tc>'
+        f'<w:tcPr>'
+        f'<w:tcW w:w="{width_dxa}" w:type="dxa"/>'
+        f'{shd}'
+        f'<w:vAlign w:val="center"/>'
+        f'<w:tcMar><w:top w:w="90" w:type="dxa"/><w:bottom w:w="90" w:type="dxa"/>'
+        f'<w:left w:w="110" w:type="dxa"/><w:right w:w="110" w:type="dxa"/></w:tcMar>'
+        f'</w:tcPr>'
+        f'{_docx_p(texto, bold=bold, size_pt=size_pt, color=color, align=align, space_before=0, space_after=0)}'
+        f'</w:tc>'
+    )
+
+
+def _fmt_cop(valor):
+    try:
+        return f"${int(round(float(valor or 0))):,}".replace(",", ".")
+    except (ValueError, TypeError):
+        return "$0"
+
+
+def _word_ventas(request, modo):
+    titulo, prefijo, _ = _TITULOS[modo]
+    ventas_qs = _filtrar_ventas_export(request, modo)
+    filas, total_general, n_ventas, total_pendiente = _filas_ventas(ventas_qs)
+    total_cobrado = max(Decimal('0'), total_general - total_pendiente)
+    filtros_txt = _texto_filtros_ventas(request, modo)
+    ahora = timezone.localtime(timezone.now())
+
+    partes = []
+    # Encabezado corporativo
+    partes.append(_docx_p("DISTRIBUCIONES CYS LTDA", bold=True, size_pt=18, color=XL_NAVY, space_after=20))
+    partes.append(_docx_p(titulo, bold=True, size_pt=14, color="A82315", space_after=20))
+    partes.append(_docx_p(
+        f"Calidad que llega más lejos  |  Generado: {ahora.strftime('%d/%m/%Y %I:%M %p')}  |  Filtros: {filtros_txt}",
+        italic=True, size_pt=9.5, color="64748B", space_after=160
+    ))
+
+    # Tabla resumen KPI (4 columnas)
+    kpi_widths = [3800, 3800, 3800, 3998]
+    kpi_tbl = (
+        '<w:tbl>'
+        '<w:tblPr>'
+        '<w:tblW w:w="15398" w:type="dxa"/>'
+        '<w:tblBorders>'
+        '<w:top w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>'
+        '<w:bottom w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>'
+        '<w:left w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>'
+        '<w:right w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>'
+        '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>'
+        '</w:tblBorders>'
+        '</w:tblPr>'
+        '<w:tr>'
+        + _docx_cell(f"TRANSACCIONES: {n_ventas}", kpi_widths[0], bold=True, color=XL_NAVY, bg="F8FAFC", align="center", size_pt=10)
+        + _docx_cell(f"FACTURADO: {_fmt_cop(total_general)}", kpi_widths[1], bold=True, color=XL_NAVY, bg="F8FAFC", align="center", size_pt=10)
+        + _docx_cell(f"COBRADO: {_fmt_cop(total_cobrado)}", kpi_widths[2], bold=True, color="15803D", bg="ECFDF5", align="center", size_pt=10)
+        + _docx_cell(f"PENDIENTE: {_fmt_cop(total_pendiente)}", kpi_widths[3], bold=True, color="B91C1C" if total_pendiente > 0 else "15803D", bg="FEF2F2" if total_pendiente > 0 else "ECFDF5", align="center", size_pt=10)
+        + '</w:tr>'
+        '</w:tbl>'
+    )
+    partes.append(kpi_tbl)
+    partes.append(_docx_p("", space_after=100))
+
+    # Tabla principal de ventas
+    encabezados = ["#", "Fecha", "Cliente", "Producto / Ítem", "Cant.", "Precio Uni.", "Total Venta", "Método", "Pendiente"]
+    anchos = [900, 1750, 2350, 3550, 800, 1450, 1550, 1548, 1500]
+    header_row = '<w:tr><w:trPr><w:tblHeader/></w:trPr>' + ''.join(
+        _docx_cell(h, w, bold=True, color="FFFFFF", bg=XL_NAVY, align="center", size_pt=9.5)
+        for h, w in zip(encabezados, anchos)
+    ) + '</w:tr>'
+
+    data_rows = []
+    for f in filas:
+        # f: 0 #venta | 1 fecha | 2 cliente | 3 vendedor | 4 producto | 5 cant | 6 precio | 7 subtotal | 8 método | 9 total | 10 saldo | 11 idx
+        bg = "F8FAFC" if (f[11] % 2 == 1) else "FFFFFF"
+        pend_txt = _fmt_cop(f[10]) if f[10] > 0 else "Pagada"
+        pend_color = "B91C1C" if f[10] > 0 else "15803D"
+        row_xml = (
+            '<w:tr>'
+            + _docx_cell(f"#{f[0]}", anchos[0], bold=True, color="475569", bg=bg, align="center")
+            + _docx_cell(f[1], anchos[1], color="334155", bg=bg, align="center", size_pt=8.5)
+            + _docx_cell(f[2], anchos[2], bold=True, color="0F172A", bg=bg, align="left")
+            + _docx_cell(f[4], anchos[3], color="1F2937", bg=bg, align="left")
+            + _docx_cell(str(f[5]), anchos[4], color="1F2937", bg=bg, align="center")
+            + _docx_cell(_fmt_cop(f[6]), anchos[5], color="1F2937", bg=bg, align="right")
+            + _docx_cell(_fmt_cop(f[9]), anchos[6], bold=True, color="15803D", bg=bg, align="right")
+            + _docx_cell(f[8], anchos[7], color="334155", bg=bg, align="center", size_pt=8.5)
+            + _docx_cell(pend_txt, anchos[8], bold=True, color=pend_color, bg=bg, align="right")
+            + '</w:tr>'
+        )
+        data_rows.append(row_xml)
+
+    if not data_rows:
+        data_rows.append(
+            '<w:tr>'
+            f'<w:tc><w:tcPr><w:gridSpan w:val="9"/><w:tcW w:w="15398" w:type="dxa"/></w:tcPr>'
+            + _docx_p("No hay ventas registradas para los filtros seleccionados.", italic=True, color="64748B", align="center", space_before=120, space_after=120)
+            + '</w:tc></w:tr>'
+        )
+
+    totals_row = (
+        '<w:tr>'
+        + _docx_cell("TOTAL", anchos[0], bold=True, color="FFFFFF", bg="A82315", align="center")
+        + _docx_cell(f"{n_ventas} venta(s)", anchos[1], bold=True, color="FFFFFF", bg="A82315", align="center")
+        + _docx_cell("Total Facturado / Cobrado / Pendiente", anchos[2], bold=True, color="FFFFFF", bg="A82315", align="left")
+        + _docx_cell("", anchos[3], bg="A82315")
+        + _docx_cell("", anchos[4], bg="A82315")
+        + _docx_cell(_fmt_cop(total_cobrado), anchos[5], bold=True, color="DCFCE7", bg="A82315", align="right")
+        + _docx_cell(_fmt_cop(total_general), anchos[6], bold=True, color="FFFFFF", bg="A82315", align="right")
+        + _docx_cell("Pendiente:", anchos[7], bold=True, color="FEE2E2", bg="A82315", align="right")
+        + _docx_cell(_fmt_cop(total_pendiente), anchos[8], bold=True, color="FFFFFF", bg="A82315", align="right")
+        + '</w:tr>'
+    )
+
+    main_tbl = (
+        '<w:tbl>'
+        '<w:tblPr>'
+        '<w:tblW w:w="15398" w:type="dxa"/>'
+        '<w:tblBorders>'
+        '<w:top w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>'
+        '<w:bottom w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>'
+        '<w:left w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>'
+        '<w:right w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>'
+        '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>'
+        '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>'
+        '</w:tblBorders>'
+        '</w:tblPr>'
+        + header_row
+        + ''.join(data_rows)
+        + totals_row
+        + '</w:tbl>'
+    )
+    partes.append(main_tbl)
+
+    docx_bytes = _construir_docx_bytes(''.join(partes), landscape_mode=True)
+    nombre_archivo = f"{prefijo}_{ahora.strftime('%Y%m%d_%H%M')}.docx"
+    resp = HttpResponse(
+        docx_bytes,
+        content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )
+    resp["Content-Disposition"] = f'attachment; filename="{nombre_archivo}"'
+    return resp
+
+
+@session_required
+def exportar_ventas_word(request):
+    return _word_ventas(request, _modo_export(request))
+
+
+@session_required
+def exportar_ventas_dia_word(request):
+    return _word_ventas(request, 'dia')
+
+
+@session_required
+def exportar_venta_word(request, pk):
+    """Exporta el comprobante individual de una venta en formato Word (.docx)."""
+    venta = get_object_or_404(
+        Venta.objects.select_related('vendedor').prefetch_related('detalles__producto', 'detalles__presentacion'),
+        pk=pk,
+    )
+    fecha_str = timezone.localtime(venta.fecha).strftime("%d/%m/%Y %I:%M %p") if venta.fecha else "—"
+    cliente = venta.cliente_nombre or "Consumidor Final"
+    metodo = (venta.metodo_pago or "Efectivo").capitalize()
+    total_v = float(venta.total_venta or 0)
+    saldo_v = float(venta.saldo_pendiente or 0)
+    cobrado_v = max(0.0, total_v - saldo_v)
+    estado_txt = f"PENDIENTE (Debe {_fmt_cop(saldo_v)})" if saldo_v > 0 else "PAGADA"
+
+    partes = [
+        _docx_p("DISTRIBUCIONES CYS LTDA", bold=True, size_pt=18, color=XL_NAVY, align="center", space_after=20),
+        _docx_p("Calidad que llega más lejos", italic=True, size_pt=10, color="64748B", align="center", space_after=120),
+        _docx_p(f"COMPROBANTE DE VENTA #{venta.pk}", bold=True, size_pt=14, color="A82315", align="center", space_after=160),
+        _docx_p(f"Fecha y Hora: {fecha_str}", size_pt=10.5, color="1F2937", space_after=40),
+        _docx_p(f"Cliente: {cliente}", bold=True, size_pt=10.5, color="0F172A", space_after=40),
+        _docx_p(f"Método de Pago: {metodo}", size_pt=10.5, color="1F2937", space_after=40),
+        _docx_p(f"Estado: {estado_txt}", bold=True, size_pt=10.5, color="B91C1C" if saldo_v > 0 else "15803D", space_after=140),
+    ]
+
+    anchos = [4900, 1300, 2000, 2006]
+    header_row = (
+        '<w:tr><w:trPr><w:tblHeader/></w:trPr>'
+        + _docx_cell("Producto / Ítem", anchos[0], bold=True, color="FFFFFF", bg=XL_NAVY, align="left")
+        + _docx_cell("Cant.", anchos[1], bold=True, color="FFFFFF", bg=XL_NAVY, align="center")
+        + _docx_cell("Precio Uni.", anchos[2], bold=True, color="FFFFFF", bg=XL_NAVY, align="right")
+        + _docx_cell("Subtotal", anchos[3], bold=True, color="FFFFFF", bg=XL_NAVY, align="right")
+        + '</w:tr>'
+    )
+    rows = []
+    for idx, det in enumerate(venta.detalles.all()):
+        bg = "F8FAFC" if idx % 2 == 1 else "FFFFFF"
+        nombre = det.producto.nombre if det.producto else "Ítem General"
+        if det.presentacion:
+            nombre = f"{nombre} ({det.presentacion.nombre})"
+        precio = float(det.precio_unitario or 0)
+        subt = float(det.subtotal_val or ((det.cantidad or 0) * precio))
+        rows.append(
+            '<w:tr>'
+            + _docx_cell(nombre, anchos[0], color="0F172A", bg=bg, align="left")
+            + _docx_cell(str(det.cantidad or 0), anchos[1], color="1F2937", bg=bg, align="center")
+            + _docx_cell(_fmt_cop(precio), anchos[2], color="1F2937", bg=bg, align="right")
+            + _docx_cell(_fmt_cop(subt), anchos[3], bold=True, color="15803D", bg=bg, align="right")
+            + '</w:tr>'
+        )
+
+    if not rows:
+        rows.append(
+            '<w:tr>'
+            + _docx_cell(f"Venta #{venta.pk}", anchos[0], color="0F172A", align="left")
+            + _docx_cell("1", anchos[1], align="center")
+            + _docx_cell(_fmt_cop(total_v), anchos[2], align="right")
+            + _docx_cell(_fmt_cop(total_v), anchos[3], bold=True, color="15803D", align="right")
+            + '</w:tr>'
+        )
+
+    tbl = (
+        '<w:tbl>'
+        '<w:tblPr><w:tblW w:w="10206" w:type="dxa"/>'
+        '<w:tblBorders>'
+        '<w:top w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>'
+        '<w:bottom w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>'
+        '<w:left w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>'
+        '<w:right w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>'
+        '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>'
+        '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/>'
+        '</w:tblBorders></w:tblPr>'
+        + header_row + ''.join(rows) + '</w:tbl>'
+    )
+    partes.append(tbl)
+    partes.append(_docx_p("", space_after=120))
+    partes.append(_docx_p(f"TOTAL VENTA: {_fmt_cop(total_v)}", bold=True, size_pt=12.5, color="15803D", align="right", space_after=40))
+    partes.append(_docx_p(f"TOTAL COBRADO: {_fmt_cop(cobrado_v)}", bold=True, size_pt=10.5, color="0F172A", align="right", space_after=40))
+    if saldo_v > 0:
+        partes.append(_docx_p(f"SALDO PENDIENTE: {_fmt_cop(saldo_v)}", bold=True, size_pt=11, color="B91C1C", align="right", space_after=40))
+    if venta.observacion:
+        partes.append(_docx_p(f"Observación: {venta.observacion}", italic=True, size_pt=9.5, color="475569", space_before=100))
+
+    docx_bytes = _construir_docx_bytes(''.join(partes), landscape_mode=False)
+    resp = HttpResponse(
+        docx_bytes,
+        content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )
+    resp["Content-Disposition"] = f'attachment; filename="Venta_{venta.pk}.docx"'
+    return resp

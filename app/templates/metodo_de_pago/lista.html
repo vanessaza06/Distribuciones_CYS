@@ -8,10 +8,10 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/producto/producto.css' %}?v=2">
-<link rel="stylesheet" href="{% static 'css/venta/ventas.css' %}?v=3">
-<link rel="stylesheet" href="{% static 'css/venta/ventas_inline.css' %}?v=3">
-<link rel="stylesheet" href="{% static 'css/venta/venta_dias.css' %}?v=3">
-<link rel="stylesheet" href="{% static 'css/venta/venta_caja.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'css/venta/ventas.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'css/venta/ventas_inline.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'css/venta/venta_dias.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'css/venta/venta_caja.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'css/datatables.css' %}">
 <style>
   /* ── Estilos limpios y adaptables al tema (Oscuro / Claro) ── */
@@ -298,27 +298,58 @@
     border-color: #e2e8f0 !important;
   }
 
-  /* ── Paginación DataTables estilo Rojo redondeado « ‹ 1 2 › » (Sin viñetas) ── */
-  div.dataTables_wrapper .dataTables_paginate {
-    display: inline-flex !important;
+  /* ── Paginación DataTables Centrada estilo Rojo redondeado « ‹ 1 2 › » (DT 1.x y 2.x) ── */
+  div.dt-container .dt-layout-row:not(.dt-layout-table),
+  div.dataTables_wrapper .dataTables_bottom,
+  div.dataTables_wrapper .row:last-child {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    gap: 0.45rem !important;
+    margin-top: 0.65rem !important;
+    width: 100% !important;
+    text-align: center !important;
+  }
+  div.dt-container .dt-layout-cell,
+  div.dt-container .dt-layout-full,
+  div.dt-container .dt-layout-start,
+  div.dt-container .dt-layout-end {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    text-align: center !important;
+  }
+  div.dataTables_wrapper .dataTables_paginate,
+  div.dt-container .dt-paging,
+  div.dt-container .dt-paging nav {
+    display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
     gap: 6px !important;
     border: none !important;
     background: transparent !important;
     box-shadow: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
+    margin: 0 auto !important;
+    padding: 0.25rem 0 !important;
     list-style: none !important;
     list-style-type: none !important;
+    width: 100% !important;
   }
   div.dataTables_wrapper .dataTables_paginate ul,
-  div.dataTables_wrapper .dataTables_paginate ul.pagination {
+  div.dataTables_wrapper .dataTables_paginate ul.pagination,
+  div.dt-container .dt-paging ul.pagination {
     display: inline-flex !important;
     flex-direction: row !important;
     align-items: center !important;
+    justify-content: center !important;
     gap: 6px !important;
-    margin: 0 !important;
+    margin: 0 auto !important;
     padding: 0 !important;
     list-style: none !important;
     list-style-type: none !important;
@@ -326,7 +357,8 @@
     box-shadow: none !important;
   }
   div.dataTables_wrapper .dataTables_paginate li,
-  div.dataTables_wrapper .dataTables_paginate li.page-item {
+  div.dataTables_wrapper .dataTables_paginate li.page-item,
+  div.dt-container .dt-paging li.page-item {
     display: inline-flex !important;
     align-items: center !important;
     margin: 0 !important;
@@ -335,19 +367,25 @@
     list-style-type: none !important;
   }
   div.dataTables_wrapper .dataTables_paginate li::before,
-  div.dataTables_wrapper .dataTables_paginate li::marker {
+  div.dataTables_wrapper .dataTables_paginate li::marker,
+  div.dt-container .dt-paging li::before,
+  div.dt-container .dt-paging li::marker {
     display: none !important;
     content: "" !important;
   }
-  div.dataTables_wrapper .dataTables_paginate span {
+  div.dataTables_wrapper .dataTables_paginate span,
+  div.dt-container .dt-paging span {
     display: inline-flex !important;
     align-items: center !important;
+    justify-content: center !important;
     gap: 6px !important;
     margin: 0 !important;
     padding: 0 !important;
   }
   div.dataTables_wrapper .dataTables_paginate .paginate_button,
-  div.dataTables_wrapper .dataTables_paginate .page-link {
+  div.dataTables_wrapper .dataTables_paginate .page-link,
+  div.dt-container .dt-paging button.dt-paging-button,
+  div.dt-container .dt-paging .page-link {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -370,14 +408,18 @@
     transition: all 0.15s ease !important;
   }
   div.dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.current):not(.disabled),
-  div.dataTables_wrapper .dataTables_paginate .page-link:hover:not(.disabled) {
+  div.dataTables_wrapper .dataTables_paginate .page-link:hover:not(.disabled),
+  div.dt-container .dt-paging button.dt-paging-button:hover:not(.current):not(.disabled),
+  div.dt-container .dt-paging .page-link:hover:not(.disabled) {
     background-color: #fee2e2 !important;
     color: #991b1b !important;
     border-color: #fca5a5 !important;
   }
   div.dataTables_wrapper .dataTables_paginate .paginate_button.current,
   div.dataTables_wrapper .dataTables_paginate li.active .page-link,
-  div.dataTables_wrapper .dataTables_paginate li.active .paginate_button {
+  div.dataTables_wrapper .dataTables_paginate li.active .paginate_button,
+  div.dt-container .dt-paging button.dt-paging-button.current,
+  div.dt-container .dt-paging li.active .page-link {
     background-color: #a82315 !important;
     color: #ffffff !important;
     border-color: #a82315 !important;
@@ -387,7 +429,9 @@
   }
   div.dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
   div.dataTables_wrapper .dataTables_paginate li.disabled .page-link,
-  div.dataTables_wrapper .dataTables_paginate li.disabled .paginate_button {
+  div.dataTables_wrapper .dataTables_paginate li.disabled .paginate_button,
+  div.dt-container .dt-paging button.dt-paging-button.disabled,
+  div.dt-container .dt-paging li.disabled .page-link {
     background-color: #f8fafc !important;
     color: #cbd5e1 !important;
     border: 1px solid #f1f5f9 !important;
@@ -396,46 +440,48 @@
     pointer-events: none !important;
     box-shadow: none !important;
   }
-  div.dataTables_wrapper .dataTables_info {
-    font-size: 0.84rem !important;
+  div.dataTables_wrapper .dataTables_info,
+  div.dt-container .dt-info {
+    font-size: 0.82rem !important;
     font-weight: 600 !important;
     color: var(--texto-muted, #64748b) !important;
-    padding: 0.5rem 0 !important;
-    margin: 0 !important;
-  }
-  div.dataTables_wrapper .dataTables_bottom,
-  div.dataTables_wrapper .row:last-child {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    flex-wrap: wrap !important;
-    gap: 0.75rem !important;
-    margin-top: 0.85rem !important;
+    padding: 0.25rem 0 0.5rem !important;
+    margin: 0 auto !important;
+    text-align: center !important;
+    width: 100% !important;
   }
 
-  [data-tema-sistema="oscuro"] div.dataTables_wrapper .dataTables_paginate .paginate_button,
-  [data-tema-sistema="oscuro"] div.dataTables_wrapper .dataTables_paginate .page-link {
+  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate .paginate_button,
+  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate .page-link,
+  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dt-container .dt-paging button.dt-paging-button,
+  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dt-container .dt-paging .page-link {
     background-color: rgba(239, 68, 68, 0.12) !important;
     border-color: rgba(239, 68, 68, 0.3) !important;
     color: #f87171 !important;
   }
-  [data-tema-sistema="oscuro"] div.dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.current):not(.disabled),
-  [data-tema-sistema="oscuro"] div.dataTables_wrapper .dataTables_paginate .page-link:hover:not(.disabled) {
+  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.current):not(.disabled),
+  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate .page-link:hover:not(.disabled),
+  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dt-container .dt-paging button.dt-paging-button:hover:not(.current):not(.disabled),
+  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dt-container .dt-paging .page-link:hover:not(.disabled) {
     background-color: rgba(239, 68, 68, 0.22) !important;
     color: #fca5a5 !important;
     border-color: #f87171 !important;
   }
-  [data-tema-sistema="oscuro"] div.dataTables_wrapper .dataTables_paginate .paginate_button.current,
-  [data-tema-sistema="oscuro"] div.dataTables_wrapper .dataTables_paginate li.active .page-link,
-  [data-tema-sistema="oscuro"] div.dataTables_wrapper .dataTables_paginate li.active .paginate_button {
+  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate li.active .page-link,
+  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate li.active .paginate_button,
+  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dt-container .dt-paging button.dt-paging-button.current,
+  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dt-container .dt-paging li.active .page-link {
     background-color: #dc2626 !important;
     color: #ffffff !important;
     border-color: #dc2626 !important;
     box-shadow: 0 2px 8px rgba(220, 38, 38, 0.4) !important;
   }
-  [data-tema-sistema="oscuro"] div.dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
-  [data-tema-sistema="oscuro"] div.dataTables_wrapper .dataTables_paginate li.disabled .page-link,
-  [data-tema-sistema="oscuro"] div.dataTables_wrapper .dataTables_paginate li.disabled .paginate_button {
+  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
+  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate li.disabled .page-link,
+  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate li.disabled .paginate_button,
+  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dt-container .dt-paging button.dt-paging-button.disabled,
+  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dt-container .dt-paging li.disabled .page-link {
     background-color: rgba(255, 255, 255, 0.04) !important;
     border-color: rgba(255, 255, 255, 0.08) !important;
     color: #64748b !important;
@@ -685,18 +731,23 @@
 
     {% if cant_pendiente > 0 %}
     <div class="px-3 pt-3 pb-1">
-      <div class="d-flex align-items-center justify-content-between p-2.5 px-3 rounded-3 flex-wrap gap-2"
-           style="background:#fef2f2; border:1px solid #fca5a5; color:#dc2626;">
-        <div class="d-flex align-items-center gap-2">
-          <i class="bi bi-exclamation-triangle-fill fs-5" style="color:#dc2626;"></i>
+      <div class="cys-pending-banner">
+        <div class="d-flex align-items-center gap-3">
+          <span class="cys-pending-banner__icon">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+          </span>
           <div>
-            <strong style="color:#b91c1c;">Atención: Hay {{ cant_pendiente }} venta{{ cant_pendiente|pluralize }} con saldo pendiente.</strong>
-            <div class="small" style="color:#dc2626;">Total pendiente de cobro: <strong>${{ total_pendiente_ventas|floatformat:0|intcomma }}</strong></div>
+            <div class="cys-pending-banner__title">
+              ¡Atención! Hay {{ cant_pendiente }} venta{{ cant_pendiente|pluralize }} con saldo pendiente
+            </div>
+            <div class="cys-pending-banner__sub">
+              Total pendiente de cobro:
+              <span class="cys-pending-banner__amount">${{ total_pendiente_ventas|floatformat:0|intcomma }}</span>
+            </div>
           </div>
         </div>
-        <a href="?tab=ventas&metodo=pendiente" class="btn btn-sm px-3"
-           style="background:#dc2626; border:1px solid #dc2626; color:#ffffff; border-radius:999px; font-weight:700;">
-          <i class="bi bi-funnel me-1"></i> Ver pendientes
+        <a href="?tab=ventas&metodo=pendiente" class="cys-pending-banner__cta">
+          <i class="bi bi-funnel-fill"></i> Ver pendientes
         </a>
       </div>
     </div>
@@ -1044,7 +1095,14 @@ function initMetodosPago() {
   if (window.jQuery && jQuery.fn.DataTable) {
     if (jQuery('#tablaVentasMetodosPago').length && !jQuery.fn.DataTable.isDataTable('#tablaVentasMetodosPago')) {
       const dtVentas = jQuery('#tablaVentasMetodosPago').DataTable({
-        dom: 'tip',
+        layout: {
+          topStart: null,
+          topEnd: null,
+          bottomStart: null,
+          bottomEnd: null,
+          bottom: 'paging',
+          bottom2: 'info'
+        },
         paging: true,
         pageLength: 10,
         lengthMenu: [5, 10, 25, 50, 100],
@@ -1066,7 +1124,7 @@ function initMetodosPago() {
         },
         drawCallback: function() {
           const wrapper = this.api().table().container();
-          wrapper.querySelectorAll('.dataTables_paginate, .dataTables_paginate ul, .dataTables_paginate li').forEach(el => {
+          wrapper.querySelectorAll('.dataTables_paginate, .dataTables_paginate ul, .dataTables_paginate li, .dt-paging, .dt-paging ul, .dt-paging li').forEach(el => {
             el.style.listStyle = 'none';
             el.style.listStyleType = 'none';
           });
@@ -1082,7 +1140,15 @@ function initMetodosPago() {
     }
 
     if (jQuery('#tablaPagosCompras').length && !jQuery.fn.DataTable.isDataTable('#tablaPagosCompras')) {
-      jQuery('#tablaPagosCompras').DataTable({
+      const dtCompras = jQuery('#tablaPagosCompras').DataTable({
+        layout: {
+          topStart: null,
+          topEnd: null,
+          bottomStart: null,
+          bottomEnd: null,
+          bottom: 'paging',
+          bottom2: 'info'
+        },
         paging: true,
         pageLength: 10,
         lengthMenu: [5, 10, 25, 50, 100],
@@ -1102,8 +1168,22 @@ function initMetodosPago() {
           lengthMenu: "Mostrar _MENU_ registros",
           search: "Buscar en tabla:",
           paginate: { first: "«", previous: "‹", next: "›", last: "»" }
+        },
+        drawCallback: function() {
+          const wrapper = this.api().table().container();
+          wrapper.querySelectorAll('.dataTables_paginate, .dataTables_paginate ul, .dataTables_paginate li, .dt-paging, .dt-paging ul, .dt-paging li').forEach(el => {
+            el.style.listStyle = 'none';
+            el.style.listStyleType = 'none';
+          });
         }
       });
+
+      const buscadorCompras = document.getElementById('buscadorTablaMetodosPago');
+      if (buscadorCompras) {
+        buscadorCompras.addEventListener('input', function() {
+          dtCompras.search(this.value.trim()).draw();
+        });
+      }
     }
   }
 

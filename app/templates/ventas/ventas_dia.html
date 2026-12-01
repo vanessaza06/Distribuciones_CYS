@@ -7,35 +7,42 @@
 {% block page_title %}Ventas del Día{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/venta/ventas.css' %}?v=3">
-<link rel="stylesheet" href="{% static 'css/venta/ventas_inline.css' %}?v=3">
-<link rel="stylesheet" href="{% static 'css/venta/venta_dias.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'css/venta/ventas.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'css/venta/ventas_inline.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'css/venta/venta_dias.css' %}?v=6">
 <style>
 .cys-pagination-container {
   display: flex !important;
+  flex-direction: column !important;
   align-items: center !important;
-  justify-content: space-between !important;
+  justify-content: center !important;
   flex-wrap: wrap !important;
-  gap: 0.75rem !important;
-  padding: 0.85rem 1.15rem !important;
+  gap: 0.5rem !important;
+  padding: 0.9rem 1.15rem !important;
   border-top: 1px solid var(--azul-borde, rgba(77, 168, 218, 0.15)) !important;
+  text-align: center !important;
 }
 .cys-pagination-info {
-  font-size: 0.84rem !important;
+  order: 2 !important;
+  font-size: 0.82rem !important;
   font-weight: 600 !important;
   color: var(--texto-muted, #64748b) !important;
   margin: 0 !important;
+  text-align: center !important;
 }
 .cys-pagination-bar,
 .cys-bootstrap-pagination {
+  order: 1 !important;
   display: inline-flex !important;
   flex-direction: row !important;
   align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
   gap: 6px !important;
   border: none !important;
   border-radius: 0 !important;
   background: transparent !important;
-  margin: 0 !important;
+  margin: 0 auto !important;
   padding: 0 !important;
   list-style: none !important;
   list-style-type: none !important;
@@ -89,53 +96,26 @@
   pointer-events: none !important;
   box-shadow: none !important;
 }
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn {
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn {
   background-color: rgba(239, 68, 68, 0.12) !important;
   border-color: rgba(239, 68, 68, 0.3) !important;
   color: #f87171 !important;
 }
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn:hover:not(.active):not(.disabled) {
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn:hover:not(.active):not(.disabled) {
   background-color: rgba(239, 68, 68, 0.22) !important;
   color: #fca5a5 !important;
   border-color: #f87171 !important;
 }
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn.active {
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn.active {
   background-color: #dc2626 !important;
   color: #ffffff !important;
   border-color: #dc2626 !important;
   box-shadow: 0 2px 8px rgba(220, 38, 38, 0.4) !important;
 }
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn.disabled {
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn.disabled {
   background-color: rgba(255, 255, 255, 0.04) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
   color: #64748b !important;
-}
-[data-tema-sistema="oscuro"] .cys-pagination-bar,
-[data-tema-sistema="oscuro"] .cys-bootstrap-pagination {
-  border-color: rgba(77, 168, 218, 0.25) !important;
-  background-color: rgba(14, 28, 52, 0.85) !important;
-}
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn,
-[data-tema-sistema="oscuro"] .cys-bootstrap-pagination .page-link {
-  background-color: rgba(14, 28, 52, 0.85) !important;
-  border-right-color: rgba(77, 168, 218, 0.25) !important;
-  color: #38bdf8 !important;
-}
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn:hover:not(.active):not(.disabled),
-[data-tema-sistema="oscuro"] .cys-bootstrap-pagination .page-link:hover:not(.disabled) {
-  background-color: rgba(56, 189, 248, 0.15) !important;
-  color: #7dd3fc !important;
-}
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn.active,
-[data-tema-sistema="oscuro"] .cys-bootstrap-pagination .page-item.active .page-link {
-  background-color: #0284c7 !important;
-  color: #ffffff !important;
-}
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn.disabled,
-[data-tema-sistema="oscuro"] .cys-bootstrap-pagination .page-item.disabled .page-link {
-  background-color: rgba(255, 255, 255, 0.04) !important;
-  color: #64748b !important;
-  opacity: 0.6 !important;
 }
 </style>
 {% endblock %}
@@ -144,29 +124,36 @@
 <style>
 .cys-pagination-container {
   display: flex !important;
+  flex-direction: column !important;
   align-items: center !important;
-  justify-content: space-between !important;
+  justify-content: center !important;
   flex-wrap: wrap !important;
-  gap: 0.75rem !important;
-  padding: 0.85rem 1.15rem !important;
+  gap: 0.5rem !important;
+  padding: 0.9rem 1.15rem !important;
   border-top: 1px solid var(--azul-borde, rgba(77, 168, 218, 0.15)) !important;
+  text-align: center !important;
 }
 .cys-pagination-info {
-  font-size: 0.84rem !important;
+  order: 2 !important;
+  font-size: 0.82rem !important;
   font-weight: 600 !important;
   color: var(--texto-muted, #64748b) !important;
   margin: 0 !important;
+  text-align: center !important;
 }
 .cys-pagination-bar,
 .cys-bootstrap-pagination {
+  order: 1 !important;
   display: inline-flex !important;
   flex-direction: row !important;
   align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
   gap: 6px !important;
   border: none !important;
   border-radius: 0 !important;
   background: transparent !important;
-  margin: 0 !important;
+  margin: 0 auto !important;
   padding: 0 !important;
   list-style: none !important;
   list-style-type: none !important;
@@ -220,23 +207,23 @@
   pointer-events: none !important;
   box-shadow: none !important;
 }
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn {
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn {
   background-color: rgba(239, 68, 68, 0.12) !important;
   border-color: rgba(239, 68, 68, 0.3) !important;
   color: #f87171 !important;
 }
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn:hover:not(.active):not(.disabled) {
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn:hover:not(.active):not(.disabled) {
   background-color: rgba(239, 68, 68, 0.22) !important;
   color: #fca5a5 !important;
   border-color: #f87171 !important;
 }
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn.active {
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn.active {
   background-color: #dc2626 !important;
   color: #ffffff !important;
   border-color: #dc2626 !important;
   box-shadow: 0 2px 8px rgba(220, 38, 38, 0.4) !important;
 }
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn.disabled {
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn.disabled {
   background-color: rgba(255, 255, 255, 0.04) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
   color: #64748b !important;
@@ -330,6 +317,43 @@
       {% endif %}
     </div>
   </div>
+
+  {% if messages %}
+    <div class="cys-alerts-container mb-4">
+      {% for msg in messages %}
+      <div class="alert cys-soft-alert cys-soft-alert-{{ msg.tags }} alert-dismissible fade show" role="alert">
+        <div class="d-flex align-items-center gap-3">
+          {% if 'success' in msg.tags %}
+            <span class="cys-alert-icon-badge"><i class="bi bi-check-lg"></i></span>
+            <div>
+              <span class="cys-alert-tag">¡Operación Exitosa!</span>
+              <div class="cys-alert-msg">{{ msg }}</div>
+            </div>
+          {% elif 'error' in msg.tags or 'danger' in msg.tags %}
+            <span class="cys-alert-icon-badge"><i class="bi bi-exclamation-triangle-fill"></i></span>
+            <div>
+              <span class="cys-alert-tag">¡Atención — Error!</span>
+              <div class="cys-alert-msg">{{ msg }}</div>
+            </div>
+          {% elif 'warning' in msg.tags %}
+            <span class="cys-alert-icon-badge"><i class="bi bi-exclamation-circle-fill"></i></span>
+            <div>
+              <span class="cys-alert-tag">¡Aviso Importante!</span>
+              <div class="cys-alert-msg">{{ msg }}</div>
+            </div>
+          {% else %}
+            <span class="cys-alert-icon-badge"><i class="bi bi-info-lg"></i></span>
+            <div>
+              <span class="cys-alert-tag">Información</span>
+              <div class="cys-alert-msg">{{ msg }}</div>
+            </div>
+          {% endif %}
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+      {% endfor %}
+    </div>
+  {% endif %}
 
   <!-- KPI Cards Grid Minimalista -->
   <div class="row g-3 mb-4 align-items-stretch">
@@ -467,7 +491,7 @@
   </div>
 
   <!-- Historical Sales Table Section -->
-  <section class="cys-card-mini p-0 overflow-hidden" id="seccionTablaVentasDia">
+  <section class="cys-card-mini p-0" id="seccionTablaVentasDia" style="overflow: visible !important;">
 
     <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2" style="border-color: color-mix(in srgb, var(--texto) 6%, transparent) !important;">
       <h6 class="fw-bold mb-0 text-uppercase d-flex align-items-center gap-2" style="color:var(--texto); font-size:0.88rem; letter-spacing:0.5px;">
@@ -475,58 +499,82 @@
       </h6>
     </div>
 
-    <form method="GET" action="{% url 'ventas_dia' %}" id="formFiltroVentasDia" hx-boost="false" class="cys-filter-bar d-flex flex-wrap align-items-center justify-content-between gap-3 p-3 border-bottom" style="border-color: color-mix(in srgb, var(--texto) 8%, transparent) !important;">
+    <form method="GET" action="{% url 'ventas_dia' %}" id="formFiltroVentasDia" hx-boost="false" class="cys-filter-bar d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 border-bottom" style="border-color: color-mix(in srgb, var(--texto) 8%, transparent) !important; overflow: visible !important;">
       <div class="d-flex flex-wrap align-items-center gap-2">
         <span style="font-size:.75rem; font-weight:700; color:var(--texto); text-transform:uppercase; letter-spacing:0.5px;">
-          Rango de fechas:
+          Fechas:
         </span>
 
         <input type="date" name="fecha_inicio" id="filtroFechaIni" value="{{ fecha_inicio }}"
-               class="form-control form-control-sm prod-input" style="width: auto; border-radius:999px;">
+               class="form-control form-control-sm prod-input" style="width: auto; border-radius:999px;" title="Fecha desde">
 
-        <span style="color:var(--texto-muted); font-size:0.85rem; font-weight:700; padding:0 4px;">a</span>
+        <span style="color:var(--texto-muted); font-size:0.85rem; font-weight:700; padding:0 2px;">a</span>
 
         <input type="date" name="fecha_fin" id="filtroFechaFin" value="{{ fecha_fin }}"
-               class="form-control form-control-sm prod-input" style="width: auto; border-radius:999px;">
+               class="form-control form-control-sm prod-input" style="width: auto; border-radius:999px;" title="Fecha hasta">
+
+        <select name="estado" id="filtroEstadoVentasDia" class="form-select form-select-sm prod-input"
+                style="width: auto; border-radius:999px;" title="Filtrar por estado">
+          <option value="" {% if not estado %}selected{% endif %}>Todos los estados</option>
+          <option value="pagada" {% if estado == 'pagada' %}selected{% endif %}>Pagadas</option>
+          <option value="pendiente" {% if estado == 'pendiente' %}selected{% endif %}>Pendientes</option>
+        </select>
+
+        <select name="metodo" id="filtroMetodoVentasDia" class="form-select form-select-sm prod-input"
+                style="width: auto; border-radius:999px;" title="Filtrar por método de pago">
+          <option value="" {% if not metodo %}selected{% endif %}>Todos los métodos</option>
+          <option value="efectivo" {% if metodo == 'efectivo' %}selected{% endif %}>Efectivo</option>
+          <option value="nequi" {% if metodo == 'nequi' %}selected{% endif %}>Nequi</option>
+          <option value="daviplata" {% if metodo == 'daviplata' %}selected{% endif %}>Daviplata</option>
+          <option value="tarjeta" {% if metodo == 'tarjeta' %}selected{% endif %}>Tarjeta</option>
+          <option value="transferencia" {% if metodo == 'transferencia' %}selected{% endif %}>Transferencia</option>
+        </select>
 
         <button type="submit" class="btn btn-sm px-3"
-                data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Filtrar Fechas"
+                data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Aplicar filtros"
                 style="background:#16a34a; border:1px solid #16a34a; color:#fff; border-radius:999px; font-weight:700;">
           <i class="bi bi-funnel me-1"></i> Filtrar
         </button>
 
         <a href="{% url 'ventas_dia' %}" id="btnLimpiarVentasDia" class="btn btn-sm px-3"
            hx-boost="false"
-           data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Limpiar Filtros"
+           data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Limpiar filtros"
            style="background:#fee2e2; border:1px solid #fca5a5; color:#b91c1c; border-radius:999px; font-weight:700;">
           <i class="bi bi-x-circle me-1"></i> Limpiar
         </a>
       </div>
 
-      <!-- Buscador en tiempo real + botón Exportar -->
+      <!-- Buscador en tiempo real + botón Exportar (Word / Excel / PDF / Imprimir) -->
       <div class="d-flex flex-wrap align-items-center gap-2">
-        <div class="cys-search-group" style="min-width:220px;">
+        <div class="cys-search-group" style="min-width:210px;">
           <i class="bi bi-search" style="color:#16a34a;"></i>
           <input type="text" name="q" id="buscadorTablaVentasDia" value="{{ q }}" class="form-control form-control-sm cys-search-input"
-                 placeholder="Buscar cliente, ítem..." style="padding-left:36px !important; border-radius:999px;">
+                 placeholder="Buscar cliente, ítem, # venta..." style="padding-left:36px !important; border-radius:999px;">
         </div>
 
-        <div class="dropdown" hx-boost="false">
-          <button type="button" class="cys-export-btn dropdown-toggle"
+        <div class="dropdown" id="dropdownExportVentasDia" hx-boost="false">
+          <button type="button" class="cys-export-btn dropdown-toggle" id="btnToggleExportDia"
                   data-bs-toggle="dropdown" data-bs-auto-close="true" aria-expanded="false">
             <i class="bi bi-box-arrow-up"></i> Exportar <i class="bi bi-chevron-down chev"></i>
           </button>
-          <ul class="dropdown-menu dropdown-menu-end cys-export-menu" hx-boost="false">
+          <ul class="dropdown-menu dropdown-menu-end cys-export-menu" id="menuExportVentasDia" hx-boost="false" style="min-width: 170px; z-index: 2050;">
+            <li>
+              <a class="dropdown-item" id="btnExportWord"
+                 href="{% url 'exportar_ventas_dia_word' %}?fecha_inicio={{ fecha_inicio }}&fecha_fin={{ fecha_fin }}{% if q %}&q={{ q }}{% endif %}{% if estado %}&estado={{ estado }}{% endif %}{% if metodo %}&metodo={{ metodo }}{% endif %}"
+                 hx-boost="false" download>
+                <i class="bi bi-file-earmark-word ico-word"></i> Word (.docx)
+              </a>
+            </li>
             <li>
               <a class="dropdown-item" id="btnExportExcel"
-                 href="{% url 'exportar_ventas_dia_excel' %}?fecha_inicio={{ fecha_inicio }}&fecha_fin={{ fecha_fin }}{% if q %}&q={{ q }}{% endif %}"
+                 href="{% url 'exportar_ventas_dia_excel' %}?fecha_inicio={{ fecha_inicio }}&fecha_fin={{ fecha_fin }}{% if q %}&q={{ q }}{% endif %}{% if estado %}&estado={{ estado }}{% endif %}{% if metodo %}&metodo={{ metodo }}{% endif %}"
                  hx-boost="false" download>
                 <i class="bi bi-file-earmark-excel ico-excel"></i> Excel
               </a>
             </li>
             <li>
               <a class="dropdown-item" id="btnExportPdf"
-                 href="{% url 'exportar_ventas_dia_pdf' %}?fecha_inicio={{ fecha_inicio }}&fecha_fin={{ fecha_fin }}{% if q %}&q={{ q }}{% endif %}"
+                 href="{% url 'exportar_ventas_dia_pdf' %}?fecha_inicio={{ fecha_inicio }}&fecha_fin={{ fecha_fin }}{% if q %}&q={{ q }}{% endif %}{% if estado %}&estado={{ estado }}{% endif %}{% if metodo %}&metodo={{ metodo }}{% endif %}"
                  hx-boost="false" download target="_blank">
                 <i class="bi bi-file-earmark-pdf ico-pdf"></i> PDF
               </a>
@@ -543,22 +591,31 @@
 
     {% if ventas_pendientes_count > 0 %}
     <div class="px-3 pt-3 pb-1">
-      <div class="d-flex align-items-center justify-content-between p-2.5 px-3 rounded-3 flex-wrap gap-2"
-           style="background:#fef2f2; border:1px solid #fca5a5; color:#dc2626;">
-        <div class="d-flex align-items-center gap-2">
-          <i class="bi bi-exclamation-triangle-fill fs-5" style="color:#dc2626;"></i>
+      <div class="cys-pending-banner">
+        <div class="d-flex align-items-center gap-3">
+          <span class="cys-pending-banner__icon">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+          </span>
           <div>
-            <div style="font-size:0.86rem; font-weight:800; color:#991b1b;">
-              Atención Arqueo / Cierre: Hay {{ ventas_pendientes_count }} venta{{ ventas_pendientes_count|pluralize }} con saldo pendiente
+            <div class="cys-pending-banner__title">
+              ¡Atención Arqueo / Cierre! Hay {{ ventas_pendientes_count }} venta{{ ventas_pendientes_count|pluralize }} con saldo pendiente
             </div>
-            <div style="font-size:0.75rem; color:#b91c1c;">
-              Total pendiente por cobrar: <strong>${{ total_pendiente_dia|floatformat:0|intcomma }}</strong> (resaltadas en rojo para control y recaudo).
+            <div class="cys-pending-banner__sub">
+              Total pendiente por cobrar:
+              <span class="cys-pending-banner__amount">${{ total_pendiente_dia|floatformat:0|intcomma }}</span>
+              (resaltadas en rojo para control y recaudo).
             </div>
           </div>
         </div>
-        <span class="badge" style="background:#dc2626; color:#ffffff; font-weight:800; font-size:0.75rem; padding:6px 12px; border-radius:999px;">
-          REVISAR EN CIERRE
-        </span>
+        {% if caja_abierta %}
+        <button type="button" class="cys-pending-banner__cta" data-bs-toggle="modal" data-bs-target="#modalCierre">
+          <i class="bi bi-clipboard2-check-fill"></i> Revisar en Cierre
+        </button>
+        {% else %}
+        <a href="{% url 'caja' %}" class="cys-pending-banner__cta">
+          <i class="bi bi-clipboard2-check-fill"></i> Revisar en Cierre
+        </a>
+        {% endif %}
       </div>
     </div>
     {% endif %}
@@ -584,7 +641,9 @@
               {% for det in venta.detalles.all %}
               <tr class="fila-venta-dia {% if venta.saldo_pendiente > 0 %}cys-tr-pendiente{% endif %}"
                   data-venta-id="{{ venta.pk }}"
-                  data-fecha="{{ venta.fecha|date:'Y-m-d' }}">
+                  data-fecha="{{ venta.fecha|date:'Y-m-d' }}"
+                  data-estado="{% if venta.saldo_pendiente > 0 %}pendiente{% else %}pagada{% endif %}"
+                  data-metodo="{{ venta.metodo_pago|default:'efectivo'|lower }}">
                 {% if forloop.first %}
                 <td style="text-align: center; color: var(--texto-muted);" rowspan="{{ venta.detalles.all|length }}">{{ forloop.parentloop.counter }}</td>
                 <td style="font-weight: 600; color: var(--texto);" rowspan="{{ venta.detalles.all|length }}">
@@ -649,6 +708,26 @@
                       <i class="bi bi-check-circle-fill me-1"></i>Pagada
                     </span>
                     {% endif %}
+                    <a href="{% url 'exportar_venta_word' venta.pk %}"
+                       hx-boost="false" download
+                       class="btn btn-sm"
+                       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Exportar venta en Word"
+                       style="background:#eff6ff; border:1px solid #93c5fd; color:#1d4ed8; border-radius:999px; padding:0.22rem 0.5rem; font-size:0.75rem; line-height:1.2;">
+                      <i class="bi bi-file-earmark-word"></i>
+                    </a>
+                    <button type="button"
+                            class="btn btn-sm btn-imprimir-venta-individual"
+                            data-venta-id="{{ venta.pk }}"
+                            data-cliente="{{ venta.cliente_nombre|default:'Consumidor final' }}"
+                            data-fecha="{{ venta.fecha|date:'d/m/Y h:i A' }}"
+                            data-metodo="{{ venta.metodo_pago|default:'Efectivo'|capfirst }}"
+                            data-total="{{ venta.total_venta|floatformat:0|intcomma }}"
+                            data-cobrado="{{ venta.total_cobrado|floatformat:0|intcomma }}"
+                            data-saldo="{{ venta.saldo_pendiente|floatformat:0|intcomma }}"
+                            data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Imprimir comprobante de venta"
+                            style="background:#f8fafc; border:1px solid #cbd5e1; color:#334155; border-radius:999px; padding:0.22rem 0.5rem; font-size:0.75rem; line-height:1.2;">
+                      <i class="bi bi-printer"></i>
+                    </button>
                   </div>
                 </td>
                 {% endif %}
@@ -657,7 +736,9 @@
             {% else %}
               <tr class="fila-venta-dia {% if venta.saldo_pendiente > 0 %}cys-tr-pendiente{% endif %}"
                   data-venta-id="{{ venta.pk }}"
-                  data-fecha="{{ venta.fecha|date:'Y-m-d' }}">
+                  data-fecha="{{ venta.fecha|date:'Y-m-d' }}"
+                  data-estado="{% if venta.saldo_pendiente > 0 %}pendiente{% else %}pagada{% endif %}"
+                  data-metodo="{{ venta.metodo_pago|default:'efectivo'|lower }}">
                 <td style="text-align: center; color: var(--texto-muted);">{{ forloop.counter }}</td>
                 <td style="font-weight: 600; color: var(--texto);">
                   {{ venta.cliente_nombre|default:"Consumidor final" }}
@@ -710,6 +791,26 @@
                       <i class="bi bi-check-circle-fill me-1"></i>Pagada
                     </span>
                     {% endif %}
+                    <a href="{% url 'exportar_venta_word' venta.pk %}"
+                       hx-boost="false" download
+                       class="btn btn-sm"
+                       data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Exportar venta en Word"
+                       style="background:#eff6ff; border:1px solid #93c5fd; color:#1d4ed8; border-radius:999px; padding:0.22rem 0.5rem; font-size:0.75rem; line-height:1.2;">
+                      <i class="bi bi-file-earmark-word"></i>
+                    </a>
+                    <button type="button"
+                            class="btn btn-sm btn-imprimir-venta-individual"
+                            data-venta-id="{{ venta.pk }}"
+                            data-cliente="{{ venta.cliente_nombre|default:'Consumidor final' }}"
+                            data-fecha="{{ venta.fecha|date:'d/m/Y h:i A' }}"
+                            data-metodo="{{ venta.metodo_pago|default:'Efectivo'|capfirst }}"
+                            data-total="{{ venta.total_venta|floatformat:0|intcomma }}"
+                            data-cobrado="{{ venta.total_cobrado|floatformat:0|intcomma }}"
+                            data-saldo="{{ venta.saldo_pendiente|floatformat:0|intcomma }}"
+                            data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Imprimir comprobante de venta"
+                            style="background:#f8fafc; border:1px solid #cbd5e1; color:#334155; border-radius:999px; padding:0.22rem 0.5rem; font-size:0.75rem; line-height:1.2;">
+                      <i class="bi bi-printer"></i>
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -875,23 +976,31 @@
 {% block extra_js %}
 <script>
 function initVentasDia() {
-  const buscador = document.getElementById('buscadorTablaVentasDia');
-  const btnExcel = document.getElementById('btnExportExcel');
-  const btnPdf   = document.getElementById('btnExportPdf');
-  const fIni     = document.getElementById('filtroFechaIni');
-  const fFin     = document.getElementById('filtroFechaFin');
+  const buscador   = document.getElementById('buscadorTablaVentasDia');
+  const btnWord    = document.getElementById('btnExportWord');
+  const btnExcel   = document.getElementById('btnExportExcel');
+  const btnPdf     = document.getElementById('btnExportPdf');
+  const fIni       = document.getElementById('filtroFechaIni');
+  const fFin       = document.getElementById('filtroFechaFin');
+  const fEstado    = document.getElementById('filtroEstadoVentasDia');
+  const fMetodo    = document.getElementById('filtroMetodoVentasDia');
 
-  // Construye las URLs de exportación con fechas + búsqueda actuales
+  // Construye las URLs de exportación con fechas + estado + método + búsqueda actuales
   function actualizarUrlsExport() {
     const q = buscador ? buscador.value.trim() : '';
     const vIni = fIni ? fIni.value : '';
     const vFin = fFin ? fFin.value : '';
+    const vEst = fEstado ? fEstado.value : '';
+    const vMet = fMetodo ? fMetodo.value : '';
     const params = new URLSearchParams();
     if (vIni) params.set('fecha_inicio', vIni);
     if (vFin) params.set('fecha_fin', vFin);
+    if (vEst) params.set('estado', vEst);
+    if (vMet) params.set('metodo', vMet);
     if (q) params.set('q', q);
 
     const queryStr = params.toString() ? ('?' + params.toString()) : '';
+    if (btnWord) btnWord.href   = "{% url 'exportar_ventas_dia_word' %}" + queryStr;
     if (btnExcel) btnExcel.href = "{% url 'exportar_ventas_dia_excel' %}" + queryStr;
     if (btnPdf) btnPdf.href     = "{% url 'exportar_ventas_dia_pdf' %}" + queryStr;
   }
@@ -1018,6 +1127,8 @@ function initVentasDia() {
     const q = buscador ? buscador.value.toLowerCase().trim() : '';
     const vIni = fIni ? fIni.value : '';
     const vFin = fFin ? fFin.value : '';
+    const vEst = fEstado ? fEstado.value.toLowerCase().trim() : '';
+    const vMet = fMetodo ? fMetodo.value.toLowerCase().trim() : '';
 
     actualizarUrlsExport();
 
@@ -1031,10 +1142,14 @@ function initVentasDia() {
 
     const gruposVisibles = [];
     Object.values(grupos).forEach(grupo => {
-      const fecha = grupo[0].dataset.fecha;
+      const fecha  = grupo[0].dataset.fecha;
+      const estado = (grupo[0].dataset.estado || '').toLowerCase();
+      const metodo = (grupo[0].dataset.metodo || '').toLowerCase();
       let match = true;
       if (vIni && fecha && fecha < vIni) match = false;
       if (vFin && fecha && fecha > vFin) match = false;
+      if (match && vEst && estado !== vEst) match = false;
+      if (match && vMet && !metodo.includes(vMet)) match = false;
       if (match && q) {
         let texto = '';
         grupo.forEach(f => texto += f.textContent.toLowerCase() + ' ');
@@ -1044,6 +1159,8 @@ function initVentasDia() {
         gruposVisibles.push(grupo);
       }
     });
+
+    window._cysGruposVisiblesDia = gruposVisibles;
 
     const totalVentas = gruposVisibles.length;
     const totalPaginas = Math.ceil(totalVentas / porPaginaVentasDia) || 1;
@@ -1093,6 +1210,13 @@ function initVentasDia() {
     fFin.addEventListener('input', () => aplicarFiltroVentasDia('fin'));
   }
 
+  if (fEstado) {
+    fEstado.addEventListener('change', () => aplicarFiltroVentasDia('estado'));
+  }
+  if (fMetodo) {
+    fMetodo.addEventListener('change', () => aplicarFiltroVentasDia('metodo'));
+  }
+
   // Buscador en tiempo real agrupando por venta
   if (buscador) {
     buscador.addEventListener('input', () => aplicarFiltroVentasDia('busq'));
@@ -1109,6 +1233,8 @@ function initVentasDia() {
         e.preventDefault();
         if (fIni) { fIni.value = ''; fIni.removeAttribute('max'); }
         if (fFin) { fFin.value = ''; fFin.removeAttribute('min'); }
+        if (fEstado) fEstado.value = '';
+        if (fMetodo) fMetodo.value = '';
         if (buscador) buscador.value = '';
         aplicarFiltroVentasDia();
       }
@@ -1221,13 +1347,95 @@ function initVentasDia() {
     });
   }
 
-  // ── IMPRIMIR TABLA ──
+  // ── IMPRIMIR TABLA COMPLETA (MOSTRANDO TODAS LAS PÁGINAS FILTRADAS) ──
   const btnImprimir = document.getElementById('btnImprimirVentasDia');
   if (btnImprimir) {
     btnImprimir.addEventListener('click', function () {
-      window.print();
+      const visibles = window._cysGruposVisiblesDia || [];
+      visibles.forEach(grupo => grupo.forEach(f => { f.style.display = ''; }));
+      setTimeout(() => {
+        window.print();
+      }, 80);
     });
   }
+  window.addEventListener('afterprint', function () {
+    aplicarFiltroVentasDia(null, paginaActualVentasDia);
+  });
+
+  // ── IMPRIMIR COMPROBANTE INDIVIDUAL DE VENTA ──
+  document.querySelectorAll('.btn-imprimir-venta-individual').forEach(btn => {
+    btn.addEventListener('click', function () {
+      const vid     = this.dataset.ventaId || '';
+      const cliente = this.dataset.cliente || 'Consumidor final';
+      const fecha   = this.dataset.fecha || '';
+      const metodo  = this.dataset.metodo || 'Efectivo';
+      const total   = this.dataset.total || '0';
+      const cobrado = this.dataset.cobrado || '0';
+      const saldo   = this.dataset.saldo || '0';
+
+      const filasVenta = Array.from(document.querySelectorAll(`.fila-venta-dia[data-venta-id="${vid}"]`));
+      let itemsHtml = '';
+      filasVenta.forEach((tr, idx) => {
+        const celdas = tr.querySelectorAll('td');
+        let prod = '', cant = '', precio = '';
+        if (idx === 0 && celdas.length >= 6) {
+          prod   = celdas[2].innerText.trim();
+          cant   = celdas[3].innerText.trim();
+          precio = celdas[4].innerText.trim();
+        } else if (celdas.length >= 3) {
+          prod   = celdas[0].innerText.trim();
+          cant   = celdas[1].innerText.trim();
+          precio = celdas[2].innerText.trim();
+        }
+        if (prod) {
+          itemsHtml += `<tr><td>${prod}</td><td style="text-align:center;">${cant}</td><td style="text-align:right;">${precio}</td></tr>`;
+        }
+      });
+
+      const win = window.open('', '_blank', 'width=720,height=640');
+      if (!win) { window.print(); return; }
+      win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Comprobante Venta #${vid}</title>
+        <style>
+          body{font-family:'Segoe UI',Arial,sans-serif;color:#0f172a;padding:28px;max-width:640px;margin:0 auto;}
+          .hdr{text-align:center;border-bottom:2px solid #0A2A52;padding-bottom:12px;margin-bottom:16px;}
+          .hdr h2{margin:0;color:#0A2A52;font-size:20px;}
+          .hdr p{margin:4px 0 0;color:#64748b;font-size:12px;font-style:italic;}
+          .badge-id{display:inline-block;margin-top:8px;background:#a82315;color:#fff;padding:4px 12px;border-radius:999px;font-weight:700;font-size:13px;}
+          .meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font-size:13px;margin-bottom:16px;background:#f8fafc;padding:12px;border-radius:8px;border:1px solid #e2e8f0;}
+          table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;}
+          th{background:#0A2A52;color:#fff;padding:8px 10px;text-align:left;}
+          td{border-bottom:1px solid #e2e8f0;padding:8px 10px;}
+          .totales{text-align:right;font-size:14px;line-height:1.7;}
+          .totales .grand{font-size:18px;font-weight:800;color:#15803d;}
+          .totales .pend{color:#b91c1c;font-weight:700;}
+          .foot{text-align:center;color:#64748b;font-size:11px;margin-top:24px;border-top:1px dashed #cbd5e1;padding-top:10px;}
+        </style></head><body>
+        <div class="hdr">
+          <h2>DISTRIBUCIONES CYS LTDA</h2>
+          <p>Calidad que llega más lejos</p>
+          <span class="badge-id">COMPROBANTE DE VENTA #${vid}</span>
+        </div>
+        <div class="meta">
+          <div><strong>Cliente:</strong> ${cliente}</div>
+          <div><strong>Fecha:</strong> ${fecha}</div>
+          <div><strong>Método de pago:</strong> ${metodo}</div>
+          <div><strong>Estado:</strong> ${saldo !== '0' ? 'PENDIENTE' : 'PAGADA'}</div>
+        </div>
+        <table>
+          <thead><tr><th>Producto / Ítem</th><th style="text-align:center;">Cant.</th><th style="text-align:right;">Precio Uni.</th></tr></thead>
+          <tbody>${itemsHtml}</tbody>
+        </table>
+        <div class="totales">
+          <div class="grand">Total Venta: $${total}</div>
+          <div>Total Cobrado: $${cobrado}</div>
+          ${saldo !== '0' ? `<div class="pend">Saldo Pendiente: $${saldo}</div>` : ''}
+        </div>
+        <div class="foot">Gracias por su compra — Distribuciones CYS Ltda</div>
+        <script>window.onload=function(){window.print();};<\/script>
+      </body></html>`);
+      win.document.close();
+    });
+  });
 
   // ── TOOLTIPS DINÁMICOS SOLO HOVER ──
   if (window.setupStrictCYSTooltips) {
