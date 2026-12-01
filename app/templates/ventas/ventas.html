@@ -7,34 +7,41 @@
 {% block page_title %}Punto de Venta{% endblock %}
  
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/venta/ventas.css' %}?v=3">
-<link rel="stylesheet" href="{% static 'css/venta/ventas_inline.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'css/venta/ventas.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'css/venta/ventas_inline.css' %}?v=6">
 <style>
 .cys-pagination-container {
   display: flex !important;
+  flex-direction: column !important;
   align-items: center !important;
-  justify-content: space-between !important;
+  justify-content: center !important;
   flex-wrap: wrap !important;
-  gap: 0.75rem !important;
-  padding: 0.85rem 1.15rem !important;
+  gap: 0.5rem !important;
+  padding: 0.9rem 1.15rem !important;
   border-top: 1px solid var(--azul-borde, rgba(77, 168, 218, 0.15)) !important;
+  text-align: center !important;
 }
 .cys-pagination-info {
-  font-size: 0.84rem !important;
+  order: 2 !important;
+  font-size: 0.82rem !important;
   font-weight: 600 !important;
   color: var(--texto-muted, #64748b) !important;
   margin: 0 !important;
+  text-align: center !important;
 }
 .cys-pagination-bar,
 .cys-bootstrap-pagination {
+  order: 1 !important;
   display: inline-flex !important;
   flex-direction: row !important;
   align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
   gap: 6px !important;
   border: none !important;
   border-radius: 0 !important;
   background: transparent !important;
-  margin: 0 !important;
+  margin: 0 auto !important;
   padding: 0 !important;
   list-style: none !important;
   list-style-type: none !important;
@@ -88,23 +95,23 @@
   pointer-events: none !important;
   box-shadow: none !important;
 }
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn {
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn {
   background-color: rgba(239, 68, 68, 0.12) !important;
   border-color: rgba(239, 68, 68, 0.3) !important;
   color: #f87171 !important;
 }
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn:hover:not(.active):not(.disabled) {
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn:hover:not(.active):not(.disabled) {
   background-color: rgba(239, 68, 68, 0.22) !important;
   color: #fca5a5 !important;
   border-color: #f87171 !important;
 }
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn.active {
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn.active {
   background-color: #dc2626 !important;
   color: #ffffff !important;
   border-color: #dc2626 !important;
   box-shadow: 0 2px 8px rgba(220, 38, 38, 0.4) !important;
 }
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn.disabled {
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn.disabled {
   background-color: rgba(255, 255, 255, 0.04) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
   color: #64748b !important;
@@ -206,19 +213,34 @@
     <div class="cys-alerts-container mb-4">
       {% for msg in messages %}
       <div class="alert cys-soft-alert cys-soft-alert-{{ msg.tags }} alert-dismissible fade show" role="alert">
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-3">
           {% if 'success' in msg.tags %}
-            <i class="bi bi-check-circle-fill text-success fs-5"></i>
+            <span class="cys-alert-icon-badge"><i class="bi bi-check-lg"></i></span>
+            <div>
+              <span class="cys-alert-tag">¡Operación Exitosa!</span>
+              <div class="cys-alert-msg">{{ msg }}</div>
+            </div>
           {% elif 'error' in msg.tags or 'danger' in msg.tags %}
-            <i class="bi bi-exclamation-triangle-fill text-danger fs-5"></i>
+            <span class="cys-alert-icon-badge"><i class="bi bi-exclamation-triangle-fill"></i></span>
+            <div>
+              <span class="cys-alert-tag">¡Atención — Error!</span>
+              <div class="cys-alert-msg">{{ msg }}</div>
+            </div>
           {% elif 'warning' in msg.tags %}
-            <i class="bi bi-exclamation-circle-fill text-warning fs-5"></i>
+            <span class="cys-alert-icon-badge"><i class="bi bi-exclamation-circle-fill"></i></span>
+            <div>
+              <span class="cys-alert-tag">¡Aviso Importante!</span>
+              <div class="cys-alert-msg">{{ msg }}</div>
+            </div>
           {% else %}
-            <i class="bi bi-info-circle-fill text-info fs-5"></i>
+            <span class="cys-alert-icon-badge"><i class="bi bi-info-lg"></i></span>
+            <div>
+              <span class="cys-alert-tag">Información</span>
+              <div class="cys-alert-msg">{{ msg }}</div>
+            </div>
           {% endif %}
-          <div class="cys-alert-msg">{{ msg }}</div>
         </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
       </div>
       {% endfor %}
     </div>
@@ -573,6 +595,11 @@
           </button>
 
           <div class="cys-export-menu" id="menuExportar" role="menu" hx-boost="false">
+            <a href="{% url 'exportar_ventas_word' %}" id="btnExportWordHistorial"
+               class="cys-export-item cys-export-item--word" role="menuitem"
+               hx-boost="false" download>
+              <i class="bi bi-file-earmark-word"></i> Word
+            </a>
             <a href="{% url 'exportar_ventas_excel' %}" id="btnExportExcelHistorial"
                class="cys-export-item cys-export-item--excel" role="menuitem"
                hx-boost="false" download>
@@ -594,22 +621,31 @@
 
     {% if ventas_pendientes_count > 0 %}
     <div class="px-3 pt-3 pb-1">
-      <div class="d-flex align-items-center justify-content-between p-2.5 px-3 rounded-3 flex-wrap gap-2"
-           style="background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.4); color:#fbbf24;">
-        <div class="d-flex align-items-center gap-2">
-          <i class="bi bi-exclamation-triangle-fill fs-5" style="color:#f59e0b;"></i>
+      <div class="cys-pending-banner">
+        <div class="d-flex align-items-center gap-3">
+          <span class="cys-pending-banner__icon">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+          </span>
           <div>
-            <div style="font-size:0.86rem; font-weight:800; color:#fef3c7;">
-              Atención Arqueo / Cierre: Hay {{ ventas_pendientes_count }} venta{{ ventas_pendientes_count|pluralize }} con saldo pendiente
+            <div class="cys-pending-banner__title">
+              ¡Atención Arqueo / Cierre! Hay {{ ventas_pendientes_count }} venta{{ ventas_pendientes_count|pluralize }} con saldo pendiente
             </div>
-            <div style="font-size:0.75rem; color:#fde68a;">
-              Total pendiente por cobrar en el turno: <strong>${{ total_pendiente_dia|floatformat:0 }}</strong> (resaltadas en color ámbar para cambio de turno).
+            <div class="cys-pending-banner__sub">
+              Total pendiente por cobrar en el turno:
+              <span class="cys-pending-banner__amount">${{ total_pendiente_dia|floatformat:0|intcomma }}</span>
+              (resaltadas en la tabla para cambio de turno).
             </div>
           </div>
         </div>
-        <span class="badge" style="background:#f59e0b; color:#0f172a; font-weight:800; font-size:0.75rem; padding:6px 10px; border-radius:6px;">
-          REVISAR EN CIERRE
-        </span>
+        {% if caja_abierta %}
+        <button type="button" class="cys-pending-banner__cta" data-bs-toggle="modal" data-bs-target="#modalCierre">
+          <i class="bi bi-clipboard2-check-fill"></i> Revisar en Cierre
+        </button>
+        {% else %}
+        <a href="{% url 'caja' %}" class="cys-pending-banner__cta">
+          <i class="bi bi-clipboard2-check-fill"></i> Revisar en Cierre
+        </a>
+        {% endif %}
       </div>
     </div>
     {% endif %}
@@ -2380,9 +2416,11 @@ function cambiarCantidad(idx, delta) {
     if (q) params.set('q', q);
     const qStr = params.toString() ? ('?' + params.toString()) : '';
 
-    // Los enlaces Excel / PDF del menú "Exportar" respetan los filtros activos
+    // Los enlaces Word / Excel / PDF del menú "Exportar" respetan los filtros activos
+    const btnWord  = document.getElementById('btnExportWordHistorial');
     const btnExcel = document.getElementById('btnExportExcelHistorial');
     const btnPdf   = document.getElementById('btnExportPdfHistorial');
+    if (btnWord) btnWord.href   = "{% url 'exportar_ventas_word' %}" + qStr;
     if (btnExcel) btnExcel.href = "{% url 'exportar_ventas_excel' %}" + qStr;
     if (btnPdf) btnPdf.href     = "{% url 'exportar_ventas_pdf' %}" + qStr;
 
@@ -2520,8 +2558,8 @@ function cambiarCantidad(idx, delta) {
       if (e.key === 'Escape') cerrarMenu();
     });
 
-    // Excel y PDF son enlaces normales (descargan con los filtros activos); solo cerramos el menú
-    ['btnExportExcelHistorial', 'btnExportPdfHistorial'].forEach(function(id) {
+    // Word, Excel y PDF son enlaces normales (descargan con los filtros activos); solo cerramos el menú
+    ['btnExportWordHistorial', 'btnExportExcelHistorial', 'btnExportPdfHistorial'].forEach(function(id) {
       const a = document.getElementById(id);
       if (a) a.addEventListener('click', function() { setTimeout(cerrarMenu, 50); });
     });

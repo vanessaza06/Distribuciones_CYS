@@ -382,67 +382,236 @@
   z-index: 20;
 }
 
+@keyframes cysAlertPopIn {
+  0%   { opacity: 0; transform: translateY(-8px) scale(0.99); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 .cys-soft-alert {
-  border-radius: 12px !important;
-  padding: 0.85rem 1.25rem !important;
+  border-radius: 14px !important;
+  padding: 0.95rem 1.25rem !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  border-width: 1px !important;
-  backdrop-filter: blur(8px) !important;
-  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.25) !important;
-  margin-bottom: 0.75rem !important;
-  font-size: 0.9rem !important;
+  gap: 0.85rem !important;
+  border-width: 1.5px !important;
+  border-left-width: 6px !important;
+  box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.14) !important;
+  margin-bottom: 0.85rem !important;
+  font-size: 0.94rem !important;
+  animation: cysAlertPopIn 0.28s ease-out !important;
+}
+
+.cys-soft-alert .cys-alert-icon-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.15rem;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+}
+
+.cys-soft-alert .cys-alert-tag {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  margin-bottom: 2px;
 }
 
 .cys-soft-alert .cys-alert-msg {
-  font-weight: 600;
+  font-weight: 700 !important;
+  line-height: 1.35;
 }
 
 .cys-soft-alert-success,
 .alert.alert-success {
-  background: rgba(16, 185, 129, 0.14) !important;
-  border-color: rgba(16, 185, 129, 0.35) !important;
-  border-left: 4px solid #15803d !important;
-  color: #14532d !important;
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+  border-color: #34d399 !important;
+  border-left-color: #16a34a !important;
+  color: #064e3b !important;
+  box-shadow: 0 8px 24px -6px rgba(22, 163, 74, 0.28) !important;
 }
-
+.cys-soft-alert-success .cys-alert-icon-badge { background: linear-gradient(135deg, #22c55e, #15803d) !important; }
+.cys-soft-alert-success .cys-alert-tag { color: #15803d !important; }
 .cys-soft-alert-success .cys-alert-msg,
 .alert.alert-success .cys-alert-msg {
-  color: #14532d !important;
-  font-weight: 700 !important;
-}
-
-html:not(.cys-modo-claro):not([data-cys-tema="claro"]):not(.cys-a11y-modo-claro) .cys-soft-alert-success,
-html:not(.cys-modo-claro):not([data-cys-tema="claro"]):not(.cys-a11y-modo-claro) .alert.alert-success {
-  color: #4ade80 !important;
-}
-
-html:not(.cys-modo-claro):not([data-cys-tema="claro"]):not(.cys-a11y-modo-claro) .cys-soft-alert-success .cys-alert-msg,
-html:not(.cys-modo-claro):not([data-cys-tema="claro"]):not(.cys-a11y-modo-claro) .alert.alert-success .cys-alert-msg {
-  color: #4ade80 !important;
+  color: #064e3b !important;
+  font-weight: 800 !important;
 }
 
 .cys-soft-alert-danger,
 .cys-soft-alert-error,
 .alert.alert-danger {
-  background: rgba(239, 68, 68, 0.12) !important;
-  border-color: rgba(239, 68, 68, 0.28) !important;
-  color: #fecdd3 !important;
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%) !important;
+  border-color: #f87171 !important;
+  border-left-color: #dc2626 !important;
+  color: #7f1d1d !important;
+  box-shadow: 0 8px 24px -6px rgba(220, 38, 38, 0.25) !important;
 }
+.cys-soft-alert-danger .cys-alert-icon-badge,
+.cys-soft-alert-error .cys-alert-icon-badge { background: linear-gradient(135deg, #ef4444, #b91c1c) !important; }
+.cys-soft-alert-danger .cys-alert-tag,
+.cys-soft-alert-error .cys-alert-tag { color: #b91c1c !important; }
 
 .cys-soft-alert-warning,
 .alert.alert-warning {
-  background: rgba(245, 158, 11, 0.12) !important;
-  border-color: rgba(245, 158, 11, 0.28) !important;
-  color: #fde68a !important;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
+  border-color: #f59e0b !important;
+  border-left-color: #d97706 !important;
+  color: #78350f !important;
+  box-shadow: 0 8px 24px -6px rgba(217, 119, 6, 0.25) !important;
 }
+.cys-soft-alert-warning .cys-alert-icon-badge { background: linear-gradient(135deg, #f59e0b, #b45309) !important; }
+.cys-soft-alert-warning .cys-alert-tag { color: #b45309 !important; }
 
 .cys-soft-alert-info,
 .alert.alert-info {
-  background: rgba(56, 189, 248, 0.12) !important;
-  border-color: rgba(56, 189, 248, 0.28) !important;
-  color: #bae6fd !important;
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
+  border-color: #60a5fa !important;
+  border-left-color: #2563eb !important;
+  color: #1e3a8a !important;
+  box-shadow: 0 8px 24px -6px rgba(37, 99, 235, 0.22) !important;
+}
+.cys-soft-alert-info .cys-alert-icon-badge { background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important; }
+.cys-soft-alert-info .cys-alert-tag { color: #1d4ed8 !important; }
+
+.cys-soft-alert .btn-close {
+  filter: none !important;
+  opacity: 0.7 !important;
+}
+.cys-soft-alert .btn-close:hover {
+  opacity: 1 !important;
+}
+
+/* Adaptación alto contraste Modo Oscuro real */
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-soft-alert-success,
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .alert.alert-success {
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.25), rgba(6, 78, 59, 0.45)) !important;
+  border-color: rgba(74, 222, 128, 0.5) !important;
+  border-left-color: #22c55e !important;
+  color: #ecfdf5 !important;
+}
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-soft-alert-success .cys-alert-tag { color: #86efac !important; }
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-soft-alert-success .cys-alert-msg { color: #ffffff !important; }
+
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-soft-alert-danger,
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-soft-alert-error,
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .alert.alert-danger {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.28), rgba(127, 29, 29, 0.45)) !important;
+  border-color: rgba(248, 113, 113, 0.55) !important;
+  border-left-color: #ef4444 !important;
+  color: #fef2f2 !important;
+}
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-soft-alert-danger .cys-alert-tag,
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-soft-alert-error .cys-alert-tag { color: #fca5a5 !important; }
+
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-soft-alert-warning,
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .alert.alert-warning {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(120, 53, 15, 0.45)) !important;
+  border-color: rgba(251, 191, 36, 0.55) !important;
+  border-left-color: #f59e0b !important;
+  color: #fffbeb !important;
+}
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-soft-alert-warning .cys-alert-tag { color: #fde68a !important; }
+
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-soft-alert .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%) !important;
+}
+
+/* ── Banner Llamativo de Saldo Pendiente / Arqueo de Cierre ── */
+.cys-pending-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  padding: 0.95rem 1.2rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fff7ed 0%, #fee2e2 100%) !important;
+  border: 1.5px solid #fca5a5 !important;
+  border-left: 6px solid #dc2626 !important;
+  box-shadow: 0 6px 20px -6px rgba(220, 38, 38, 0.22) !important;
+  animation: cysAlertPopIn 0.28s ease-out;
+}
+.cys-pending-banner__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%) !important;
+  color: #ffffff !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.35);
+}
+.cys-pending-banner__title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #7f1d1d !important;
+  line-height: 1.25;
+}
+.cys-pending-banner__sub {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #991b1b !important;
+  margin-top: 2px;
+}
+.cys-pending-banner__amount {
+  display: inline-block;
+  background: #ffffff;
+  color: #b91c1c !important;
+  border: 1px solid #fca5a5;
+  border-radius: 999px;
+  padding: 1px 9px;
+  font-weight: 800;
+  margin: 0 3px;
+}
+.cys-pending-banner__cta {
+  background: linear-gradient(135deg, #dc2626 0%, #a82315 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 999px !important;
+  padding: 0.45rem 1.05rem !important;
+  font-size: 0.76rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-shadow: 0 3px 10px rgba(168, 35, 21, 0.32) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+.cys-pending-banner__cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(168, 35, 21, 0.42) !important;
+  color: #ffffff !important;
+}
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pending-banner {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.25), rgba(154, 52, 18, 0.32)) !important;
+  border-color: rgba(248, 113, 113, 0.5) !important;
+  border-left-color: #ef4444 !important;
+}
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pending-banner__title {
+  color: #ffffff !important;
+}
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pending-banner__sub {
+  color: #fecaca !important;
+}
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pending-banner__amount {
+  background: rgba(220, 38, 38, 0.35);
+  color: #ffffff !important;
+  border-color: rgba(252, 165, 165, 0.5);
 }
 
 /* Tarjeta POS Contenedora */

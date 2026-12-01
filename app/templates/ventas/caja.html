@@ -7,10 +7,118 @@
 {% block page_title %}Control de Caja{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/venta/ventas.css' %}?v=2">
-<link rel="stylesheet" href="{% static 'css/venta/ventas_inline.css' %}?v=2">
-<link rel="stylesheet" href="{% static 'css/venta/venta_dias.css' %}?v=2">
-<link rel="stylesheet" href="{% static 'css/venta/venta_caja.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'css/venta/ventas.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'css/venta/ventas_inline.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'css/venta/venta_dias.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'css/venta/venta_caja.css' %}?v=6">
+<style>
+.cys-pagination-container {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 0.5rem !important;
+  padding: 0.9rem 1.15rem !important;
+  border-top: 1px solid var(--azul-borde, rgba(77, 168, 218, 0.15)) !important;
+  text-align: center !important;
+}
+.cys-pagination-info {
+  order: 2 !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  color: var(--texto-muted, #64748b) !important;
+  margin: 0 !important;
+  text-align: center !important;
+}
+.cys-pagination-bar {
+  order: 1 !important;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+.cys-pagination-bar .cys-page-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  padding: 0 10px !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  font-family: inherit !important;
+  color: #b91c1c !important;
+  background-color: #fff1f2 !important;
+  border: 1px solid #fecaca !important;
+  border-radius: 8px !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  line-height: 1 !important;
+  user-select: none !important;
+  box-shadow: 0 1px 2px rgba(168, 35, 21, 0.08) !important;
+  transition: all 0.15s ease !important;
+  box-sizing: border-box !important;
+}
+.cys-pagination-bar .cys-page-btn:hover:not(.active):not(.disabled) {
+  background-color: #fee2e2 !important;
+  color: #991b1b !important;
+  border-color: #fca5a5 !important;
+}
+.cys-pagination-bar .cys-page-btn.active {
+  background-color: #a82315 !important;
+  color: #ffffff !important;
+  border-color: #a82315 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 6px rgba(168, 35, 21, 0.3) !important;
+  cursor: default !important;
+}
+.cys-pagination-bar .cys-page-btn.disabled {
+  background-color: #f8fafc !important;
+  color: #cbd5e1 !important;
+  border: 1px solid #f1f5f9 !important;
+  cursor: not-allowed !important;
+  opacity: 0.65 !important;
+  pointer-events: none !important;
+  box-shadow: none !important;
+}
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn {
+  background-color: rgba(239, 68, 68, 0.12) !important;
+  border-color: rgba(239, 68, 68, 0.3) !important;
+  color: #f87171 !important;
+}
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn:hover:not(.active):not(.disabled) {
+  background-color: rgba(239, 68, 68, 0.22) !important;
+  color: #fca5a5 !important;
+  border-color: #f87171 !important;
+}
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn.active {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+  border-color: #dc2626 !important;
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.4) !important;
+}
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn.disabled {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #64748b !important;
+}
+</style>
 {% endblock %}
 
 {% block content %}
@@ -419,6 +527,22 @@
         </tbody>
       </table>
     </div>
+
+    <div id="sinResultadosTurnos" style="display:none;" class="text-center py-4">
+      <i class="bi bi-search fs-2 d-block mb-2" style="color:var(--texto-muted);"></i>
+      <span class="text-muted fw-bold">No se encontraron turnos que coincidan con la búsqueda.</span>
+    </div>
+
+    <!-- ── PAGINACIÓN HISTORIAL DE TURNOS (Centrada « ‹ 1 2 › ») ── -->
+    {% if turnos %}
+    <div class="cys-pagination-container" id="contenedorPaginacionTurnos">
+      <div class="cys-pagination-bar" id="paginacionTurnos" role="group" aria-label="Paginación de turnos">
+      </div>
+      <div class="cys-pagination-info" id="infoPaginacionTurnos">
+        Mostrando 0 a 0 de 0 turnos
+      </div>
+    </div>
+    {% endif %}
   </section>
 
   <!-- ══ MODAL APERTURA DE CAJA ══ -->
@@ -847,22 +971,134 @@ function initCaja() {
     window.setupStrictCYSTooltips();
   }
 
-  // Buscador de turnos en tiempo real
+  // Buscador y Paginación de turnos en tiempo real (10 por página, centrado)
+  let paginaActualTurnos = 1;
+  const porPaginaTurnos = 10;
+
+  function renderizarPaginacionTurnos(containerEl, paginaActual, totalPaginas, onCambiar) {
+    if (!containerEl) return;
+    containerEl.innerHTML = '';
+
+    const crearBoton = (extraClass, labelHtml, onClick, isDisabled, isActive) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cys-page-btn' + (extraClass ? ' ' + extraClass : '');
+      btn.innerHTML = labelHtml;
+      if (isDisabled) btn.disabled = true;
+      if (isActive) btn.setAttribute('aria-current', 'page');
+      if (!isDisabled && !isActive && typeof onClick === 'function') {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          onClick();
+        });
+      }
+      return btn;
+    };
+
+    containerEl.appendChild(crearBoton('first' + (paginaActual <= 1 ? ' disabled' : ''), '&laquo;', () => onCambiar(1), paginaActual <= 1, false));
+    containerEl.appendChild(crearBoton('prev' + (paginaActual <= 1 ? ' disabled' : ''), '&lsaquo;', () => onCambiar(paginaActual - 1), paginaActual <= 1, false));
+
+    let start = Math.max(1, paginaActual - 2);
+    let end = Math.min(totalPaginas, paginaActual + 2);
+    if (start > 1) {
+      containerEl.appendChild(crearBoton('', '1', () => onCambiar(1), false, paginaActual === 1));
+      if (start > 2) containerEl.appendChild(crearBoton('disabled', '&hellip;', null, true, false));
+    }
+    for (let p = start; p <= end; p++) {
+      containerEl.appendChild(crearBoton(p === paginaActual ? 'active' : '', String(p), () => onCambiar(p), false, p === paginaActual));
+    }
+    if (end < totalPaginas) {
+      if (end < totalPaginas - 1) containerEl.appendChild(crearBoton('disabled', '&hellip;', null, true, false));
+      containerEl.appendChild(crearBoton('', String(totalPaginas), () => onCambiar(totalPaginas), false, paginaActual === totalPaginas));
+    }
+
+    containerEl.appendChild(crearBoton('next' + (paginaActual >= totalPaginas ? ' disabled' : ''), '&rsaquo;', () => onCambiar(paginaActual + 1), paginaActual >= totalPaginas, false));
+    containerEl.appendChild(crearBoton('last' + (paginaActual >= totalPaginas ? ' disabled' : ''), '&raquo;', () => onCambiar(totalPaginas), paginaActual >= totalPaginas, false));
+  }
+
+  function aplicarFiltroTurnos(forzarPagina) {
+    if (typeof forzarPagina === 'number') {
+      paginaActualTurnos = forzarPagina;
+    } else {
+      paginaActualTurnos = 1;
+    }
+
+    const busqEl = document.getElementById('buscadorTurnos');
+    const q = busqEl ? busqEl.value.toLowerCase().trim() : '';
+    const todasFilas = Array.from(document.querySelectorAll('.fila-turno'));
+    const filasCoincidentes = [];
+
+    todasFilas.forEach(f => {
+      const id = f.dataset.turnoId;
+      const col = document.getElementById('detalleTurnoRow' + id);
+      let texto = f.textContent.toLowerCase();
+      if (col) texto += ' ' + col.textContent.toLowerCase();
+      const match = !q || texto.includes(q);
+      if (match) {
+        filasCoincidentes.push(f);
+      } else {
+        f.style.display = 'none';
+        if (col) {
+          col.classList.remove('show');
+          col.style.display = 'none';
+        }
+      }
+    });
+
+    const total = filasCoincidentes.length;
+    const totalPaginas = Math.ceil(total / porPaginaTurnos) || 1;
+    if (paginaActualTurnos > totalPaginas) paginaActualTurnos = totalPaginas;
+    if (paginaActualTurnos < 1) paginaActualTurnos = 1;
+
+    const startIdx = (paginaActualTurnos - 1) * porPaginaTurnos;
+    const endIdx = startIdx + porPaginaTurnos;
+
+    filasCoincidentes.forEach((f, idx) => {
+      const id = f.dataset.turnoId;
+      const col = document.getElementById('detalleTurnoRow' + id);
+      const visible = idx >= startIdx && idx < endIdx;
+      f.style.display = visible ? '' : 'none';
+      if (col) {
+        if (!visible) {
+          col.classList.remove('show');
+          col.style.display = 'none';
+        } else {
+          col.style.display = '';
+        }
+      }
+    });
+
+    const sinRes = document.getElementById('sinResultadosTurnos');
+    if (sinRes) sinRes.style.display = (total === 0 && todasFilas.length > 0) ? 'block' : 'none';
+
+    const contPag = document.getElementById('contenedorPaginacionTurnos');
+    const infoPag = document.getElementById('infoPaginacionTurnos');
+    const barPag = document.getElementById('paginacionTurnos');
+
+    if (contPag) {
+      if (total === 0) {
+        contPag.style.setProperty('display', 'none', 'important');
+      } else {
+        contPag.style.setProperty('display', 'flex', 'important');
+        const desde = startIdx + 1;
+        const hasta = Math.min(endIdx, total);
+        if (infoPag) {
+          infoPag.textContent = `Mostrando ${desde} a ${hasta} de ${total} turno${total === 1 ? '' : 's'}`;
+        }
+        renderizarPaginacionTurnos(barPag, paginaActualTurnos, totalPaginas, function(nuevaPagina) {
+          aplicarFiltroTurnos(nuevaPagina);
+        });
+      }
+    }
+  }
+
   const busq = document.getElementById('buscadorTurnos');
   if (busq) {
     busq.addEventListener('input', function() {
-      const q = this.value.toLowerCase().trim();
-      document.querySelectorAll('.fila-turno').forEach(f => {
-        const id = f.dataset.turnoId;
-        const col = document.getElementById('detalleTurnoRow' + id);
-        let texto = f.textContent.toLowerCase();
-        if (col) texto += ' ' + col.textContent.toLowerCase();
-        const match = !q || texto.includes(q);
-        f.style.display = match ? '' : 'none';
-        if (!match && col) col.classList.remove('show');
-      });
+      aplicarFiltroTurnos(1);
     });
   }
+  aplicarFiltroTurnos(1);
 
   document.querySelectorAll('.denom-ct').forEach(i => {
     ['input', 'change', 'keyup'].forEach(evt => i.addEventListener(evt, recalcApertura));

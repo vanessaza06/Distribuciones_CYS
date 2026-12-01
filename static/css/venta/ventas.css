@@ -1932,6 +1932,7 @@ body,
 }
 #seccionHistorial .cys-export-dropdown .cys-export-item--excel i { color: var(--verde, #22c55e) !important; }
 #seccionHistorial .cys-export-dropdown .cys-export-item--pdf   i { color: var(--rojo, #ef4444) !important; }
+#seccionHistorial .cys-export-dropdown .cys-export-item--word  i { color: #2563eb !important; }
 #seccionHistorial .cys-export-dropdown .cys-export-item--print i {
   color: color-mix(in srgb, var(--azul-claro, #4da8da) 85%, var(--texto, #eef3fb)) !important;
 }
@@ -1978,30 +1979,37 @@ body,
    ════════════════════════════════════════════════════════════════ */
 .cys-pagination-container {
   display: flex !important;
+  flex-direction: column !important;
   align-items: center !important;
-  justify-content: space-between !important;
+  justify-content: center !important;
   flex-wrap: wrap !important;
-  gap: 0.75rem !important;
-  padding: 0.85rem 1.15rem !important;
+  gap: 0.5rem !important;
+  padding: 0.9rem 1.15rem !important;
   border-top: 1px solid var(--azul-borde, rgba(77, 168, 218, 0.15)) !important;
+  text-align: center !important;
 }
 
 .cys-pagination-info {
-  font-size: 0.84rem !important;
+  order: 2 !important;
+  font-size: 0.82rem !important;
   font-weight: 600 !important;
   color: var(--texto-muted, #64748b) !important;
   margin: 0 !important;
+  text-align: center !important;
 }
 
 .cys-pagination-bar,
 .cys-bootstrap-pagination {
+  order: 1 !important;
   display: inline-flex !important;
   flex-direction: row !important;
   align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
   gap: 6px !important;
   border: none !important;
   background-color: transparent !important;
-  margin: 0 !important;
+  margin: 0 auto !important;
   padding: 0 !important;
   list-style: none !important;
   list-style-type: none !important;
@@ -2061,16 +2069,17 @@ body,
 }
 
 /* Adaptación suave a Modo Oscuro */
-[data-tema-sistema="oscuro"] .cys-pagination-bar,
-[data-tema-sistema="oscuro"] .cys-bootstrap-pagination,
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar,
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-bootstrap-pagination,
 html[data-cys-tema="oscuro"] .cys-bootstrap-pagination,
 html.cys-modo-oscuro .cys-bootstrap-pagination {
   border: none !important;
   background-color: transparent !important;
+  box-shadow: none !important;
 }
 
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn,
-[data-tema-sistema="oscuro"] .cys-bootstrap-pagination .page-link,
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn,
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-bootstrap-pagination .page-link,
 html[data-cys-tema="oscuro"] .cys-bootstrap-pagination .page-link,
 html.cys-modo-oscuro .cys-bootstrap-pagination .page-link {
   background-color: rgba(239, 68, 68, 0.12) !important;
@@ -2078,8 +2087,8 @@ html.cys-modo-oscuro .cys-bootstrap-pagination .page-link {
   color: #f87171 !important;
 }
 
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn:hover:not(.active):not(.disabled),
-[data-tema-sistema="oscuro"] .cys-bootstrap-pagination .page-link:hover:not(.disabled),
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn:hover:not(.active):not(.disabled),
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-bootstrap-pagination .page-link:hover:not(.disabled),
 html[data-cys-tema="oscuro"] .cys-bootstrap-pagination .page-link:hover:not(.disabled),
 html.cys-modo-oscuro .cys-bootstrap-pagination .page-link:hover:not(.disabled) {
   background-color: rgba(239, 68, 68, 0.22) !important;
@@ -2087,8 +2096,8 @@ html.cys-modo-oscuro .cys-bootstrap-pagination .page-link:hover:not(.disabled) {
   border-color: #f87171 !important;
 }
 
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn.active,
-[data-tema-sistema="oscuro"] .cys-bootstrap-pagination .page-item.active .page-link,
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn.active,
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-bootstrap-pagination .page-item.active .page-link,
 html[data-cys-tema="oscuro"] .cys-bootstrap-pagination .page-item.active .page-link,
 html.cys-modo-oscuro .cys-bootstrap-pagination .page-item.active .page-link {
   background-color: #dc2626 !important;
@@ -2097,8 +2106,8 @@ html.cys-modo-oscuro .cys-bootstrap-pagination .page-item.active .page-link {
   box-shadow: 0 2px 8px rgba(220, 38, 38, 0.4) !important;
 }
 
-[data-tema-sistema="oscuro"] .cys-pagination-bar .cys-page-btn.disabled,
-[data-tema-sistema="oscuro"] .cys-bootstrap-pagination .page-item.disabled .page-link,
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pagination-bar .cys-page-btn.disabled,
+html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-bootstrap-pagination .page-item.disabled .page-link,
 html[data-cys-tema="oscuro"] .cys-bootstrap-pagination .page-item.disabled .page-link,
 html.cys-modo-oscuro .cys-bootstrap-pagination .page-item.disabled .page-link {
   background-color: rgba(255, 255, 255, 0.04) !important;
