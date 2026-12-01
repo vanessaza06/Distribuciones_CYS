@@ -9,6 +9,57 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/reportes/reportes.css' %}">
 <link rel="stylesheet" href="{% static 'css/datatables.css' %}">
+
+<!-- Botones Excel / PDF del footer de los modales (van aquí para no depender del CSS estático) -->
+<style>
+  html body .cys-modal .modal-footer.cys-modal__footer {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+  html body .cys-modal .cys-export-group {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+  html body .cys-modal a.cys-export-btn {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 1.2rem !important;
+    line-height: 1 !important;
+    text-decoration: none !important;
+    border-width: 1px !important;
+    border-style: solid !important;
+    transition: transform .15s, background .15s !important;
+  }
+  html body .cys-modal a.cys-export-btn i {
+    color: inherit !important;
+    font-size: 1.2rem !important;
+  }
+  html body .cys-modal a.cys-export-btn:hover { transform: translateY(-2px); }
+
+  html body .cys-modal a.cys-export-btn--excel {
+    color: #22c55e !important;
+    background: rgba(34, 197, 94, .12) !important;
+    border-color: rgba(34, 197, 94, .55) !important;
+  }
+  html body .cys-modal a.cys-export-btn--excel:hover {
+    background: rgba(34, 197, 94, .24) !important;
+  }
+
+  html body .cys-modal a.cys-export-btn--pdf {
+    color: #ef4444 !important;
+    background: rgba(239, 68, 68, .12) !important;
+    border-color: rgba(239, 68, 68, .55) !important;
+  }
+  html body .cys-modal a.cys-export-btn--pdf:hover {
+    background: rgba(239, 68, 68, .24) !important;
+  }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -294,21 +345,21 @@
             <ul class="dropdown-menu cys-hv-dropdown" aria-labelledby="dropdownExportar">
               <li>
                 <a id="btn-export-excel"
-                   href="?export=excel&tipo=ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
-                   class="dropdown-item cys-hv-dropdown-item" download="historial_ventas.xlsx" target="_blank" hx-boost="false">
+                   href="?export=excel&seccion=ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
+                   class="dropdown-item cys-hv-dropdown-item" download="historial_ventas.xlsx" hx-boost="false">
                   <i class="bi bi-file-earmark-excel me-2 text-success"></i>Excel
                 </a>
               </li>
               <li>
                 <a id="btn-export-pdf"
-                   href="?export=pdf&tipo=ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
-                   class="dropdown-item cys-hv-dropdown-item" download="historial_ventas.pdf" target="_blank" hx-boost="false">
+                   href="?export=pdf&seccion=ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
+                   class="dropdown-item cys-hv-dropdown-item" download="historial_ventas.pdf" hx-boost="false">
                   <i class="bi bi-file-earmark-pdf me-2 text-danger"></i>PDF
                 </a>
               </li>
               <li>
                 <a id="btn-export-print"
-                   href="?export=imprimir&tipo=ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
+                   href="?export=imprimir&seccion=ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
                    class="dropdown-item cys-hv-dropdown-item" target="_blank" hx-boost="false">
                   <i class="bi bi-printer me-2 text-info"></i>Imprimir
                 </a>
@@ -568,7 +619,20 @@
 
       </div><!-- /modal-body -->
 
+      <!-- FOOTER: Excel + PDF a la izquierda, Cerrar a la derecha -->
       <div class="modal-footer cys-modal__footer">
+        <div class="cys-export-group" hx-boost="false">
+          <a href="?export=excel&seccion=inventario"
+             class="cys-export-btn cys-export-btn--excel"
+             hx-boost="false">
+            <i class="bi bi-file-earmark-excel"></i>
+          </a>
+          <a href="?export=pdf&seccion=inventario"
+             class="cys-export-btn cys-export-btn--pdf"
+             hx-boost="false">
+            <i class="bi bi-file-earmark-pdf"></i>
+          </a>
+        </div>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
       </div>
     </div>
@@ -683,7 +747,20 @@
 
       </div>
 
+      <!-- FOOTER: Excel + PDF a la izquierda, Cerrar a la derecha -->
       <div class="modal-footer cys-modal__footer">
+        <div class="cys-export-group" hx-boost="false">
+          <a href="?export=excel&seccion=proveedores"
+             class="cys-export-btn cys-export-btn--excel"
+             hx-boost="false">
+            <i class="bi bi-file-earmark-excel"></i>
+          </a>
+          <a href="?export=pdf&seccion=proveedores"
+             class="cys-export-btn cys-export-btn--pdf"
+             hx-boost="false">
+            <i class="bi bi-file-earmark-pdf"></i>
+          </a>
+        </div>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
       </div>
 
@@ -767,7 +844,20 @@
         </div>
       </div>
 
+      <!-- FOOTER: Excel + PDF a la izquierda, Cerrar a la derecha -->
       <div class="modal-footer cys-modal__footer">
+        <div class="cys-export-group" hx-boost="false">
+          <a href="?export=excel&seccion=compras"
+             class="cys-export-btn cys-export-btn--excel"
+             hx-boost="false">
+            <i class="bi bi-file-earmark-excel"></i>
+          </a>
+          <a href="?export=pdf&seccion=compras"
+             class="cys-export-btn cys-export-btn--pdf"
+             hx-boost="false">
+            <i class="bi bi-file-earmark-pdf"></i>
+          </a>
+        </div>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
       </div>
 
@@ -990,7 +1080,20 @@
         </div><!-- /grid -->
       </div><!-- /modal-body -->
 
+      <!-- FOOTER: Excel + PDF a la izquierda, Cerrar a la derecha -->
       <div class="modal-footer cys-modal__footer">
+        <div class="cys-export-group" hx-boost="false">
+          <a href="?export=excel&seccion=resumen_diario"
+             class="cys-export-btn cys-export-btn--excel"
+             hx-boost="false">
+            <i class="bi bi-file-earmark-excel"></i>
+          </a>
+          <a href="?export=pdf&seccion=resumen_diario"
+             class="cys-export-btn cys-export-btn--pdf"
+             hx-boost="false">
+            <i class="bi bi-file-earmark-pdf"></i>
+          </a>
+        </div>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
       </div>
 
@@ -1241,7 +1344,20 @@
         </div><!-- /grid -->
       </div><!-- /modal-body -->
 
+      <!-- FOOTER: Excel + PDF a la izquierda (respetan el filtro de fechas), Cerrar a la derecha -->
       <div class="modal-footer cys-modal__footer">
+        <div class="cys-export-group" hx-boost="false">
+          <a href="?export=excel&seccion=analisis_ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
+             class="cys-export-btn cys-export-btn--excel"
+             hx-boost="false">
+            <i class="bi bi-file-earmark-excel"></i>
+          </a>
+          <a href="?export=pdf&seccion=analisis_ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
+             class="cys-export-btn cys-export-btn--pdf"
+             hx-boost="false">
+            <i class="bi bi-file-earmark-pdf"></i>
+          </a>
+        </div>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
       </div>
 
@@ -1375,7 +1491,20 @@
 
       </div><!-- /modal-body -->
 
+      <!-- FOOTER: Excel + PDF a la izquierda, Cerrar a la derecha -->
       <div class="modal-footer cys-modal__footer">
+        <div class="cys-export-group" hx-boost="false">
+          <a href="?export=excel&seccion=devoluciones"
+             class="cys-export-btn cys-export-btn--excel"
+             hx-boost="false">
+            <i class="bi bi-file-earmark-excel"></i>
+          </a>
+          <a href="?export=pdf&seccion=devoluciones"
+             class="cys-export-btn cys-export-btn--pdf"
+             hx-boost="false">
+            <i class="bi bi-file-earmark-pdf"></i>
+          </a>
+        </div>
         <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
       </div>
 

@@ -66,6 +66,63 @@ from app.models import (
 ESTADOS_APROBADOS = {"activo", "completada", "aprobada", "aprobado"}
 ESTADOS_REVISION = {"pendiente", "en_revision", "en revisión"}
 
+# Campos del modelo Producto donde podría guardarse el stock directamente
+# (se usan solo si la suma de los lotes da 0 para todos los productos).
+CAMPOS_STOCK_PRODUCTO = (
+    "stock_actual",
+    "stock",
+    "existencias",
+    "cantidad",
+    "cantidad_stock",
+)
+
+
+def _productos_con_stock():
+    """
+    Devuelve la lista de productos con el atributo `cantidad_disponible`.
+
+    1) Suma `stock_actual` de los lotes (comportamiento original).
+    2) Si TODOS dan 0, intenta leer el stock desde un campo del propio
+       producto (stock_actual, stock, existencias, ...).
+    3) Si tampoco hay datos, avisa en la terminal para poder revisar el modelo.
+    """
+    productos = list(
+        Producto.objects.annotate(
+            cantidad_disponible=Coalesce(
+                Sum("lotes__stock_actual"),
+                Value(0),
+                output_field=DecimalField(max_digits=12, decimal_places=0),
+            )
+        ).order_by("nombre")
+    )
+
+    if any(p.cantidad_disponible for p in productos):
+        return productos
+
+    # Fallback: stock guardado directamente en Producto
+    for nombre in CAMPOS_STOCK_PRODUCTO:
+        try:
+            Producto._meta.get_field(nombre)
+        except Exception:
+            continue
+
+        for p in productos:
+            valor = getattr(p, nombre, 0) or 0
+            try:
+                p.cantidad_disponible = Decimal(str(valor))
+            except Exception:
+                p.cantidad_disponible = Decimal("0")
+
+        if any(p.cantidad_disponible for p in productos):
+            print(f"[reportes] Stock tomado del campo Producto.{nombre} (los lotes suman 0).")
+            return productos
+
+    print(
+        "[reportes] AVISO: ningún producto tiene stock. Revisa que los lotes tengan "
+        "'stock_actual' > 0 o indica en qué campo/modelo se guarda el stock."
+    )
+    return productos
+
 
 def _estado_reporte(estado):
     """Traduce el estado guardado en BD al texto que muestra el reporte."""
@@ -181,15 +238,7 @@ def _contexto_reportes(request):
     hoy = timezone.localdate()
 
     # ── Inventario ──
-    productos = list(
-        Producto.objects.annotate(
-            cantidad_disponible=Coalesce(
-                Sum("lotes__stock_actual"),
-                Value(0),
-                output_field=DecimalField(max_digits=12, decimal_places=0),
-            )
-        ).order_by("nombre")
-    )
+    productos = _productos_con_stock()
     total_registrados = len(productos)
     total_en_stock = sum(producto.cantidad_disponible > 10 for producto in productos)
     total_stock_bajo = sum(
@@ -574,11 +623,12 @@ def _color_estado(texto):
     return XL_NAVY
 
 
-def _sec(clave, titulo, hoja, encabezados, tipos, anchos, filas, col_estado=None, pie=""):
+def _sec(clave, titulo, hoja, encabezados, tipos, anchos, filas, col_estado=None, pie="", grupo=""):
     return {
         "clave": clave, "titulo": titulo, "hoja": hoja,
         "encabezados": encabezados, "tipos": tipos, "anchos": anchos,
         "filas": filas, "col_estado": col_estado, "pie": pie,
+        "grupo": grupo,
     }
 
 
@@ -621,7 +671,7 @@ def _secciones(ctx, solo=None):
              f"   ·   Stock bajo: {ctx['total_stock_bajo']}   ·   Agotados: {ctx['total_agotados']}"),
     ))
 
-    # ── Ventas ──
+    # ── Ventas (Análisis de ventas) ──
     filas = [
         [v.pk, v.fecha, v.cliente_nombre or "Consumidor final",
          _nombres_productos_venta(v), v.total_venta or Decimal("0")]
@@ -634,9 +684,10 @@ def _secciones(ctx, solo=None):
         [10, 16, 30, 50, 18], filas,
         pie=(f"Ventas: {ctx['ventas_count']}   ·   Total: {_moneda(ctx['total_ventas'])}"
              f"   ·   Neto: {_moneda(ctx['total_ventas_neto'])}"),
+        grupo="analisis_ventas",
     ))
 
-    # ── Productos más vendidos ──
+    # ── Productos más vendidos (Análisis de ventas) ──
     filas = [
         [i, nombre, d["cantidad"], d["subtotal"]]
         for i, (nombre, d) in enumerate(ctx["top_productos"], start=1)
@@ -645,6 +696,7 @@ def _secciones(ctx, solo=None):
         "top", "Productos más vendidos", "Más vendidos",
         ["#", "Producto", "Unidades", "Subtotal"], ["int", "txtb", "int", "money"],
         [10, 50, 16, 20], filas,
+        grupo="analisis_ventas",
     ))
 
     # ── Compras ──
@@ -692,15 +744,93 @@ def _secciones(ctx, solo=None):
              f"Total (sin rechazadas): {_moneda(ctx['total_dev_proveedor'])}"),
     ))
 
+    # ── Proveedores ──
+    filas = [
+        [i, p.nombre_empresa, p.get_tipo_proveedor_display(), p.telefono, p.correo]
+        for i, p in enumerate(ctx["proveedores"], start=1)
+    ]
+    secciones.append(_sec(
+        "proveedores", "Proveedores", "Proveedores",
+        ["#", "Proveedor", "Tipo", "Teléfono", "Correo"],
+        ["int", "txtb", "ctr", "ctr", "txt"],
+        [8, 36, 22, 20, 38], filas,
+        pie=f"Proveedores registrados: {len(ctx['proveedores'])}",
+    ))
+
+    # ── Resumen diario (3 tablas) ──
+    filas = [
+        [v.pk, v.fecha, v.cliente_nombre or "Consumidor final",
+         _nombres_productos_venta(v), v.total_venta or Decimal("0")]
+        for v in ctx["ventas_hoy"]
+    ]
+    secciones.append(_sec(
+        "ventas_hoy", "Ventas de hoy", "Ventas hoy",
+        ["#", "Fecha", "Cliente", "Productos", "Total"],
+        ["int", "fecha", "txtb", "txt", "money"],
+        [10, 16, 30, 50, 18], filas,
+        pie=(f"Ventas: {len(filas)}   ·   Ingresos: {_moneda(ctx['ingresos_hoy'])}"
+             f"   ·   Neto: {_moneda(ctx['ingresos_hoy_neto'])}"),
+        grupo="resumen_diario",
+    ))
+
+    filas = [
+        [i, e.producto.nombre if e.producto else "—", e.cantidad,
+         e.compra.codigo_compra, e.compra.fecha]
+        for i, e in enumerate(ctx["entradas_hoy"], start=1)
+    ]
+    secciones.append(_sec(
+        "entradas_hoy", "Entradas de hoy", "Entradas hoy",
+        ["#", "Producto", "Cantidad", "N° Orden/Factura", "Fecha"],
+        ["int", "txtb", "int", "ctr", "fecha"],
+        [8, 44, 14, 22, 16], filas,
+        pie=f"Unidades que entraron hoy: {ctx['total_entradas_hoy']}",
+        grupo="resumen_diario",
+    ))
+
+    filas = [
+        [i, nombre, d["cantidad"], d["subtotal"]]
+        for i, (nombre, d) in enumerate(ctx["top_productos_hoy"], start=1)
+    ]
+    secciones.append(_sec(
+        "top_hoy", "Top productos del día", "Top hoy",
+        ["#", "Producto", "Unidades", "Subtotal"], ["int", "txtb", "int", "money"],
+        [10, 50, 16, 20], filas,
+        grupo="resumen_diario",
+    ))
+
     if solo:
-        elegidas = [s for s in secciones if s["clave"] == solo]
+        elegidas = [s for s in secciones if s["clave"] == solo or s["grupo"] == solo]
         if elegidas:
             return elegidas
     return secciones
 
 
+TITULOS_GRUPO = {
+    "resumen_diario": "Reporte de Resumen Diario",
+    "analisis_ventas": "Reporte de Análisis de Ventas",
+}
+
+
+def _grupo_unico(secciones):
+    grupos = {s["grupo"] for s in secciones}
+    if len(grupos) == 1:
+        g = next(iter(grupos))
+        if g in TITULOS_GRUPO:
+            return g
+    return None
+
+
 def _titulo_reporte(secciones):
-    return f"Reporte de {secciones[0]['titulo']}" if len(secciones) == 1 else "Reporte General"
+    if len(secciones) == 1:
+        return f"Reporte de {secciones[0]['titulo']}"
+    g = _grupo_unico(secciones)
+    return TITULOS_GRUPO[g] if g else "Reporte General"
+
+
+def _nombre_archivo(secciones):
+    if len(secciones) == 1:
+        return secciones[0]["clave"]
+    return _grupo_unico(secciones) or "general"
 
 
 def _texto_filtros(ctx):
@@ -899,7 +1029,7 @@ def _exportar_excel(ctx, secciones):
         buffer.getvalue(),
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
-    nombre = secciones[0]["clave"] if len(secciones) == 1 else "general"
+    nombre = _nombre_archivo(secciones)
     resp["Content-Disposition"] = f'attachment; filename="reporte_{nombre}_{_sello()}.xlsx"'
     return resp
 
@@ -1065,7 +1195,7 @@ def _exportar_pdf(ctx, secciones):
     doc.build(elementos, onFirstPage=pie, onLaterPages=pie)
 
     resp = HttpResponse(buffer.getvalue(), content_type="application/pdf")
-    nombre = secciones[0]["clave"] if len(secciones) == 1 else "general"
+    nombre = _nombre_archivo(secciones)
     resp["Content-Disposition"] = f'attachment; filename="reporte_{nombre}_{_sello()}.pdf"'
     return resp
 
