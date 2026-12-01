@@ -1,6 +1,7 @@
 /**
  * PRODUCTOS.JS — Gestión de Productos
  * DataTable, filtrado por categoría, creación, estadísticas (donut + últimos)
+ * y exportación (Excel / PDF / Imprimir) sin salir de la página.
  */
 
 let ultimaCatPk = null;
@@ -362,6 +363,67 @@ function enviarCrearProducto() {
       if (btnGuardar) btnGuardar.disabled = false;
     });
 }
+
+// ═══════ EXPORTAR (Excel / PDF / Imprimir) SIN SALIR DE LA PÁGINA ═══════
+function nombreArchivoDesdeRespuesta(res, respaldo) {
+  const cd = res.headers.get('Content-Disposition') || '';
+  const m = cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i);
+  if (!m) return respaldo;
+  try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+}
+
+async function descargarReporte(link) {
+  const url = link.dataset.url;
+  const formato = link.dataset.formato || 'archivo';
+  const extension = formato === 'excel' ? 'xlsx' : formato;
+  const respaldo = 'productos.' + extension;
+
+  if (link.dataset.ocupado === '1') return;  // evita doble clic mientras descarga
+  link.dataset.ocupado = '1';
+
+  try {
+    const res = await fetch(url, { credentials: 'same-origin' });
+    const tipo = res.headers.get('Content-Type') || '';
+
+    // Si hubo error en el servidor, Django redirige a la lista (HTML) en vez de enviar el archivo
+    if (!res.ok || tipo.includes('text/html')) {
+      throw new Error('El servidor no devolvió el archivo.');
+    }
+
+    const blob = await res.blob();
+    const nombre = nombreArchivoDesdeRespuesta(res, respaldo);
+
+    const objUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = objUrl;
+    a.download = nombre;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(objUrl), 10000);
+  } catch (err) {
+    console.error('Error descargando reporte:', err);
+    alert('No se pudo generar el reporte (' + formato + '). Intenta de nuevo.');
+  } finally {
+    delete link.dataset.ocupado;
+  }
+}
+
+// Captura el clic ANTES de que lo vea el loader de base.html
+document.addEventListener('click', function (e) {
+  const link = e.target.closest('.js-exportar');
+  if (!link) return;
+
+  e.preventDefault();
+  e.stopPropagation();
+
+  if (link.dataset.formato === 'imprimir') {
+    window.open(link.dataset.url, '_blank', 'noopener');
+    return;
+  }
+  descargarReporte(link);
+}, true);
 
 window.addEventListener('load', function () {
   const btnNuevo = document.querySelector('.prod-btn-nuevo');
