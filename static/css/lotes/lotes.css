@@ -395,11 +395,10 @@ button.lote-btn-crear:active,
 }
 
 /* ══════════════════════════════════════════
-   MENÚ EXPORTAR (Excel / PDF / Imprimir) — IGUAL a Marcas
-   Usa las mismas variables del sistema de temas (base.js) que Marcas,
-   así el color del botón/menú sigue el tema (oscuro/claro/acento).
-   Acotado a .exp-wrap + !important para ganar a los estilos globales
-   de .dropdown-toggle / .dropdown-menu / .dropdown-item.
+   MENÚ EXPORTAR (Excel / PDF / Imprimir)
+   Sin parpadeo azul: el botón se ve IGUAL en todos los estados
+   (normal, hover, foco, clic, abierto) y sin transiciones.
+   Las opciones solo se resaltan en gris neutro.
    ══════════════════════════════════════════ */
 .exp-wrap {
   --exp-accent: var(--azul-claro, #4da8da);
@@ -408,13 +407,27 @@ button.lote-btn-crear:active,
   --exp-border: var(--azul-borde, rgba(77, 168, 218, 0.2));
   --exp-text: var(--texto, #eef3fb);
   --exp-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --exp-hover-neutro: rgba(128, 128, 128, 0.18);
 
   position: relative;
   display: inline-block;
 }
 
-/* Botón Exportar  */
-.exp-wrap .exp-btn {
+.exp-wrap,
+.exp-wrap * {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Botón Exportar: MISMO aspecto en todos los estados */
+.exp-wrap .exp-btn,
+.exp-wrap .exp-btn:hover,
+.exp-wrap .exp-btn:focus,
+.exp-wrap .exp-btn:focus-visible,
+.exp-wrap .exp-btn:active,
+.exp-wrap .exp-btn.show,
+.exp-wrap .exp-btn.active,
+.exp-wrap.show > .exp-btn,
+.exp-wrap .exp-btn:first-child:active {
   --bs-btn-color: var(--exp-text);
   --bs-btn-bg: var(--exp-accent-soft);
   --bs-btn-border-color: var(--exp-accent);
@@ -424,6 +437,7 @@ button.lote-btn-crear:active,
   --bs-btn-active-color: var(--exp-text);
   --bs-btn-active-bg: var(--exp-accent-soft);
   --bs-btn-active-border-color: var(--exp-accent);
+  --bs-btn-focus-shadow-rgb: 0, 0, 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -432,6 +446,7 @@ button.lote-btn-crear:active,
   box-sizing: border-box;
   background: var(--exp-accent-soft) !important;
   background-color: var(--exp-accent-soft) !important;
+  background-image: none !important;
   border: 1px solid var(--exp-accent) !important;
   border-radius: 999px !important;
   color: var(--exp-text) !important;
@@ -443,19 +458,10 @@ button.lote-btn-crear:active,
   padding: 0 22px !important;
   white-space: nowrap;
   box-shadow: none !important;
+  outline: none !important;
+  transition: none !important;
 }
 .exp-wrap .exp-btn::after { display: none !important; }
-.exp-wrap .exp-btn:hover,
-.exp-wrap .exp-btn:focus,
-.exp-wrap .exp-btn:focus-visible,
-.exp-wrap .exp-btn:active,
-.exp-wrap .exp-btn.show {
-  background: color-mix(in srgb, var(--exp-accent) 22%, transparent) !important;
-  background-color: color-mix(in srgb, var(--exp-accent) 22%, transparent) !important;
-  border-color: var(--exp-accent) !important;
-  color: var(--exp-text) !important;
-  box-shadow: none !important;
-}
 .exp-wrap .exp-btn .exp-chevron {
   font-size: 11px;
   transition: transform .15s ease;
@@ -464,6 +470,11 @@ button.lote-btn-crear:active,
 
 /* Menú desplegable */
 .exp-wrap .exp-menu {
+  --bs-dropdown-link-color: var(--exp-text);
+  --bs-dropdown-link-hover-color: var(--exp-text);
+  --bs-dropdown-link-hover-bg: var(--exp-hover-neutro);
+  --bs-dropdown-link-active-color: var(--exp-text);
+  --bs-dropdown-link-active-bg: transparent;
   background-color: var(--exp-surface-alt) !important;
   border: 1px solid var(--exp-border) !important;
   border-radius: 20px !important;
@@ -481,17 +492,66 @@ button.lote-btn-crear:active,
   padding: 11px 16px !important;
   font-size: 14px !important;
   color: var(--exp-text) !important;
-  background: transparent;
+  background: transparent !important;
   border-radius: 999px !important;
   white-space: nowrap;
   cursor: pointer;
+  outline: none !important;
+  box-shadow: none !important;
+  transition: none !important;
 }
+/* Clic / foco / activo: sin color (anula el azul de Bootstrap) */
+.exp-wrap .exp-menu .dropdown-item:focus,
+.exp-wrap .exp-menu .dropdown-item:active,
+.exp-wrap .exp-menu .dropdown-item.active {
+  background: transparent !important;
+  color: var(--exp-text) !important;
+}
+/* Solo hover (mouse) o :focus-visible (teclado): gris neutro */
 .exp-wrap .exp-menu .dropdown-item:hover,
-.exp-wrap .exp-menu .dropdown-item:focus {
-  background: var(--exp-accent-soft) !important;
+.exp-wrap .exp-menu .dropdown-item:focus-visible {
+  background: var(--exp-hover-neutro) !important;
   color: var(--exp-text) !important;
 }
 .exp-wrap .exp-menu .dropdown-item i { font-size: 17px; }
 .exp-wrap .exp-ico-excel { color: #22c55e !important; }
 .exp-wrap .exp-ico-pdf   { color: #ef4444 !important; }
 .exp-wrap .exp-ico-print { color: #2f7fd1 !important; }
+
+/* ── Aviso discreto de exportación (abajo a la derecha) ── */
+.exp-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2000;
+  background: var(--fondo-card2, #12243c);
+  color: var(--texto, #eef3fb);
+  border: 1px solid var(--azul-borde, rgba(77, 168, 218, 0.35));
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity .15s ease, transform .15s ease;
+}
+.exp-toast--visible { opacity: 1; transform: none; }
+.exp-toast--error   { border-color: var(--lt-error, #E0554F); }
+
+/* ── Iframe invisible para imprimir sin abrir pestaña ── */
+.exp-print-frame {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media print {
+  .exp-toast { display: none !important; }
+}

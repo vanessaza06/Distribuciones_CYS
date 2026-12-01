@@ -1,6 +1,7 @@
 /**
  * GESTION_LOTES.JS — Gestión de Lotes de Inventario
- * Funcionalidades: gráfico de stock, dropdown de presentación, validación
+ * Funcionalidades: gráfico de stock, dropdown de presentación, validación,
+ * menú Exportar (todo en segundo plano: no navega, no abre pestañas)
  */
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -10,11 +11,172 @@ document.addEventListener('DOMContentLoaded', function () {
     console.error('No se pudo inicializar el gráfico de proveedores:', e);
   }
   inicializarDropdownPresentacion();
-  inicializarBuscadorPresentaciones(); 
+  inicializarBuscadorPresentaciones();
   inicializarValidacionFormulario();
   aplicarPreseleccionPresentacion();
-
+  inicializarMenuExportar();
 });
+
+/**
+ * Menú Exportar (Excel / PDF / Imprimir).
+ *
+ *  - Excel y PDF: se piden con fetch y se guardan desde un blob.
+ *    La pestaña NO navega (no hay círculo de carga ni parpadeo).
+ *  - Imprimir: se pide el HTML con fetch y se imprime desde un iframe
+ *    invisible. Ya NO se abre una pestaña nueva (era lo que "pestañeaba").
+ *  - El clic se atiende en fase de captura sobre window, antes que
+ *    cualquier otro manejador global (base.js, transiciones de página, etc.).
+ *  - Si algo falla NO se navega: se muestra un aviso discreto.
+ */
+function inicializarMenuExportar() {
+  const contenedor = document.querySelector('.exp-wrap');
+  if (!contenedor) return;
+  const boton = contenedor.querySelector('.exp-btn');
+  if (!boton) return;
+
+  let ocupado = false;
+
+  const cerrarMenu = () => {
+    if (window.bootstrap && bootstrap.Dropdown) {
+      const instancia = bootstrap.Dropdown.getInstance(boton);
+      if (instancia) instancia.hide();
+    }
+    contenedor.classList.remove('show');
+    boton.classList.remove('show');
+    boton.setAttribute('aria-expanded', 'false');
+    boton.blur();
+    if (document.activeElement && contenedor.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+  };
+
+  const nombreDesdeCabecera = (resp, respaldo) => {
+    const cd = resp.headers.get('Content-Disposition') || '';
+    const m = cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i);
+    return m ? decodeURIComponent(m[1]) : respaldo;
+  };
+
+  // ---------- Aviso discreto (abajo a la derecha) ----------
+  let avisoEl = null;
+  let avisoTimer = null;
+  const mostrarAviso = (texto, tipo) => {
+    if (!avisoEl) {
+      avisoEl = document.createElement('div');
+      avisoEl.className = 'exp-toast';
+      avisoEl.setAttribute('role', 'status');
+      document.body.appendChild(avisoEl);
+    }
+    clearTimeout(avisoTimer);
+    avisoEl.textContent = texto;
+    avisoEl.classList.toggle('exp-toast--error', tipo === 'error');
+    avisoEl.classList.add('exp-toast--visible');
+    if (tipo !== 'cargando') {
+      avisoTimer = setTimeout(() => avisoEl.classList.remove('exp-toast--visible'), 2500);
+    }
+  };
+
+  // ---------- Excel / PDF ----------
+  const descargarArchivo = async href => {
+    const resp = await fetch(href, { credentials: 'same-origin' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+
+    // Si la sesión expiró el servidor devuelve la página de login (HTML)
+    const tipo = resp.headers.get('Content-Type') || '';
+    if (tipo.includes('text/html')) throw new Error('Respuesta inesperada (¿sesión expirada?)');
+
+    const blob = await resp.blob();
+    const nombre = nombreDesdeCabecera(resp, 'lotes');
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nombre;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  };
+
+  // ---------- Imprimir (iframe invisible, sin pestaña nueva) ----------
+  const imprimirEnSegundoPlano = async href => {
+    const resp = await fetch(href, { credentials: 'same-origin' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+
+    let html = await resp.text();
+    // La página de impresión se auto-imprime con un <script>; se quita
+    // porque aquí se llama a print() una sola vez, desde este código.
+    html = html.replace(/<script[\s\S]*?<\/script>/gi, '');
+
+    await new Promise((resolver, rechazar) => {
+      const iframe = document.createElement('iframe');
+      iframe.className = 'exp-print-frame';
+      iframe.setAttribute('aria-hidden', 'true');
+      iframe.tabIndex = -1;
+
+      const limpiar = () => setTimeout(() => iframe.remove(), 500);
+
+      iframe.onload = () => {
+        try {
+          const w = iframe.contentWindow;
+          w.onafterprint = limpiar;
+          w.focus();
+          w.print();
+          resolver();
+          // Respaldo por si el navegador no dispara afterprint
+          setTimeout(() => iframe.remove(), 120000);
+        } catch (err) {
+          iframe.remove();
+          rechazar(err);
+        }
+      };
+      iframe.srcdoc = html;
+      document.body.appendChild(iframe);
+    });
+  };
+
+  // En fase de captura sobre window: corre antes que cualquier otro clic global
+  window.addEventListener('click', async e => {
+    const enlace = e.target.closest && e.target.closest('.exp-menu a.dropdown-item');
+    if (!enlace || !contenedor.contains(enlace)) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    cerrarMenu();
+
+    if (ocupado) return; // evita descargas duplicadas por doble clic
+    ocupado = true;
+
+    const esImprimir = enlace.target === '_blank';
+    mostrarAviso(esImprimir ? 'Preparando impresión…' : 'Preparando descarga…', 'cargando');
+
+    try {
+      if (esImprimir) {
+        await imprimirEnSegundoPlano(enlace.href);
+        mostrarAviso('Listo');
+      } else {
+        await descargarArchivo(enlace.href);
+        mostrarAviso('Descarga lista');
+      }
+    } catch (err) {
+      console.error('Exportación falló:', err);
+      mostrarAviso('No se pudo completar la exportación. Intenta de nuevo.', 'error');
+    } finally {
+      ocupado = false;
+    }
+  }, true);
+
+  // Clic central / Ctrl+clic abrirían una pestaña: se bloquea
+  window.addEventListener('auxclick', e => {
+    const enlace = e.target.closest && e.target.closest('.exp-menu a.dropdown-item');
+    if (enlace && contenedor.contains(enlace)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  window.addEventListener('pageshow', cerrarMenu);
+}
 
 /**
  * Colores del gráfico según el tema actual.
