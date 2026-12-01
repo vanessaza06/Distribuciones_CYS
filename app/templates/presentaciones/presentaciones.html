@@ -27,26 +27,29 @@
 
 <div class="d-flex justify-content-end align-items-center gap-2 mb-3">
 
-  <!-- MENÚ EXPORTAR (mismo diseño que Marcas) -->
+  <!-- MENÚ EXPORTAR (descarga en segundo plano, sin pantalla de carga) -->
   <div class="dropdown exp-wrap">
     <button class="btn exp-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
       <i class="bi bi-box-arrow-up"></i><span>Exportar</span><i class="bi bi-chevron-down exp-chevron"></i>
     </button>
     <ul class="dropdown-menu dropdown-menu-end exp-menu">
       <li>
-        <a class="dropdown-item" href="{% url 'presentacion_exportar' 'excel' %}">
+        <button type="button" class="dropdown-item js-exportar" data-formato="excel"
+                data-url="{% url 'presentacion_exportar' 'excel' %}">
           <i class="bi bi-file-earmark-excel exp-ico-excel"></i>Excel
-        </a>
+        </button>
       </li>
       <li>
-        <a class="dropdown-item" href="{% url 'presentacion_exportar' 'pdf' %}">
+        <button type="button" class="dropdown-item js-exportar" data-formato="pdf"
+                data-url="{% url 'presentacion_exportar' 'pdf' %}">
           <i class="bi bi-file-earmark-pdf exp-ico-pdf"></i>PDF
-        </a>
+        </button>
       </li>
       <li>
-        <a class="dropdown-item" href="{% url 'presentacion_exportar' 'imprimir' %}" target="_blank" rel="noopener">
+        <button type="button" class="dropdown-item js-exportar" data-formato="imprimir"
+                data-url="{% url 'presentacion_exportar' 'imprimir' %}">
           <i class="bi bi-printer exp-ico-print"></i>Imprimir
-        </a>
+        </button>
       </li>
     </ul>
   </div>
