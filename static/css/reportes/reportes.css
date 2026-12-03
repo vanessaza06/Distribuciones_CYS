@@ -3344,3 +3344,24 @@ html body .cys-export-btn--pdf:hover {
   background: color-mix(in srgb, var(--rojo, #ef4444) 22%, transparent) !important;
   box-shadow: 0 6px 16px color-mix(in srgb, var(--rojo, #ef4444) 25%, transparent);
 }
+
+/* ══════════════════════════════════════════════════════════
+   HISTORIAL DE VENTAS — formato de texto
+   · Título y filtros (Desde / Hasta): Primera mayúscula, resto minúscula
+   · Encabezados de la tabla: TODO EN MAYÚSCULAS
+   (Va al final para ganar sobre las reglas anteriores)
+   ══════════════════════════════════════════════════════════ */
+
+/* Título "Historial de ventas" y etiquetas "Desde" / "Hasta" */
+html body .cys-card:has(#reportes-table) .cys-card__title,
+html body .cys-card:has(#reportes-table) .cys-hv-date-label {
+  text-transform: none !important;
+  letter-spacing: .02em !important;
+}
+
+/* Encabezados de la tabla: CLIENTE, PRODUCTO, CANTIDAD, PRECIO UNI., TOTAL, FECHA */
+html body #reportes-table thead th,
+html body #reportes-table thead th .dt-column-title {
+  text-transform: uppercase !important;
+  letter-spacing: .06em !important;
+}
