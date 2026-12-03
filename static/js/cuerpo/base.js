@@ -374,3 +374,174 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 })();
+/* ===== Botón de accesibilidad: se mueve libremente por toda la pantalla ===== */
+function initCysA11yDrag() {
+  const widget = document.getElementById('cys-a11y-widget');
+  if (!widget || widget.dataset.dragInit) return;
+  const btn = document.getElementById('cysA11yToggle');
+  const panel = document.getElementById('cysA11yPanel');
+  if (!btn || !panel) return;
+  widget.dataset.dragInit = '1';
+
+  const KEY = 'cysA11yPos2';
+  const M = 8;            // margen mínimo con los bordes
+  const GAP = 10;         // separación botón ↔ panel
+  const THRESHOLD = 5;    // px para considerar arrastre y no clic
+
+  let dragging = false, moved = false, blockClick = false;
+  let startX = 0, startY = 0, offX = 0, offY = 0;
+
+  const vw = () => document.documentElement.clientWidth;
+  const vh = () => window.innerHeight;
+  const size = () => btn.offsetWidth || 56;
+  const clamp = (v, min, max) => Math.min(Math.max(v, min), Math.max(min, max));
+  const imp = (el, prop, val) => el.style.setProperty(prop, val, 'important');
+
+  /* Forzar estilos base (por si tu CSS original los pisa) */
+  imp(widget, 'position', 'fixed');
+  imp(widget, 'right', 'auto');
+  imp(widget, 'bottom', 'auto');
+  imp(widget, 'z-index', '9999');
+  imp(btn, 'position', 'relative');
+  imp(btn, 'inset', 'auto');
+  imp(btn, 'touch-action', 'none');
+  imp(btn, 'cursor', 'grab');
+  imp(btn, 'user-select', 'none');
+  imp(panel, 'position', 'fixed');
+  imp(panel, 'right', 'auto');
+  imp(panel, 'bottom', 'auto');
+  imp(panel, 'margin', '0');
+
+  /* ---------- Panel junto al botón ---------- */
+  function positionPanel() {
+    const r = btn.getBoundingClientRect();
+    const pw = panel.offsetWidth || 300;
+    const ph = panel.offsetHeight || 380;
+
+    const derecha = r.left + r.width / 2 > vw() / 2;
+    const abajo = r.top + r.height / 2 > vh() / 2;
+
+    let left = derecha ? r.right - pw : r.left;
+    let top = abajo ? r.top - ph - GAP : r.bottom + GAP;
+
+    left = clamp(left, M, vw() - pw - M);
+    top = clamp(top, M, vh() - ph - M);
+
+    imp(panel, 'left', left + 'px');
+    imp(panel, 'top', top + 'px');
+  }
+
+  /* ---------- Colocar el botón (sin imán: queda donde lo sueltes) ---------- */
+  function place(x, y) {
+    const s = size();
+    x = clamp(x, M, vw() - s - M);
+    y = clamp(y, M, vh() - s - M);
+    imp(widget, 'left', x + 'px');
+    imp(widget, 'top', y + 'px');
+    positionPanel();
+  }
+
+  function save() {
+    const s = size();
+    const r = btn.getBoundingClientRect();
+    const pos = {
+      x: clamp((r.left - M) / Math.max(1, vw() - s - 2 * M), 0, 1),
+      y: clamp((r.top - M) / Math.max(1, vh() - s - 2 * M), 0, 1),
+    };
+    try { localStorage.setItem(KEY, JSON.stringify(pos)); } catch (e) {}
+  }
+
+  function readSaved() {
+    try {
+      const p = JSON.parse(localStorage.getItem(KEY));
+      if (p && typeof p.x === 'number' && typeof p.y === 'number') return p;
+    } catch (e) {}
+    return { x: 1, y: 0.9 };   // por defecto: abajo a la derecha
+  }
+
+  function applyPos(pos) {
+    const s = size();
+    place(M + pos.x * (vw() - s - 2 * M), M + pos.y * (vh() - s - 2 * M));
+  }
+
+  /* ---------- Arrastre libre (mouse + táctil) ---------- */
+  btn.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragging = true;
+    moved = false;
+    const r = btn.getBoundingClientRect();
+    startX = e.clientX;
+    startY = e.clientY;
+    offX = e.clientX - r.left;
+    offY = e.clientY - r.top;
+    try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+
+  btn.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    if (!moved && Math.hypot(e.clientX - startX, e.clientY - startY) < THRESHOLD) return;
+    moved = true;
+    imp(btn, 'cursor', 'grabbing');
+    place(e.clientX - offX, e.clientY - offY);
+  });
+
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    try { btn.releasePointerCapture(e.pointerId); } catch (err) {}
+    imp(btn, 'cursor', 'grab');
+    if (moved) {
+      blockClick = true;                      // no abrir el panel al soltar
+      setTimeout(() => { blockClick = false; }, 80);
+      save();                                 // se queda EXACTAMENTE donde lo soltaste
+    }
+  }
+  btn.addEventListener('pointerup', endDrag);
+  btn.addEventListener('pointercancel', endDrag);
+
+  widget.addEventListener('click', (e) => {
+    if (blockClick && btn.contains(e.target)) {
+      e.stopPropagation();
+      e.preventDefault();
+      blockClick = false;
+    }
+  }, true);
+
+  /* ---------- Teclado: flechas mueven el botón ---------- */
+  btn.addEventListener('keydown', (e) => {
+    const step = e.shiftKey ? 40 : 12;
+    const r = btn.getBoundingClientRect();
+    let x = r.left, y = r.top;
+    if (e.key === 'ArrowLeft') x -= step;
+    else if (e.key === 'ArrowRight') x += step;
+    else if (e.key === 'ArrowUp') y -= step;
+    else if (e.key === 'ArrowDown') y += step;
+    else return;
+    e.preventDefault();
+    place(x, y);
+    save();
+  });
+
+  /* ---------- Reposicionar al redimensionar / abrir el panel ---------- */
+  window.addEventListener('resize', () => applyPos(readSaved()));
+  if ('ResizeObserver' in window) new ResizeObserver(positionPanel).observe(panel);
+  btn.addEventListener('click', () => setTimeout(positionPanel, 0));
+
+  /* ---------- Restablecer también devuelve el botón a su lugar ---------- */
+  const reset = document.getElementById('cysA11yReset');
+  if (reset) {
+    reset.addEventListener('click', () => {
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      applyPos(readSaved());
+    });
+  }
+
+  applyPos(readSaved());
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initCysA11yDrag);
+} else {
+  initCysA11yDrag();
+}
+document.body.addEventListener('htmx:afterSettle', initCysA11yDrag);
