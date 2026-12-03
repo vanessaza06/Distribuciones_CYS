@@ -7,9 +7,12 @@
   <script src="{% static 'js/cuerpo/base.js' %}"></script>
   <title>CYS — Crear Usuario</title>
 
+  <link rel="stylesheet" href="{% static 'css/cuerpo/fonts.css' %}"/>
   <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet"/>
   <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet"/>
+  <link rel="stylesheet" href="{% static 'css/cuerpo/notificaciones.css' %}?v=20261203b"/>
   <link rel="icon" type="image/png" href="{% static 'img/logo.20.png' %}">
+  <script src="{% static 'js/cuerpo/notificaciones.js' %}?v=20261203b"></script>
 
   {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/usuario/crear_usuario.css' %}">
@@ -90,14 +93,7 @@
       <!-- ═══════════════════════════════════════════════════════════════════ -->
 
       {% else %}
-      {% if messages %}
-        <div class="cys-msg-err">
-          <i class="bi bi-exclamation-triangle me-1"></i>
-          {% for message in messages %}
-            {{ message }}{% if not forloop.last %}<br>{% endif %}
-          {% endfor %}
-        </div>
-      {% endif %}
+      {% include 'partials/notificaciones_modulo.html' %}
 
       <form method="POST" action="{% url 'crear_usuario' %}" id="formNuevoUsuario" novalidate>
         {% csrf_token %}

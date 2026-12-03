@@ -209,43 +209,6 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
     </div>
   </div>
  
-  {% if messages %}
-    <div class="cys-alerts-container mb-4">
-      {% for msg in messages %}
-      <div class="alert cys-soft-alert cys-soft-alert-{{ msg.tags }} alert-dismissible fade show" role="alert">
-        <div class="d-flex align-items-center gap-3">
-          {% if 'success' in msg.tags %}
-            <span class="cys-alert-icon-badge"><i class="bi bi-check-lg"></i></span>
-            <div>
-              <span class="cys-alert-tag">¡Operación Exitosa!</span>
-              <div class="cys-alert-msg">{{ msg }}</div>
-            </div>
-          {% elif 'error' in msg.tags or 'danger' in msg.tags %}
-            <span class="cys-alert-icon-badge"><i class="bi bi-exclamation-triangle-fill"></i></span>
-            <div>
-              <span class="cys-alert-tag">¡Atención — Error!</span>
-              <div class="cys-alert-msg">{{ msg }}</div>
-            </div>
-          {% elif 'warning' in msg.tags %}
-            <span class="cys-alert-icon-badge"><i class="bi bi-exclamation-circle-fill"></i></span>
-            <div>
-              <span class="cys-alert-tag">¡Aviso Importante!</span>
-              <div class="cys-alert-msg">{{ msg }}</div>
-            </div>
-          {% else %}
-            <span class="cys-alert-icon-badge"><i class="bi bi-info-lg"></i></span>
-            <div>
-              <span class="cys-alert-tag">Información</span>
-              <div class="cys-alert-msg">{{ msg }}</div>
-            </div>
-          {% endif %}
-        </div>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-      </div>
-      {% endfor %}
-    </div>
-  {% endif %}
- 
   <!-- ── PUNTO DE VENTA (POS) ── -->
   <div class="row g-4 align-items-stretch">
  

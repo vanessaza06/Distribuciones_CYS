@@ -318,43 +318,6 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
     </div>
   </div>
 
-  {% if messages %}
-    <div class="cys-alerts-container mb-4">
-      {% for msg in messages %}
-      <div class="alert cys-soft-alert cys-soft-alert-{{ msg.tags }} alert-dismissible fade show" role="alert">
-        <div class="d-flex align-items-center gap-3">
-          {% if 'success' in msg.tags %}
-            <span class="cys-alert-icon-badge"><i class="bi bi-check-lg"></i></span>
-            <div>
-              <span class="cys-alert-tag">¡Operación Exitosa!</span>
-              <div class="cys-alert-msg">{{ msg }}</div>
-            </div>
-          {% elif 'error' in msg.tags or 'danger' in msg.tags %}
-            <span class="cys-alert-icon-badge"><i class="bi bi-exclamation-triangle-fill"></i></span>
-            <div>
-              <span class="cys-alert-tag">¡Atención — Error!</span>
-              <div class="cys-alert-msg">{{ msg }}</div>
-            </div>
-          {% elif 'warning' in msg.tags %}
-            <span class="cys-alert-icon-badge"><i class="bi bi-exclamation-circle-fill"></i></span>
-            <div>
-              <span class="cys-alert-tag">¡Aviso Importante!</span>
-              <div class="cys-alert-msg">{{ msg }}</div>
-            </div>
-          {% else %}
-            <span class="cys-alert-icon-badge"><i class="bi bi-info-lg"></i></span>
-            <div>
-              <span class="cys-alert-tag">Información</span>
-              <div class="cys-alert-msg">{{ msg }}</div>
-            </div>
-          {% endif %}
-        </div>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-      </div>
-      {% endfor %}
-    </div>
-  {% endif %}
-
   <!-- KPI Cards Grid Minimalista -->
   <div class="row g-3 mb-4 align-items-stretch">
     <div class="col-12 col-md-4">
@@ -1396,7 +1359,7 @@ function initVentasDia() {
       if (!win) { window.print(); return; }
       win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Comprobante Venta #${vid}</title>
         <style>
-          body{font-family:'Segoe UI',Arial,sans-serif;color:#0f172a;padding:28px;max-width:640px;margin:0 auto;}
+          body{font-family:'Plus Jakarta Sans',sans-serif;color:#0f172a;padding:28px;max-width:640px;margin:0 auto;}
           .hdr{text-align:center;border-bottom:2px solid #0A2A52;padding-bottom:12px;margin-bottom:16px;}
           .hdr h2{margin:0;color:#0A2A52;font-size:20px;}
           .hdr p{margin:4px 0 0;color:#64748b;font-size:12px;font-style:italic;}

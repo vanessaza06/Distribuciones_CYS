@@ -187,8 +187,105 @@
     });
   }
 
+  // Paginación centrada para la lista de ventas del Paso 1 (mismo diseño que Ventas)
+  function initPaginacionVentasDevolucion() {
+    const lista = document.getElementById('devSalesList') || document.querySelector('.dev-sales-list');
+    const pagBox = document.getElementById('devSalesPagination');
+    if (!lista || !pagBox) return;
+
+    const items = [...lista.querySelectorAll('.dev-sale-option')];
+    const total = items.length;
+    if (!total) {
+      pagBox.textContent = '';
+      pagBox.classList.add('d-none');
+      return;
+    }
+
+    if (lista.dataset.pagReady === '1' && pagBox.children.length > 0) return;
+    lista.dataset.pagReady = '1';
+
+    const POR_PAGINA = 5;
+    const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+    const idxChecked = items.findIndex(function(item) {
+      const radio = item.querySelector('input[type="radio"]');
+      return radio && radio.checked;
+    });
+    let paginaActual = idxChecked >= 0 ? Math.floor(idxChecked / POR_PAGINA) + 1 : 1;
+
+    function crearBoton(texto, titulo, deshabilitado, activo, onClick) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cys-list-pagination__btn' + (activo ? ' active' : '');
+      btn.textContent = texto;
+      if (titulo) btn.title = titulo;
+      btn.disabled = Boolean(deshabilitado);
+      if (activo) btn.setAttribute('aria-current', 'page');
+      if (!deshabilitado && !activo && typeof onClick === 'function') {
+        btn.addEventListener('click', onClick);
+      }
+      return btn;
+    }
+
+    function renderizar() {
+      const inicio = (paginaActual - 1) * POR_PAGINA;
+      const fin = Math.min(inicio + POR_PAGINA, total);
+
+      items.forEach(function(item, idx) {
+        item.classList.toggle('d-none', idx < inicio || idx >= fin);
+      });
+
+      if (typeof window.cysCleanTooltips === 'function') {
+        window.cysCleanTooltips();
+      }
+
+      pagBox.textContent = '';
+      pagBox.classList.remove('d-none');
+
+      const bar = document.createElement('div');
+      bar.className = 'cys-list-pagination__bar';
+
+      bar.appendChild(crearBoton('«', 'Primera página', paginaActual === 1, false, function() {
+        paginaActual = 1; renderizar();
+      }));
+      bar.appendChild(crearBoton('‹', 'Página anterior', paginaActual === 1, false, function() {
+        paginaActual = Math.max(1, paginaActual - 1); renderizar();
+      }));
+
+      // Ventana compacta de hasta 5 números de página
+      const maxBotones = 5;
+      let pIni = Math.max(1, paginaActual - Math.floor(maxBotones / 2));
+      let pFin = Math.min(totalPaginas, pIni + maxBotones - 1);
+      if (pFin - pIni + 1 < maxBotones) {
+        pIni = Math.max(1, pFin - maxBotones + 1);
+      }
+      for (let p = pIni; p <= pFin; p++) {
+        (function(num) {
+          bar.appendChild(crearBoton(String(num), 'Página ' + num, false, num === paginaActual, function() {
+            paginaActual = num; renderizar();
+          }));
+        })(p);
+      }
+
+      bar.appendChild(crearBoton('›', 'Página siguiente', paginaActual === totalPaginas, false, function() {
+        paginaActual = Math.min(totalPaginas, paginaActual + 1); renderizar();
+      }));
+      bar.appendChild(crearBoton('»', 'Última página', paginaActual === totalPaginas, false, function() {
+        paginaActual = totalPaginas; renderizar();
+      }));
+
+      const info = document.createElement('p');
+      info.className = 'cys-list-pagination__info';
+      info.textContent = 'Mostrando ' + (inicio + 1) + ' a ' + fin + ' de ' + total + ' ventas';
+
+      pagBox.append(info, bar);
+    }
+
+    renderizar();
+  }
+
   function initDevolucionesPage() {
     initSearchableSelects();
+    initPaginacionVentasDevolucion();
     // 1. Lógica del formulario de pasos (si existe)
     const form = document.getElementById('formDevoluciones');
     if (form) {
@@ -210,7 +307,11 @@
 
         if (productChecks.length && !productChecks.some((check) => check.checked)) {
           event.preventDefault();
-          window.alert('Selecciona al menos un producto para continuar.');
+          if (typeof window.cysNotificar === 'function') {
+            window.cysNotificar('Selecciona al menos un producto para continuar.', 'warning');
+          } else {
+            window.alert('Selecciona al menos un producto para continuar.');
+          }
         }
       });
     }
@@ -469,6 +570,19 @@
     });
   }
 
+  // Recalcula columnas para que la tabla ocupe todo el ancho disponible
+  function ajustarAnchoTabla(api) {
+    const ajustar = function() {
+      try {
+        api.columns.adjust();
+        if (api.responsive) api.responsive.recalc();
+      } catch (e) {}
+    };
+    setTimeout(ajustar, 0);
+    jQuery(window).off('resize.devAncho' + api.table().node().id)
+      .on('resize.devAncho' + api.table().node().id, ajustar);
+  }
+
   // 3. Tabla Devoluciones Clientes (#tablaDevoluciones) — igual a Compras
   function initTablaDevolucionesClientes() {
     if (!window.jQuery || !jQuery.fn.DataTable) return;
@@ -481,11 +595,11 @@
 
     const dt = $table.DataTable({
       responsive: true,
+      autoWidth: false,
       paging: true,
       pageLength: 10,
-      lengthMenu: [5, 10, 25, 50, 100],
       searching: true,
-      lengthChange: true,
+      lengthChange: false,
       info: true,
       ordering: true,
       order: [[5, 'desc']],
@@ -494,14 +608,13 @@
         info: 'Mostrando _START_ a _END_ de _TOTAL_ devoluciones',
         infoEmpty: 'Mostrando 0 a 0 de 0 devoluciones',
         infoFiltered: '(filtrado de _MAX_ totales)',
-        lengthMenu: 'Mostrar _MENU_ registros',
         search: 'Buscar devolución:',
         emptyTable: 'No hay devoluciones registradas.',
         zeroRecords: 'Sin resultados para tu búsqueda.',
         paginate: { first: '«', previous: '‹', next: '›', last: '»' }
       },
       layout: {
-        topStart: 'pageLength',
+        topStart: null,
         topEnd: null,
         bottomStart: 'info',
         bottomEnd: 'paging'
@@ -509,6 +622,7 @@
     });
 
     dt.on('draw.dt', cerrarMenusDev);
+    ajustarAnchoTabla(dt);
 
     if (!window._cysDevCliExtSearchBound) {
       window._cysDevCliExtSearchBound = true;
@@ -587,11 +701,11 @@
 
     const dtProv = $tableProv.DataTable({
       responsive: true,
+      autoWidth: false,
       paging: true,
       pageLength: 10,
-      lengthMenu: [5, 10, 25, 50, 100],
       searching: true,
-      lengthChange: true,
+      lengthChange: false,
       info: true,
       ordering: true,
       order: [[0, 'desc']],
@@ -600,14 +714,13 @@
         info: 'Mostrando _START_ a _END_ de _TOTAL_ devoluciones',
         infoEmpty: 'Mostrando 0 a 0 de 0 devoluciones',
         infoFiltered: '(filtrado de _MAX_ totales)',
-        lengthMenu: 'Mostrar _MENU_ registros',
         search: 'Buscar devolución proveedor:',
         emptyTable: 'No hay devoluciones a proveedores registradas.',
         zeroRecords: 'Sin resultados para tu búsqueda.',
         paginate: { first: '«', previous: '‹', next: '›', last: '»' }
       },
       layout: {
-        topStart: 'pageLength',
+        topStart: null,
         topEnd: null,
         bottomStart: 'info',
         bottomEnd: 'paging'
@@ -615,6 +728,7 @@
     });
 
     dtProv.on('draw.dt', cerrarMenusDev);
+    ajustarAnchoTabla(dtProv);
 
     if (!window._cysDevProvExtSearchBound) {
       window._cysDevProvExtSearchBound = true;
@@ -696,7 +810,12 @@
     initDevolucionesPage();
   }
 
-  if (document.body) {
-    document.body.addEventListener('htmx:afterSettle', initDevolucionesPage);
+  if (document.body && !window._cysDevHtmxBound) {
+    window._cysDevHtmxBound = true;
+    document.body.addEventListener('htmx:afterSettle', function() {
+      if (typeof window.initDevolucionesTables === 'function') {
+        window.initDevolucionesTables();
+      }
+    });
   }
 })();

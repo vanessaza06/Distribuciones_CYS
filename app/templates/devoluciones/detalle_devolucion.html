@@ -8,23 +8,13 @@
 {% block nav_detalle_devolucion %}active{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/devoluciones/devoluciones.css' %}?v=20261125g">
-<link rel="stylesheet" href="{% static 'css/devoluciones/detalle_devolucion.css' %}?v=20261126a">
+<link rel="stylesheet" href="{% static 'css/devoluciones/devoluciones.css' %}?v=20261203f">
+<link rel="stylesheet" href="{% static 'css/devoluciones/detalle_devolucion.css' %}?v=20261203f">
 {% endblock %}
 
 {% block content %}
 <div class="dev-page dev-detail-page container-fluid">
   <div class="dev-detail-container">
-
-    {% if messages %}
-    <div aria-live="polite" class="mb-4">
-      {% for message in messages %}
-      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show mb-2" role="alert">
-        {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-      </div>
-      {% endfor %}
-    </div>
-    {% endif %}
 
     <!-- BARRA SUPERIOR -->
     <div class="dd-topbar">

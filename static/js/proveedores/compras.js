@@ -165,38 +165,14 @@ function initAccionesTabla() {
   }, true);
 }
 
-// ── Aviso flotante (toast) ─────────────────────────────────────
-let toastTimer = null;
+// ── Aviso flotante (toast unificado CYS) ───────────────────────
 function mostrarToast(texto, tipo) {
-  let t = byId('cmp-toast-descarga');
-  if (!t) {
-    t = document.createElement('div');
-    t.id = 'cmp-toast-descarga';
-    t.setAttribute('role', 'status');
-    t.setAttribute('aria-live', 'polite');
-    t.style.cssText = [
-      'position:fixed', 'top:16px', 'right:16px', 'z-index:3000',
-      'min-width:260px', 'max-width:380px', 'padding:12px 16px',
-      'border-radius:12px', 'color:#fff', 'font-size:14px', 'font-weight:600',
-      'box-shadow:0 8px 24px rgba(0,0,0,.45)', 'display:flex', 'gap:10px',
-      'align-items:center', 'transition:opacity .25s ease, transform .25s ease',
-      'opacity:0', 'transform:translateY(-8px)', 'background:#1f1f1f',
-      'border:1px solid rgba(255,255,255,.12)'
-    ].join(';');
-    document.body.appendChild(t);
+  if (typeof window.cysNotificar === 'function') {
+    const nivel = tipo === 'ok' ? 'success' : (tipo || 'info');
+    window.cysNotificar(texto, nivel, nivel === 'info' ? { duracion: 7000 } : undefined);
+    return;
   }
-  const colores = { info: '#4DA8DA', ok: '#00C9A7', error: '#E05C7A' };
-  const iconos = { info: 'bi-arrow-repeat', ok: 'bi-check-circle-fill', error: 'bi-exclamation-triangle-fill' };
-  const k = colores[tipo] ? tipo : 'info';
-  t.style.borderLeft = '4px solid ' + colores[k];
-  t.innerHTML = '<i class="bi ' + iconos[k] + '" style="color:' + colores[k] + ';font-size:18px"></i><span></span>';
-  t.querySelector('span').textContent = texto;
-  requestAnimationFrame(() => { t.style.opacity = '1'; t.style.transform = 'translateY(0)'; });
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    t.style.opacity = '0';
-    t.style.transform = 'translateY(-8px)';
-  }, k === 'info' ? 8000 : 4500);
+  window.alert(texto);
 }
 
 function nombreDesdeHeader(resp, respaldo) {
