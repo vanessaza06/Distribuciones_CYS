@@ -12,9 +12,10 @@
 
     <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" />
     <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" />
-    <link rel="stylesheet" href="{% static 'css/cuerpo/base.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/cuerpo/base.css' %}?v=20261203a" />
     <link rel="stylesheet" href="{% static 'css/cuerpo/breadcrumb.css' %}" />
     <link rel="stylesheet" href="{% static 'css/cuerpo/botellin.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/cuerpo/notificaciones.css' %}?v=20261203b" />
 
     {% block extra_css %}{% endblock %}
 
@@ -25,6 +26,7 @@
 
     <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}" defer></script>
     <script src="{% static 'js/cuerpo/base.js' %}"></script>
+    <script src="{% static 'js/cuerpo/notificaciones.js' %}?v=20261203b"></script>
   </head>
 
   <body hx-boost="true"
@@ -54,8 +56,9 @@
           </div>
         </nav>
 
-               <main class="cys-main">
+        <main class="cys-main">
           {% include 'partials/breadcrumb.html' %}
+          {% include 'partials/notificaciones_modulo.html' %}
           {% block content %}{% endblock %}
           {% include 'partials/footer.html' %}
         </main>

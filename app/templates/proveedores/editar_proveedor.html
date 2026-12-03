@@ -13,16 +13,6 @@
 <div class="container-fluid ep-page">
   <div class="ep-container">
 
-    {% if messages %}
-    <div aria-live="polite" class="mb-4">
-      {% for message in messages %}
-      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show mb-2" role="alert">
-        {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-      </div>
-      {% endfor %}
-    </div>
-    {% endif %}
-
     <!-- BARRA SUPERIOR -->
     <div class="ep-topbar">
       <a href="{% url 'lista_proveedores' %}" class="ep-back-link">
@@ -79,11 +69,14 @@
                 type="text"
                 name="nombre_empresa"
                 id="id_nombre_empresa"
-                class="form-control ep-input"
+                class="form-control ep-input{% if errors.nombre_empresa %} is-invalid{% endif %}"
                 value="{{ proveedor.nombre_empresa }}"
                 required
                 placeholder="Nombre de la empresa"
               >
+              {% if errors.nombre_empresa %}
+              <div class="invalid-feedback d-block">{{ errors.nombre_empresa }}</div>
+              {% endif %}
             </div>
 
             <div class="col-12 col-md-5">
@@ -117,10 +110,13 @@
                 type="email"
                 name="correo"
                 id="id_email"
-                class="form-control ep-input"
+                class="form-control ep-input{% if errors.email %} is-invalid{% endif %}"
                 value="{{ proveedor.correo|default:'' }}"
                 placeholder="correo@empresa.com"
               >
+              {% if errors.email %}
+              <div class="invalid-feedback d-block">{{ errors.email }}</div>
+              {% endif %}
             </div>
 
             <div class="col-12 col-md-6">
@@ -129,13 +125,16 @@
                 type="text"
                 name="telefono"
                 id="id_telefono"
-                class="form-control ep-input"
+                class="form-control ep-input{% if errors.telefono %} is-invalid{% endif %}"
                 value="{{ proveedor.telefono }}"
                 pattern="[0-9]{7,15}"
                 inputmode="numeric"
                 maxlength="15"
                 placeholder="Ej: 3001234567"
               >
+              {% if errors.telefono %}
+              <div class="invalid-feedback d-block">{{ errors.telefono }}</div>
+              {% endif %}
               <small class="ep-hint">Solo números, entre 7 y 15 dígitos.</small>
             </div>
 

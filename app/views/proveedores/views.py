@@ -92,10 +92,18 @@ def validar_datos_proveedor(post, *, editando=False, nit_actual=None):
             errores['email'] = 'Ingresa un correo electrónico válido.'
     datos['correo'] = correo
 
-    # Teléfono (opcional)
+    # Teléfono
     telefono = _limpiar(post.get('telefono'))
-    if telefono and not TELEFONO_RE.fullmatch(telefono):
+    if not editando and not telefono:
+        errores['telefono'] = 'El teléfono es obligatorio.'
+    elif telefono and not TELEFONO_RE.fullmatch(telefono):
         errores['telefono'] = 'El teléfono solo admite entre 7 y 15 dígitos, sin puntos, comas, guiones ni espacios.'
+    elif telefono:
+        qs_tel = Proveedor.objects.filter(telefono=telefono)
+        if editando and nit_actual is not None:
+            qs_tel = qs_tel.exclude(pk=nit_actual)
+        if qs_tel.exists():
+            errores['telefono'] = 'Ya existe un proveedor registrado con ese teléfono.'
     datos['telefono'] = telefono
 
     # Tipo: solo valores del catálogo
@@ -231,7 +239,10 @@ def crear_proveedor(request):
     if request.method != 'POST':
         return redirect('lista_proveedores')
 
-    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+    is_ajax = (
+        request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+        or 'application/json' in request.headers.get('Accept', '')
+    )
     datos, errors = validar_datos_proveedor(request.POST)
 
     if errors:
@@ -252,10 +263,17 @@ def crear_proveedor(request):
             estado='activo',
         )
     except IntegrityError:
-        errors = {'nit': 'Ya existe un proveedor registrado con ese NIT.'}
+        errors = {}
+        if Proveedor.objects.filter(pk=datos['nit']).exists():
+            errors['nit'] = 'Ya existe un proveedor registrado con ese NIT.'
+        if datos['telefono'] and Proveedor.objects.filter(telefono=datos['telefono']).exists():
+            errors['telefono'] = 'Ya existe un proveedor registrado con ese teléfono.'
+        if not errors:
+            errors['nit'] = 'Ya existe un proveedor registrado con esos datos.'
         if is_ajax:
             return JsonResponse({'success': False, 'errors': errors}, status=400)
-        messages.error(request, f'⚠️ {errors["nit"]}')
+        for msg in errors.values():
+            messages.error(request, f'⚠️ {msg}')
         return redirect('lista_proveedores')
 
     mensaje = f'Proveedor {proveedor.nombre_empresa} registrado correctamente.'
@@ -268,6 +286,7 @@ def crear_proveedor(request):
 @login_required
 def editar_proveedor(request, id):
     proveedor = get_object_or_404(Proveedor, pk=id)
+    errors = {}
 
     if request.method == 'POST':
         datos, errors = validar_datos_proveedor(request.POST, editando=True, nit_actual=proveedor.pk)
@@ -275,6 +294,11 @@ def editar_proveedor(request, id):
         if errors:
             for err in errors.values():
                 messages.error(request, f'⚠️ {err}')
+            proveedor.nombre_empresa = datos['nombre_empresa']
+            proveedor.correo = datos['correo']
+            proveedor.telefono = datos['telefono']
+            proveedor.tipo_proveedor = datos['tipo_proveedor']
+            proveedor.observacion = datos['observacion']
         else:
             proveedor.nombre_empresa = datos['nombre_empresa']
             proveedor.correo = datos['correo']
@@ -293,6 +317,7 @@ def editar_proveedor(request, id):
 
     context = {
         'proveedor': proveedor,
+        'errors': errors,
         'tipos_proveedor': Proveedor.TIPO_CHOICES,
         'breadcrumb_items': [
             {'nombre': 'Proveedores', 'url': reverse('lista_proveedores')},

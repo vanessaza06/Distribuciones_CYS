@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="{% static 'css/cuerpo/fonts.css' %}" />
 <link rel="stylesheet" href="{% static 'css/reportes/reportes.css' %}">
 <link rel="stylesheet" href="{% static 'css/producto/producto.css' %}">
-<link rel="stylesheet" href="{% static 'css/proveedores/proveedores.css' %}?v=20261126c">
-<link rel="stylesheet" href="{% static 'css/datatables.css' %}">
+<link rel="stylesheet" href="{% static 'css/proveedores/proveedores.css' %}?v=20261203b">
+<link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=20261203c">
 <script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
 <script>
   // Variables globales para los gráficos (datos del servidor)
@@ -73,16 +73,6 @@
       <p class="kpi-sub">Bajo sanciones activas</p>
     </div>
   </div>
-
-  <!-- MENSAJES -->
-  {% if messages %}
-    {% for message in messages %}
-      <div class="alert alert-{% if message.tags == 'success' %}success{% else %}danger{% endif %}-dev mb-4" role="alert">
-        <i class="bi bi-{% if message.tags == 'success' %}check-circle{% else %}exclamation-circle{% endif %} me-2"></i>
-        {{ message }}
-      </div>
-    {% endfor %}
-  {% endif %}
 
   <!-- BUSCADOR Y FILTROS (MISMO DISEÑO QUE PRODUCTOS) -->
   <div class="card prod-card prov-bp-card mb-4" id="prov-bp-container">
@@ -289,12 +279,6 @@
         </tbody>
       </table>
     </div>
-
-    <!-- Pie DataTables (info + paginación) -->
-    <div class="cys-hv-table-footer">
-      <span class="cys-hv-showing-info" id="cys-dt-info-proveedores"></span>
-      <div class="cys-hv-pagination-wrap" id="cys-dt-pagination-proveedores"></div>
-    </div>
   </section>
 
   <!-- GRÁFICA: GASTOS POR PROVEEDOR -->
@@ -310,7 +294,7 @@
 
 
 <!-- MODAL NUEVO PROVEEDOR -->
-<div class="modal fade" id="modalNuevoProveedor" tabindex="-1" role="dialog" aria-labelledby="modalNuevoProveedorLabel" aria-hidden="true">
+<div class="modal fade" id="modalNuevoProveedor" tabindex="-1" role="dialog" aria-labelledby="modalNuevoProveedorLabel" aria-hidden="true" hx-boost="false">
   <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content prod-modal">
       <div class="modal-header prod-modal-header border-0">
@@ -323,7 +307,8 @@
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
       <div class="modal-body p-4">
-        <form id="formNuevoProveedor" method="POST" action="{% url 'crear_proveedor' %}">
+        <div id="proveedorFormAlert" class="alert alert-danger d-none mb-3 py-2 px-3 small" role="alert"></div>
+        <form id="formNuevoProveedor" method="POST" action="{% url 'crear_proveedor' %}" hx-boost="false" novalidate>
           {% csrf_token %}
           <div class="row g-3">
             <!-- Empresa -->
@@ -360,7 +345,7 @@
         <button type="button" class="btn prod-btn-outline" data-bs-dismiss="modal">
           <i class="bi bi-x-circle me-1"></i>Cancelar
         </button>
-        <button type="submit" form="formNuevoProveedor" class="btn prod-btn-primary fw-bold">
+        <button type="submit" form="formNuevoProveedor" id="btnGuardarProveedor" class="btn prod-btn-primary fw-bold">
           <i class="bi bi-check-circle me-1"></i>Guardar Proveedor
         </button>
       </div>
@@ -398,7 +383,7 @@
         <button type="button" class="btn prod-btn-outline" data-bs-dismiss="modal">
           <i class="bi bi-x-circle me-1"></i>Cancelar
         </button>
-        <form method="POST" id="formDesactivarProveedor" class="m-0">
+        <form method="POST" id="formDesactivarProveedor" class="m-0" hx-boost="false">
           {% csrf_token %}
           <button type="submit" class="btn btn-warning fw-bold">
             <i class="bi bi-pause-circle me-1"></i>Desactivar
@@ -440,7 +425,7 @@
         <button type="button" class="btn prod-btn-outline" data-bs-dismiss="modal">
           <i class="bi bi-x-circle me-1"></i>Cancelar
         </button>
-        <form method="POST" id="formEliminarProveedor" class="m-0">
+        <form method="POST" id="formEliminarProveedor" class="m-0" hx-boost="false">
           {% csrf_token %}
           <button type="submit" class="btn btn-danger fw-bold">
             <i class="bi bi-trash me-1"></i>Eliminar
@@ -471,7 +456,7 @@
           <div class="fw-bold" id="proveedorSancionarNombre">Nombre del proveedor</div>
           <div class="prod-label mt-1" id="proveedorSancionarEmail">Email</div>
         </div>
-        <form id="formSancionar" method="POST">
+        <form id="formSancionar" method="POST" hx-boost="false">
           {% csrf_token %}
           <div class="mb-3">
             <label for="motivoSancion" class="form-label prod-label">Observaciones <span class="text-danger">*</span></label>
@@ -541,6 +526,6 @@
 {% block extra_js %}
 <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
 <script src="{% static 'js/datatables.js' %}"></script>
-<script src="{% static 'js/proveedores/proveedores.js' %}?v=20261125b"></script>
+<script src="{% static 'js/proveedores/proveedores.js' %}?v=20261203b"></script>
 <script src="{% static 'js/proveedores/proveedores_export.js' %}?v=20261126a"></script>
 {% endblock %}

@@ -78,6 +78,25 @@ class ProveedorForm(forms.ModelForm):
             'observacion': forms.Textarea(attrs={'class': 'form-control prod-input', 'rows': 3}),
         }
 
+    def clean_nit_proveedores(self):
+        nit = (self.cleaned_data.get('nit_proveedores') or '').strip()
+        qs = Proveedor.objects.filter(pk=nit)
+        if self.instance and self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        if nit and qs.exists():
+            raise forms.ValidationError('Ya existe un proveedor registrado con ese NIT.')
+        return nit
+
+    def clean_telefono(self):
+        telefono = (self.cleaned_data.get('telefono') or '').strip()
+        if telefono:
+            qs = Proveedor.objects.filter(telefono=telefono)
+            if self.instance and self.instance.pk:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.exists():
+                raise forms.ValidationError('Ya existe un proveedor registrado con ese teléfono.')
+        return telefono
+
 #-----COMPRA-----#
 class NuevaCompraForm(forms.Form):
     proveedor = forms.ModelChoiceField(
