@@ -19,31 +19,35 @@
   --dev-ok: color-mix(in srgb, #22c55e 72%, var(--dev-text));
   --dev-bad: color-mix(in srgb, #ef4444 75%, var(--dev-text));
 }
-.dev-page { color:var(--dev-text); padding:1.25rem 1.5rem 2.5rem; background:var(--dev-bg); min-height:calc(100vh - 120px); }
+.dev-page { color:var(--dev-text); padding:.5rem 0 4.5rem; background:transparent; min-height:auto; height:auto; overflow:visible; }
 .dev-hero { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.35rem; padding:1.4rem 1.55rem; border:1px solid var(--dev-line); border-radius:14px; background:linear-gradient(105deg, color-mix(in srgb, var(--dev-card) 92%, var(--dev-cyan) 8%), var(--dev-card)); }
 .dev-eyebrow,.dev-section-label { margin:0 0 .25rem; color:var(--dev-cyan); font-size:.72rem; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }.dev-hero h1,.dev-card h2 { margin:0; color:var(--dev-text); font-weight:700; }.dev-hero h1 { font-size:1.35rem; }.dev-hero p:not(.dev-eyebrow) { margin:.35rem 0 0; color:var(--dev-muted); font-size:.9rem; }
 .dev-kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:1.35rem; }.dev-kpi { min-height:94px; display:flex; align-items:center; gap:1rem; padding:1rem 1.1rem; border-radius:12px; background:var(--dev-card); border:1px solid var(--dev-line); border-left:4px solid var(--dev-cyan); }.dev-kpi--green { border-left-color:var(--dev-green); }.dev-kpi--purple { border-left-color:var(--dev-purple); }.dev-kpi>i { display:grid; place-items:center; width:40px; height:40px; border-radius:10px; background:color-mix(in srgb, var(--dev-cyan) 12%, transparent); color:var(--dev-cyan); font-size:1.2rem; }.dev-kpi--green>i { color:var(--dev-green); background:color-mix(in srgb, var(--dev-green) 12%, transparent); }.dev-kpi--purple>i { color:var(--dev-purple); background:color-mix(in srgb, var(--dev-purple) 12%, transparent); }.dev-kpi span,.dev-kpi small { display:block; color:var(--dev-muted); font-size:.73rem; }.dev-kpi strong { display:block; line-height:1.1; font-size:1.4rem; }
 .dev-layout { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:1.35rem; align-items:start; }.dev-card { border:1px solid var(--dev-line); border-radius:14px; background:var(--dev-card); box-shadow:0 10px 28px rgba(0,0,0,.13); }.dev-process { padding:1.45rem; }.dev-card__head { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding-bottom:1rem; border-bottom:1px solid var(--dev-line); }.dev-card h2 { font-size:1.05rem; }.dev-policy-link { border:0; background:none; padding:0; color:var(--dev-cyan); font-size:.8rem; font-weight:700; }.dev-policy-link:hover { color:color-mix(in srgb, var(--dev-cyan) 80%, var(--dev-text)); }
-.dev-stepper { list-style:none; display:grid; grid-template-columns:repeat(6,1fr); padding:1.35rem 0; margin:0 0 1.2rem; border-bottom:1px solid var(--dev-line); }.dev-stepper li { min-width:0; position:relative; display:flex; align-items:center; flex-direction:column; gap:.35rem; color:var(--dev-muted); font-size:.67rem; font-weight:600; }.dev-stepper li:not(:last-child)::after { position:absolute; content:""; height:2px; width:calc(100% - 26px); left:calc(50% + 13px); top:13px; background:var(--dev-line); }.dev-stepper span { z-index:1; display:grid; place-items:center; width:27px; height:27px; border-radius:50%; background:var(--dev-surface); color:var(--dev-muted); }.dev-stepper .is-done span { background:var(--dev-cyan); color:var(--dev-bg); }.dev-stepper .is-done:not(:last-child)::after { background:var(--dev-cyan); }.dev-stepper .is-current span { outline:4px solid color-mix(in srgb, var(--dev-cyan) 16%, transparent); transform:scale(1.08); }.dev-stepper .is-current small { color:var(--dev-text); }
-.dev-form__intro { display:flex; gap:.85rem; align-items:flex-start; margin-bottom:1.35rem; }.dev-form__intro>i { display:grid; place-items:center; flex:0 0 38px; height:38px; color:var(--dev-cyan); background:color-mix(in srgb, var(--dev-cyan) 12%, transparent); border-radius:9px; }.dev-form__intro h3 { font-size:1rem; margin:0 0 .18rem; }.dev-form__intro p { margin:0; color:var(--dev-muted); font-size:.83rem; }.dev-sales-list { display:grid; gap:.65rem; }.dev-sale-option { cursor:pointer; display:grid; grid-template-columns:auto auto 1fr auto; align-items:center; gap:.8rem; padding:.85rem .9rem; border:1px solid var(--dev-line); border-radius:10px; background:color-mix(in srgb, var(--dev-bg) 88%, var(--dev-cyan) 12%); transition:.18s ease; }.dev-sale-option:hover { border-color:color-mix(in srgb, var(--dev-cyan) 62%, transparent); background:var(--dev-hover); }.dev-sale-option input { position:absolute; opacity:0; }.dev-sale-option__check { display:grid; place-items:center; width:18px; height:18px; border:1px solid var(--dev-muted); border-radius:50%; color:var(--dev-bg); }.dev-sale-option__check i { display:none; font-size:.65rem; }.dev-sale-option input:checked+.dev-sale-option__check { background:var(--dev-cyan); border-color:var(--dev-cyan); }.dev-sale-option input:checked+.dev-sale-option__check i { display:block; }.dev-sale-option__data strong,.dev-sale-option__data small { display:block; }.dev-sale-option__data small { margin-top:2px; color:var(--dev-muted); font-size:.74rem; }.dev-money { color:var(--dev-cyan); font-weight:800; white-space:nowrap; }
+.dev-stepper { list-style:none; display:grid; grid-template-columns:repeat(6,1fr); padding:1.35rem 0; margin:0 0 1.2rem; border-bottom:1px solid var(--dev-line); }.dev-stepper li { min-width:0; position:relative; display:flex; align-items:center; flex-direction:column; gap:.35rem; color:var(--dev-muted); font-size:.67rem; font-weight:600; }.dev-stepper li:not(:last-child)::after { position:absolute; content:""; height:2px; width:calc(100% - 26px); left:calc(50% + 13px); top:13px; background:var(--dev-line); }.dev-stepper span { z-index:1; display:grid; place-items:center; width:27px; height:27px; border-radius:50%; background:var(--dev-surface); color:var(--dev-muted); }.dev-stepper .is-done span { background:var(--dev-cyan); color:var(--dev-bg); }.dev-stepper .is-done:not(.is-current):not(:last-child)::after { background:var(--dev-cyan); }.dev-stepper .is-current span { outline:4px solid color-mix(in srgb, var(--dev-cyan) 16%, transparent); transform:scale(1.08); }.dev-stepper .is-current small { color:var(--dev-text); }
+.dev-form { display:block; height:auto; max-height:none; overflow:visible; }
+.dev-form__intro { display:flex; gap:.85rem; align-items:flex-start; margin-bottom:1.35rem; }.dev-form__intro>i { display:grid; place-items:center; flex:0 0 38px; height:38px; color:var(--dev-cyan); background:color-mix(in srgb, var(--dev-cyan) 12%, transparent); border-radius:9px; }.dev-form__intro h3 { font-size:1rem; margin:0 0 .18rem; }.dev-form__intro p { margin:0; color:var(--dev-muted); font-size:.83rem; }.dev-sales-list { display:flex; flex-direction:column; gap:.65rem; height:auto; max-height:none; overflow:visible; }.dev-sale-option { position:relative; cursor:pointer; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.85rem; width:100%; padding:.9rem 1.05rem; border:1px solid var(--dev-line); border-radius:10px; background:color-mix(in srgb, var(--dev-bg) 88%, var(--dev-cyan) 12%); transition:.18s ease; }.dev-sale-option:hover { border-color:color-mix(in srgb, var(--dev-cyan) 62%, transparent); background:var(--dev-hover); }.dev-sale-option:has(input:checked) { border-color:var(--dev-cyan); background:var(--dev-selected); box-shadow:0 0 0 2px color-mix(in srgb, var(--dev-cyan) 15%, transparent); }.dev-sale-option input { position:absolute; opacity:0; pointer-events:none; }.dev-sale-option__check { display:grid; place-items:center; flex-shrink:0; width:18px; height:18px; border:1.5px solid var(--dev-muted); border-radius:50%; color:var(--dev-bg); transition:.18s ease; }.dev-sale-option__check i { display:none; font-size:.65rem; }.dev-sale-option input:checked+.dev-sale-option__check { background:var(--dev-cyan); border-color:var(--dev-cyan); }.dev-sale-option input:checked+.dev-sale-option__check i { display:block; color:var(--dev-bg) !important; }.dev-sale-option__data { min-width:0; }.dev-sale-option__data strong,.dev-sale-option__data small { display:block; }.dev-sale-option__data small { margin-top:2px; color:var(--dev-muted); font-size:.74rem; }.dev-sale-option .dev-money { justify-self:end; text-align:right; font-size:1rem; }.dev-money { color:var(--dev-cyan); font-weight:800; white-space:nowrap; }
 .dev-sale-summary { display:flex; gap:.7rem; align-items:center; padding:.8rem 1rem; margin-bottom:1.15rem; border-radius:10px; background:color-mix(in srgb, var(--dev-cyan) 8%, transparent); border:1px solid color-mix(in srgb, var(--dev-cyan) 20%, transparent); }.dev-sale-summary>i { color:var(--dev-cyan); font-size:1.55rem; }.dev-sale-summary span,.dev-sale-summary strong,.dev-sale-summary small { display:block; }.dev-sale-summary span { color:var(--dev-cyan); font-size:.72rem; font-weight:700; }.dev-sale-summary small { color:var(--dev-muted); font-size:.73rem; }
 .dev-table-wrap { border:1px solid var(--dev-line); border-radius:10px; overflow:hidden; }.dev-table { --bs-table-bg:transparent; --bs-table-color:var(--dev-text); --bs-table-border-color:var(--dev-line); --bs-table-hover-bg:var(--dev-hover); --bs-table-hover-color:var(--dev-text); --bs-table-striped-bg:var(--dev-hover); --bs-table-striped-color:var(--dev-text); }.dev-table thead { background:var(--dev-head); }.dev-table th { color:var(--dev-muted); font-size:.67rem; text-transform:uppercase; letter-spacing:.06em; padding:.7rem .85rem; }.dev-table td { padding:.8rem .85rem; }.dev-table td strong,.dev-table td small,.dev-table td em { display:block; }.dev-table td small,.dev-table td em { color:var(--dev-muted); font-size:.72rem; }.dev-table td em { color:color-mix(in srgb, #e8a87c 55%, var(--dev-text)); font-style:normal; }.dev-table .is-unavailable { opacity:.5; }.dev-quantity { max-width:78px; margin:auto; background:var(--dev-surface); color:var(--dev-text); border-color:var(--dev-line); text-align:center; }.dev-quantity:focus,.dev-textarea:focus,.dev-select:focus,.dev-input-sm:focus { background:var(--dev-surface); color:var(--dev-text); border-color:var(--dev-cyan); box-shadow:0 0 0 .2rem color-mix(in srgb, var(--dev-cyan) 13%, transparent); }
-.dev-choice-grid,.dev-refund-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:.7rem; }.dev-choice { cursor:pointer; }.dev-choice input,.dev-refund-option input { position:absolute; opacity:0; }.dev-choice span,.dev-refund-option span { height:100%; display:flex; align-items:center; gap:.65rem; padding:.85rem; border:1px solid var(--dev-line); border-radius:10px; background:var(--dev-surface); transition:.18s ease; }.dev-choice:hover span,.dev-refund-option:hover span { background:var(--dev-hover); }.dev-choice span i { color:var(--dev-cyan); }.dev-choice input:checked+span,.dev-refund-option input:checked+span { background:var(--dev-selected); border-color:var(--dev-cyan); box-shadow:0 0 0 2px color-mix(in srgb, var(--dev-cyan) 11%, transparent); }.dev-choice span strong { font-size:.85rem; }.dev-refund-grid { grid-template-columns:repeat(3,1fr); }.dev-refund-option span { flex-direction:column; align-items:flex-start; min-height:120px; }.dev-refund-option i { font-size:1.4rem; color:var(--dev-cyan); }.dev-refund-option small { color:var(--dev-muted); font-size:.72rem; }.dev-label { display:block; margin:1rem 0 .45rem; color:var(--dev-text); font-size:.78rem; font-weight:700; }.dev-label span { color:var(--dev-muted); font-weight:400; }.dev-textarea,.dev-select,.dev-input-sm { background:var(--dev-surface); border-color:var(--dev-line); color:var(--dev-text); }.dev-input-sm { width:130px; }.dev-choice-grid--payment { grid-template-columns:repeat(3,1fr); }
+.dev-choice-grid,.dev-refund-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:.7rem; }.dev-choice,.dev-refund-option { position:relative; cursor:pointer; }.dev-choice input,.dev-refund-option input { position:absolute; opacity:0; pointer-events:none; }.dev-choice span,.dev-refund-option span { height:100%; display:flex; align-items:center; gap:.65rem; padding:.85rem; border:1px solid var(--dev-line); border-radius:10px; background:var(--dev-surface); transition:.18s ease; }.dev-choice:hover span,.dev-refund-option:hover span { background:var(--dev-hover); }.dev-choice span i { color:var(--dev-cyan); }.dev-choice input:checked+span,.dev-refund-option input:checked+span { background:var(--dev-selected); border-color:var(--dev-cyan); box-shadow:0 0 0 2px color-mix(in srgb, var(--dev-cyan) 11%, transparent); }.dev-choice span strong { font-size:.85rem; }.dev-refund-grid { grid-template-columns:repeat(3,1fr); }.dev-refund-option span { flex-direction:column; align-items:flex-start; min-height:120px; }.dev-refund-option i { font-size:1.4rem; color:var(--dev-cyan); }.dev-refund-option small { color:var(--dev-muted); font-size:.72rem; }.dev-label { display:block; margin:1rem 0 .45rem; color:var(--dev-text); font-size:.78rem; font-weight:700; }.dev-label span { color:var(--dev-muted); font-weight:400; }.dev-textarea,.dev-select,.dev-input-sm { background:var(--dev-surface); border-color:var(--dev-line); color:var(--dev-text); }.dev-input-sm { width:130px; }.dev-choice-grid--payment { grid-template-columns:repeat(3,1fr); }
 .dev-review { display:grid; grid-template-columns:repeat(2,1fr); gap:.7rem; }.dev-review div { padding:.8rem; border:1px solid var(--dev-line); border-radius:9px; background:var(--dev-surface); }.dev-review span,.dev-review strong { display:block; }.dev-review span { color:var(--dev-muted); font-size:.72rem; }.dev-review strong { margin-top:.2rem; font-size:.88rem; }.dev-notice { display:flex; gap:.6rem; margin-top:1rem; padding:.8rem; color:var(--dev-text); border-radius:8px; background:color-mix(in srgb, var(--dev-cyan) 8%, transparent); font-size:.78rem; }.dev-notice i { color:var(--dev-cyan); }
 .dev-actions { display:flex; align-items:center; justify-content:flex-end; gap:.65rem; margin-top:1.35rem; }.dev-btn { display:inline-flex; gap:.4rem; align-items:center; justify-content:center; padding:.62rem .9rem; border-radius:8px; text-decoration:none; border:1px solid transparent; font-weight:700; font-size:.82rem; transition:.18s ease; }.dev-btn:hover { transform:translateY(-1px); }.dev-btn--primary { color:var(--dev-bg); background:var(--dev-cyan); }.dev-btn--success { color:var(--dev-bg); background:var(--dev-green); }.dev-btn--secondary { color:var(--dev-text); background:color-mix(in srgb, var(--dev-cyan) 11%, transparent); border-color:color-mix(in srgb, var(--dev-cyan) 38%, transparent); }.dev-btn--ghost { color:var(--dev-text); background:transparent; border-color:var(--dev-line); }
 .dev-sidebar { display:grid; gap:1rem; }.dev-history { padding:1rem; }.dev-history .dev-card__head { padding-bottom:.8rem; }.dev-count { display:grid; place-items:center; min-width:27px; height:27px; border-radius:50%; color:var(--dev-cyan); background:color-mix(in srgb, var(--dev-cyan) 12%, transparent); font-size:.75rem; font-weight:800; }.dev-history-list { display:grid; margin-top:.4rem; }.dev-history-item { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:.65rem; padding:.75rem .1rem; color:inherit; text-decoration:none; border-bottom:1px solid var(--dev-line); }.dev-history-item:last-child { border:0; }.dev-history-item:hover strong { color:var(--dev-cyan); }.dev-history-icon { display:grid; place-items:center; width:29px; height:29px; color:var(--dev-cyan); background:color-mix(in srgb, var(--dev-cyan) 10%, transparent); border-radius:8px; font-size:.82rem; }.dev-history-item strong,.dev-history-item small { display:block; }.dev-history-item strong { font-size:.77rem; }.dev-history-item small { color:var(--dev-muted); font-size:.67rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:150px; }.dev-history-item b { color:var(--dev-cyan); font-size:.7rem; }.dev-help { display:flex; gap:.75rem; padding:1rem; border:1px solid color-mix(in srgb, var(--dev-purple) 30%, transparent); border-radius:12px; background:linear-gradient(135deg, color-mix(in srgb, var(--dev-purple) 14%, transparent), color-mix(in srgb, var(--dev-cyan) 7%, transparent)); }.dev-help>i { color:var(--dev-purple); font-size:1.3rem; }.dev-help strong { font-size:.85rem; }.dev-help p { margin:.18rem 0 .5rem; color:var(--dev-muted); font-size:.72rem; }.dev-help button { border:0; padding:0; color:color-mix(in srgb, var(--dev-purple) 70%, var(--dev-text)); background:transparent; font-size:.72rem; font-weight:700; }
-.dev-empty { display:flex; flex-direction:column; align-items:center; gap:.35rem; padding:1.7rem; color:var(--dev-muted); text-align:center; font-size:.8rem; }.dev-empty>i { color:var(--dev-cyan); font-size:1.5rem; }.dev-empty--compact { padding:1.25rem .25rem; }.dev-modal { color:var(--dev-text); border:1px solid var(--dev-line); background:var(--dev-card); }.dev-modal .modal-header { border-color:var(--dev-line); }.dev-modal h2 { margin:0; font-size:1.1rem; }.dev-policy-item { display:flex; gap:.75rem; padding:.75rem 0; border-bottom:1px solid var(--dev-line); }.dev-policy-item:last-child { border:0; }.dev-policy-item>i { color:var(--dev-cyan); font-size:1.15rem; }.dev-policy-item strong { font-size:.86rem; }.dev-policy-item p { margin:.18rem 0 0; color:var(--dev-muted); font-size:.77rem; }
+.dev-empty { display:flex; flex-direction:column; align-items:center; gap:.35rem; padding:1.7rem; color:var(--dev-muted); text-align:center; font-size:.8rem; }.dev-empty>i { color:var(--dev-cyan); font-size:1.5rem; }.dev-empty--compact { padding:1.25rem .25rem; }.dev-modal.modal-content { color:var(--dev-text) !important; border:1px solid var(--dev-line) !important; background:var(--dev-card) !important; border-radius:14px !important; }.dev-modal .modal-header { border-color:var(--dev-line); }.dev-modal .btn-close { filter:var(--btn-close-filter, none) !important; opacity:.75; }.dev-modal .btn-close:hover { opacity:1; }.dev-modal h2 { margin:0; font-size:1.1rem; }.dev-policy-item { display:flex; gap:.75rem; padding:.75rem 0; border-bottom:1px solid var(--dev-line); }.dev-policy-item:last-child { border:0; }.dev-policy-item>i { color:var(--dev-cyan); font-size:1.15rem; }.dev-policy-item strong { font-size:.86rem; }.dev-policy-item p { margin:.18rem 0 0; color:var(--dev-muted); font-size:.77rem; }
 @media (max-width:1100px) { .dev-layout { grid-template-columns:1fr; }.dev-sidebar { grid-template-columns:1fr 1fr; }.dev-help { height:100%; }.dev-history-item small { max-width:none; } }
-@media (max-width:700px) { .dev-page { padding:1rem; }.dev-hero { align-items:flex-start; flex-direction:column; }.dev-kpis,.dev-sidebar { grid-template-columns:1fr; }.dev-process { padding:1rem; }.dev-stepper small { display:none; }.dev-stepper { margin-bottom:1rem; }.dev-refund-grid,.dev-choice-grid--payment { grid-template-columns:1fr; }.dev-choice-grid { grid-template-columns:1fr; }.dev-sale-option { grid-template-columns:auto auto 1fr; }.dev-sale-option .dev-money { grid-column:3; }.dev-review { grid-template-columns:1fr; }.dev-table th:nth-child(3),.dev-table td:nth-child(3) { display:none; } }
+@media (max-width:700px) { .dev-page { padding:.5rem 0 4rem; }.dev-hero { align-items:flex-start; flex-direction:column; }.dev-kpis,.dev-sidebar { grid-template-columns:1fr; }.dev-process { padding:1rem; }.dev-stepper small { display:none; }.dev-stepper { margin-bottom:1rem; }.dev-refund-grid,.dev-choice-grid--payment { grid-template-columns:1fr; }.dev-choice-grid { grid-template-columns:1fr; }.dev-sale-option { grid-template-columns:auto minmax(0,1fr); }.dev-sale-option .dev-money { grid-column:2; justify-self:start; text-align:left; }.dev-review { grid-template-columns:1fr; }.dev-table th:nth-child(3),.dev-table td:nth-child(3) { display:none; } }
 
 /* Historial y composición de página */
 .dev-kpis { grid-template-columns:repeat(4, 1fr); }
 .dev-kpi--orange { border-left-color:var(--dev-teal); }
 .dev-kpi--orange>i { color:var(--dev-teal); background:color-mix(in srgb, var(--dev-teal) 13%, transparent); }
-.dev-layout { display:block; }
+.dev-layout { display:block; height:auto; overflow:visible; }
+.dev-main { display:block; width:100%; height:auto; overflow:visible; }
+.dev-card.dev-process { height:auto; max-height:none; overflow:visible; }
 .dev-sidebar { display:block; margin-top:1.35rem; }
-.dev-history { padding:0; overflow:hidden; }
-.dev-history-toggle { width:100%; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:.8rem; padding:1rem 1.2rem; border:0; color:var(--dev-text); text-align:left; background:linear-gradient(105deg, color-mix(in srgb, var(--dev-cyan) 12%, transparent), color-mix(in srgb, var(--dev-card) 75%, transparent)); }
+.dev-history { padding:0; overflow:visible; }
+.dev-history-toggle { width:100%; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:.8rem; padding:1rem 1.2rem; border:0; border-radius:13px; color:var(--dev-text); text-align:left; background:linear-gradient(105deg, color-mix(in srgb, var(--dev-cyan) 12%, transparent), color-mix(in srgb, var(--dev-card) 75%, transparent)); }
+.dev-history-toggle[aria-expanded="true"] { border-radius:13px 13px 0 0; }
 .dev-history-toggle:hover { background:var(--dev-hover); }
 .dev-history-toggle__icon { display:grid; place-items:center; width:32px; height:32px; color:var(--dev-cyan); border-radius:8px; background:color-mix(in srgb, var(--dev-cyan) 10%, transparent); transition:transform .2s ease; }
 .dev-history-toggle[aria-expanded="true"] .dev-history-toggle__icon { transform:rotate(180deg); }
@@ -54,7 +58,7 @@
 .dev-history-table { --bs-table-bg:transparent; --bs-table-color:var(--dev-text); --bs-table-border-color:var(--dev-line); --bs-table-hover-bg:var(--dev-hover); --bs-table-hover-color:var(--dev-text); --bs-table-striped-bg:var(--dev-hover); --bs-table-striped-color:var(--dev-text); }
 .dev-history-table thead { background:var(--dev-head); }.dev-history-table th { padding:.72rem .85rem; color:var(--dev-muted); font-size:.67rem; text-transform:uppercase; letter-spacing:.06em; }.dev-history-table td { padding:.72rem .85rem; font-size:.8rem; }.dev-history-table tr:hover td { background:var(--dev-hover); }
 .dev-table-action { display:grid; place-items:center; width:30px; height:30px; border:1px solid color-mix(in srgb, var(--dev-cyan) 35%, transparent); border-radius:7px; color:var(--dev-cyan); text-decoration:none; }.dev-table-action:hover { color:var(--dev-text); background:color-mix(in srgb, var(--dev-cyan) 16%, transparent); }
-.dev-history .dt-container { padding-top:.85rem; color:var(--dev-muted); font-size:.76rem; }.dev-history .dt-search { float:none; }.dev-history .dt-search label { color:var(--dev-muted); }.dev-history .dt-input { margin-left:.35rem; padding:.38rem .6rem; border:1px solid var(--dev-line); border-radius:7px; color:var(--dev-text); background:var(--dev-surface); }.dev-history .dt-input:focus { outline:none; border-color:var(--dev-cyan); }.dev-history .dt-length select { margin:0 .35rem; }.dev-history .dt-paging-button { color:var(--dev-text) !important; border:1px solid transparent !important; border-radius:6px !important; background:transparent !important; }.dev-history .dt-paging-button:hover,.dev-history .dt-paging-button.current { color:var(--dev-bg) !important; border-color:var(--dev-cyan) !important; background:var(--dev-cyan) !important; }.dev-history .dt-info { padding-top:.75rem; }.dev-history .dt-empty { color:var(--dev-muted); }
+.dev-history .dt-container { padding-top:.85rem; color:var(--dev-muted); font-size:.76rem; }.dev-history .dt-search { float:none; }.dev-history .dt-search label { color:var(--dev-muted); }.dev-history .dt-input { margin-left:.35rem; padding:.38rem .6rem; border:1px solid var(--dev-line); border-radius:7px; color:var(--dev-text); background:var(--dev-surface); }.dev-history .dt-input:focus { outline:none; border-color:var(--dev-cyan); }.dev-history .dt-length select { margin:0 .35rem; }.dev-history .dt-info { padding-top:0; }.dev-history .dt-empty { color:var(--dev-muted); }
 .dev-help { margin-top:1.35rem; max-width:none; }
 @media (max-width:900px) { .dev-kpis { grid-template-columns:repeat(2, 1fr); } }
 @media (max-width:700px) { .dev-kpis { grid-template-columns:1fr; }.dev-history-body { padding:.75rem; }.dev-history-table th:nth-child(3),.dev-history-table td:nth-child(3),.dev-history-table th:nth-child(4),.dev-history-table td:nth-child(4) { display:none; } }
@@ -69,7 +73,7 @@
 .dev-kpi:hover { box-shadow: 0 0 15px rgba(207, 156, 72, 0.4) !important; }
 
 .dev-stepper .is-done span { background: #CF9C48 !important; color: #04213c !important; }
-.dev-stepper .is-done:not(:last-child)::after { background: #CF9C48 !important; }
+.dev-stepper .is-done:not(.is-current):not(:last-child)::after { background: #CF9C48 !important; }
 .dev-stepper .is-current span { outline-color: rgba(207, 156, 72, 0.16) !important; }
 .dev-stepper .is-current span { background: #CF9C48 !important; color: #04213c !important; }
 
@@ -93,8 +97,8 @@
 .dev-table-action { color: var(--dev-gold-text) !important; border-color: rgba(207, 156, 72, 0.35) !important; }
 .dev-table-action:hover { color: var(--dev-text) !important; background: rgba(207, 156, 72, 0.16) !important; }
 
-/* Íconos dentro de botones rellenos: heredan el color del botón (evita dorado sobre dorado) */
-.dev-btn--primary i, .dev-btn--success i { color: currentColor !important; }
+/* Íconos dentro de botones: heredan el color del botón (evita dorado sobre dorado) */
+.dev-btn--primary i, .dev-btn--success i, .dev-btn--ghost i { color: currentColor !important; }
 
 /* Comprobante de devolución: sigue el tema; al imprimir sale en blanco con texto oscuro */
 .comprobante-container {
@@ -735,58 +739,24 @@
   color: var(--texto) !important;
 }
 
-/* ── Pie DataTables (info + paginación igual a Compras) ── */
+/* ── Pie DataTables (paginación centrada unificada definida en datatables.css) ── */
 .dev-page .dt-container .dt-layout-row:last-child {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.85rem 1rem;
-  border-top: 1px solid var(--dev-line);
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.55rem !important;
+  padding: 1rem 1.15rem !important;
+  border-top: 1px solid var(--dev-line) !important;
+  text-align: center !important;
 }
 
 .dev-page .dt-container .dt-info {
   color: var(--texto-muted) !important;
-  font-size: 0.82rem;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
   padding-top: 0 !important;
-}
-
-.dev-page .dt-container .dt-paging .pagination {
-  margin: 0 !important;
-  gap: 4px;
-}
-
-.dev-page .dt-container .dt-paging-button,
-.dev-page .dt-container .page-link {
-  color: var(--texto) !important;
-  background: transparent !important;
-  border: 1px solid color-mix(in srgb, var(--azul-claro) 25%, transparent) !important;
-  border-radius: 8px !important;
-  font-size: 0.82rem !important;
-  padding: 0.3rem 0.65rem !important;
-  box-shadow: none !important;
-}
-
-.dev-page .dt-container .dt-paging-button:hover:not(.disabled),
-.dev-page .dt-container .page-link:hover {
-  background: color-mix(in srgb, var(--azul-claro) 15%, transparent) !important;
-  border-color: var(--azul-claro) !important;
-  color: var(--texto) !important;
-}
-
-.dev-page .dt-container .dt-paging-button.current,
-.dev-page .dt-container .page-item.active .page-link {
-  background: var(--azul-claro) !important;
-  border-color: var(--azul-claro) !important;
-  color: var(--fondo) !important;
-  font-weight: 700 !important;
-}
-
-.dev-page .dt-container .dt-paging-button.disabled,
-.dev-page .dt-container .page-item.disabled .page-link {
-  opacity: 0.45 !important;
-  pointer-events: none;
+  text-align: center !important;
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -959,4 +929,426 @@
 
 .dev-page .dt-container .dt-layout-row:last-child {
   border-top: 1px solid color-mix(in srgb, var(--azul-claro) 12%, transparent) !important;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   MODO CLARO — Paleta roja del tema claro (#B22A1A)
+   Usa el acento rojo del tema (igual que Proveedores) en pestañas, KPIs,
+   stepper, íconos, tarjetas, tablas, buscador, paginación y botones.
+   ════════════════════════════════════════════════════════════════ */
+html[data-tema="claro"],
+html.cys-modo-claro,
+html.cys-a11y-modo-claro {
+  --dev-gold: #B22A1A;
+  --dev-gold-text: #B22A1A;
+  --dev-selected: color-mix(in srgb, #B22A1A 18%, #ffffff);
+  --dev-hover: #FDF1EF;
+}
+
+html[data-tema="claro"] .dev-page,
+html.cys-modo-claro .dev-page,
+html.cys-a11y-modo-claro .dev-page,
+html[data-tema="claro"] #modalPolitica,
+html.cys-modo-claro #modalPolitica,
+html.cys-a11y-modo-claro #modalPolitica,
+html[data-tema="claro"] .comprobante-container,
+html.cys-modo-claro .comprobante-container,
+html.cys-a11y-modo-claro .comprobante-container {
+  --azul-claro: #B22A1A;
+  --azul-borde: rgba(178, 42, 26, 0.32);
+  --azul-glow: rgba(178, 42, 26, 0.16);
+  --dev-cyan: #B22A1A;
+  --dev-line: rgba(178, 42, 26, 0.28);
+}
+
+html[data-tema="claro"] .dev-page:not(.dev-detail-page) i,
+html[data-tema="claro"] .dev-page:not(.dev-detail-page) .bi,
+html.cys-modo-claro .dev-page:not(.dev-detail-page) i,
+html.cys-modo-claro .dev-page:not(.dev-detail-page) .bi,
+html.cys-a11y-modo-claro .dev-page:not(.dev-detail-page) i,
+html.cys-a11y-modo-claro .dev-page:not(.dev-detail-page) .bi {
+  color: #B22A1A !important;
+}
+
+html[data-tema="claro"] .dev-eyebrow,
+html[data-tema="claro"] .dev-section-label,
+html.cys-modo-claro .dev-eyebrow,
+html.cys-modo-claro .dev-section-label,
+html.cys-a11y-modo-claro .dev-eyebrow,
+html.cys-a11y-modo-claro .dev-section-label {
+  color: #B22A1A !important;
+}
+
+html[data-tema="claro"] .dev-kpi,
+html.cys-modo-claro .dev-kpi,
+html.cys-a11y-modo-claro .dev-kpi {
+  border-left-color: #B22A1A !important;
+}
+
+html[data-tema="claro"] .dev-kpi:hover,
+html.cys-modo-claro .dev-kpi:hover,
+html.cys-a11y-modo-claro .dev-kpi:hover {
+  box-shadow: 0 6px 18px rgba(178, 42, 26, 0.22) !important;
+}
+
+html[data-tema="claro"] .dev-kpi > i,
+html[data-tema="claro"] .dev-form__intro > i,
+html[data-tema="claro"] .dev-count,
+html[data-tema="claro"] .dev-history-icon,
+html.cys-modo-claro .dev-kpi > i,
+html.cys-modo-claro .dev-form__intro > i,
+html.cys-modo-claro .dev-count,
+html.cys-modo-claro .dev-history-icon,
+html.cys-a11y-modo-claro .dev-kpi > i,
+html.cys-a11y-modo-claro .dev-form__intro > i,
+html.cys-a11y-modo-claro .dev-count,
+html.cys-a11y-modo-claro .dev-history-icon {
+  color: #B22A1A !important;
+  background: rgba(178, 42, 26, 0.14) !important;
+}
+
+html[data-tema="claro"] .dev-stepper .is-done span,
+html[data-tema="claro"] .dev-stepper .is-current span,
+html.cys-modo-claro .dev-stepper .is-done span,
+html.cys-modo-claro .dev-stepper .is-current span,
+html.cys-a11y-modo-claro .dev-stepper .is-done span,
+html.cys-a11y-modo-claro .dev-stepper .is-current span {
+  background: #B22A1A !important;
+  color: #ffffff !important;
+}
+
+html[data-tema="claro"] .dev-stepper .is-done:not(.is-current):not(:last-child)::after,
+html.cys-modo-claro .dev-stepper .is-done:not(.is-current):not(:last-child)::after,
+html.cys-a11y-modo-claro .dev-stepper .is-done:not(.is-current):not(:last-child)::after {
+  background: #B22A1A !important;
+}
+
+html[data-tema="claro"] .dev-stepper .is-current span,
+html.cys-modo-claro .dev-stepper .is-current span,
+html.cys-a11y-modo-claro .dev-stepper .is-current span {
+  outline-color: rgba(178, 42, 26, 0.28) !important;
+}
+
+html[data-tema="claro"] .dev-card,
+html.cys-modo-claro .dev-card,
+html.cys-a11y-modo-claro .dev-card {
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-tema="claro"] .dev-card:hover,
+html.cys-modo-claro .dev-card:hover,
+html.cys-a11y-modo-claro .dev-card:hover {
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.09), 0 0 0 1px rgba(178, 42, 26, 0.32) !important;
+}
+
+html[data-tema="claro"] .dev-sale-option,
+html.cys-modo-claro .dev-sale-option,
+html.cys-a11y-modo-claro .dev-sale-option {
+  background: #FDF1EF !important;
+  border-color: rgba(178, 42, 26, 0.28) !important;
+}
+
+html[data-tema="claro"] .dev-sale-option:hover,
+html.cys-modo-claro .dev-sale-option:hover,
+html.cys-a11y-modo-claro .dev-sale-option:hover {
+  background: #FBE3DF !important;
+  border-color: rgba(178, 42, 26, 0.6) !important;
+  box-shadow: 0 4px 12px rgba(178, 42, 26, 0.16) !important;
+}
+
+html[data-tema="claro"] .dev-sale-option:has(input:checked),
+html.cys-modo-claro .dev-sale-option:has(input:checked),
+html.cys-a11y-modo-claro .dev-sale-option:has(input:checked) {
+  background: #FBE3DF !important;
+  border-color: #B22A1A !important;
+  box-shadow: 0 0 0 2px rgba(178, 42, 26, 0.22) !important;
+}
+
+html[data-tema="claro"] .dev-sale-option input:checked + .dev-sale-option__check,
+html.cys-modo-claro .dev-sale-option input:checked + .dev-sale-option__check,
+html.cys-a11y-modo-claro .dev-sale-option input:checked + .dev-sale-option__check {
+  background: #B22A1A !important;
+  border-color: #B22A1A !important;
+  color: #ffffff !important;
+}
+
+html[data-tema="claro"] .dev-sale-option input:checked + .dev-sale-option__check i,
+html.cys-modo-claro .dev-sale-option input:checked + .dev-sale-option__check i,
+html.cys-a11y-modo-claro .dev-sale-option input:checked + .dev-sale-option__check i {
+  color: #ffffff !important;
+}
+
+html[data-tema="claro"] .dev-btn--primary,
+html.cys-modo-claro .dev-btn--primary,
+html.cys-a11y-modo-claro .dev-btn--primary {
+  background: #B22A1A !important;
+  color: #ffffff !important;
+}
+
+html[data-tema="claro"] .dev-btn--primary:hover,
+html.cys-modo-claro .dev-btn--primary:hover,
+html.cys-a11y-modo-claro .dev-btn--primary:hover {
+  background: #8E2214 !important;
+  color: #ffffff !important;
+}
+
+html[data-tema="claro"] .dev-btn--primary i,
+html[data-tema="claro"] .dev-btn--success i,
+html[data-tema="claro"] .dev-page .dev-bp-card .dev-bp-btn-primary i,
+html[data-tema="claro"] .dev-page .dev-bp-card .dev-bp-btn-primary .bi,
+html.cys-modo-claro .dev-btn--primary i,
+html.cys-modo-claro .dev-btn--success i,
+html.cys-modo-claro .dev-page .dev-bp-card .dev-bp-btn-primary i,
+html.cys-modo-claro .dev-page .dev-bp-card .dev-bp-btn-primary .bi,
+html.cys-a11y-modo-claro .dev-btn--primary i,
+html.cys-a11y-modo-claro .dev-btn--success i,
+html.cys-a11y-modo-claro .dev-page .dev-bp-card .dev-bp-btn-primary i,
+html.cys-a11y-modo-claro .dev-page .dev-bp-card .dev-bp-btn-primary .bi {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[data-tema="claro"] .dev-btn--success,
+html.cys-modo-claro .dev-btn--success,
+html.cys-a11y-modo-claro .dev-btn--success {
+  color: #ffffff !important;
+}
+
+html[data-tema="claro"] .dev-btn--ghost,
+html.cys-modo-claro .dev-btn--ghost,
+html.cys-a11y-modo-claro .dev-btn--ghost {
+  color: #334155 !important;
+  border-color: rgba(178, 42, 26, 0.35) !important;
+  background: #ffffff !important;
+}
+
+html[data-tema="claro"] .dev-btn--ghost:hover,
+html.cys-modo-claro .dev-btn--ghost:hover,
+html.cys-a11y-modo-claro .dev-btn--ghost:hover {
+  color: #B22A1A !important;
+  border-color: rgba(178, 42, 26, 0.65) !important;
+  background: #FDF1EF !important;
+}
+
+html[data-tema="claro"] .dev-btn--ghost i,
+html.cys-modo-claro .dev-btn--ghost i,
+html.cys-a11y-modo-claro .dev-btn--ghost i {
+  color: currentColor !important;
+}
+
+html[data-tema="claro"] .dev-help,
+html.cys-modo-claro .dev-help,
+html.cys-a11y-modo-claro .dev-help {
+  border-color: rgba(178, 42, 26, 0.3) !important;
+  background: linear-gradient(135deg, #FDF1EF 0%, #ffffff 100%) !important;
+}
+
+html[data-tema="claro"] .dev-help button,
+html.cys-modo-claro .dev-help button,
+html.cys-a11y-modo-claro .dev-help button {
+  color: #B22A1A !important;
+}
+
+html[data-tema="claro"] .cys-tab-btn:hover,
+html.cys-modo-claro .cys-tab-btn:hover,
+html.cys-a11y-modo-claro .cys-tab-btn:hover {
+  color: #B22A1A !important;
+  border-color: rgba(178, 42, 26, 0.5) !important;
+  box-shadow: 0 3px 10px rgba(178, 42, 26, 0.16) !important;
+}
+
+html[data-tema="claro"] .cys-tab-btn.active,
+html.cys-modo-claro .cys-tab-btn.active,
+html.cys-a11y-modo-claro .cys-tab-btn.active {
+  background: linear-gradient(135deg, #FDF0EE 0%, #ffffff 100%) !important;
+  border-color: #B22A1A !important;
+  color: #8E2214 !important;
+  box-shadow: 0 4px 12px rgba(178, 42, 26, 0.2) !important;
+}
+
+html[data-tema="claro"] .dev-policy-link,
+html.cys-modo-claro .dev-policy-link,
+html.cys-a11y-modo-claro .dev-policy-link {
+  color: #B22A1A !important;
+}
+
+html[data-tema="claro"] .dev-policy-link:hover,
+html.cys-modo-claro .dev-policy-link:hover,
+html.cys-a11y-modo-claro .dev-policy-link:hover {
+  color: #8E2214 !important;
+}
+
+/* Botón Exportar dorado en Devoluciones (Modo Claro) */
+html[data-tema="claro"] .dev-page .cat-btn-exportar,
+html.cys-modo-claro .dev-page .cat-btn-exportar,
+html.cys-a11y-modo-claro .dev-page .cat-btn-exportar {
+  background: #FDF0EE !important;
+  border: 1px solid #B22A1A !important;
+  color: #1e293b !important;
+}
+
+html[data-tema="claro"] .dev-page .cat-btn-exportar:hover,
+html[data-tema="claro"] .dev-page .cat-btn-exportar:focus,
+html[data-tema="claro"] .dev-page .cat-btn-exportar.show,
+html.cys-modo-claro .dev-page .cat-btn-exportar:hover,
+html.cys-modo-claro .dev-page .cat-btn-exportar:focus,
+html.cys-modo-claro .dev-page .cat-btn-exportar.show,
+html.cys-a11y-modo-claro .dev-page .cat-btn-exportar:hover,
+html.cys-a11y-modo-claro .dev-page .cat-btn-exportar:focus,
+html.cys-a11y-modo-claro .dev-page .cat-btn-exportar.show {
+  background: #F8DAD5 !important;
+  border-color: #B22A1A !important;
+  color: #1e293b !important;
+  box-shadow: 0 2px 8px rgba(178, 42, 26, 0.22) !important;
+}
+
+/* Paginación dorada en Devoluciones (Modo Claro) */
+html[data-tema="claro"] .dev-page .cys-list-pagination__btn,
+html.cys-modo-claro .dev-page .cys-list-pagination__btn,
+html.cys-a11y-modo-claro .dev-page .cys-list-pagination__btn,
+html[data-tema="claro"] .dev-page div.dataTables_wrapper .dataTables_paginate .paginate_button,
+html[data-tema="claro"] .dev-page div.dt-container .dt-paging button.dt-paging-button,
+html[data-tema="claro"] .dev-page div.dt-container .dt-paging .pagination .page-link,
+html.cys-modo-claro .dev-page div.dataTables_wrapper .dataTables_paginate .paginate_button,
+html.cys-modo-claro .dev-page div.dt-container .dt-paging button.dt-paging-button,
+html.cys-modo-claro .dev-page div.dt-container .dt-paging .pagination .page-link,
+html.cys-a11y-modo-claro .dev-page div.dataTables_wrapper .dataTables_paginate .paginate_button,
+html.cys-a11y-modo-claro .dev-page div.dt-container .dt-paging button.dt-paging-button,
+html.cys-a11y-modo-claro .dev-page div.dt-container .dt-paging .pagination .page-link {
+  color: #B22A1A !important;
+  background-color: #FDF1EF !important;
+  border: 1px solid #F0C4BD !important;
+  box-shadow: 0 1px 2px rgba(178, 42, 26, 0.1) !important;
+}
+
+html[data-tema="claro"] .dev-page .cys-list-pagination__btn:hover:not(.active):not(:disabled),
+html.cys-modo-claro .dev-page .cys-list-pagination__btn:hover:not(.active):not(:disabled),
+html.cys-a11y-modo-claro .dev-page .cys-list-pagination__btn:hover:not(.active):not(:disabled),
+html[data-tema="claro"] .dev-page div.dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.current):not(.disabled),
+html[data-tema="claro"] .dev-page div.dt-container .dt-paging button.dt-paging-button:hover:not(.current):not(.disabled),
+html[data-tema="claro"] .dev-page div.dt-container .dt-paging .pagination .page-link:hover:not(.disabled),
+html.cys-modo-claro .dev-page div.dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.current):not(.disabled),
+html.cys-modo-claro .dev-page div.dt-container .dt-paging button.dt-paging-button:hover:not(.current):not(.disabled),
+html.cys-modo-claro .dev-page div.dt-container .dt-paging .pagination .page-link:hover:not(.disabled),
+html.cys-a11y-modo-claro .dev-page div.dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.current):not(.disabled),
+html.cys-a11y-modo-claro .dev-page div.dt-container .dt-paging button.dt-paging-button:hover:not(.current):not(.disabled),
+html.cys-a11y-modo-claro .dev-page div.dt-container .dt-paging .pagination .page-link:hover:not(.disabled) {
+  background-color: #FBE3DF !important;
+  color: #8E2214 !important;
+  border-color: #B22A1A !important;
+}
+
+html[data-tema="claro"] .dev-page .cys-list-pagination__btn.active,
+html.cys-modo-claro .dev-page .cys-list-pagination__btn.active,
+html.cys-a11y-modo-claro .dev-page .cys-list-pagination__btn.active,
+html[data-tema="claro"] .dev-page div.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+html[data-tema="claro"] .dev-page div.dt-container .dt-paging button.dt-paging-button.current,
+html[data-tema="claro"] .dev-page div.dt-container .dt-paging .pagination .page-item.active .page-link,
+html.cys-modo-claro .dev-page div.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+html.cys-modo-claro .dev-page div.dt-container .dt-paging button.dt-paging-button.current,
+html.cys-modo-claro .dev-page div.dt-container .dt-paging .pagination .page-item.active .page-link,
+html.cys-a11y-modo-claro .dev-page div.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+html.cys-a11y-modo-claro .dev-page div.dt-container .dt-paging button.dt-paging-button.current,
+html.cys-a11y-modo-claro .dev-page div.dt-container .dt-paging .pagination .page-item.active .page-link {
+  background-color: #B22A1A !important;
+  border-color: #B22A1A !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px rgba(178, 42, 26, 0.28) !important;
+}
+
+html[data-tema="claro"] .dev-page .cys-list-pagination__btn:disabled,
+html.cys-modo-claro .dev-page .cys-list-pagination__btn:disabled,
+html.cys-a11y-modo-claro .dev-page .cys-list-pagination__btn:disabled,
+html[data-tema="claro"] .dev-page div.dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
+html[data-tema="claro"] .dev-page div.dt-container .dt-paging button.dt-paging-button.disabled,
+html[data-tema="claro"] .dev-page div.dt-container .dt-paging .pagination .page-item.disabled .page-link,
+html.cys-modo-claro .dev-page div.dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
+html.cys-modo-claro .dev-page div.dt-container .dt-paging button.dt-paging-button.disabled,
+html.cys-modo-claro .dev-page div.dt-container .dt-paging .pagination .page-item.disabled .page-link,
+html.cys-a11y-modo-claro .dev-page div.dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
+html.cys-a11y-modo-claro .dev-page div.dt-container .dt-paging button.dt-paging-button.disabled,
+html.cys-a11y-modo-claro .dev-page div.dt-container .dt-paging .pagination .page-item.disabled .page-link {
+  background-color: #f8fafc !important;
+  border: 1px solid #f1f5f9 !important;
+  color: #cbd5e1 !important;
+  opacity: 0.78 !important;
+  box-shadow: none !important;
+}
+
+html[data-tema="claro"] .dev-page .dd-item i,
+html[data-tema="claro"] .dev-page .dd-item .bi,
+html.cys-modo-claro .dev-page .dd-item i,
+html.cys-modo-claro .dev-page .dd-item .bi,
+html.cys-a11y-modo-claro .dev-page .dd-item i,
+html.cys-a11y-modo-claro .dev-page .dd-item .bi {
+  color: var(--texto) !important;
+}
+
+html[data-tema="claro"] .dev-page .dd-item.danger i,
+html[data-tema="claro"] .dev-page .dd-item.danger .bi,
+html.cys-modo-claro .dev-page .dd-item.danger i,
+html.cys-modo-claro .dev-page .dd-item.danger .bi,
+html.cys-a11y-modo-claro .dev-page .dd-item.danger i,
+html.cys-a11y-modo-claro .dev-page .dd-item.danger .bi {
+  color: #dc3545 !important;
+}
+
+html[data-tema="claro"] .dev-page .badge-estado i,
+html[data-tema="claro"] .dev-page .badge-estado .bi,
+html.cys-modo-claro .dev-page .badge-estado i,
+html.cys-modo-claro .dev-page .badge-estado .bi,
+html.cys-a11y-modo-claro .dev-page .badge-estado i,
+html.cys-a11y-modo-claro .dev-page .badge-estado .bi {
+  color: currentColor !important;
+}
+
+
+/* ════════════════════════════════════════════════════════════════
+   CABECERA DE TABLA (título + Exportar) — mismo diseño que Proveedores
+   ════════════════════════════════════════════════════════════════ */
+.dev-page .dev-tabla-header {
+  border-bottom: 1px solid color-mix(in srgb, var(--azul-claro) 10%, transparent);
+}
+
+.dev-page .dev-tabla-header .cys-card__title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 1.5rem;
+}
+
+.dev-page .dev-tabla-header .cys-card__title-icon {
+  color: var(--azul-claro);
+  font-weight: 700;
+}
+
+/* ── Las tablas de devoluciones ocupan todo el ancho de la tarjeta ── */
+.dev-page .dev-table-wrap,
+.dev-page .dev-history-table-wrap,
+.dev-page #tablaDevoluciones_wrapper,
+.dev-page #tablaDevolucionesProveedor_wrapper,
+.dev-page #tablaDevoluciones_wrapper .dt-layout-row,
+.dev-page #tablaDevolucionesProveedor_wrapper .dt-layout-row,
+.dev-page #tablaDevoluciones_wrapper .dt-layout-table,
+.dev-page #tablaDevolucionesProveedor_wrapper .dt-layout-table,
+.dev-page #tablaDevoluciones_wrapper .dt-layout-full,
+.dev-page #tablaDevolucionesProveedor_wrapper .dt-layout-full {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+.dev-page #tablaDevoluciones,
+.dev-page #tablaDevolucionesProveedor {
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: none !important;
 }

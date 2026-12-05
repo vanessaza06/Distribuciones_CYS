@@ -6,34 +6,14 @@
     return '$' + Math.round(n).toLocaleString('es-CO');
   }
 
-  /* ── Aviso flotante ────────────────────────────────────────────
+  /* ── Aviso flotante (toast unificado CYS) ───────────────────────
      Solo se muestran los errores. Las descargas correctas se ven
      directamente en el panel de descargas del navegador. */
-  var _avisoTimer = null;
   function mostrarAviso(mensaje, tipo) {
     if (tipo !== 'error') return;
-
-    var el = document.getElementById('cys-aviso-descarga');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'cys-aviso-descarga';
-      el.setAttribute('role', 'status');
-      el.style.cssText = 'position:fixed;top:20px;right:20px;z-index:2000;color:#fff;' +
-        'padding:12px 18px;border-radius:10px;font-size:14px;font-weight:600;' +
-        'box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px;' +
-        'max-width:360px;transition:opacity .25s ease;';
-      document.body.appendChild(el);
+    if (typeof window.cysNotificar === 'function') {
+      window.cysNotificar(mensaje, 'error');
     }
-    el.style.background = '#dc3545';
-    el.style.opacity = '1';
-    el.innerHTML = '<i class="bi bi-x-circle-fill"></i><span></span>';
-    el.querySelector('span').textContent = mensaje;
-
-    clearTimeout(_avisoTimer);
-    _avisoTimer = setTimeout(function() {
-      el.style.opacity = '0';
-      setTimeout(function() { if (el.parentNode && el.style.opacity === '0') el.remove(); }, 300);
-    }, 4000);
   }
 
   /* ── Modal de pago ─────────────────────────────────────────── */

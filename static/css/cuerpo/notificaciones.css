@@ -1,0 +1,257 @@
+/* ════════════════════════════════════════════════════════════════
+   NOTIFICACIONES UNIFICADAS CYS — Compras, Proveedores y Devoluciones
+   Compatible con los 5 temas (oscuro, claro, alto-contraste, basecys, sepia)
+   ════════════════════════════════════════════════════════════════ */
+
+#cys-toast-root {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1090;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(460px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.cys-toast {
+  --cys-toast-accent: var(--azul-claro, #4DA8DA);
+  pointer-events: auto;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 14px 17px 18px;
+  border-radius: 14px;
+  background: var(--fondo-card, #0a2240);
+  border: 1px solid color-mix(in srgb, var(--cys-toast-accent) 34%, transparent);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.38),
+    0 3px 10px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  transform: translate3d(0, -16px, 0) scale(0.97);
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.26s ease;
+}
+
+.cys-toast::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--cys-toast-accent);
+}
+
+.cys-toast.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.cys-toast.is-leaving {
+  opacity: 0;
+  transform: translate3d(0, -12px, 0) scale(0.97);
+  transition: transform 0.24s ease, opacity 0.22s ease;
+}
+
+/* Variantes semánticas */
+.cys-toast--success {
+  --cys-toast-accent: #22c55e;
+}
+
+.cys-toast--error {
+  --cys-toast-accent: #ef4444;
+}
+
+.cys-toast--warning {
+  --cys-toast-accent: #f59e0b;
+}
+
+.cys-toast--info {
+  --cys-toast-accent: var(--azul-claro, #4DA8DA);
+}
+
+/* Ícono en pastilla */
+.cys-toast__icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  color: var(--cys-toast-accent);
+  background: color-mix(in srgb, var(--cys-toast-accent) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cys-toast-accent) 28%, transparent);
+}
+
+/* Contenido textual */
+.cys-toast__body {
+  flex: 1;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.cys-toast__title {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  line-height: 1.2;
+  color: var(--cys-toast-accent);
+  margin-bottom: 3px;
+}
+
+.cys-toast__msg {
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.42;
+  color: var(--texto, #e2e8f0);
+  word-break: break-word;
+}
+
+/* Botón cerrar */
+.cys-toast__close {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--texto-muted, #8ea5c0);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cys-toast__close:hover,
+.cys-toast__close:focus-visible {
+  background: color-mix(in srgb, var(--texto, #e2e8f0) 12%, transparent);
+  color: var(--texto, #e2e8f0);
+  outline: none;
+}
+
+/* Barra de progreso inferior */
+.cys-toast__progress {
+  position: absolute;
+  left: 4px;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: color-mix(in srgb, var(--cys-toast-accent) 16%, transparent);
+}
+
+.cys-toast__progress-bar {
+  height: 100%;
+  width: 100%;
+  background: var(--cys-toast-accent);
+  transform-origin: left center;
+  animation: cysToastProgress var(--cys-toast-duration, 7000ms) linear forwards;
+}
+
+.cys-toast:hover .cys-toast__progress-bar {
+  animation-play-state: paused;
+}
+
+@keyframes cysToastProgress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* ── Modo Claro ── */
+html[data-tema="claro"] .cys-toast,
+html.cys-modo-claro .cys-toast,
+html.cys-a11y-modo-claro .cys-toast {
+  background: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    color-mix(in srgb, var(--cys-toast-accent) 4%, #ffffff) 100%
+  );
+  border-color: color-mix(in srgb, var(--cys-toast-accent) 32%, transparent);
+  box-shadow:
+    0 12px 32px rgba(15, 23, 42, 0.12),
+    0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+html[data-tema="claro"] .cys-toast--success,
+html.cys-modo-claro .cys-toast--success,
+html.cys-a11y-modo-claro .cys-toast--success {
+  --cys-toast-accent: #16a34a;
+}
+
+html[data-tema="claro"] .cys-toast--error,
+html.cys-modo-claro .cys-toast--error,
+html.cys-a11y-modo-claro .cys-toast--error {
+  --cys-toast-accent: #dc2626;
+}
+
+html[data-tema="claro"] .cys-toast--warning,
+html.cys-modo-claro .cys-toast--warning,
+html.cys-a11y-modo-claro .cys-toast--warning {
+  --cys-toast-accent: #d97706;
+}
+
+html[data-tema="claro"] .cys-toast__msg,
+html.cys-modo-claro .cys-toast__msg,
+html.cys-a11y-modo-claro .cys-toast__msg {
+  color: #1e293b;
+}
+
+html[data-tema="claro"] .cys-toast__close,
+html.cys-modo-claro .cys-toast__close,
+html.cys-a11y-modo-claro .cys-toast__close {
+  color: #64748b;
+}
+
+html[data-tema="claro"] .cys-toast__close:hover,
+html[data-tema="claro"] .cys-toast__close:focus-visible,
+html.cys-modo-claro .cys-toast__close:hover,
+html.cys-modo-claro .cys-toast__close:focus-visible,
+html.cys-a11y-modo-claro .cys-toast__close:hover,
+html.cys-a11y-modo-claro .cys-toast__close:focus-visible {
+  background: rgba(15, 23, 42, 0.07);
+  color: #0f172a;
+}
+
+/* ── Móvil ── */
+@media (max-width: 576px) {
+  #cys-toast-root {
+    top: 66px;
+    right: 12px;
+    left: 12px;
+    transform: none;
+    width: auto;
+  }
+
+  .cys-toast {
+    padding: 12px 12px 15px 16px;
+  }
+}
+
+/* Respetar preferencia de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  .cys-toast,
+  .cys-toast.is-visible,
+  .cys-toast.is-leaving {
+    transition: opacity 0.15s ease;
+    transform: none;
+  }
+}

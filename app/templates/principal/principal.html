@@ -7,21 +7,15 @@
 {% block nav_tablero %}active{% endblock %}
 
 {% block extra_css %}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'css/principal/principal.css' %}">
+<link rel="stylesheet" href="{% static 'css/principal/principal.css' %}?v=20261203a">
 {% endblock %}
 
 {% block content %}
 <div class="container-fluid p-0">
 
   {% if acceso_denegado %}
-  <div class="alert alert-danger alert-dismissible fade show mx-0 mb-3" role="alert"
-       style="background:rgba(192,57,43,.12); border:1px solid rgba(192,57,43,.35);
-              color:#e87070; border-radius:10px; font-size:.85rem;">
-    <i class="bi bi-shield-lock-fill me-2"></i> {{ acceso_denegado }}
-    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+  <div class="d-none" data-cys-messages aria-hidden="true">
+    <span data-cys-level="error" data-cys-msg="{{ acceso_denegado|escape }}"></span>
   </div>
   {% endif %}
 

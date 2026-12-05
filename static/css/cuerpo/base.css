@@ -1,10 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
-
 /* ============================================================
    TOKENS GLOBALES
    (los temas de base.js sobrescriben la mayoría de estas variables)
    ============================================================ */
 :root {
+  --bs-body-font-family: 'Plus Jakarta Sans', sans-serif;
+  --bs-font-sans-serif:  'Plus Jakarta Sans', sans-serif;
+  --bs-font-monospace:   'Plus Jakarta Sans', sans-serif;
   --azul-oscuro:   #0A2A52;
   --azul-medio:    #0F3B6C;
   --azul-claro:    #4DA8DA;
@@ -42,11 +43,35 @@ html, body {
   overflow-y: hidden; /* Evita que el navegador duplique el scroll en la derecha */
 }
 
+html,
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
 body {
   font-family: 'Plus Jakarta Sans', sans-serif;
   background: var(--fondo);
   color: var(--texto);
   min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea,
+optgroup,
+table,
+th,
+td,
+h1, h2, h3, h4, h5, h6,
+.btn,
+.form-control,
+.form-select,
+.modal,
+.dropdown-menu,
+.font-monospace,
+.text-monospace {
+  font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
 /* Bootstrap no puede mover el body */
@@ -1188,6 +1213,48 @@ html.cys-a11y-fuente * {
         bottom: 12px;
         height: 58px;
     }
+}
+/* ===== Botón de accesibilidad arrastrable ===== */
+#cys-a11y-widget {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  right: auto !important;
+  bottom: auto !important;
+  z-index: 9999;
+  width: max-content;
+  height: max-content;
+}
+
+#cys-a11y-widget.is-snapping {
+  transition: left 0.22s ease, top 0.22s ease;
+}
+
+#cys-a11y-widget .cys-a11y-toggle {
+  position: relative !important;
+  inset: auto !important;
+  cursor: grab;
+  touch-action: none;          /* evita que el dedo haga scroll al arrastrar */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#cys-a11y-widget.is-dragging .cys-a11y-toggle {
+  cursor: grabbing;
+  transform: scale(1.08);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+/* El panel lo posiciona el JS (fixed) junto al botón */
+#cys-a11y-widget .cys-a11y-panel {
+  position: fixed !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
 }
 
 /* ============================================================
