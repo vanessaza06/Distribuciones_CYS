@@ -627,3 +627,116 @@ document.getElementById('modalRegistrarCodigos')
       window.tablaCodigosDT.columns.adjust().responsive.recalc();
     }
   });
+  (function () {
+  const lista = document.getElementById('gpListaProductos');
+  const pie = document.getElementById('gpPaginacion');
+  if (!lista || !pie) return;
+
+  let porPagina = 10;
+  let pagina = 1;
+  let firma = '';
+  let pendiente = false;
+  let abierto = false;
+
+  const todas = () => Array.from(lista.querySelectorAll('.gp-md-row'));
+  const visible = f => !f.classList.contains('d-none') && f.style.display !== 'none';
+
+  function render() {
+    const elegibles = todas().filter(visible);
+    const total = elegibles.length;
+    const paginas = Math.max(1, Math.ceil(total / porPagina));
+
+    const nuevaFirma = elegibles.map(f => f.dataset.pk).join(',');
+    if (nuevaFirma !== firma) { firma = nuevaFirma; pagina = 1; }
+    if (pagina > paginas) pagina = paginas;
+
+    const ini = (pagina - 1) * porPagina;
+    const fin = Math.min(ini + porPagina, total);
+
+    todas().forEach(f => {
+      const i = elegibles.indexOf(f);
+      if (i >= ini && i < fin) f.removeAttribute('data-pag-oculto');
+      else f.setAttribute('data-pag-oculto', '');
+    });
+
+    if (total === 0) { pie.innerHTML = ''; return; }
+
+    const primera = pagina === 1;
+    const ultima = pagina === paginas;
+
+    pie.innerHTML = `
+      <div class="gp-pag-barra">
+        <button type="button" class="gp-pag-btn" data-pag="${pagina - 1}" ${primera ? 'disabled' : ''} aria-label="Anterior" data-tip="Anterior">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <div class="gp-pag-resumen">
+          <strong>${ini + 1}–${fin}</strong> de ${total} productos
+          <small>Página ${pagina} de ${paginas}</small>
+        </div>
+        <button type="button" class="gp-pag-btn" data-pag="${pagina + 1}" ${ultima ? 'disabled' : ''} aria-label="Siguiente" data-tip="Siguiente">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+        <button type="button" class="gp-pag-btn${abierto ? ' actual' : ''}" data-accion="toggle" aria-label="Más opciones" data-tip="Más opciones">
+          <i class="bi bi-three-dots"></i>
+        </button>
+      </div>
+      <div class="gp-pag-panel${abierto ? ' abierto' : ''}">
+        <div class="gp-pag-fila">
+          <label for="gpPorPagina">Mostrar</label>
+          <select id="gpPorPagina">
+            ${[5, 10, 25, 50].map(n => `<option value="${n}"${n === porPagina ? ' selected' : ''}>${n}</option>`).join('')}
+          </select>
+        </div>
+        <div class="gp-pag-fila">
+          <label for="gpIrA">Ir a la página</label>
+          <input type="number" id="gpIrA" min="1" max="${paginas}" value="${pagina}">
+          <button type="button" class="gp-pag-btn" data-accion="ir" style="flex:0 0 auto">Ir</button>
+        </div>
+        <div class="gp-pag-fila">
+          <button type="button" class="gp-pag-btn" data-pag="1" ${primera ? 'disabled' : ''}>Primero</button>
+          <button type="button" class="gp-pag-btn" data-pag="${paginas}" ${ultima ? 'disabled' : ''}>Último</button>
+        </div>
+      </div>`;
+  }
+
+  function irA(n) {
+    const paginas = Math.max(1, Math.ceil(todas().filter(visible).length / porPagina));
+    pagina = Math.min(Math.max(1, n || 1), paginas);
+    render();
+  }
+
+  function programar() {
+    if (pendiente) return;
+    pendiente = true;
+    requestAnimationFrame(() => { pendiente = false; render(); });
+  }
+
+  pie.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.dataset.accion === 'toggle') { abierto = !abierto; render(); return; }
+    if (b.dataset.accion === 'ir') { irA(Number(document.getElementById('gpIrA').value)); return; }
+    if (b.dataset.pag) irA(Number(b.dataset.pag));
+  });
+
+  pie.addEventListener('keydown', e => {
+    if (e.target.id === 'gpIrA' && e.key === 'Enter') irA(Number(e.target.value));
+  });
+
+  pie.addEventListener('change', e => {
+    if (e.target.id === 'gpPorPagina') {
+      porPagina = Number(e.target.value);
+      pagina = 1;
+      render();
+    }
+  });
+
+  new MutationObserver(programar).observe(lista, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['class', 'style']
+  });
+
+  render();
+  document.addEventListener('DOMContentLoaded', render);
+})();

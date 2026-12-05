@@ -116,6 +116,66 @@
     }
   }
 
+  // ── AYUDAS DE ESTADO ──
+
+  // ¿La notificación sigue existiendo en los datos que devuelve el servidor?
+  // (un producto repuesto o una compra ya recibida dejan de aparecer allí)
+  function existeEnDatos(key) {
+    if (!ultimaData || !key) return true;
+
+    if (key.indexOf('stock:') === 0) {
+      const nombre = key.slice(6);
+      return [...(ultimaData.criticos || []), ...(ultimaData.bajos || [])]
+        .some(p => p.nombre === nombre);
+    }
+    if (key.indexOf('compra:') === 0) {
+      const id = key.slice(7);
+      return (ultimaData.compras_pendientes || [])
+        .some(c => String(c.id) === id);
+    }
+    return true;
+  }
+
+  // Estado real de una notificación del historial
+  function estadoNotif(key) {
+    if (!key) return 'activa';
+    if (borradas.has(key)) return 'borrada';
+    if (archivadas.has(key)) return 'archivada';
+    return existeEnDatos(key) ? 'activa' : 'resuelta';
+  }
+
+  // Aviso temporal dentro de un panel (usa colores del tema)
+  function mostrarAviso(texto, panelId) {
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+
+    const previo = panel.querySelector('.notif-aviso');
+    if (previo) previo.remove();
+
+    const div = document.createElement('div');
+    div.className = 'notif-aviso px-3 py-2';
+    div.style.cssText = 'font-size:12px; background: color-mix(in srgb, var(--azul-claro) 14%, transparent);';
+    div.textContent = texto;
+    panel.prepend(div);
+
+    setTimeout(() => div.remove(), 5000);
+  }
+
+  // Desplaza y resalta una fila por su clave
+  function resaltarFila(key, panelId) {
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+
+    const fila = Array.from(panel.querySelectorAll('.notif-row'))
+      .find(r => r.dataset.key === key);
+    if (!fila) return;
+
+    fila.scrollIntoView({ block: 'nearest' });
+    fila.style.transition = 'background .4s';
+    fila.style.background = 'color-mix(in srgb, var(--azul-claro) 22%, transparent)';
+    setTimeout(() => { fila.style.background = ''; }, 1800);
+  }
+
   // ── RENDER ITEMS ──
 
   function stockItemHTML(p) {
@@ -123,9 +183,10 @@
     const label = p.nivel === 'critico' ? 'crítico' : 'bajo';
     const nombre = esc(p.nombre);
     const key = 'stock:' + p.nombre;
+    const keyA = esc(key);
 
     return `
-      <div class="px-3 py-2 notif-row d-flex align-items-center justify-content-between gap-2" style="border-top:1px solid rgba(255,255,255,.05);" data-key="${key}" data-tipo="stock" data-nombre="${nombre}">
+      <div class="px-3 py-2 notif-row d-flex align-items-center justify-content-between gap-2" style="border-top:1px solid rgba(255,255,255,.05);" data-key="${keyA}" data-tipo="stock" data-nombre="${nombre}">
         <div class="d-flex align-items-start gap-2 flex-grow-1 overflow-hidden" style="min-width:0;">
           <span style="width:8px; height:8px; border-radius:50%; background:${c}; flex-shrink:0; margin-top:5px;"></span>
           <div style="font-size:12px; line-height:1.3; min-width:0;" class="text-truncate">
@@ -134,10 +195,10 @@
           </div>
         </div>
         <div class="d-flex align-items-center gap-1 flex-shrink-0">
-          <button type="button" class="notif-btn-action notif-btn-archivar" data-act="archivar" data-key="${key}" data-tipo="stock" data-nombre="${nombre}" data-cantidad="${p.total_stock ?? p.cantidad} uds" data-nivel="${p.nivel}" title="Archivar notificación">
+          <button type="button" class="notif-btn-action notif-btn-archivar" data-act="archivar" data-key="${keyA}" data-tipo="stock" data-nombre="${nombre}" data-cantidad="${p.total_stock ?? p.cantidad} uds" data-nivel="${p.nivel}" title="Archivar notificación">
             <i class="bi bi-archive"></i>
           </button>
-          <button type="button" class="notif-btn-action notif-btn-borrar" data-act="borrar" data-key="${key}" data-tipo="stock" data-nombre="${nombre}" title="Borrar notificación">
+          <button type="button" class="notif-btn-action notif-btn-borrar" data-act="borrar" data-key="${keyA}" data-tipo="stock" data-nombre="${nombre}" title="Borrar notificación">
             <i class="bi bi-trash"></i>
           </button>
         </div>
@@ -152,9 +213,10 @@
     const badgeColor = esConfirmada ? '#38bdf8' : '#CF9C48';
     const prov = esc(c.proveedor);
     const key = 'compra:' + c.id;
+    const keyA = esc(key);
 
     return `
-      <div class="px-3 py-2 notif-row d-flex align-items-center justify-content-between gap-2" style="border-top:1px solid rgba(255,255,255,.05);" data-key="${key}" data-tipo="compra" data-id="${c.id}">
+      <div class="px-3 py-2 notif-row d-flex align-items-center justify-content-between gap-2" style="border-top:1px solid rgba(255,255,255,.05);" data-key="${keyA}" data-tipo="compra" data-id="${c.id}">
         <a href="${c.url}" class="d-flex align-items-start gap-2 flex-grow-1 overflow-hidden text-decoration-none" style="min-width:0; color:inherit;">
           <span style="width:8px; height:8px; border-radius:50%; background:${dotColor}; flex-shrink:0; margin-top:5px;"></span>
           <div style="font-size:12px; line-height:1.3; min-width:0;" class="text-truncate">
@@ -166,10 +228,10 @@
           <span class="badge me-1" style="background:${badgeBg}; color:${badgeColor}; font-size:9.5px; font-weight:700; text-transform:uppercase;">
             ${c.estado}
           </span>
-          <button type="button" class="notif-btn-action notif-btn-archivar" data-act="archivar" data-key="${key}" data-tipo="compra" data-nombre="Compra #${c.id} (${prov})" data-cantidad="${c.estado}" data-nivel="compra" title="Archivar notificación">
+          <button type="button" class="notif-btn-action notif-btn-archivar" data-act="archivar" data-key="${keyA}" data-tipo="compra" data-nombre="Compra #${c.id} (${prov})" data-cantidad="${c.estado}" data-nivel="compra" title="Archivar notificación">
             <i class="bi bi-archive"></i>
           </button>
-          <button type="button" class="notif-btn-action notif-btn-borrar" data-act="borrar" data-key="${key}" data-tipo="compra" data-nombre="Compra #${c.id}" title="Borrar notificación">
+          <button type="button" class="notif-btn-action notif-btn-borrar" data-act="borrar" data-key="${keyA}" data-tipo="compra" data-nombre="Compra #${c.id}" title="Borrar notificación">
             <i class="bi bi-trash"></i>
           </button>
         </div>
@@ -180,6 +242,20 @@
   function historialItemHTML(item, index) {
     const c = item.nivel === 'critico' ? '#ec4899' : (item.nivel === 'compra' ? '#CF9C48' : '#38bdf8');
     const nombre = esc(item.nombre);
+    const keyA = esc(item.key || '');
+    const estado = estadoNotif(item.key);
+
+    const badgesEstado = {
+      activa:    '<span class="badge bg-success ms-1" style="font-size:8.5px; padding:1px 4px;">Activa</span>',
+      archivada: '<span class="badge bg-secondary ms-1" style="font-size:8.5px; padding:1px 4px;">Archivada</span>',
+      borrada:   '<span class="badge bg-danger ms-1" style="font-size:8.5px; padding:1px 4px;">Borrada</span>',
+      resuelta:  '<span class="badge bg-info ms-1" style="font-size:8.5px; padding:1px 4px;">Resuelta</span>'
+    };
+
+    // El botón de devolver aparece siempre; al pulsarlo se muestra qué pasó
+    const btnRestaurar = `<button type="button" class="notif-btn-action notif-btn-restaurar" data-act="restaurar-item" data-index="${index}" data-key="${keyA}" title="Devolver a las alertas activas">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>`;
 
     return `
       <div class="px-3 py-2 notif-row d-flex align-items-center justify-content-between gap-2" style="border-top:1px solid rgba(255,255,255,.05);" data-index="${index}">
@@ -187,14 +263,12 @@
           <span style="width:8px; height:8px; border-radius:50%; background:${c}; flex-shrink:0; margin-top:5px;"></span>
           <div style="font-size:12px; line-height:1.3; min-width:0;" class="text-truncate">
             <div class="fw-semibold text-truncate text-white" title="${nombre}">${nombre}</div>
-            <small style="color:rgba(226,232,240,.6);">${item.cantidad || ''}${item.fecha ? ' · ' + item.fecha : ''}</small>
-            ${item.archivada ? '<span class="badge bg-secondary ms-1" style="font-size:8.5px; padding:1px 4px;">Archivada</span>' : ''}
+            <small style="color:rgba(226,232,240,.6);">${esc(item.cantidad || '')}${item.fecha ? ' · ' + esc(item.fecha) : ''}</small>
+            ${badgesEstado[estado]}
           </div>
         </div>
         <div class="d-flex align-items-center gap-1 flex-shrink-0">
-          <button type="button" class="notif-btn-action notif-btn-restaurar" data-act="restaurar-item" data-index="${index}" data-key="${item.key || ''}" title="Restaurar a activas (incrementa contador)">
-            <i class="bi bi-arrow-counterclockwise"></i>
-          </button>
+          ${btnRestaurar}
           <button type="button" class="notif-btn-action notif-btn-borrar" data-act="borrar-historial-item" data-index="${index}" title="Eliminar del historial">
             <i class="bi bi-trash"></i>
           </button>
@@ -339,22 +413,37 @@
     pintar();
   }
 
-  function restaurarItem(index, key) {
-    if (key) {
-      archivadas.delete(key);
-      borradas.delete(key);
+  // Devuelve una notificación archivada/borrada a las alertas activas
+  function restaurarItem(index, keyBtn) {
+    const item = (index >= 0 && index < historialNotif.length) ? historialNotif[index] : null;
+    const key = keyBtn || (item && item.key) || '';
+    if (!key) {
+      mostrarAviso('Esta notificación es antigua y no tiene referencia para devolverla.', 'panel-historial');
+      return;
     }
-    if (index >= 0 && index < historialNotif.length) {
-      const item = historialNotif[index];
-      if (item && item.key) {
-        archivadas.delete(item.key);
-        borradas.delete(item.key);
-      }
-      item.archivada = false;
-    }
+
+    archivadas.delete(key);
+    borradas.delete(key);
+    if (item) item.archivada = false;
 
     guardarTodo();
     pintar();
+
+    const esCompra = key.indexOf('compra:') === 0;
+
+    if (existeEnDatos(key)) {
+      // Va a la pestaña donde ahora vive y se resalta la fila
+      window.notifTab(esCompra ? 'compras' : 'alertas');
+      resaltarFila(key, esCompra ? 'panel-compras' : 'panel-alertas');
+    } else {
+      // El servidor ya no la reporta: no puede volver a la lista
+      mostrarAviso(
+        esCompra
+          ? 'Esa compra ya no está pendiente, por eso no vuelve a la lista de compras.'
+          : 'Ese producto ya no está en stock bajo ni crítico, por eso no vuelve a las alertas.',
+        'panel-historial'
+      );
+    }
   }
 
   function borrarHistorialItem(index) {

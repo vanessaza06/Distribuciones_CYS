@@ -94,8 +94,8 @@
 }
 
 .stat-label {
-  font-size: .78rem;
-  color: color-mix(in srgb, var(--texto) 55%, transparent);
+  font-size: .92rem;
+  color: color-mix(in srgb, var(--texto) 65%, transparent);
 }
 
 .stat-value {
@@ -106,8 +106,8 @@
 }
 
 .stat-sub {
-  font-size: .72rem;
-  color: color-mix(in srgb, var(--texto) 45%, transparent);
+  font-size: .84rem;
+  color: color-mix(in srgb, var(--texto) 55%, transparent);
 }
 
 .gp-icon-purple { color: #9C7FD1; }
@@ -179,14 +179,14 @@
   font-size: .68rem;
   letter-spacing: .03em;
 }
-.qc-valor-purpura {
-  font-size: 1.6rem;
-  font-weight: 700;
+.qc-badge-purpura {
+  background: color-mix(in srgb, #9C7FD1 20%, transparent);
   color: #C6B4EE;
-  font-family: 'Rajdhani', sans-serif;
+  font-size: .8rem;
+  letter-spacing: .03em;
 }
-.qc-titulo { color: var(--texto); font-size: .92rem; }
-.qc-desc   { font-size: .75rem; }
+.qc-titulo { color: var(--texto); font-size: 1.05rem; }
+.qc-desc   { font-size: .85rem; }
 .qc-footer-borde-purpura { border-top: 1px solid color-mix(in srgb, #9C7FD1 20%, transparent); }
 .qc-footer-texto-purpura { color: #9C7FD1; font-size: .75rem; }
 .qc-borde-purpura { border-color: color-mix(in srgb, #9C7FD1 30%, transparent); }
@@ -770,11 +770,8 @@
   flex: none;
   max-width: none;
   min-width: 0;
-  max-height: calc(100vh - 230px);
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding-right: 4px;
-  scrollbar-width: thin;
+  max-height: none;
+  overflow: visible;
 }
 
 .gp-md-wrap .gp-md-row {
@@ -795,7 +792,7 @@
 /* Columna 3: panel de detalle */
 .gp-md-wrap .gp-md-detail {
   grid-column: 2;
-  grid-row: 1 / span 2;
+  grid-row: 1 / span 3;
   flex: none;
   min-width: 0;
   width: auto;
@@ -819,9 +816,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .gp-md-wrap .gp-md-list {
-    max-height: 320px;
+    max-height: none;
   }
   .gp-md-wrap #gpNoResultados,
+  .gp-md-wrap #gpPaginacion,
   .gp-md-wrap .gp-md-detail {
     grid-column: 1;
     grid-row: auto;
@@ -840,8 +838,8 @@
   justify-content: center;
   gap: .5rem;
   height: 40px;
-  background: color-mix(in srgb, var(--rojo, #d9534f) 12%, var(--fondo-card, #fff)) !important;
-  border: 1px solid var(--rojo, #d9534f) !important;
+  background: color-mix(in srgb, var(--azul-claro, #d9534f) 12%, var(--fondo-card, #fff)) !important;
+  border: 1px solid var(--azul-claro, #d9534f) !important;
   color: var(--texto) !important;
   font-weight: 500;
   font-size: .9rem;
@@ -858,8 +856,8 @@
 .search-box .exp-btn:focus,
 .search-box .exp-btn:active,
 .search-box .exp-btn.show {
-  background: color-mix(in srgb, var(--rojo, #d9534f) 20%, var(--fondo-card, #fff)) !important;
-  border-color: var(--rojo, #d9534f) !important;
+  background: color-mix(in srgb, var(--azul-claro, #d9534f) 20%, var(--fondo-card, #fff)) !important;
+  border-color: var(--azul-claro, #d9534f) !important;
   color: var(--texto) !important;
   box-shadow: none !important;
   outline: none;
@@ -932,25 +930,204 @@
 }
 /* ── Card "Registrar Códigos" en rojo claro (igual que las cards de estadísticas) ── */
 .qc-borde-rojo {
-  background: color-mix(in srgb, var(--rojo) 4%, var(--fondo-card)) !important;   /* antes: 8% */
-  border-color: color-mix(in srgb, var(--rojo) 15%, transparent) !important;      /* antes: 30% */
+  background: color-mix(in srgb, var(--fondo) 96%, var(--azul-claro) 4%) !important;
+  border-color: color-mix(in srgb, var(--azul-claro) 15%, transparent) !important;
 }
 .qc-icono-bg-rojo {
-  background: color-mix(in srgb, var(--rojo) 10%, transparent);                   /* antes: 15% */
+  background: color-mix(in srgb, var(--azul-claro) 10%, transparent);
 }
 .qc-icono-color-rojo {
-  color: var(--rojo);
+  color: var(--azul-claro);
 }
 .qc-badge-rojo {
-  background: color-mix(in srgb, var(--rojo) 15%, transparent);
-  color: var(--rojo);
+  background: color-mix(in srgb, var(--azul-claro) 15%, transparent);
+  color: var(--azul-claro);
 }
 .qc-valor-rojo {
-  color: var(--rojo);
+  color: var(--azul-claro);
 }
 .qc-footer-borde-rojo {
-  border-top: 1px solid color-mix(in srgb, var(--rojo) 15%, transparent);         /* antes: 25% */
+  border-top: 1px solid color-mix(in srgb, var(--azul-claro) 15%, transparent);
 }
 .qc-footer-texto-rojo {
-  color: var(--rojo);
+  color: var(--azul-claro);
+}
+/* ── Etiquetas: primera letra en mayúscula, resto en minúscula ── */
+.search-box .text-uppercase,
+.stat-box .text-uppercase,
+.inv-quick-card .text-uppercase,
+.stat-label,
+.gp-uppercase-label,
+.qc-badge-rojo,
+.qc-badge-purpura {
+  text-transform: lowercase !important;
+}
+
+.search-box .text-uppercase::first-line,
+.stat-box .text-uppercase::first-line,
+.inv-quick-card .text-uppercase::first-line,
+.stat-label::first-line,
+.gp-uppercase-label::first-line,
+.qc-badge-rojo::first-line,
+.qc-badge-purpura::first-line {
+  text-transform: capitalize !important;
+}
+/* Badge "Códigos" más grande */
+.qc-badge-rojo {
+  font-size: .8rem;
+}
+
+/* Oculta el número repetido (ya aparece en "Sin código: 527") */
+.inv-quick-card .qc-valor-rojo {
+  display: none !important;
+}
+/* ── Pie de la lista de productos (paginación compacta) ── */
+[data-pag-oculto] { display: none !important; }
+
+.gp-md-wrap #gpPaginacion {
+  grid-column: 1;
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  padding: .5rem 0 1rem;
+  margin-top: -32px;
+}
+
+.gp-pag-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .45rem .6rem;
+  background: color-mix(in srgb, var(--fondo) 96%, var(--azul-claro) 4%);
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 15%, transparent);
+  border-radius: 10px;
+}
+
+.gp-pag-resumen {
+  flex: 1 1 auto;
+  text-align: center;
+  line-height: 1.2;
+  font-size: .85rem;
+  color: var(--texto);
+}
+.gp-pag-resumen small {
+  display: block;
+  font-size: .72rem;
+  color: color-mix(in srgb, var(--texto) 60%, transparent);
+}
+
+.gp-pag-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 .75rem;
+  background: color-mix(in srgb, var(--azul-claro) 10%, transparent);
+  color: var(--azul-claro);
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 35%, transparent);
+  border-radius: 8px;
+  font-size: .82rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.gp-pag-btn:hover:not(:disabled):not(.actual) {
+  background: color-mix(in srgb, var(--azul-claro) 20%, transparent);
+  border-color: var(--azul-claro);
+}
+.gp-pag-btn.actual {
+  background: var(--azul-claro);
+  border-color: var(--azul-claro);
+  color: var(--azul-oscuro);
+}
+.gp-pag-btn:disabled {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--azul-claro) 15%, transparent);
+  color: color-mix(in srgb, var(--texto) 40%, transparent);
+  cursor: not-allowed;
+}
+
+/* Panel desplegable */
+.gp-pag-panel {
+  display: none;
+  flex-direction: column;
+  gap: .6rem;
+  padding: .75rem;
+  background: color-mix(in srgb, var(--texto) 3%, transparent);
+  border: 1px solid var(--azul-borde);
+  border-radius: 10px;
+}
+.gp-pag-panel.abierto { display: flex; }
+
+.gp-pag-fila {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .82rem;
+  color: color-mix(in srgb, var(--texto) 75%, transparent);
+}
+.gp-pag-fila label { flex: 1 1 auto; margin: 0; }
+.gp-pag-fila .gp-pag-btn { flex: 1 1 0; }
+
+.gp-pag-fila select,
+.gp-pag-fila input[type="number"] {
+  width: 76px;
+  height: 34px;
+  padding: .25rem .5rem;
+  background-color: var(--fondo-card2);
+  color: var(--texto);
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 30%, transparent);
+  border-radius: 8px;
+  text-align: center;
+}
+.gp-pag-fila select option {
+  background: var(--fondo-card2);
+  color: var(--texto);
+}
+/* La fila de "sin resultados" no ocupa espacio mientras está oculta */
+.gp-md-wrap #gpNoResultados.d-none {
+  display: none !important;
+}
+/* ── Tooltip propio de los botones del pie (no usa title) ── */
+.gp-pag-btn[data-tip] {
+  position: relative;
+}
+
+.gp-pag-btn[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: .3rem .65rem;
+  background: var(--fondo-card2);
+  color: var(--texto);
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 30%, transparent);
+  border-radius: 8px;
+  font-size: .78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .15);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease;
+  z-index: 30;
+}
+
+.gp-pag-btn[data-tip]:hover::after {
+  opacity: 1;
+}
+
+.gp-pag-btn[data-tip]:disabled::after {
+  display: none;
+}
+
+.gp-pag-btn[data-tip-der]::after {
+  left: auto;
+  right: 0;
+  transform: none;
 }
