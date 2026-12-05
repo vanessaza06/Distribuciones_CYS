@@ -424,3 +424,21 @@ html[data-cys-tema="oscuro"] .lotes-filtro-input[type="date"] {
   cursor: pointer;
   filter: none;
 }
+.kpi-card--stock :is(span, small, p, h6, label, div):not([class*="kpi-value"]),
+.kpi-card--lotes-activos :is(span, small, p, h6, label, div):not([class*="kpi-value"]),
+.kpi-card--por-vencer :is(span, small, p, h6, label, div):not([class*="kpi-value"]),
+.kpi-card--vencidos :is(span, small, p, h6, label, div):not([class*="kpi-value"]) {
+  display: block;
+  text-transform: lowercase !important;
+  font-weight: 600 !important;
+  font-size: .9rem !important;
+  color: color-mix(in srgb, var(--texto) 75%, transparent) !important;
+}
+
+/* Primera letra en mayúscula */
+.kpi-card--stock :is(span, small, p, h6, label, div):not([class*="kpi-value"])::first-letter,
+.kpi-card--lotes-activos :is(span, small, p, h6, label, div):not([class*="kpi-value"])::first-letter,
+.kpi-card--por-vencer :is(span, small, p, h6, label, div):not([class*="kpi-value"])::first-letter,
+.kpi-card--vencidos :is(span, small, p, h6, label, div):not([class*="kpi-value"])::first-letter {
+  text-transform: uppercase !important;
+}
