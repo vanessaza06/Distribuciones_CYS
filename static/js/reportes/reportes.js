@@ -56,7 +56,7 @@ function cysBuildSearch($, $tabla, table, placeholder) {
 
 /* ══════════════════════════════════════════════
    HELPER: inicializar un DataTable con pie propio
-   (info + paginación estilo píldoras) y buscador
+   (info + paginación Primero/Anterior/números/Siguiente/Último)
 ══════════════════════════════════════════════ */
 function cysInitDataTable($, $tabla, cfg) {
     cfg = cfg || {};
@@ -101,6 +101,11 @@ function cysInitDataTable($, $tabla, cfg) {
         $pag = $footer.find('.cys-hv-pagination-wrap');
     }
 
+    function btn(texto, page, disabled, active) {
+        return '<button type="button" class="cys-pag-btn' + (active ? ' active' : '') + '"' +
+            ' data-page="' + page + '"' + (disabled ? ' disabled' : '') + '>' + texto + '</button>';
+    }
+
     function renderFooter() {
         var i = table.page.info();
 
@@ -123,49 +128,40 @@ function cysInitDataTable($, $tabla, cfg) {
         }
 
         var actual = i.page;                     // base 0
-        var ini = Math.max(0, actual - 1);
-        var fin = Math.min(i.pages - 1, actual + 1);
-
-        // Mantener siempre 3 botones numéricos visibles cuando se pueda
-        if (actual === 0) fin = Math.min(i.pages - 1, 2);
-        if (actual === i.pages - 1) ini = Math.max(0, i.pages - 3);
-
         var html = '';
 
-        // Anterior
-        html += '<button type="button" class="cys-pag-btn" data-page="prev" aria-label="Anterior"' +
-            (actual === 0 ? ' disabled' : '') + '><i class="bi bi-chevron-left"></i></button>';
+        // Primero / Anterior
+        html += btn('Primero', 'first', actual === 0);
+        html += btn('Anterior', 'prev', actual === 0);
 
-        // Primera página + puntos
+        // Ventana de 5 páginas
+        var ini = Math.max(0, Math.min(actual - 2, i.pages - 5));
+        var fin = Math.min(i.pages - 1, ini + 4);
+
         if (ini > 0) {
-            html += '<button type="button" class="cys-pag-btn" data-page="0">1</button>';
+            html += btn('1', 0, false, false);
             if (ini > 1) html += '<span class="cys-pag-dots">...</span>';
         }
-
-        // Páginas centrales
         for (var p = ini; p <= fin; p++) {
-            html += '<button type="button" class="cys-pag-btn' +
-                (p === actual ? ' active' : '') + '" data-page="' + p + '">' +
-                (p + 1) + '</button>';
+            html += btn(p + 1, p, false, p === actual);
         }
-
-        // Puntos + última página
         if (fin < i.pages - 1) {
             if (fin < i.pages - 2) html += '<span class="cys-pag-dots">...</span>';
-            html += '<button type="button" class="cys-pag-btn" data-page="' +
-                (i.pages - 1) + '">' + i.pages + '</button>';
+            html += btn(i.pages, i.pages - 1, false, false);
         }
 
-        // Siguiente
-        html += '<button type="button" class="cys-pag-btn" data-page="next" aria-label="Siguiente"' +
-            (actual === i.pages - 1 ? ' disabled' : '') + '><i class="bi bi-chevron-right"></i></button>';
+        // Siguiente / Último
+        html += btn('Siguiente', 'next', actual === i.pages - 1);
+        html += btn('Último', 'last', actual === i.pages - 1);
 
         $pag.html(html);
     }
 
     $pag.on('click', 'button[data-page]', function () {
         var d = $(this).data('page');
-        if (d === 'prev') table.page('previous');
+        if (d === 'first') table.page('first');
+        else if (d === 'last') table.page('last');
+        else if (d === 'prev') table.page('previous');
         else if (d === 'next') table.page('next');
         else table.page(parseInt(d, 10));
         table.draw('page');
@@ -458,7 +454,7 @@ function renderReportCardChart(wrap, card) {
     var colors = [];
 
     var colorIndex = 0;
-        CYS_CHART_PALETTE = ['#A78BFA', cysColorAcento()];
+    CYS_CHART_PALETTE = [cysColorAcento(), cysColorAcento()];
     statItems.forEach(function (item) {
         var numEl = item.querySelector('.cys-report-card__stat-num');
         var labelEl = item.querySelector('.cys-report-card__stat-label');
@@ -502,8 +498,8 @@ function renderReportCardChart(wrap, card) {
             plugins: {
                 legend: { display: false },
                 tooltip: {
-                    backgroundColor: '#02224a',
-                    borderColor: 'rgba(167,139,250,.35)',
+                    backgroundColor: '#1a1a1a',
+                    borderColor: cysColorAcento(),
                     borderWidth: 1,
                     titleColor: '#fff',
                     bodyColor: '#EAF3FA'
