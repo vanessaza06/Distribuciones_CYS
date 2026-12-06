@@ -1411,3 +1411,402 @@ textarea.cys-cat-input { resize:vertical; min-height:96px; }
   color: #fff;
   box-shadow: none;
 }
+/* ══════════════════════════════════════════════════════════
+   CATEGORÍAS — Primera mayúscula, resto minúscula en TODO
+   excepto los encabezados de las TABLAS (siempre MAYÚSCULAS)
+   ══════════════════════════════════════════════════════════ */
+
+/* 1) Toda la página y sus modales: sin mayúsculas forzadas */
+html body .cys-categorias-page,
+html body .cys-categorias-page *,
+html body .cys-modal-overlay,
+html body .cys-modal-overlay * {
+  text-transform: none !important;
+}
+
+/* Etiquetas y títulos: espaciado normal (antes iban con letter-spacing de mayúsculas) */
+html body .cys-kpi__label,
+html body .cys-btn,
+html body .cys-filtro-label {
+  letter-spacing: .02em !important;
+}
+
+/* 2) Los encabezados de la TABLA vuelven a MAYÚSCULAS */
+html body .cys-categorias-page .cys-table thead th,
+html body .cys-categorias-page .cys-table thead th * {
+  text-transform: uppercase !important;
+  letter-spacing: .08em !important;
+}
+
+/* 3) El campo de código se escribe en mayúsculas (es un código, no un texto) */
+html body .cys-modal-overlay .cys-input-codigo,
+html body .cys-categorias-page .cys-input-codigo {
+  text-transform: uppercase !important;
+}
+/* ══════════════════════════════════════════════════════════
+   CATEGORÍAS — azules / celestes → color del tema (rojo)
+   ══════════════════════════════════════════════════════════ */
+
+/* Badge de productos (text-info / bg-info de Bootstrap) */
+html body .cys-categorias-page .text-info,
+html body .cys-categorias-page .badge.text-info {
+  color: var(--azul-claro) !important;
+}
+html body .cys-categorias-page .badge.bg-info {
+  background-color: color-mix(in srgb, var(--azul-claro) 22%, transparent) !important;
+}
+
+/* Icono del lápiz en el menú de acciones (text-primary) */
+html body .cys-categorias-page .text-primary,
+html body .cys-categorias-page .dropdown-menu .text-primary {
+  color: var(--azul-claro) !important;
+}
+
+/* Icono de Imprimir en el menú Exportar */
+html body .cys-ico-print {
+  color: var(--azul-claro) !important;
+}
+
+/* Hover de los items de los menús desplegables */
+html body .cys-categorias-page .dropdown-item:hover,
+html body .cys-categorias-page .dropdown-item:focus {
+  background-color: color-mix(in srgb, var(--azul-claro) 12%, transparent) !important;
+}
+/* ══════════════════════════════════════════════════════════
+   CATEGORÍAS — verde y gris → color del tema (rojo)
+   ══════════════════════════════════════════════════════════ */
+
+/* Variable de verde usada en KPIs, estados y botón Activar */
+html body .cys-categorias-page,
+html body .cys-modal-overlay {
+  --cys-green: var(--azul-claro);
+}
+
+/* ── Contadores de los filtros (Todas / Activas / Inactivas) ── */
+html body .cys-categorias-page .cys-filtro-estado-btn .badge,
+html body .cys-categorias-page .cys-filtro-estado-btn .badge.bg-secondary,
+html body .cys-categorias-page .cys-filtro-estado-btn .badge.bg-success,
+html body .cys-categorias-page .cys-filtro-estado-btn .badge.bg-danger {
+  background-color: var(--azul-claro) !important;
+  color: var(--fondo) !important;
+}
+
+/* ── Estado "Activa" en la tabla ── */
+html body .cys-categorias-page td .badge.bg-success {
+  background-color: color-mix(in srgb, var(--azul-claro) 22%, transparent) !important;
+  color: var(--azul-claro) !important;
+  border-color: color-mix(in srgb, var(--azul-claro) 55%, transparent) !important;
+}
+
+/* ── Estado "Inactiva" en la tabla (mismo color, más apagado) ── */
+html body .cys-categorias-page td .badge.bg-secondary {
+  background-color: transparent !important;
+  color: color-mix(in srgb, var(--azul-claro) 65%, transparent) !important;
+  border-color: color-mix(in srgb, var(--azul-claro) 30%, transparent) !important;
+  border-style: dashed !important;
+}
+
+/* ── Botón de tres puntos (gris) ── */
+html body .cys-categorias-page .btn-outline-secondary {
+  color: var(--azul-claro) !important;
+  border-color: color-mix(in srgb, var(--azul-claro) 40%, transparent) !important;
+  background: color-mix(in srgb, var(--azul-claro) 8%, transparent) !important;
+}
+html body .cys-categorias-page .btn-outline-secondary:hover,
+html body .cys-categorias-page .btn-outline-secondary.show {
+  background: color-mix(in srgb, var(--azul-claro) 20%, transparent) !important;
+  border-color: var(--azul-claro) !important;
+  color: var(--azul-claro) !important;
+}
+
+/* ── Opción "Activar" del menú (verde) ── */
+html body .cys-categorias-page .dropdown-item.text-success,
+html body .cys-categorias-page .dropdown-item.text-success i {
+  color: var(--azul-claro) !important;
+}
+
+/* ── Icono de Excel en el menú Exportar (verde) ── */
+html body .cys-ico-excel {
+  color: var(--azul-claro) !important;
+}
+/* ══════════════════════════════════════════════════════════
+   CATEGORÍAS — "Activa" vuelve a VERDE
+   (Va después del bloque de verde/gris → rojo)
+   ══════════════════════════════════════════════════════════ */
+
+/* Variable de verde de vuelta */
+html body .cys-categorias-page,
+html body .cys-modal-overlay {
+  --cys-green: var(--verde, #27ae60);
+}
+
+/* Estado "Activa" en la tabla */
+html body .cys-categorias-page td .badge.bg-success {
+  background-color: color-mix(in srgb, var(--cys-green) 22%, transparent) !important;
+  color: var(--cys-green) !important;
+  border-color: color-mix(in srgb, var(--cys-green) 55%, transparent) !important;
+}
+
+/* Contador del filtro "Activas" */
+html body .cys-categorias-page .cys-filtro-estado-btn .badge.bg-success {
+  background-color: var(--cys-green) !important;
+  color: var(--fondo) !important;
+}
+
+/* Opción "Activar" del menú */
+html body .cys-categorias-page .dropdown-item.text-success,
+html body .cys-categorias-page .dropdown-item.text-success i {
+  color: var(--cys-green) !important;
+}
+
+/* Icono de Excel en el menú Exportar */
+html body .cys-ico-excel {
+  color: var(--cys-green) !important;
+}
+/* ══════════ PAGINACIÓN CATEGORÍAS — refuerzo ══════════ */
+
+/* Botones normales */
+html body .cys-categorias-page .dt-paging .page-link,
+html body .cys-categorias-page .dt-paging .dt-paging-button,
+html body .cys-categorias-page .dt-paging button.dt-paging-button,
+html body .cys-categorias-page .dataTables_paginate .paginate_button {
+  min-width: 42px !important;
+  height: 40px !important;
+  padding: 0 16px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--azul-claro) 10%, transparent) !important;
+  background-image: none !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 45%, transparent) !important;
+  color: var(--azul-claro) !important;
+  font-size: .95rem !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  filter: none !important;
+}
+
+/* Hover */
+html body .cys-categorias-page .dt-paging .page-link:hover,
+html body .cys-categorias-page .dt-paging .dt-paging-button:hover:not(.disabled):not(.current),
+html body .cys-categorias-page .dataTables_paginate .paginate_button:hover:not(.disabled):not(.current) {
+  background: color-mix(in srgb, var(--azul-claro) 20%, transparent) !important;
+  border-color: var(--azul-claro) !important;
+  color: var(--azul-claro) !important;
+  box-shadow: none !important;
+}
+
+/* Página activa: rojo sólido, SIN sombra */
+html body .cys-categorias-page .dt-paging .page-item.active .page-link,
+html body .cys-categorias-page .dt-paging .dt-paging-button.current,
+html body .cys-categorias-page .dt-paging .dt-paging-button.current:hover,
+html body .cys-categorias-page .dataTables_paginate .paginate_button.current {
+  background: var(--azul-claro) !important;
+  border-color: var(--azul-claro) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+/* Deshabilitados: apagados, sin fondo azulado */
+html body .cys-categorias-page .dt-paging .page-item.disabled .page-link,
+html body .cys-categorias-page .dt-paging .dt-paging-button.disabled,
+html body .cys-categorias-page .dt-paging .dt-paging-button.disabled:hover,
+html body .cys-categorias-page .dataTables_paginate .paginate_button.disabled {
+  background: transparent !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 15%, transparent) !important;
+  color: var(--texto-muted) !important;
+  opacity: .55 !important;
+  box-shadow: none !important;
+  cursor: not-allowed !important;
+}
+
+/* Espaciado entre botones */
+html body .cys-categorias-page .dt-paging .pagination,
+html body .cys-categorias-page .dt-paging nav {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  margin: 0 !important;
+}
+/* ══════════ PAGINACIÓN CATEGORÍAS — corrige la caja doble ══════════ */
+
+/* 1) Contenedor (li): sin borde, sin fondo, sin sombra */
+html body .cys-categorias-page .dt-paging .dt-paging-button,
+html body .cys-categorias-page .dt-paging li,
+html body .cys-categorias-page .dt-paging .page-item {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+  height: auto !important;
+  border-radius: 0 !important;
+  opacity: 1 !important;
+}
+
+/* 2) Botón interno: aquí va todo el diseño */
+html body .cys-categorias-page .dt-paging .page-link {
+  min-width: 42px !important;
+  height: 40px !important;
+  padding: 0 16px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--azul-claro) 10%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 45%, transparent) !important;
+  color: var(--azul-claro) !important;
+  font-size: .95rem !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+html body .cys-categorias-page .dt-paging .page-item:not(.disabled):not(.active) .page-link:hover {
+  background: color-mix(in srgb, var(--azul-claro) 20%, transparent) !important;
+  border-color: var(--azul-claro) !important;
+}
+
+/* 3) Página activa */
+html body .cys-categorias-page .dt-paging .page-item.active .page-link,
+html body .cys-categorias-page .dt-paging .dt-paging-button.current .page-link {
+  background: var(--azul-claro) !important;
+  border-color: var(--azul-claro) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+/* 4) Deshabilitados */
+html body .cys-categorias-page .dt-paging .page-item.disabled .page-link,
+html body .cys-categorias-page .dt-paging .dt-paging-button.disabled .page-link {
+  background: transparent !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 20%, transparent) !important;
+  color: var(--texto-muted) !important;
+  opacity: .6 !important;
+  box-shadow: none !important;
+  cursor: not-allowed !important;
+}
+
+/* 5) Texto arriba y botones abajo, todo centrado (como Presentaciones) */
+html body .cys-categorias-page .dt-layout-row:has(.dt-info),
+html body .cys-categorias-page .dt-layout-row:has(.dt-paging) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+}
+html body .cys-categorias-page .dt-layout-cell {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+html body .cys-categorias-page .dt-info {
+  text-align: center !important;
+  padding: 14px 0 0 !important;
+}
+/* ══════════ PAGINACIÓN CATEGORÍAS ══════════ */
+
+/* 1) Limpiar contenedores: ninguna caja extra */
+html body #tablaCategorias_wrapper .dt-paging * {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+  height: auto !important;
+  border-radius: 0 !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+/* 2) Separación entre botones */
+html body #tablaCategorias_wrapper .dt-paging nav,
+html body #tablaCategorias_wrapper .dt-paging ul {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 8px !important;
+  list-style: none !important;
+}
+
+/* 3) Botón: aquí va todo el diseño (una sola caja) */
+html body #tablaCategorias_wrapper .dt-paging button,
+html body #tablaCategorias_wrapper .dt-paging a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 42px !important;
+  height: 40px !important;
+  padding: 0 16px !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--azul-claro) 10%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 45%, transparent) !important;
+  color: var(--azul-claro) !important;
+  font-size: .95rem !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+}
+
+/* Hover */
+html body #tablaCategorias_wrapper .dt-paging button:hover,
+html body #tablaCategorias_wrapper .dt-paging a:hover {
+  background: color-mix(in srgb, var(--azul-claro) 20%, transparent) !important;
+  border-color: var(--azul-claro) !important;
+}
+
+/* Página activa: rojo sólido */
+html body #tablaCategorias_wrapper .dt-paging button.current,
+html body #tablaCategorias_wrapper .dt-paging button[aria-current="page"],
+html body #tablaCategorias_wrapper .dt-paging li.active button,
+html body #tablaCategorias_wrapper .dt-paging li.active a,
+html body #tablaCategorias_wrapper .dt-paging li.current button,
+html body #tablaCategorias_wrapper .dt-paging a.current {
+  background: var(--azul-claro) !important;
+  border-color: var(--azul-claro) !important;
+  color: #fff !important;
+}
+
+/* Deshabilitados: apagados */
+html body #tablaCategorias_wrapper .dt-paging button.disabled,
+html body #tablaCategorias_wrapper .dt-paging button[disabled],
+html body #tablaCategorias_wrapper .dt-paging button[aria-disabled="true"],
+html body #tablaCategorias_wrapper .dt-paging li.disabled button,
+html body #tablaCategorias_wrapper .dt-paging li.disabled a,
+html body #tablaCategorias_wrapper .dt-paging a.disabled {
+  background: transparent !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 20%, transparent) !important;
+  color: var(--texto-muted) !important;
+  opacity: .6 !important;
+  cursor: not-allowed !important;
+}
+
+/* Puntos suspensivos */
+html body #tablaCategorias_wrapper .dt-paging .ellipsis {
+  color: var(--azul-claro) !important;
+  font-weight: 800 !important;
+}
+
+/* 4) Texto arriba y botones abajo, centrados */
+html body #tablaCategorias_wrapper .dt-layout-row:has(.dt-paging) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+}
+html body #tablaCategorias_wrapper .dt-layout-cell {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+html body #tablaCategorias_wrapper .dt-info {
+  text-align: center !important;
+  padding: 14px 0 0 !important;
+}

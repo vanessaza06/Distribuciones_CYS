@@ -266,6 +266,72 @@
     th.classList.add(orden.asc ? "cys-sort-asc" : "cys-sort-desc");
   }
 
+  /* ---------------- Paginación: Primero / Anterior / números / Siguiente / Último ----------------
+     La paginación de Marcas la genera el servidor (enlaces ?page=N).
+     Aquí se completa con textos y con los botones Primero y Último. */
+
+  function estaDeshabilitado(el) {
+    return !!(el && (
+      el.disabled ||
+      el.hasAttribute("disabled") ||
+      el.getAttribute("aria-disabled") === "true" ||
+      el.classList.contains("disabled")
+    ));
+  }
+
+  function urlConPagina(n) {
+    var u = new URL(window.location.href);
+    u.searchParams.set("page", n);
+    return u.pathname + "?" + u.searchParams.toString();
+  }
+
+  function crearBotonPagina(texto, n, deshabilitado) {
+    var el;
+    if (deshabilitado) {
+      el = document.createElement("button");
+      el.type = "button";
+      el.disabled = true;
+    } else {
+      el = document.createElement("a");
+      el.href = urlConPagina(n);
+    }
+    el.className = "cys-page-btn";
+    el.textContent = texto;
+    return el;
+  }
+
+  function mejorarPaginacion() {
+    var pag = document.querySelector(".cys-pagination");
+    if (!pag || pag.dataset.mejorada === "1") return;
+
+    var botones = pag.querySelectorAll(".cys-page-btn");
+    if (botones.length < 2) return;
+
+    var prev = botones[0];
+    var next = botones[botones.length - 1];
+
+    // Total de páginas = el número más alto que aparece en la lista
+    var total = 1;
+    pag.querySelectorAll(".cys-page-numbers a, .cys-page-numbers button").forEach(function (el) {
+      var n = parseInt(el.textContent.trim(), 10);
+      if (!isNaN(n) && n > total) total = n;
+    });
+
+    var enPrimera = estaDeshabilitado(prev);
+    var enUltima = estaDeshabilitado(next);
+
+    prev.textContent = "Anterior";
+    next.textContent = "Siguiente";
+
+    var primero = crearBotonPagina("Primero", 1, enPrimera);
+    var ultimo = crearBotonPagina("Último", total, enUltima);
+
+    pag.insertBefore(primero, prev);
+    next.parentNode.insertBefore(ultimo, next.nextSibling);
+
+    pag.dataset.mejorada = "1";
+  }
+
   /* ---------------- Clicks (fase de captura) ---------------- */
 
   document.addEventListener("click", function (e) {
@@ -423,6 +489,7 @@
     cerrarSelect();
     validarRangoFechas(null);
     actualizarEstadoSeleccionado();
+    mejorarPaginacion();
 
     var buscar = $id("inputBuscar");
     if (buscar && buscar.value && new URLSearchParams(window.location.search).has("q")) {

@@ -166,6 +166,7 @@
         paging: true,
         pageLength: 10,
         lengthMenu: [5, 10, 25, 50, 100],
+        pagingType: "full_numbers",   // Primero / Anterior / números / Siguiente / Último
         searching: true,
         info: true,
         responsive: true,
@@ -180,7 +181,7 @@
           infoFiltered: "(filtrado de _MAX_ totales)",
           lengthMenu: "Mostrar _MENU_ registros",
           search: "Buscar categoría:",
-          paginate: { first: "«", previous: "‹", next: "›", last: "»" }
+          paginate: { first: "Primero", previous: "Anterior", next: "Siguiente", last: "Último" }
         }
       });
 
