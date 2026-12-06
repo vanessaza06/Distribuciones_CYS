@@ -1214,36 +1214,32 @@ html.cys-a11y-fuente * {
         height: 58px;
     }
 }
-/* ===== Botón de accesibilidad arrastrable ===== */
-#cys-a11y-widget {
-  position: fixed !important;
-  top: 0;
-  left: 0;
-  right: auto !important;
-  bottom: auto !important;
-  z-index: 9999;
-  width: max-content;
-  height: max-content;
-}
 
-#cys-a11y-widget.is-snapping {
-  transition: left 0.22s ease, top 0.22s ease;
+/* ===== Botón de accesibilidad fijo (izquierda) ===== */
+#cys-a11y-widget {
+  position: static !important;   /* ignora cualquier top/left que deje el JS */
+  width: auto;
+  height: auto;
 }
 
 #cys-a11y-widget .cys-a11y-toggle {
-  position: relative !important;
-  inset: auto !important;
-  cursor: grab;
-  touch-action: none;          /* evita que el dedo haga scroll al arrastrar */
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
-#cys-a11y-widget.is-dragging .cys-a11y-toggle {
-  cursor: grabbing;
-  transform: scale(1.08);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+/* El panel siempre se abre encima del botón, a la izquierda */
+#cys-a11y-widget .cys-a11y-panel {
+  top: auto !important;
+  left: 24px !important;
+  right: auto !important;
+  bottom: 88px !important;
+}
+
+@media (max-width: 480px) {
+  #cys-a11y-widget .cys-a11y-panel {
+    left: 12px !important;
+    bottom: 84px !important;
+  }
 }
 
 /* El panel lo posiciona el JS (fixed) junto al botón */
