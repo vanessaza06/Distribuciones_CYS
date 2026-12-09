@@ -25,6 +25,10 @@
     });
   }
 
+  function normTextoResp(txt) {
+    return String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  }
+
   // ── DataTable + Buscador + Filtros desplegables ──
   function initTablaRespaldos() {
     var tabla = byId('tablaRespaldos');
@@ -71,19 +75,25 @@
         var rowNode = settings.aoData[dataIndex] && settings.aoData[dataIndex].nTr;
         if (!rowNode) return true;
 
+        var searchEl = byId('respSearchInput');
         var desdeEl = byId('respFiltroDesde');
         var hastaEl = byId('respFiltroHasta');
         var estEl = byId('respFiltroEstado');
 
-        var desde = desdeEl ? desdeEl.value : '';
-        var hasta = hastaEl ? hastaEl.value : '';
-        var estado = estEl ? estEl.value : 'todos';
+        var q = normTextoResp(searchEl ? searchEl.value : '');
+        var desde = (desdeEl ? desdeEl.value : '').trim();
+        var hasta = (hastaEl ? hastaEl.value : '').trim();
+        var estado = (estEl ? estEl.value : 'todos').trim().toLowerCase();
 
-        var fechaRow = rowNode.getAttribute('data-fecha') || '';
-        var estadoRow = rowNode.getAttribute('data-estado') || '';
+        var fechaRow = (rowNode.getAttribute('data-fecha') || '').trim();
+        var estadoRow = (rowNode.getAttribute('data-estado') || '').trim().toLowerCase();
 
-        if (desde && fechaRow && fechaRow < desde) return false;
-        if (hasta && fechaRow && fechaRow > hasta) return false;
+        if (q) {
+          var textoFila = normTextoResp(rowNode.textContent);
+          if (textoFila.indexOf(q) === -1) return false;
+        }
+        if (desde && (!fechaRow || fechaRow < desde)) return false;
+        if (hasta && (!fechaRow || fechaRow > hasta)) return false;
         if (estado && estado !== 'todos' && estadoRow !== estado) return false;
         return true;
       });
@@ -96,31 +106,34 @@
     var estadoEl = byId('respFiltroEstado');
     var btnLimpiar = byId('respBtnLimpiar');
 
+    var aplicarFiltrosResp = function () {
+      dt.draw();
+    };
+
     if (searchInput) {
-      searchInput.oninput = function () {
-        dt.search(this.value.trim()).draw();
-      };
+      searchInput.oninput = aplicarFiltrosResp;
       searchInput.onkeydown = function (e) {
         if (e.key === 'Enter') {
           e.preventDefault();
-          dt.search(this.value.trim()).draw();
+          aplicarFiltrosResp();
         }
       };
     }
 
     if (btnBuscar) {
-      btnBuscar.onclick = function () {
-        dt.search(searchInput ? searchInput.value.trim() : '').draw();
-      };
+      btnBuscar.onclick = aplicarFiltrosResp;
     }
 
-    [desdeEl, hastaEl, estadoEl].forEach(function (el) {
+    [desdeEl, hastaEl].forEach(function (el) {
       if (el) {
-        el.onchange = function () {
-          dt.draw();
-        };
+        el.onchange = aplicarFiltrosResp;
+        el.oninput = aplicarFiltrosResp;
       }
     });
+
+    if (estadoEl) {
+      estadoEl.onchange = aplicarFiltrosResp;
+    }
 
     if (btnLimpiar) {
       btnLimpiar.onclick = function () {
@@ -130,6 +143,11 @@
         if (estadoEl) estadoEl.value = 'todos';
         dt.search('').draw();
       };
+    }
+
+    if ((searchInput && searchInput.value.trim()) || (desdeEl && desdeEl.value) || (hastaEl && hastaEl.value) ||
+        (estadoEl && estadoEl.value !== 'todos')) {
+      dt.draw();
     }
   }
 
@@ -699,7 +717,8 @@
     initRespaldosPage();
   }
 
-  if (document.body) {
+  if (document.body && !window._cysRespHtmxBound) {
+    window._cysRespHtmxBound = true;
     document.body.addEventListener('htmx:afterSettle', initRespaldosPage);
   }
 })();

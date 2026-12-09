@@ -6,7 +6,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/datatables.css' %}">
-<link rel="stylesheet" href="{% static 'css/respaldos/respaldos.css' %}?v=20261125e">
+<link rel="stylesheet" href="{% static 'css/respaldos/respaldos.css' %}?v=20261209e">
 {% endblock %}
 
 {% block content %}
@@ -21,7 +21,7 @@
       </div>
       <div class="resp-kpi-body">
         <div class="resp-kpi-val">{{ total_respaldos }}</div>
-        <p class="resp-kpi-title">Copias de Seguridad</p>
+        <p class="resp-kpi-title">Copias de seguridad</p>
         <div class="resp-kpi-sub">{{ disponibles_count }} disponible{{ disponibles_count|pluralize:"s" }}{% if faltantes_count %} · {{ faltantes_count }} faltante{{ faltantes_count|pluralize:"s" }}{% endif %}</div>
       </div>
     </div>
@@ -35,7 +35,7 @@
         <div class="resp-kpi-val resp-kpi-val--sm">
           {% if ultimo_respaldo %}{{ ultimo_respaldo.fecha|date:"d/m/Y H:i" }}{% else %}Sin respaldos{% endif %}
         </div>
-        <p class="resp-kpi-title">Último Respaldo</p>
+        <p class="resp-kpi-title">Último respaldo</p>
         <div class="resp-kpi-sub">{% if ultimo_respaldo %}{{ ultimo_respaldo.tamano_legible }} guardados{% else %}Genera tu primera copia{% endif %}</div>
       </div>
     </div>
@@ -47,7 +47,7 @@
       </div>
       <div class="resp-kpi-body">
         <div class="resp-kpi-val resp-kpi-val--sm">{{ total_espacio_legible }}</div>
-        <p class="resp-kpi-title">Espacio en Disco</p>
+        <p class="resp-kpi-title">Espacio en disco</p>
         <div class="resp-kpi-sub">Almacenado en /backups</div>
       </div>
     </div>
@@ -59,7 +59,7 @@
       </div>
       <div class="resp-kpi-body">
         <div class="resp-kpi-val resp-kpi-val--sm">{{ db_name }}</div>
-        <p class="resp-kpi-title">Base de Datos</p>
+        <p class="resp-kpi-title">Base de datos</p>
         <div class="resp-kpi-sub">{{ db_host }}:{{ db_port }} · {% if mysqldump_disponible %}MySQL listo{% else %}Sin mysqldump{% endif %}</div>
       </div>
     </div>
@@ -153,8 +153,8 @@
         <thead>
           <tr>
             <th class="text-center" style="width: 54px;">#</th>
-            <th>Copia de Seguridad</th>
-            <th>Fecha de Creación</th>
+            <th>Copia de seguridad</th>
+            <th>Fecha de creación</th>
             <th class="text-center">Tamaño</th>
             <th class="text-center">Estado</th>
             <th class="text-center" style="width: 110px;">Acciones</th>
@@ -323,7 +323,7 @@
         <div class="modal-footer">
           <button type="button" class="btn resp-btn-subir" data-bs-dismiss="modal">Cancelar</button>
           <button type="submit" class="resp-btn-crear" id="btnSubmitCrear">
-            <i class="bi bi-plus-circle"></i> Generar Respaldo
+            <i class="bi bi-plus-circle"></i> Generar respaldo
           </button>
         </div>
       </form>
@@ -360,7 +360,7 @@
         <div class="modal-footer">
           <button type="button" class="btn resp-btn-subir" data-bs-dismiss="modal">Cancelar</button>
           <button type="submit" class="resp-btn-crear" id="btnSubmitEditar">
-            <i class="bi bi-check2-circle"></i> Guardar Cambios
+            <i class="bi bi-check2-circle"></i> Guardar cambios
           </button>
         </div>
       </form>
@@ -384,7 +384,7 @@
         <div class="modal-body">
           <div class="resp-danger-box">
             <div class="resp-danger-box__title">
-              <i class="bi bi-shield-exclamation"></i> ¡ADVERTENCIA DE SEGURIDAD!
+              <i class="bi bi-shield-exclamation"></i> ¡Advertencia de seguridad!
             </div>
             <p class="resp-danger-box__text">
               Esta operación <strong>reemplazará toda la información actual</strong> de la base de datos <strong>{{ db_name }}</strong> con los datos de este archivo. Los cambios posteriores a esta copia se sobrescribirán.
@@ -414,7 +414,7 @@
         <div class="modal-footer">
           <button type="button" class="btn resp-btn-subir" data-bs-dismiss="modal">Cancelar</button>
           <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold" id="btnSubmitRestore" disabled>
-            <i class="bi bi-arrow-counterclockwise me-1"></i> Sí, Restaurar Ahora
+            <i class="bi bi-arrow-counterclockwise me-1"></i> Sí, restaurar ahora
           </button>
         </div>
       </form>
@@ -491,7 +491,7 @@
         <div class="modal-footer">
           <button type="button" class="btn resp-btn-subir" data-bs-dismiss="modal">Cancelar</button>
           <button type="submit" class="resp-btn-crear" id="btnSubmitSubir">
-            <i class="bi bi-upload"></i> Subir y Registrar
+            <i class="bi bi-upload"></i> Subir y registrar
           </button>
         </div>
       </form>
@@ -504,5 +504,5 @@
 {% block extra_js %}
 <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
 <script src="{% static 'js/datatables.js' %}"></script>
-<script src="{% static 'js/respaldos/respaldos.js' %}?v=20261126a"></script>
+<script src="{% static 'js/respaldos/respaldos.js' %}?v=20261209e"></script>
 {% endblock %}

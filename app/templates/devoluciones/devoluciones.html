@@ -8,7 +8,7 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/proveedores/devoluciones_proveedor.css' %}?v=20261125d">
 <link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=20261203h">
-<link rel="stylesheet" href="{% static 'css/devoluciones/devoluciones.css' %}?v=20261203j">
+<link rel="stylesheet" href="{% static 'css/devoluciones/devoluciones.css' %}?v=20261209e">
 {% endblock %}
 
 {% block content %}
@@ -17,10 +17,10 @@
   <!-- ====== PESTAÑAS DE NAVEGACIÓN ====== -->
   <div class="cys-dev-tabs" role="tablist">
     <a href="?tab=cliente" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Ver y registrar devoluciones de clientes" class="cys-tab-btn {% if tab_activo != 'proveedor' %}active{% endif %}">
-      <i class="bi bi-people-fill"></i> Devoluciones de Clientes
+      <i class="bi bi-people-fill"></i> Devoluciones de clientes
     </a>
     <a href="?tab=proveedor" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Ver y registrar devoluciones a proveedores" class="cys-tab-btn {% if tab_activo == 'proveedor' %}active{% endif %}">
-      <i class="bi bi-truck"></i> Devoluciones a Proveedores
+      <i class="bi bi-truck"></i> Devoluciones a proveedores
     </a>
   </div>
 
@@ -43,7 +43,7 @@
     <article class="dev-kpi dev-kpi--green" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Suma del valor de todas las devoluciones a proveedores">
       <i class="bi bi-currency-dollar"></i>
       <div>
-        <span>Total Devuelto</span>
+        <span>Total devuelto</span>
         <strong>${{ prov_monto|default:0|floatformat:0 }}</strong>
         <small>monto reclamado</small>
       </div>
@@ -74,7 +74,7 @@
       <section class="dev-card dev-process mb-4">
         <div class="dev-card__head">
           <div>
-            <span class="dev-section-label">Registro Proveedor</span>
+            <span class="dev-section-label">Registro proveedor</span>
             <h2>Nueva Devolución a Proveedor</h2>
           </div>
           <span class="badge badge-motivo" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Formulario de devolución de mercancía al proveedor"><i class="bi bi-arrow-return-left"></i> Proveedores</span>
@@ -145,7 +145,7 @@
             <div class="col-md-4">
               <label class="dev-label" for="id_devprov_resolucion" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cómo compensará el proveedor la devolución">Solución requerida <span class="text-danger">*</span></label>
               <select name="tipo_resolucion" id="id_devprov_resolucion" class="form-select dev-select" required>
-                <option value="nota_credito" selected>Nota Crédito</option>
+                <option value="nota_credito" selected>Nota crédito</option>
                 <option value="reembolso">Reembolso en efectivo</option>
                 <option value="reposicion">Reposición de producto</option>
               </select>
@@ -165,7 +165,7 @@
 
           <div class="dev-actions mt-4">
             <button class="dev-btn dev-btn--primary" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Guardar la devolución a proveedor">
-              <i class="bi bi-check2-circle"></i> Registrar Devolución a Proveedor
+              <i class="bi bi-check2-circle"></i> Registrar devolución a proveedor
             </button>
           </div>
         </form>
@@ -228,7 +228,7 @@
                   <label class="form-label dev-bp-label" for="filtroProvSolucion">Solución</label>
                   <select id="filtroProvSolucion" class="form-select dev-bp-field">
                     <option value="todos">Todas</option>
-                    <option value="nota_credito">Nota Crédito</option>
+                    <option value="nota_credito">Nota crédito</option>
                     <option value="reembolso">Reembolso</option>
                     <option value="reposicion">Reposición</option>
                   </select>
@@ -390,6 +390,13 @@
           {% csrf_token %}
           {% if paso == 1 %}
             <div class="dev-form__intro"><i class="bi bi-search"></i><div><h3>Selecciona la venta</h3><p>Elige la venta original para consultar los productos disponibles.</p></div></div>
+            <div class="dev-sales-search mb-3">
+              <i class="bi bi-search dev-sales-search__icon"></i>
+              <input type="search" id="devSalesBuscar" class="form-control dev-sales-search__input" autocomplete="off"
+                     placeholder="Buscar venta por cliente, número o fecha…"
+                     aria-label="Buscar venta por cliente, número o fecha">
+            </div>
+            <div id="devSalesEmpty" class="dev-empty d-none"><i class="bi bi-search"></i><strong>Sin resultados</strong><span>No hay ventas que coincidan con tu búsqueda.</span></div>
             <div class="dev-sales-list" id="devSalesList">
               {% for v in ventas %}
               <label class="dev-sale-option">
@@ -569,5 +576,5 @@
 {% block extra_js %}
 <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
 <script src="{% static 'js/datatables.js' %}"></script>
-<script src="{% static 'js/proveedores/devoluciones.js' %}?v=20261203j"></script>
+<script src="{% static 'js/proveedores/devoluciones.js' %}?v=20261209e"></script>
 {% endblock %}

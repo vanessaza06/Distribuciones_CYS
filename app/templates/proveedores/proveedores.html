@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="{% static 'css/cuerpo/fonts.css' %}" />
 <link rel="stylesheet" href="{% static 'css/reportes/reportes.css' %}">
 <link rel="stylesheet" href="{% static 'css/producto/producto.css' %}">
-<link rel="stylesheet" href="{% static 'css/proveedores/proveedores.css' %}?v=20261203b">
+<link rel="stylesheet" href="{% static 'css/proveedores/proveedores.css' %}?v=20261209e">
 <link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=20261203c">
 <script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
 <script>
@@ -33,7 +33,7 @@
     <div class="kpi-card kpi-card-cyan">
       <div class="kpi-card-top">
         <div class="kpi-icon-box cyan"><i class="bi bi-building"></i></div>
-        <span class="kpi-badge cyan">TOTAL</span>
+        <span class="kpi-badge cyan">Total</span>
       </div>
       <div class="kpi-value cyan">{{ total_proveedores }}</div>
       <p class="kpi-title">Proveedores</p>
@@ -44,10 +44,10 @@
     <div class="kpi-card kpi-card-green">
       <div class="kpi-card-top">
         <div class="kpi-icon-box green"><i class="bi bi-check-circle"></i></div>
-        <span class="kpi-badge green">ACTIVOS</span>
+        <span class="kpi-badge green">Activos</span>
       </div>
       <div class="kpi-value green">{{ proveedores_activos }}</div>
-      <p class="kpi-title">Proveedores Activos</p>
+      <p class="kpi-title">Proveedores activos</p>
       <p class="kpi-sub">{{ porcentaje_activos }}% del total</p>
     </div>
 
@@ -55,10 +55,10 @@
     <div class="kpi-card kpi-card-yellow">
       <div class="kpi-card-top">
         <div class="kpi-icon-box yellow"><i class="bi bi-pause-circle"></i></div>
-        <span class="kpi-badge yellow">INACTIVOS</span>
+        <span class="kpi-badge yellow">Inactivos</span>
       </div>
       <div class="kpi-value yellow">{{ proveedores_inactivos }}</div>
-      <p class="kpi-title">Proveedores Inactivos</p>
+      <p class="kpi-title">Proveedores inactivos</p>
       <p class="kpi-sub">Desactivados temporalmente</p>
     </div>
 
@@ -66,75 +66,73 @@
     <div class="kpi-card kpi-card-orange">
       <div class="kpi-card-top">
         <div class="kpi-icon-box orange"><i class="bi bi-exclamation-circle"></i></div>
-        <span class="kpi-badge orange">SANCIONADOS</span>
+        <span class="kpi-badge orange">Sancionados</span>
       </div>
       <div class="kpi-value orange">{{ proveedores_sancionados }}</div>
-      <p class="kpi-title">Proveedores Sancionados</p>
+      <p class="kpi-title">Proveedores sancionados</p>
       <p class="kpi-sub">Bajo sanciones activas</p>
     </div>
   </div>
 
-  <!-- BUSCADOR Y FILTROS (MISMO DISEÑO QUE PRODUCTOS) -->
-  <div class="card prod-card prov-bp-card mb-4" id="prov-bp-container">
-    <div class="card-body">
-      <div class="input-group position-relative">
-        <input type="text" class="form-control prod-input prov-bp-input" id="buscar-proveedores"
-               autocomplete="off" placeholder="Buscar proveedor por nombre, NIT o contacto…">
+  <!-- BUSCADOR Y FILTROS (MISMO DISEÑO QUE DEVOLUCIONES / COMPRAS) -->
+  <div class="prov-bp-card mb-4" id="prov-bp-container">
+    <div class="input-group position-relative">
+      <input type="text" class="form-control prov-bp-input" id="buscar-proveedores"
+             autocomplete="off" placeholder="Buscar proveedor por nombre, NIT o contacto…">
 
-        <!-- Botón que despliega/oculta los filtros -->
-        <button class="btn prod-btn-outline bp-btn-filtro" type="button" id="prov-btn-filtro"
-                data-bs-toggle="collapse" data-bs-target="#prov-filtros"
-                aria-expanded="false" aria-controls="prov-filtros"
-                title="Filtrar proveedores">
-          <i class="bi bi-funnel"></i>
-          <i class="bi bi-chevron-down bp-filtro-chevron ms-1"></i>
-        </button>
+      <!-- Botón que despliega/oculta los filtros -->
+      <button class="btn prov-bp-btn-outline prov-bp-btn-filtro" type="button" id="prov-btn-filtro"
+              data-bs-toggle="collapse" data-bs-target="#prov-filtros"
+              aria-expanded="false" aria-controls="prov-filtros"
+              title="Filtrar proveedores">
+        <i class="bi bi-funnel"></i>
+        <i class="bi bi-chevron-down prov-bp-filtro-chevron ms-1"></i>
+      </button>
 
-        <button class="btn prod-btn-primary prov-bp-btn" type="button" id="prov-btn-buscar"
-                title="Buscar proveedores">
-          <i class="bi bi-search"></i>
-        </button>
-      </div>
+      <button class="btn prov-bp-btn-primary" type="button" id="prov-btn-buscar"
+              title="Buscar proveedores">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
 
-      <!-- ═══ PANEL DE FILTROS (se despliega debajo de la barra) ═══ -->
-      <div class="collapse" id="prov-filtros">
-        <div class="bp-filtros-panel">
-          <div class="row g-2 align-items-end">
-            <div class="col-md-4">
-              <label class="form-label prod-label" for="prov-f-nit">NIT</label>
-              <input type="text" id="prov-f-nit" class="form-control prod-input"
-                     placeholder="Filtrar por NIT…">
-            </div>
-            <div class="col-md-3">
-              <label class="form-label prod-label" for="prov-f-tipo">Tipo</label>
-              <select id="prov-f-tipo" class="form-select prod-input">
-                <option value="todos">Todos los tipos</option>
-                <option value="distribuidor">Distribuidor</option>
-                <option value="fabricante">Fabricante</option>
-                <option value="importador">Importador</option>
-                <option value="otro">Otro</option>
-              </select>
-            </div>
-            <div class="col-md-3">
-              <label class="form-label prod-label" for="prov-f-estado">Estado</label>
-              <select id="prov-f-estado" class="form-select prod-input">
-                <option value="todos">Todos los estados</option>
-                <option value="activo">Activo</option>
-                <option value="inactivo">Inactivo</option>
-                <option value="sancionado">Sancionado</option>
-              </select>
-            </div>
-            <div class="col-md-2">
-              <button type="button" class="btn prod-btn-outline w-100" id="prov-btn-limpiar">
-                <i class="bi bi-x-circle me-1"></i> Limpiar
-              </button>
-            </div>
+    <!-- ═══ PANEL DE FILTROS (se despliega debajo de la barra) ═══ -->
+    <div class="collapse" id="prov-filtros">
+      <div class="prov-bp-filtros-panel">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-4">
+            <label class="form-label prov-bp-label" for="prov-f-nit">NIT</label>
+            <input type="text" id="prov-f-nit" class="form-control prov-bp-field"
+                   placeholder="Filtrar por NIT…">
           </div>
-          <p class="prod-label small mb-0 mt-2">
-            <i class="bi bi-info-circle me-1"></i>
-            Estos filtros se aplican a la tabla de proveedores y también a lo que exportas.
-          </p>
+          <div class="col-md-3">
+            <label class="form-label prov-bp-label" for="prov-f-tipo">Tipo</label>
+            <select id="prov-f-tipo" class="form-select prov-bp-field">
+              <option value="todos">Todos los tipos</option>
+              <option value="distribuidor">Distribuidor</option>
+              <option value="fabricante">Fabricante</option>
+              <option value="importador">Importador</option>
+              <option value="otro">Otro</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label prov-bp-label" for="prov-f-estado">Estado</label>
+            <select id="prov-f-estado" class="form-select prov-bp-field">
+              <option value="todos">Todos los estados</option>
+              <option value="activo">Activo</option>
+              <option value="inactivo">Inactivo</option>
+              <option value="sancionado">Sancionado</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <button type="button" class="btn prov-bp-btn-outline w-100" id="prov-btn-limpiar" title="Quitar todos los filtros">
+              <i class="bi bi-x-circle me-1"></i> Limpiar
+            </button>
+          </div>
         </div>
+        <p class="prov-bp-label small mb-0 mt-2">
+          <i class="bi bi-info-circle me-1"></i>
+          Estos filtros se aplican a la tabla de proveedores y también a lo que exportas.
+        </p>
       </div>
     </div>
   </div>
@@ -191,13 +189,13 @@
             <th>Tipo</th>
             <th>Estado</th>
             <th>Responsable</th>
-            <th>Fecha Registro</th>
+            <th>Fecha registro</th>
             <th class="text-center">Acciones</th>
           </tr>
         </thead>
         <tbody id="cuerpoTabla">
           {% for p in proveedores %}
-          <tr class="cys-tr fila-proveedor" data-empresa="{{ p.nombre_empresa|lower }}" data-estado="{{ p.estado }}" data-tipo="{{ p.tipo_proveedor }}">
+          <tr class="cys-tr fila-proveedor" data-empresa="{{ p.nombre_empresa|lower }}" data-nit="{{ p.nit|default:'' }}" data-estado="{{ p.estado }}" data-tipo="{{ p.tipo_proveedor }}">
             <td class="cys-td cys-td--muted" data-label="#">{{ forloop.counter }}</td>
             <td class="cys-td cys-td--bold" data-label="Empresa">
               {{ p.nombre_empresa }}
@@ -220,7 +218,7 @@
                 {% if p.estado == 'activo' %}cys-badge--verde
                 {% elif p.estado == 'inactivo' %}cys-badge--amarillo
                 {% else %}cys-badge--rojo{% endif %}">
-                {{ p.get_estado_display|upper }}
+                {{ p.get_estado_display }}
               </span>
             </td>
             <td class="cys-td cys-td--muted" data-label="Responsable">{{ p.registrado_por.email|default:"Admin" }}</td>
@@ -346,7 +344,7 @@
           <i class="bi bi-x-circle me-1"></i>Cancelar
         </button>
         <button type="submit" form="formNuevoProveedor" id="btnGuardarProveedor" class="btn prod-btn-primary fw-bold">
-          <i class="bi bi-check-circle me-1"></i>Guardar Proveedor
+          <i class="bi bi-check-circle me-1"></i>Guardar proveedor
         </button>
       </div>
     </div>
@@ -360,7 +358,7 @@
       <div class="modal-header prod-modal-header border-0">
         <div>
           <span class="badge badge-status-inactivo mb-2">
-            <i class="bi bi-pause-circle me-1"></i>DESACTIVAR
+            <i class="bi bi-pause-circle me-1"></i>Desactivar
           </span>
           <h6 class="modal-title" id="modalDesactivarLabel">
             <i class="bi bi-pause-circle me-2 text-warning"></i>Desactivar proveedor
@@ -401,7 +399,7 @@
       <div class="modal-header prod-modal-header border-0">
         <div>
           <span class="badge bg-danger mb-2">
-            <i class="bi bi-exclamation-triangle me-1"></i>ELIMINAR
+            <i class="bi bi-exclamation-triangle me-1"></i>Eliminar
           </span>
           <h6 class="modal-title" id="modalEliminarLabel">
             <i class="bi bi-trash me-2 text-danger"></i>Eliminar proveedor
@@ -443,7 +441,7 @@
       <div class="modal-header prod-modal-header border-0">
         <div>
           <span class="badge bg-danger mb-2">
-            <i class="bi bi-exclamation-triangle me-1"></i>SANCIONAR
+            <i class="bi bi-exclamation-triangle me-1"></i>Sancionar
           </span>
           <h6 class="modal-title" id="modalSancionarLabel">
             <i class="bi bi-exclamation-triangle me-2 text-danger"></i>Sancionar proveedor
@@ -490,7 +488,7 @@
       <div class="modal-header prod-modal-header border-0">
         <div>
           <span class="badge bg-danger mb-2">
-            <i class="bi bi-info-circle me-1"></i>SANCIÓN
+            <i class="bi bi-info-circle me-1"></i>Sanción
           </span>
           <h6 class="modal-title" id="modalVerSancionLabel">
             <i class="bi bi-info-circle me-2 text-info"></i>Causa de sanción
@@ -526,6 +524,6 @@
 {% block extra_js %}
 <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
 <script src="{% static 'js/datatables.js' %}"></script>
-<script src="{% static 'js/proveedores/proveedores.js' %}?v=20261203b"></script>
+<script src="{% static 'js/proveedores/proveedores.js' %}?v=20261209e"></script>
 <script src="{% static 'js/proveedores/proveedores_export.js' %}?v=20261126a"></script>
 {% endblock %}
