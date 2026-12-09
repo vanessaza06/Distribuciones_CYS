@@ -191,6 +191,7 @@ def _filtros_export(request):
     return {
         'q': request.GET.get('q', '').strip(),
         'estado': request.GET.get('estado', 'todos').strip(),
+        'solucion': request.GET.get('solucion', 'todos').strip(),
         'desde': request.GET.get('desde', '').strip(),
         'hasta': request.GET.get('hasta', '').strip(),
     }
@@ -220,6 +221,8 @@ def _datos_cliente(request):
         qs = qs.filter(cond)
     if filtros['estado'] and filtros['estado'] != 'todos':
         qs = qs.filter(estado=filtros['estado'])
+    if filtros['solucion'] and filtros['solucion'] != 'todos':
+        qs = qs.filter(tipo_devolucion=filtros['solucion'])
     qs = _aplicar_fechas(qs, filtros)
 
     motivos = dict(MOTIVO_CHOICES)
@@ -267,11 +270,16 @@ def _datos_proveedor(request):
         )
     if filtros['estado'] and filtros['estado'] != 'todos':
         qs = qs.filter(estado=filtros['estado'])
+    if filtros['solucion'] and filtros['solucion'] != 'todos':
+        qs = qs.filter(tipo_devolucion=filtros['solucion'])
     qs = _aplicar_fechas(qs, filtros)
 
     motivos = dict(DevolucionProveedores.MOTIVO_CHOICES)
+    sol_filtro = filtros['solucion'] if filtros['solucion'] and filtros['solucion'] != 'todos' else ''
     filas = []
     for d in qs:
+        if sol_filtro and (d.tipo_resolucion or '').lower() != sol_filtro.lower():
+            continue
         extra = d.datos_extra or {}
         filas.append([
             d.numero,
@@ -311,6 +319,8 @@ def _texto_filtros(f):
         partes.append(f"Búsqueda: {f['q']}")
     if f["estado"] and f["estado"] != "todos":
         partes.append(f"Estado: {_estado_txt(f['estado'])}")
+    if f.get("solucion") and f["solucion"] != "todos":
+        partes.append(f"Solución: {_estado_txt(f['solucion'])}")
     if f["desde"]:
         partes.append(f"Desde: {f['desde']}")
     if f["hasta"]:

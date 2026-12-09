@@ -240,7 +240,7 @@
   border-radius: 6px;
   font-size: 0.7rem;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;
 }
 .top-bar { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; }
 .bar-visual {
@@ -385,7 +385,7 @@
   font-size: 0.8rem;
   letter-spacing: 0.3px;
   margin-bottom: 0.4rem;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 /* INPUT GROUP */
@@ -414,8 +414,8 @@
   font-weight: 700 !important;
   font-size: 0.8rem !important;
   padding: 1rem 0.9rem !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.05em !important;
+  text-transform: none !important;
+  letter-spacing: 0.02em !important;
   border: none !important;
   border-bottom: 2px solid var(--azul-claro) !important;
   text-align: left !important;
@@ -885,7 +885,7 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 4px;
   font-size: 0.7rem;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .top-bar {
@@ -988,10 +988,10 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .kpi-badge {
-  font-size: 0.6rem !important;
+  font-size: 0.65rem !important;
   font-weight: 700 !important;
-  letter-spacing: 0.08em !important;
-  text-transform: uppercase !important;
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
   padding: 0.25rem 0.6rem !important;
   border-radius: 6px !important;
 }
@@ -1713,42 +1713,116 @@ html.cys-modo-claro #modalNuevoProveedor .prod-btn-outline:focus {
 }
 
 /* ════════════════════════════════════════════════════════════════
-   BUSCADOR + PANEL DE FILTROS DESPLEGABLE (mismo diseño que Productos)
+   BUSCADOR + PANEL DE FILTROS DESPLEGABLE (igual a Devoluciones / Compras)
    ════════════════════════════════════════════════════════════════ */
 .prov-bp-card {
   background: var(--fondo-card) !important;
   border: 1px solid color-mix(in srgb, var(--azul-claro) 12%, transparent) !important;
   border-radius: 12px !important;
+  padding: 1rem !important;
   color: var(--texto) !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
 }
 
-.prov-bp-card .card-body {
-  padding: 1rem !important;
-}
-
-.prov-bp-input {
+.prov-bp-card .input-group .prov-bp-input {
+  background-color: color-mix(in srgb, var(--texto) 5%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 20%, transparent) !important;
+  color: var(--texto) !important;
   border-radius: 30px 0 0 30px !important;
   padding: 0.45rem 0.9rem 0.45rem 1.15rem !important;
   font-size: 0.95rem !important;
+  box-shadow: none !important;
 }
 
-.prov-bp-btn {
+.prov-bp-card .input-group .prov-bp-input:focus {
+  background-color: color-mix(in srgb, var(--texto) 8%, transparent) !important;
+  border-color: var(--azul-claro) !important;
+  color: var(--texto) !important;
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--azul-claro) 15%, transparent) !important;
+}
+
+.prov-bp-card .input-group .prov-bp-input::placeholder,
+.prov-bp-card .prov-bp-field::placeholder {
+  color: color-mix(in srgb, var(--texto) 35%, transparent) !important;
+}
+
+.prov-bp-card .prov-bp-btn-outline {
+  background: transparent !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 35%, transparent) !important;
+  color: var(--azul-claro) !important;
+  border-radius: 20px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.prov-bp-card .prov-bp-btn-outline i {
+  color: var(--azul-claro) !important;
+}
+
+.prov-bp-card .prov-bp-btn-outline:hover,
+.prov-bp-card .prov-bp-btn-outline:focus,
+.prov-bp-card .prov-bp-btn-filtro[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--azul-claro) 10%, transparent) !important;
+  border-color: color-mix(in srgb, var(--azul-claro) 50%, transparent) !important;
+  color: var(--azul-claro) !important;
+  transform: none !important;
+}
+
+.prov-bp-card .prov-bp-btn-filtro {
+  border-radius: 0 !important;
+  padding: 0.45rem 0.85rem !important;
+}
+
+.prov-bp-card .prov-bp-filtro-chevron {
+  font-size: 0.7rem !important;
+  transition: transform 0.2s ease !important;
+}
+
+.prov-bp-card .prov-bp-btn-filtro[aria-expanded="true"] .prov-bp-filtro-chevron {
+  transform: rotate(180deg);
+}
+
+.prov-bp-card .prov-bp-btn-primary {
+  background: var(--azul-claro) !important;
+  color: var(--fondo) !important;
+  border: 1px solid var(--azul-claro) !important;
+  font-weight: 700 !important;
   border-radius: 0 10px 10px 0 !important;
   padding: 0.45rem 0.95rem !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
+  box-shadow: none !important;
+  transform: none !important;
 }
 
-.prov-bp-card .bp-btn-filtro {
-  border-radius: 0 !important;
-  padding: 0.45rem 0.85rem !important;
-  display: inline-flex !important;
-  align-items: center !important;
+.prov-bp-card .prov-bp-btn-primary i {
+  color: var(--fondo) !important;
 }
 
-.prov-bp-card .form-label.prod-label {
+.prov-bp-card .prov-bp-btn-primary:hover,
+.prov-bp-card .prov-bp-btn-primary:focus,
+.prov-bp-card .prov-bp-btn-primary:active {
+  background: var(--azul-claro) !important;
+  border-color: var(--azul-claro) !important;
+  color: var(--fondo) !important;
+  opacity: 0.88;
+  transform: none !important;
+}
+
+.prov-bp-filtros-panel {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--texto) 3%, transparent);
+  border: 1px solid var(--azul-borde);
+  border-radius: 10px;
+}
+
+.prov-bp-card .prov-bp-label {
   color: var(--texto-muted) !important;
   font-size: 0.8rem !important;
   font-weight: 600 !important;
@@ -1757,29 +1831,56 @@ html.cys-modo-claro #modalNuevoProveedor .prod-btn-outline:focus {
   margin-bottom: 0.45rem !important;
 }
 
-.prov-bp-card p.prod-label {
+.prov-bp-card .prov-bp-label i {
   color: var(--texto-muted) !important;
-  font-size: 0.8rem !important;
-  font-weight: 600 !important;
 }
 
-.prov-bp-card select.prod-input {
+.prov-bp-card .prov-bp-field {
   background-color: color-mix(in srgb, var(--texto) 5%, transparent) !important;
-  background-image: var(--bs-form-select-bg-img) !important;
-  background-repeat: no-repeat !important;
-  background-position: right 0.75rem center !important;
-  background-size: 16px 12px !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 20%, transparent) !important;
+  color: var(--texto) !important;
+  border-radius: 8px !important;
+  font-size: 0.9rem !important;
+  min-height: 38px;
 }
 
-.prov-bp-card select.prod-input:focus {
+.prov-bp-filtros-panel .prov-bp-btn-outline {
+  min-height: 38px;
+}
+
+.prov-bp-card .prov-bp-field:focus {
   background-color: color-mix(in srgb, var(--texto) 8%, transparent) !important;
+  border-color: var(--azul-claro) !important;
+  color: var(--texto) !important;
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--azul-claro) 15%, transparent) !important;
 }
 
-.prov-bp-card #prov-btn-limpiar {
-  border-radius: 20px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+.prov-bp-card select.prov-bp-field option {
+  background-color: var(--fondo-card) !important;
+  color: var(--texto) !important;
+}
+
+/* Modo claro — mismo diseño que Devoluciones */
+html[data-tema="claro"] .prov-bp-card,
+html.cys-modo-claro .prov-bp-card,
+html.cys-a11y-modo-claro .prov-bp-card,
+html[data-tema="claro"] .prov-bp-filtros-panel,
+html.cys-modo-claro .prov-bp-filtros-panel,
+html.cys-a11y-modo-claro .prov-bp-filtros-panel {
+  border-color: rgba(207, 156, 72, 0.45) !important;
+}
+
+html[data-tema="claro"] .prov-bp-card .prov-bp-btn-primary,
+html.cys-modo-claro .prov-bp-card .prov-bp-btn-primary,
+html.cys-a11y-modo-claro .prov-bp-card .prov-bp-btn-primary,
+html[data-tema="claro"] .prov-bp-card .prov-bp-btn-primary i,
+html[data-tema="claro"] .prov-bp-card .prov-bp-btn-primary .bi,
+html.cys-modo-claro .prov-bp-card .prov-bp-btn-primary i,
+html.cys-modo-claro .prov-bp-card .prov-bp-btn-primary .bi,
+html.cys-a11y-modo-claro .prov-bp-card .prov-bp-btn-primary i,
+html.cys-a11y-modo-claro .prov-bp-card .prov-bp-btn-primary .bi {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
 }
 
 .prov-table-header {
