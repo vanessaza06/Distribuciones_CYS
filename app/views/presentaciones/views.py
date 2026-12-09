@@ -56,17 +56,12 @@ def presentacion_crear(request, producto_pk):
     if request.method != 'POST':
         return redirect('producto_detalle', pk=producto_pk)
 
-    form = PresentacionForm(request.POST)
+    form = PresentacionForm(request.POST, producto=producto)
 
     if not form.is_valid():
         for campo, errores in form.errors.items():
             for error in errores:
                 messages.error(request, f'{campo}: {error}')
-        return _volver(request, producto_pk)
-
-    nombre = form.cleaned_data['nombre'].strip()
-    if producto.presentaciones.filter(nombre__iexact=nombre).exists():
-        messages.error(request, f'Ya existe una presentación "{nombre}" en este producto.')
         return _volver(request, producto_pk)
 
     presentacion = form.save(commit=False)
@@ -75,6 +70,28 @@ def presentacion_crear(request, producto_pk):
 
     messages.success(request, f'Presentación "{presentacion.nombre}" agregada.')
     return _volver(request, producto_pk, resaltar=presentacion.pk)
+
+
+@login_required
+def presentacion_editar(request, pk):
+    pres = get_object_or_404(PresentacionProducto, pk=pk)
+
+    if request.method != 'POST':
+        return redirect('producto_detalle', pk=pres.producto_id)
+
+    form = PresentacionForm(request.POST, instance=pres)
+
+    if not form.is_valid():
+        for campo, errores in form.errors.items():
+            for error in errores:
+                messages.error(request, f'{campo}: {error}')
+        return _volver(request, pres.producto_id)
+
+    # OJO: ya NO se copia precio_venta al costo_unitario de los lotes.
+    form.save()
+
+    messages.success(request, f'Presentación "{pres.nombre}" actualizada.')
+    return _volver(request, pres.producto_id, resaltar=pres.pk)
 
 
 @login_required

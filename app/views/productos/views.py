@@ -41,6 +41,8 @@ from app.validators import (
     normalizar_nombre,
     validar_nombre_producto,
     validar_nombre_presentacion,
+    validar_producto_unico,
+    validar_presentacion_unica,
 )
 from app.forms import ProductoRegistroForm
 from app.models import Categoria, Compra, PresentacionProducto, Producto
@@ -150,6 +152,7 @@ def crear_producto(request):
     errores = {}
     try:
         nombre = validar_nombre_producto(request.POST.get('nombre', ''))
+        validar_producto_unico(nombre)
     except ValidationError as e:
         nombre = ''
         errores['nombre'] = e.messages
@@ -211,7 +214,9 @@ def producto_editar(request, pk):
         nombre_raw = request.POST.get('nombre')
         if nombre_raw is not None and normalizar_nombre(nombre_raw) != producto.nombre:
             try:
-                producto.nombre = validar_nombre_producto(nombre_raw)
+                nuevo_nombre = validar_nombre_producto(nombre_raw)
+                validar_producto_unico(nuevo_nombre, excluir_pk=producto.pk)
+                producto.nombre = nuevo_nombre
                 cambios.append('nombre')
             except ValidationError as e:
                 avisos.append(f'Nombre no actualizado: {e.messages[0]}')
@@ -251,7 +256,9 @@ def producto_editar(request, pk):
 
             if valor.strip() and normalizar_nombre(valor) != pres.nombre:
                 try:
-                    pres.nombre = validar_nombre_presentacion(valor)
+                    nuevo_nombre_pres = validar_nombre_presentacion(valor)
+                    validar_presentacion_unica(producto, nuevo_nombre_pres, excluir_pk=pres.pk)
+                    pres.nombre = nuevo_nombre_pres
                     modificado = True
                 except ValidationError as e:
                     avisos.append(f'Nombre de presentación no actualizado: {e.messages[0]}')
@@ -300,8 +307,10 @@ def producto_editar(request, pk):
                 )
                 continue
 
-            if producto.presentaciones.filter(nombre__iexact=nombre_pres).exists():
-                avisos.append(f'Presentación "{nombre_pres}" no creada: ya existe en este producto.')
+            try:
+                validar_presentacion_unica(producto, nombre_pres)
+            except ValidationError as e:
+                avisos.append(f'Presentación "{nombre_pres}" no creada: {e.messages[0]}')
                 continue
 
             PresentacionProducto.objects.create(
