@@ -270,12 +270,23 @@ function toggleDropdownPres(btn) {
 function resaltarFilaNueva() {
   if (!dtPres) return;
 
-  const nodos = dtPres.rows({ order: 'current', search: 'applied' }).nodes().toArray();
-  const fila = nodos.find(function (n) { return n.classList.contains('fila-resaltada'); });
-  if (!fila) return;
+  // 1. Busca la fila marcada entre TODAS las filas, incluso las de otras páginas
+  const nodo = dtPres.rows().nodes().toArray()
+    .find(function (n) { return n.classList.contains('fila-resaltada'); });
+  if (!nodo) return;
 
-  fila.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  // 2. Calcula en qué página está y salta a ella
+  const indiceFila = dtPres.row(nodo).index();
+  const orden = dtPres.rows({ order: 'current', search: 'applied' }).indexes().toArray();
+  const posicion = orden.indexOf(indiceFila);
+  if (posicion >= 0) {
+    dtPres.page(Math.floor(posicion / dtPres.page.len())).draw('page');
+  }
 
+  // 3. La lleva a la vista
+  nodo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  // 4. Limpia ?resaltar de la URL para que al recargar no se vuelva a marcar
   const url = new URL(window.location.href);
   url.searchParams.delete('resaltar');
   window.history.replaceState({}, '', url.pathname + url.search + url.hash);

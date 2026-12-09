@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', function () {
           last: "Último"
         }
       },
-      dom: '<"row align-items-center mb-2"<"col-sm-6"l><"col-sm-6 text-end"f>>rt<"row align-items-center mt-3"<"col-sm-6"i><"col-sm-6 text-end"p>>'
+      dom: 'rt<"prod-dt-pie"lip>'
     });
   } catch (e) {
     console.error('No se pudo inicializar DataTable:', e);
@@ -434,4 +434,34 @@ window.addEventListener('load', function () {
       customClass: 'cys-tooltip'
     });
   }
+});
+// ═══════ BUSCADOR DE ARRIBA Y FILTROS → TABLA ═══════
+document.addEventListener('input', function (e) {
+  if (!dtInstance) return;
+
+  // Buscador principal
+  if (e.target.id === 'bp-input') {
+    const texto = e.target.value.trim();
+
+    // Si no hay categoría abierta, muestra "Todos"
+    if (texto && ultimaCatPk === null) {
+      const todos = document.querySelector('[data-cat-pk="todos"]');
+      if (todos) filtrarCategoria(todos);
+    }
+    dtInstance.search(texto).draw();
+    return;
+  }
+
+  // Filtros del embudo (nombre, código, presentación)
+  const col = e.target.dataset.dtCol;
+  if (col !== undefined) {
+    dtInstance.column(Number(col)).search(e.target.value.trim()).draw();
+  }
+});
+
+document.addEventListener('click', function (e) {
+  if (!dtInstance || !e.target.closest('[data-dt-limpiar]')) return;
+
+  document.querySelectorAll('#bp-input, [data-dt-col]').forEach(i => i.value = '');
+  dtInstance.search('').columns().search('').draw();
 });

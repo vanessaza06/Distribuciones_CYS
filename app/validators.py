@@ -151,3 +151,56 @@ def validar_numero_lote(valor, minimo=3, maximo=100):
         raise ValidationError('El número de lote no puede tener dos símbolos seguidos (por ejemplo "..").')
 
     return codigo
+
+def _clave_nombre(texto):
+    """Misma clave para 'KOLA Y POLA', 'kolaypola' y '  Kola   y Pola '."""
+    return ''.join(str(texto or '').split()).casefold()
+
+
+def validar_producto_unico(nombre, excluir_pk=None):
+    """Lanza ValidationError si ya existe un producto con ese nombre.
+
+    Ignora mayúsculas/minúsculas y espacios de más. No mira la categoría.
+    `excluir_pk` sirve al editar, para que un producto no choque consigo mismo.
+    """
+    from django.core.exceptions import ValidationError
+    from app.models import Producto  # import local: evita importación circular
+
+    clave = _clave_nombre(nombre)
+    if not clave:
+        return nombre
+
+    candidatos = Producto.objects.all()
+    if excluir_pk:
+        candidatos = candidatos.exclude(pk=excluir_pk)
+
+    for existente in candidatos.only('nombre', 'activo'):
+        if _clave_nombre(existente.nombre) == clave:
+            mensaje = f'Ya existe un producto llamado "{existente.nombre}".'
+            if not existente.activo:
+                mensaje += ' Está desactivado: puedes activarlo en lugar de crear otro.'
+            raise ValidationError(mensaje)
+
+    return nombre
+
+
+
+def validar_presentacion_unica(producto, nombre, excluir_pk=None):
+    """Lanza ValidationError si el producto ya tiene una presentación con ese nombre.
+
+    Ignora mayúsculas y espacios. Solo compara dentro del mismo producto.
+    """
+    clave = _clave_nombre(nombre)
+    if not clave or producto is None:
+        return nombre
+
+    existentes = producto.presentaciones.all()
+    if excluir_pk:
+        existentes = existentes.exclude(pk=excluir_pk)
+
+    for existente in existentes.only('nombre'):
+        if _clave_nombre(existente.nombre) == clave:
+            raise ValidationError(
+                f'Este producto ya tiene una presentación llamada "{existente.nombre}".'
+            )
+    return nombre
