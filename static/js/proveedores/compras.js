@@ -320,18 +320,34 @@ function initExportar() {
         const sel = byId('proveedorSeleccionado');
         if (sel && sel.value) params.set('proveedor', sel.value);
       }
+      const qVal = (byId('cmp-buscar-input')?.value || '').trim();
+      const desdeVal = (byId('filtroComprasDesde')?.value || '').trim();
+      const hastaVal = (byId('filtroComprasHasta')?.value || '').trim();
+      const estadoVal = (byId('filtroComprasEstado')?.value || 'todos').trim();
+      const pagoVal = (byId('filtroComprasPago')?.value || 'todos').trim();
+
+      if (qVal) params.set('q', qVal); else params.delete('q');
+      if (desdeVal) params.set('desde', desdeVal); else params.delete('desde');
+      if (hastaVal) params.set('hasta', hastaVal); else params.delete('hasta');
+      if (estadoVal && estadoVal !== 'todos') params.set('estado', estadoVal); else params.delete('estado');
+      if (pagoVal && pagoVal !== 'todos') params.set('pago', pagoVal); else params.delete('pago');
+
       params.set('export', tipo);
       descargarArchivo(window.location.pathname + '?' + params.toString(), tipo, btn);
     });
   });
 }
 
-// ── Tabla del historial (DataTables) ───────────────────────────
+// ── Tabla del historial (DataTables) + Filtros en vivo ─────────
+function normTextoCmp(txt) {
+  return String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
 function initTabla() {
   const tabla = byId('tablaHistorialCompras');
   if (!tabla || !window.jQuery || !jQuery.fn.DataTable) return;
   if (jQuery.fn.DataTable.isDataTable(tabla)) jQuery(tabla).DataTable().destroy();
-  jQuery(tabla).DataTable({
+  const dt = jQuery(tabla).DataTable({
     responsive: true,
     paging: true,
     searching: true,
@@ -356,6 +372,113 @@ function initTabla() {
       bottomEnd: 'paging'
     }
   });
+
+  dt.on('draw.dt', cerrarMenusAcciones);
+
+  if (!window._cysCmpExtSearchBound) {
+    window._cysCmpExtSearchBound = true;
+    jQuery.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+      if (settings.sTableId !== 'tablaHistorialCompras') return true;
+      const rowNode = settings.aoData[dataIndex] && settings.aoData[dataIndex].nTr;
+      if (!rowNode) return true;
+
+      const txtEl = byId('cmp-buscar-input');
+      const desdeEl = byId('filtroComprasDesde');
+      const hastaEl = byId('filtroComprasHasta');
+      const estadoEl = byId('filtroComprasEstado');
+      const pagoEl = byId('filtroComprasPago');
+
+      const q = normTextoCmp(txtEl ? txtEl.value : '');
+      const desde = (desdeEl ? desdeEl.value : '').trim();
+      const hasta = (hastaEl ? hastaEl.value : '').trim();
+      const estado = (estadoEl ? estadoEl.value : 'todos').trim().toLowerCase();
+      const pago = (pagoEl ? pagoEl.value : 'todos').trim().toLowerCase();
+
+      const fechaRow = (rowNode.getAttribute('data-fecha') || '').trim();
+      const estadoRow = (rowNode.getAttribute('data-estado') || '').trim().toLowerCase();
+      const pagoRow = (rowNode.getAttribute('data-pago') || '').trim().toLowerCase();
+
+      if (q) {
+        const codigo = normTextoCmp(rowNode.getAttribute('data-codigo') || '');
+        const usuario = normTextoCmp(rowNode.getAttribute('data-usuario') || '');
+        const textoFila = normTextoCmp(rowNode.textContent) + ' ' + codigo + ' #' + codigo + ' ' + usuario;
+        if (textoFila.indexOf(q) === -1) return false;
+      }
+      if (desde && (!fechaRow || fechaRow < desde)) return false;
+      if (hasta && (!fechaRow || fechaRow > hasta)) return false;
+      if (estado && estado !== 'todos' && estadoRow !== estado) return false;
+      if (pago && pago !== 'todos' && pagoRow !== pago) return false;
+      return true;
+    });
+  }
+
+  const formFiltros = byId('filtrosCompras');
+  const txtEl = byId('cmp-buscar-input');
+  const btnBuscar = byId('cmp-btn-buscar');
+  const desdeEl = byId('filtroComprasDesde');
+  const hastaEl = byId('filtroComprasHasta');
+  const estadoEl = byId('filtroComprasEstado');
+  const pagoEl = byId('filtroComprasPago');
+  const btnLimpiar = byId('cmp-btn-limpiar');
+
+  const aplicarFiltros = () => { dt.draw(); };
+
+  if (formFiltros) {
+    formFiltros.onsubmit = function (e) {
+      e.preventDefault();
+      aplicarFiltros();
+    };
+  }
+  if (txtEl) {
+    txtEl.oninput = aplicarFiltros;
+    txtEl.onkeydown = function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        aplicarFiltros();
+      }
+    };
+  }
+  if (btnBuscar) {
+    btnBuscar.onclick = function (e) {
+      e.preventDefault();
+      aplicarFiltros();
+    };
+  }
+  [desdeEl, hastaEl].forEach((el) => {
+    if (el) {
+      el.onchange = aplicarFiltros;
+      el.oninput = aplicarFiltros;
+    }
+  });
+  [estadoEl, pagoEl].forEach((el) => {
+    if (el) el.onchange = aplicarFiltros;
+  });
+
+  if (btnLimpiar) {
+    btnLimpiar.onclick = function (e) {
+      e.preventDefault();
+      const urlParams = new URLSearchParams(window.location.search);
+      const teniaFiltroServidor = ['q', 'desde', 'hasta', 'estado', 'pago'].some((k) => {
+        const v = urlParams.get(k);
+        return v && v !== 'todos';
+      });
+      if (teniaFiltroServidor && btnLimpiar.dataset.resetUrl) {
+        window.location.href = btnLimpiar.dataset.resetUrl;
+        return;
+      }
+      if (txtEl) txtEl.value = '';
+      if (desdeEl) desdeEl.value = '';
+      if (hastaEl) hastaEl.value = '';
+      if (estadoEl) estadoEl.value = 'todos';
+      if (pagoEl) pagoEl.value = 'todos';
+      dt.search('').draw();
+    };
+  }
+
+  if ((txtEl && txtEl.value.trim()) || (desdeEl && desdeEl.value) || (hastaEl && hastaEl.value) ||
+      (estadoEl && estadoEl.value !== 'todos') || (pagoEl && pagoEl.value !== 'todos')) {
+    dt.draw();
+  }
 }
 
 // ── Modal "Nueva compra" ───────────────────────────────────────

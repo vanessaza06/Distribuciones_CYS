@@ -426,19 +426,31 @@ if (!window._cysProvFormHtmxBound) {
   document.addEventListener('htmx:afterSettle', initFormularioNuevoProveedor);
 }
 
-$(document).ready(function() {
+function normTextoProv(txt) {
+  return String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
+function initProveedoresPage() {
+  if (!document.getElementById('tablaProveedores') && !document.getElementById('prov-bp-container')) {
+    return;
+  }
+
   initFormularioNuevoProveedor();
 
   // Inicializar gráficas (aislado: si falla, la tabla y los botones siguen funcionando)
   try {
+    const ctxGastos = document.getElementById('chartGastosProveedor');
+    if (ctxGastos && window.Chart && Chart.getChart(ctxGastos)) {
+      Chart.getChart(ctxGastos).destroy();
+    }
     initializeCharts();
   } catch (err) {
     console.error('[Proveedores] Error en initializeCharts:', err);
   }
 
   var table = null;
-  var tieneFilas = $('#tablaProveedores tbody tr.fila-proveedor').length > 0;
-  if (tieneFilas) {
+  var tieneFilas = window.jQuery && $('#tablaProveedores tbody tr.fila-proveedor').length > 0;
+  if (tieneFilas && $.fn.DataTable) {
     try {
       if ($.fn.DataTable.isDataTable('#tablaProveedores')) {
         $('#tablaProveedores').DataTable().destroy();
@@ -460,6 +472,7 @@ $(document).ready(function() {
         language: {
           info: "Mostrando _START_ a _END_ de _TOTAL_ proveedores",
           infoEmpty: "Mostrando 0 a 0 de 0 proveedores",
+          infoFiltered: "(filtrado de _MAX_ totales)",
           emptyTable: "No hay proveedores registrados.",
           zeroRecords: "Sin resultados para tu búsqueda.",
           paginate: { first:'«', previous:'‹', next:'›', last:'»' }
@@ -477,54 +490,75 @@ $(document).ready(function() {
     }
   }
 
-  // Conectar input principal de búsqueda y botón lupa
-  $('#buscar-proveedores').on('input', function() {
-    if (table) table.search(this.value.trim()).draw();
-  });
-
-  $('#buscar-proveedores').on('keydown', function(e) {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      if (table) table.search(this.value.trim()).draw();
-    }
-  });
-
-  $('#prov-btn-buscar').on('click', function() {
-    if (table) table.search($('#buscar-proveedores').val().trim()).draw();
-  });
-
-  // Filtro por NIT (columna 2)
-  $('#prov-f-nit').on('input', function() {
-    if (table) table.column(2).search(this.value.trim()).draw();
-  });
-
-  // Filtro por estado y tipo (solo se registra una vez en DataTables)
-  if (!window._cysProvExtSearchBound) {
+  // Filtro unificado (texto, NIT, estado y tipo) sin sensibilidad a tildes
+  if (window.jQuery && $.fn.dataTable && !window._cysProvExtSearchBound) {
     window._cysProvExtSearchBound = true;
     $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
       if (settings.sTableId !== 'tablaProveedores') return true;
-      var estadoSel = $('#prov-f-estado').val() || 'todos';
-      var tipoSel = $('#prov-f-tipo').val() || 'todos';
       var rowNode = settings.aoData[dataIndex] && settings.aoData[dataIndex].nTr;
       if (!rowNode) return true;
-      if (estadoSel !== 'todos' && $(rowNode).attr('data-estado') !== estadoSel) return false;
-      if (tipoSel !== 'todos' && $(rowNode).attr('data-tipo') !== tipoSel) return false;
+
+      var q = normTextoProv($('#buscar-proveedores').val());
+      var nitSel = normTextoProv($('#prov-f-nit').val());
+      var estadoSel = ($('#prov-f-estado').val() || 'todos').trim().toLowerCase();
+      var tipoSel = ($('#prov-f-tipo').val() || 'todos').trim().toLowerCase();
+
+      var estadoRow = ($(rowNode).attr('data-estado') || '').trim().toLowerCase();
+      var tipoRow = ($(rowNode).attr('data-tipo') || '').trim().toLowerCase();
+      var nitRow = normTextoProv($(rowNode).attr('data-nit') || data[2] || '');
+
+      if (q) {
+        var textoFila = normTextoProv(rowNode.textContent) + ' ' + nitRow;
+        if (textoFila.indexOf(q) === -1) return false;
+      }
+      if (nitSel && nitRow.indexOf(nitSel) === -1) return false;
+      if (estadoSel !== 'todos' && estadoRow !== estadoSel) return false;
+      if (tipoSel !== 'todos' && tipoRow !== tipoSel) return false;
       return true;
     });
   }
 
-  $('#prov-f-estado, #prov-f-tipo').on('change', function() {
+  var aplicarFiltrosProv = function() {
     if (table) table.draw();
-  });
+  };
+
+  // Conectar input principal de búsqueda y botón lupa
+  $('#buscar-proveedores').off('.provFiltros')
+    .on('input.provFiltros', aplicarFiltrosProv)
+    .on('keydown.provFiltros', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        aplicarFiltrosProv();
+      }
+    });
+
+  $('#prov-btn-buscar').off('.provFiltros').on('click.provFiltros', aplicarFiltrosProv);
+
+  // Filtro por NIT
+  $('#prov-f-nit').off('.provFiltros')
+    .on('input.provFiltros', aplicarFiltrosProv)
+    .on('keydown.provFiltros', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        aplicarFiltrosProv();
+      }
+    });
+
+  $('#prov-f-estado, #prov-f-tipo').off('.provFiltros').on('change.provFiltros', aplicarFiltrosProv);
 
   // Botón Limpiar filtros
-  $('#prov-btn-limpiar').on('click', function() {
+  $('#prov-btn-limpiar').off('.provFiltros').on('click.provFiltros', function() {
     $('#buscar-proveedores').val('');
     $('#prov-f-nit').val('');
     $('#prov-f-tipo').val('todos');
     $('#prov-f-estado').val('todos');
     if (table) table.search('').columns().search('').draw();
   });
+
+  if (table && (normTextoProv($('#buscar-proveedores').val()) || normTextoProv($('#prov-f-nit').val()) ||
+      ($('#prov-f-estado').val() || 'todos') !== 'todos' || ($('#prov-f-tipo').val() || 'todos') !== 'todos')) {
+    table.draw();
+  }
 
   // Aplicar ancho dinámico a las barras desde data-width
   document.querySelectorAll('.bar-visual').forEach(bar => {
@@ -766,4 +800,15 @@ $(document).ready(function() {
       }
     });
   }
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initProveedoresPage);
+} else {
+  initProveedoresPage();
+}
+
+if (!window._cysProvPageHtmxBound) {
+  window._cysProvPageHtmxBound = true;
+  document.addEventListener('htmx:afterSettle', initProveedoresPage);
+}

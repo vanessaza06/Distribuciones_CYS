@@ -194,8 +194,12 @@
     if (!lista || !pagBox) return;
 
     const items = [...lista.querySelectorAll('.dev-sale-option')];
-    const total = items.length;
+    const buscador = document.getElementById('devSalesBuscar');
+    const sinResultados = document.getElementById('devSalesEmpty');
+    let visibles = items.slice();
+    let total = items.length;
     if (!total) {
+      if (buscador) buscador.closest('.dev-sales-search')?.classList.add('d-none');
       pagBox.textContent = '';
       pagBox.classList.add('d-none');
       return;
@@ -205,7 +209,7 @@
     lista.dataset.pagReady = '1';
 
     const POR_PAGINA = 5;
-    const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+    let totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
     const idxChecked = items.findIndex(function(item) {
       const radio = item.querySelector('input[type="radio"]');
       return radio && radio.checked;
@@ -226,19 +230,54 @@
       return btn;
     }
 
+    // Texto normalizado (sin tildes, minúsculas) para buscar
+    function normalizar(txt) {
+      return String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function filtrar() {
+      const q = normalizar(buscador ? buscador.value.trim() : '');
+      visibles = items.filter(function(item) {
+        if (!q) return true;
+        return normalizar(item.textContent).indexOf(q) !== -1;
+      });
+      total = visibles.length;
+      totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+      paginaActual = 1;
+      renderizar();
+    }
+
+    if (buscador) {
+      buscador.addEventListener('input', filtrar);
+      buscador.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); filtrar(); }
+      });
+      // Al pulsar "Cancelar" (reset del formulario) se limpia también la búsqueda
+      if (buscador.form) {
+        buscador.form.addEventListener('reset', function() { setTimeout(filtrar, 0); });
+      }
+    }
+
     function renderizar() {
       const inicio = (paginaActual - 1) * POR_PAGINA;
       const fin = Math.min(inicio + POR_PAGINA, total);
 
-      items.forEach(function(item, idx) {
+      items.forEach(function(item) { item.classList.add('d-none'); });
+      visibles.forEach(function(item, idx) {
         item.classList.toggle('d-none', idx < inicio || idx >= fin);
       });
+
+      if (sinResultados) sinResultados.classList.toggle('d-none', total > 0);
 
       if (typeof window.cysCleanTooltips === 'function') {
         window.cysCleanTooltips();
       }
 
       pagBox.textContent = '';
+      if (!total) {
+        pagBox.classList.add('d-none');
+        return;
+      }
       pagBox.classList.remove('d-none');
 
       const bar = document.createElement('div');
@@ -458,7 +497,12 @@
         historyBody.classList.toggle('d-none', isOpen);
         historyToggle.setAttribute('aria-expanded', String(!isOpen));
         if (!isOpen) {
-          initTablaDevolucionesClientes();
+          const $tbl = window.jQuery && jQuery('#tablaDevoluciones');
+          if ($tbl && $tbl.length && jQuery.fn.DataTable && jQuery.fn.DataTable.isDataTable($tbl)) {
+            ajustarAnchoTabla($tbl.DataTable());
+          } else {
+            initTablaDevolucionesClientes();
+          }
         }
       };
     }
@@ -496,17 +540,21 @@
             const desde = (document.getElementById('filtroProvDesde') || {}).value || '';
             const hasta = (document.getElementById('filtroProvHasta') || {}).value || '';
             const estado = (document.getElementById('filtroProvEstado') || {}).value || 'todos';
+            const solucion = (document.getElementById('filtroProvSolucion') || {}).value || 'todos';
             if (q.trim()) params.set('q', q.trim());
             if (desde) params.set('desde', desde);
             if (hasta) params.set('hasta', hasta);
             if (estado && estado !== 'todos') params.set('estado', estado);
+            if (solucion && solucion !== 'todos') params.set('solucion', solucion);
           } else {
             const q = (document.getElementById('filtroCliTexto') || {}).value || '';
             const desde = (document.getElementById('filtroCliDesde') || {}).value || '';
             const hasta = (document.getElementById('filtroCliHasta') || {}).value || '';
+            const solucion = (document.getElementById('filtroCliSolucion') || {}).value || 'todos';
             if (q.trim()) params.set('q', q.trim());
             if (desde) params.set('desde', desde);
             if (hasta) params.set('hasta', hasta);
+            if (solucion && solucion !== 'todos') params.set('solucion', solucion);
           }
 
           const url = window.location.pathname + '?' + params.toString();
@@ -583,6 +631,11 @@
       .on('resize.devAncho' + api.table().node().id, ajustar);
   }
 
+  // Normaliza texto para búsqueda sin sensibilidad a tildes ni mayúsculas
+  function normTextoDev(txt) {
+    return String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  }
+
   // 3. Tabla Devoluciones Clientes (#tablaDevoluciones) — igual a Compras
   function initTablaDevolucionesClientes() {
     if (!window.jQuery || !jQuery.fn.DataTable) return;
@@ -631,19 +684,25 @@
         const rowNode = settings.aoData[dataIndex] && settings.aoData[dataIndex].nTr;
         if (!rowNode) return true;
 
+        const txtEl = document.getElementById('filtroCliTexto');
         const desdeEl = document.getElementById('filtroCliDesde');
         const hastaEl = document.getElementById('filtroCliHasta');
         const solEl = document.getElementById('filtroCliSolucion');
 
-        const desde = desdeEl ? desdeEl.value : '';
-        const hasta = hastaEl ? hastaEl.value : '';
-        const sol = solEl ? solEl.value : 'todos';
+        const q = normTextoDev(txtEl ? txtEl.value : '');
+        const desde = (desdeEl ? desdeEl.value : '').trim();
+        const hasta = (hastaEl ? hastaEl.value : '').trim();
+        const sol = (solEl ? solEl.value : 'todos').trim().toLowerCase();
 
-        const fechaRow = rowNode.getAttribute('data-fecha') || '';
-        const solRow = rowNode.getAttribute('data-solucion') || '';
+        const fechaRow = (rowNode.getAttribute('data-fecha') || '').trim();
+        const solRow = (rowNode.getAttribute('data-solucion') || '').trim().toLowerCase();
 
-        if (desde && fechaRow && fechaRow < desde) return false;
-        if (hasta && fechaRow && fechaRow > hasta) return false;
+        if (q) {
+          const textoFila = normTextoDev(rowNode.textContent);
+          if (textoFila.indexOf(q) === -1) return false;
+        }
+        if (desde && (!fechaRow || fechaRow < desde)) return false;
+        if (hasta && (!fechaRow || fechaRow > hasta)) return false;
         if (sol && sol !== 'todos' && solRow !== sol) return false;
         return true;
       });
@@ -656,23 +715,29 @@
     const solEl = document.getElementById('filtroCliSolucion');
     const btnLimpiar = document.getElementById('dev-cli-btn-limpiar');
 
+    const aplicarFiltrosCli = function() { dt.draw(); };
+
     if (txt) {
-      txt.oninput = function() { dt.search(this.value.trim()).draw(); };
+      txt.oninput = aplicarFiltrosCli;
       txt.onkeydown = function(e) {
         if (e.key === 'Enter') {
           e.preventDefault();
-          dt.search(this.value.trim()).draw();
+          aplicarFiltrosCli();
         }
       };
     }
     if (btnBuscar) {
-      btnBuscar.onclick = function() {
-        dt.search(txt ? txt.value.trim() : '').draw();
-      };
+      btnBuscar.onclick = aplicarFiltrosCli;
     }
-    [desdeEl, hastaEl, solEl].forEach(function(el) {
-      if (el) el.onchange = function() { dt.draw(); };
+    [desdeEl, hastaEl].forEach(function(el) {
+      if (el) {
+        el.onchange = aplicarFiltrosCli;
+        el.oninput = aplicarFiltrosCli;
+      }
     });
+    if (solEl) {
+      solEl.onchange = aplicarFiltrosCli;
+    }
     if (btnLimpiar) {
       btnLimpiar.onclick = function() {
         if (txt) txt.value = '';
@@ -681,6 +746,10 @@
         if (solEl) solEl.value = 'todos';
         dt.search('').draw();
       };
+    }
+
+    if ((txt && txt.value.trim()) || (desdeEl && desdeEl.value) || (hastaEl && hastaEl.value) || (solEl && solEl.value !== 'todos')) {
+      dt.draw();
     }
 
     const exportContainer = document.getElementById('cys-dt-export-devoluciones');
@@ -737,22 +806,28 @@
         const rowNode = settings.aoData[dataIndex] && settings.aoData[dataIndex].nTr;
         if (!rowNode) return true;
 
+        const txtEl = document.getElementById('filtroProvTexto');
         const desdeEl = document.getElementById('filtroProvDesde');
         const hastaEl = document.getElementById('filtroProvHasta');
         const estadoEl = document.getElementById('filtroProvEstado');
         const solEl = document.getElementById('filtroProvSolucion');
 
-        const desde = desdeEl ? desdeEl.value : '';
-        const hasta = hastaEl ? hastaEl.value : '';
-        const estado = estadoEl ? estadoEl.value : 'todos';
-        const sol = solEl ? solEl.value : 'todos';
+        const q = normTextoDev(txtEl ? txtEl.value : '');
+        const desde = (desdeEl ? desdeEl.value : '').trim();
+        const hasta = (hastaEl ? hastaEl.value : '').trim();
+        const estado = (estadoEl ? estadoEl.value : 'todos').trim().toLowerCase();
+        const sol = (solEl ? solEl.value : 'todos').trim().toLowerCase();
 
-        const fechaRow = rowNode.getAttribute('data-fecha') || '';
-        const estadoRow = rowNode.getAttribute('data-estado') || '';
-        const solRow = rowNode.getAttribute('data-solucion') || '';
+        const fechaRow = (rowNode.getAttribute('data-fecha') || '').trim();
+        const estadoRow = (rowNode.getAttribute('data-estado') || '').trim().toLowerCase();
+        const solRow = (rowNode.getAttribute('data-solucion') || '').trim().toLowerCase();
 
-        if (desde && fechaRow && fechaRow < desde) return false;
-        if (hasta && fechaRow && fechaRow > hasta) return false;
+        if (q) {
+          const textoFila = normTextoDev(rowNode.textContent);
+          if (textoFila.indexOf(q) === -1) return false;
+        }
+        if (desde && (!fechaRow || fechaRow < desde)) return false;
+        if (hasta && (!fechaRow || fechaRow > hasta)) return false;
         if (estado && estado !== 'todos' && estadoRow !== estado) return false;
         if (sol && sol !== 'todos' && solRow !== sol) return false;
         return true;
@@ -767,22 +842,28 @@
     const solEl = document.getElementById('filtroProvSolucion');
     const btnLimpiar = document.getElementById('dev-prov-btn-limpiar');
 
+    const aplicarFiltrosProv = function() { dtProv.draw(); };
+
     if (txt) {
-      txt.oninput = function() { dtProv.search(this.value.trim()).draw(); };
+      txt.oninput = aplicarFiltrosProv;
       txt.onkeydown = function(e) {
         if (e.key === 'Enter') {
           e.preventDefault();
-          dtProv.search(this.value.trim()).draw();
+          aplicarFiltrosProv();
         }
       };
     }
     if (btnBuscar) {
-      btnBuscar.onclick = function() {
-        dtProv.search(txt ? txt.value.trim() : '').draw();
-      };
+      btnBuscar.onclick = aplicarFiltrosProv;
     }
-    [desdeEl, hastaEl, estEl, solEl].forEach(function(el) {
-      if (el) el.onchange = function() { dtProv.draw(); };
+    [desdeEl, hastaEl].forEach(function(el) {
+      if (el) {
+        el.onchange = aplicarFiltrosProv;
+        el.oninput = aplicarFiltrosProv;
+      }
+    });
+    [estEl, solEl].forEach(function(el) {
+      if (el) el.onchange = aplicarFiltrosProv;
     });
     if (btnLimpiar) {
       btnLimpiar.onclick = function() {
@@ -793,6 +874,10 @@
         if (solEl) solEl.value = 'todos';
         dtProv.search('').draw();
       };
+    }
+
+    if ((txt && txt.value.trim()) || (desdeEl && desdeEl.value) || (hastaEl && hastaEl.value) || (estEl && estEl.value !== 'todos') || (solEl && solEl.value !== 'todos')) {
+      dtProv.draw();
     }
 
     const contProv = document.getElementById('cys-dt-export-dev-proveedor');
