@@ -802,3 +802,137 @@ html[data-cys-tema="claro"] .mp-page .mp-field { color-scheme: light; }
 :is(#tablaVentasMetodosPago, #tablaPagosCompras) tbody td {
   white-space: nowrap;
 }
+
+.mp-filters {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--mp-divider);
+}
+
+/* Barra de búsqueda: campo + botón de filtros + lupa */
+.mp-searchbar {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  background: var(--mp-field);
+  border: 1px solid var(--mp-border);
+  border-radius: 14px;
+  transition: border-color 0.15s ease;
+}
+.mp-searchbar:focus-within { border-color: var(--mp-accent); }
+
+.mp-searchbar__field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0 1rem;
+  color: var(--mp-muted);
+}
+.mp-searchbar__field input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: none;
+  color: var(--mp-text);
+  font: inherit;
+  font-size: 0.92rem;
+}
+.mp-searchbar__field input::placeholder { color: var(--mp-muted); opacity: 0.9; }
+
+.mp-searchbar__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 1rem;
+  border: 0;
+  border-left: 1px solid var(--mp-border);
+  background: transparent;
+  color: var(--mp-accent);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.mp-searchbar__toggle:hover { background: var(--mp-surface-soft); }
+.mp-searchbar__toggle .chev { font-size: 0.68rem; transition: transform 0.15s ease; }
+.mp-searchbar__toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+.mp-searchbar__go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  border: 0;
+  background: var(--mp-accent);
+  color: var(--mp-accent-ink);
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+.mp-searchbar__go:hover { filter: brightness(1.08); }
+.mp-searchbar__toggle:focus-visible,
+.mp-searchbar__go:focus-visible { outline: 2px solid var(--mp-accent); outline-offset: -2px; }
+
+/* Panel plegable */
+.mp-adv {
+  margin-top: 0.75rem;
+  padding: 1rem 1.1rem;
+  background: var(--mp-surface-soft);
+  border: 1px solid var(--mp-border);
+  border-radius: 14px;
+}
+.mp-adv__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: 0.75rem 1rem;
+  align-items: end;
+}
+.mp-adv__grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
+
+.mp-fbox { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.mp-fbox > label {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--mp-muted);
+}
+.mp-page .mp-adv .mp-field { width: 100%; }
+
+/* Flecha de los select visible en claro y oscuro */
+.mp-page .mp-adv select.mp-field {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 2rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--mp-muted) 50%),
+    linear-gradient(135deg, var(--mp-muted) 50%, transparent 50%) !important;
+  background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55% !important;
+  background-size: 5px 5px, 5px 5px !important;
+  background-repeat: no-repeat !important;
+}
+
+.mp-adv__actions { display: flex; align-items: center; gap: 0.5rem; }
+.mp-adv__hint {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.78rem;
+  color: var(--mp-muted);
+}
+
+@media (max-width: 991.98px) {
+  .mp-adv__grid,
+  .mp-adv__grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mp-adv__actions { grid-column: 1 / -1; }
+}
+@media (max-width: 575.98px) {
+  .mp-adv__grid,
+  .mp-adv__grid--2 { grid-template-columns: 1fr; }
+  .mp-searchbar__toggle span { display: none; }
+}

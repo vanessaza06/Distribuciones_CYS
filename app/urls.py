@@ -11,6 +11,7 @@ from app.views.compra import views as compra_views
 from app.views.devoluciones import views as dev_views
 from app.views.bodega import views as bod_views
 from app.views.principal import views as principal_views
+from app.views.principal import guia as guia_views
 from app.views.ventas import views as ventas_views
 from app.views.reportes import views as rep_views
 from app.views.configuracion import views as config_views
@@ -24,6 +25,9 @@ urlpatterns = [
     path("", principal_views.principal, name="principal"),
     path("semana-json/", principal_views.semana_json, name="semana_json"),
     path("meses-json/", principal_views.meses_json, name="meses_json"),
+    path("guia-inicio/ocultar/", guia_views.guia_ocultar, name="guia_inicio_ocultar"),
+        path("guia-inicio/mostrar/", guia_views.guia_mostrar, name="guia_inicio_mostrar"),
+    path("guia-inicio/minimizar/", guia_views.guia_minimizar, name="guia_inicio_minimizar"),
 
     # MÉTODOS DE PAGO
     path("metodos-pago/", mp_views.lista_metodos_pago, name="lista_metodos_pago"),
