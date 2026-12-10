@@ -81,13 +81,18 @@ def ventas_lista(request):
     fecha_inicio_str = request.GET.get('fecha_inicio', '').strip()
     fecha_fin_str = request.GET.get('fecha_fin', '').strip()
     q = request.GET.get('q', '').strip()
+    caja_id = request.GET.get('caja_id', '').strip()
+    selected_metodo = request.GET.get('metodo', '').strip().lower()
 
     ventas_qs = (
         Venta.objects.all()
         .order_by('-fecha')
-        .select_related('vendedor')
+        .select_related('vendedor', 'caja')
         .prefetch_related('detalles__producto', 'detalles__presentacion', 'detalles__lote')
     )
+
+    if caja_id and caja_id.isdigit():
+        ventas_qs = ventas_qs.filter(caja_id=int(caja_id))
 
     fi = _parse_fecha(fecha_inicio_str)
     ff = _parse_fecha(fecha_fin_str)
@@ -99,22 +104,94 @@ def ventas_lista(request):
     if ff:
         ventas_qs = ventas_qs.filter(fecha__lte=_fin_dia(ff))
 
+    if selected_metodo == 'efectivo':
+        ventas_qs = ventas_qs.filter(Q(pago_efectivo__gt=0) | Q(metodo_pago__icontains='efectivo'))
+    elif selected_metodo == 'nequi':
+        ventas_qs = ventas_qs.filter(Q(pago_nequi__gt=0) | Q(metodo_pago__icontains='nequi'))
+    elif selected_metodo == 'daviplata':
+        ventas_qs = ventas_qs.filter(Q(pago_daviplata__gt=0) | Q(metodo_pago__icontains='daviplata'))
+    elif selected_metodo == 'tarjeta':
+        ventas_qs = ventas_qs.filter(Q(pago_tarjeta__gt=0) | Q(metodo_pago__icontains='tarjeta'))
+    elif selected_metodo == 'transferencia':
+        ventas_qs = ventas_qs.filter(Q(pago_transferencia__gt=0) | Q(metodo_pago__icontains='transferencia'))
+    elif selected_metodo == 'pendiente':
+        ventas_qs = ventas_qs.filter(saldo_pendiente__gt=0)
+
     if q:
         filtro_q = (
             Q(cliente_nombre__icontains=q) |
+            Q(observacion__icontains=q) |
             Q(vendedor__first_name__icontains=q) |
             Q(vendedor__username__icontains=q) |
             Q(metodo_pago__icontains=q) |
             Q(detalles__producto__nombre__icontains=q)
         )
         if q.isdigit():
-            filtro_q |= Q(pk=int(q))
+            filtro_q |= Q(pk=int(q)) | Q(caja_id=int(q))
         ventas_qs = ventas_qs.filter(filtro_q).distinct()
 
-    if fecha_inicio_str or fecha_fin_str or q:
-        ventas = list(ventas_qs[:100])
+    if fecha_inicio_str or fecha_fin_str or q or caja_id or selected_metodo:
+        ventas = list(ventas_qs[:150])
     else:
-        ventas = list(ventas_qs[:50])
+        ventas = list(ventas_qs[:80])
+
+    total_ventas_filtradas = 0
+    for v in ventas:
+        monto_v = Decimal(str(v.total_con_descuento if (v.total_con_descuento and v.total_con_descuento > 0) else (v.total_venta or 0)))
+        pe = Decimal(str(v.pago_efectivo or 0))
+        pt = Decimal(str(v.pago_tarjeta or 0))
+        ptr = Decimal(str(v.pago_transferencia or 0))
+        pn = Decimal(str(v.pago_nequi or 0))
+        pd = Decimal(str(v.pago_daviplata or 0))
+        sp = Decimal(str(v.saldo_pendiente or 0))
+
+        if pe == 0 and pt == 0 and ptr == 0 and pn == 0 and pd == 0:
+            mp_str = (v.metodo_pago or '').lower()
+            cobrado_v = max(Decimal('0'), monto_v - sp)
+            if 'efectivo' in mp_str:
+                pe = cobrado_v
+            elif 'nequi' in mp_str:
+                pn = cobrado_v
+            elif 'daviplata' in mp_str:
+                pd = cobrado_v
+            elif 'tarjeta' in mp_str:
+                pt = cobrado_v
+            elif 'transferencia' in mp_str or 'banco' in mp_str:
+                ptr = cobrado_v
+            elif 'pendiente' in mp_str:
+                pass
+            else:
+                pe = cobrado_v
+
+        badges = []
+        metodos_keys = []
+        if pe > 0:
+            badges.append({'tipo': 'Efectivo', 'monto': pe, 'color': '#16a34a', 'bg': 'rgba(22,163,74,0.12)', 'icon': 'bi-cash-stack'})
+            metodos_keys.append('efectivo')
+        if pn > 0:
+            badges.append({'tipo': 'Nequi', 'monto': pn, 'color': '#16a34a', 'bg': 'rgba(22,163,74,0.12)', 'icon': 'bi-phone'})
+            metodos_keys.append('nequi')
+        if pd > 0:
+            badges.append({'tipo': 'Daviplata', 'monto': pd, 'color': '#16a34a', 'bg': 'rgba(22,163,74,0.12)', 'icon': 'bi-phone-fill'})
+            metodos_keys.append('daviplata')
+        if pt > 0:
+            badges.append({'tipo': 'Tarjeta', 'monto': pt, 'color': '#16a34a', 'bg': 'rgba(22,163,74,0.12)', 'icon': 'bi-credit-card'})
+            metodos_keys.append('tarjeta')
+        if ptr > 0:
+            badges.append({'tipo': 'Transferencia', 'monto': ptr, 'color': '#16a34a', 'bg': 'rgba(22,163,74,0.12)', 'icon': 'bi-bank'})
+            metodos_keys.append('transferencia')
+        if sp > 0:
+            badges.append({'tipo': 'Pendiente', 'monto': sp, 'color': '#dc2626', 'bg': 'rgba(220,38,38,0.12)', 'icon': 'bi-clock-history'})
+            metodos_keys.append('pendiente')
+
+        v.desglose_badges = badges
+        v.metodos_keys = ' '.join(metodos_keys) if metodos_keys else (v.metodo_pago or 'efectivo').lower()
+        v.monto_total_display = int(monto_v)
+        v.productos_texto = ', '.join(
+            f"{d.producto.nombre}{f' ({d.presentacion.nombre})' if d.presentacion else ''} x{d.cantidad}"
+            for d in v.detalles.all()
+        )
+        total_ventas_filtradas += int(monto_v)
 
     categorias = (
         Categoria.objects.filter(activo=True)
@@ -126,6 +203,18 @@ def ventas_lista(request):
 
     caja_abierta = obtener_caja_abierta(hoy)
     ultimo_cierre = Caja.objects.order_by('-fecha_hora').first()
+    _tiene_prev, base_dejada_anterior = obtener_base_dejada_anterior()
+
+    # Turnos disponibles para el selector de filtro
+    cajas_disponibles = []
+    for c in Caja.objects.order_by('-codigo_caja')[:30]:
+        es_cerrada = '[CERRADO]' in (c.observacion or '')
+        estado_lbl = 'Cerrado' if es_cerrada else 'Activo'
+        fecha_lbl = timezone.localtime(c.fecha_hora).strftime('%d/%m/%Y %I:%M %p') if c.fecha_hora else ''
+        cajas_disponibles.append({
+            'id': c.codigo_caja,
+            'label': f"Turno #{c.codigo_caja} ({estado_lbl} - {fecha_lbl})",
+        })
 
     # Combinar ventas asociadas a la caja abierta activa y ventas del día por rango (compatible MySQL)
     if caja_abierta:
@@ -149,6 +238,10 @@ def ventas_lista(request):
         'fecha_inicio': fecha_inicio_str,
         'fecha_fin': fecha_fin_str,
         'q': q,
+        'selected_caja': caja_id,
+        'selected_metodo': selected_metodo,
+        'cajas_disponibles': cajas_disponibles,
+        'total_ventas_filtradas': total_ventas_filtradas,
         'categorias': categorias,
         'total_dia': total_dia,
         'total_pendiente_dia': total_pendiente_dia,
@@ -158,6 +251,7 @@ def ventas_lista(request):
         'hoy': hoy,
         'caja_abierta': caja_abierta,
         'ultimo_cierre': ultimo_cierre,
+        'base_dejada_anterior': base_dejada_anterior,
         'billetes_denom': BILLETES_DENOM,
         'monedas_denom': MONEDAS_DENOM,
     })
@@ -266,6 +360,10 @@ def nueva_venta(request):
     saldo_pendiente = Decimal('0')
 
     # ══ VALIDACIÓN DE MONTOS MÁXIMOS Y PAGOS EXCESIVOS ══
+    if any(p < Decimal('0') for p in (pago_efectivo, pago_tarjeta, pago_transferencia, pago_nequi, pago_daviplata)):
+        messages.error(request, "Los montos de pago no pueden ser negativos.")
+        return redirect('ventas')
+
     total_electronico = pago_tarjeta + pago_transferencia + pago_nequi + pago_daviplata
     if total_electronico > total_final and total_final > 0:
         messages.error(
@@ -275,11 +373,17 @@ def nueva_venta(request):
         return redirect('ventas')
 
     saldo_cubrir_efectivo = max(Decimal('0'), total_final - total_electronico)
-    # En Colombia el billete de mayor denominación es de $100.000 COP, por lo que el cambio no puede superar $100.000
-    if pago_efectivo > (saldo_cubrir_efectivo + Decimal('100000')) and total_final > 0:
+    # Billete máximo en Colombia: $100.000 COP (ej. venta de $10.000 -> máx. $100.000; $150.000 -> máx. $200.000)
+    if saldo_cubrir_efectivo == Decimal('0'):
+        max_efectivo_permitido = Decimal('0')
+    else:
+        bloques_100k = math.ceil(saldo_cubrir_efectivo / Decimal('100000'))
+        max_efectivo_permitido = Decimal(max(1, bloques_100k)) * Decimal('100000')
+
+    if pago_efectivo > max_efectivo_permitido and total_final > 0:
         messages.error(
             request,
-            f"El valor de pago en efectivo (${pago_efectivo:,.0f}) es excesivo. Para una venta de ${total_final:,.0f}, los vueltos no pueden superar $100.000 (billete máximo en Colombia). Verifique el monto ingresado.".replace(',', '.')
+            f"El valor de pago en efectivo (${pago_efectivo:,.0f}) es excesivo. Para una venta de ${total_final:,.0f}, el monto máximo permitido en efectivo es ${max_efectivo_permitido:,.0f}.".replace(',', '.')
         )
         return redirect('ventas')
 
@@ -714,6 +818,7 @@ def ventas_dia(request):
 
     caja_abierta = obtener_caja_abierta(hoy)
     ultimo_cierre = Caja.objects.order_by('-fecha_hora').first()
+    _tiene_prev, base_dejada_anterior = obtener_base_dejada_anterior()
 
     # Ventas Tope del Día (Mayores transacciones individuales del día)
     ventas_sorted = sorted(ventas_list, key=lambda v: float(v.total_venta or 0), reverse=True)[:4]
@@ -750,7 +855,7 @@ def ventas_dia(request):
     return render(request, 'ventas/ventas_dia.html', {
         'breadcrumb_items': [
             {'nombre': 'Ventas', 'url': reverse('ventas')},
-            {'nombre': 'Ventas del Día', 'url': reverse('ventas_dia')},
+            {'nombre': 'Ventas del día', 'url': reverse('ventas_dia')},
         ],
         'ventas': ventas_list,
         'total_dia': total_dia,
@@ -770,6 +875,7 @@ def ventas_dia(request):
         'ventas_tope_data': ventas_tope_data,
         'caja_abierta': caja_abierta,
         'ultimo_cierre': ultimo_cierre,
+        'base_dejada_anterior': base_dejada_anterior,
     })
 
 
@@ -777,8 +883,7 @@ def ventas_dia(request):
 # CAJA — APERTURA Y CIERRE
 # ════════════════════════════════════════
 
-@session_required
-def caja(request):
+def _construir_turnos_caja():
     cajas_asc = list(Caja.objects.all().order_by('fecha_hora'))
     turnos = []
     turnos_dict_for_js = {}
@@ -979,25 +1084,166 @@ def caja(request):
         }
 
     turnos.reverse()
+    return turnos, turnos_dict_for_js
+
+
+def _filtrar_turnos_caja(turnos, request):
+    q = (request.GET.get('q') or '').strip().lower()
+    estado = (request.GET.get('estado') or '').strip().upper()
+    fecha_inicio = (request.GET.get('fecha_inicio') or '').strip()
+    fecha_fin = (request.GET.get('fecha_fin') or '').strip()
+
+    fi_date = None
+    ff_date = None
+    if fecha_inicio:
+        try:
+            fi_date = datetime.strptime(fecha_inicio, '%Y-%m-%d').date()
+        except ValueError:
+            fi_date = None
+    if fecha_fin:
+        try:
+            ff_date = datetime.strptime(fecha_fin, '%Y-%m-%d').date()
+        except ValueError:
+            ff_date = None
+
+    filtrados = []
+    for t in turnos:
+        if estado and (t.get('estado') or '').upper() != estado:
+            continue
+
+        dt_ini = t.get('fecha_inicio')
+        if dt_ini:
+            try:
+                d_ini = timezone.localtime(dt_ini).date() if timezone.is_aware(dt_ini) else dt_ini.date()
+            except Exception:
+                d_ini = dt_ini.date()
+            if fi_date and d_ini < fi_date:
+                continue
+            if ff_date and d_ini > ff_date:
+                continue
+
+        if q:
+            fecha_txt = dt_ini.strftime('%d/%m/%Y %I:%M %p') if dt_ini else ''
+            haystack = f"#{t['id']} {t['id']} {t['operador']} {t['estado']} {t.get('observacion', '')} {fecha_txt}".lower()
+            if q not in haystack:
+                continue
+
+        filtrados.append(t)
+
+    return filtrados, {
+        'q': (request.GET.get('q') or '').strip(),
+        'estado_filtro': (request.GET.get('estado') or '').strip().upper(),
+        'fecha_inicio': fecha_inicio,
+        'fecha_fin': fecha_fin,
+    }
+
+
+def _datos_export_caja(request):
+    from app.views.metodo_de_pago.views import _fmt_cop, _fmt_fecha_mp
+
+    turnos_todos, _ = _construir_turnos_caja()
+    turnos_filtrados, _filtros = _filtrar_turnos_caja(turnos_todos, request)
+
+    total_vendido = Decimal('0')
+    total_en_caja = Decimal('0')
+    total_base_sig = Decimal('0')
+    filas = []
+
+    for t in turnos_filtrados:
+        est = (t.get('estado') or '').upper()
+        est_label = 'Activo' if est == 'ACTIVO' else ('Cerrado' if est == 'CERRADO' else 'Finalizado')
+        cierre_txt = _fmt_fecha_mp(t['fecha_fin']) if t.get('fecha_fin') else 'En curso'
+
+        vendido = Decimal(str(t.get('total_ventas') or 0))
+        acumulado = Decimal(str(t.get('monto_total_acumulado') or 0))
+        base_ini = Decimal(str(t.get('monto_base') or 0))
+        base_sig = Decimal(str(t.get('base_siguiente') or 0))
+
+        total_vendido += vendido
+        total_en_caja += acumulado
+        total_base_sig += base_sig
+
+        filas.append({
+            'celdas': [
+                f"#{t['id']}",
+                est_label,
+                _fmt_fecha_mp(t.get('fecha_inicio')),
+                cierre_txt,
+                t.get('operador') or 'Administrador / Sistema',
+                _fmt_cop(base_ini),
+                f"{_fmt_cop(vendido)} ({t.get('cant_ventas', 0)}v)",
+                _fmt_cop(acumulado),
+                _fmt_cop(base_sig),
+            ],
+            'estado_ok': est == 'ACTIVO',
+            'col_estado': 1,
+            'col_bold': 4,
+            'cols_izq': (4,),
+            'col_num': 7,
+            'cols_num': (5, 6, 7, 8),
+        })
+
+    resumen = (
+        f"Total: {len(filas)} turnos   ·   "
+        f"Vendido: {_fmt_cop(total_vendido)}   ·   "
+        f"Total en caja: {_fmt_cop(total_en_caja)}   ·   "
+        f"Base siguiente: {_fmt_cop(total_base_sig)}"
+    )
+    return {
+        'titulo': 'Reporte de Control de Caja',
+        'hoja': 'Control de Caja',
+        'prefijo': 'control_caja',
+        'encabezados': [
+            '# Turno', 'Estado', 'Apertura', 'Cierre', 'Operador',
+            'Base Inicial', 'Vendido', 'Total en Caja', 'Base Siguiente',
+        ],
+        'anchos_xl': [11, 14, 21, 21, 24, 16, 20, 17, 16],
+        'anchos_pdf': [48, 72, 102, 102, 118, 78, 96, 84, 80],
+        'anchos_word': [900, 1250, 1750, 1750, 2150, 1400, 1650, 1450, 1300],
+        'filas': filas,
+        'resumen': resumen,
+        'vacio': 'No hay turnos de caja para mostrar con los filtros seleccionados.',
+    }
+
+
+@session_required
+def exportar_caja_excel(request):
+    from app.views.metodo_de_pago.views import _render_excel_corporativo
+    return _render_excel_corporativo(_datos_export_caja(request))
+
+
+@session_required
+def exportar_caja_pdf(request):
+    from app.views.metodo_de_pago.views import _render_pdf_corporativo
+    return _render_pdf_corporativo(_datos_export_caja(request))
+
+
+@session_required
+def exportar_caja_word(request):
+    from app.views.metodo_de_pago.views import _render_word_corporativo
+    return _render_word_corporativo(_datos_export_caja(request))
+
+
+@session_required
+def exportar_caja_imprimir(request):
+    from app.views.metodo_de_pago.views import _render_imprimir_corporativo
+    return _render_imprimir_corporativo(_datos_export_caja(request))
+
+
+@session_required
+def caja(request):
+    turnos_todos, turnos_dict_for_js = _construir_turnos_caja()
+    turnos, filtros_caja = _filtrar_turnos_caja(turnos_todos, request)
 
     total_turnos = len(turnos)
-    turno_activo = next((t for t in turnos if t['estado'] == 'ACTIVO'), None)
+    turno_activo = next((t for t in turnos_todos if t['estado'] == 'ACTIVO'), None)
     caja_abierta = obtener_caja_abierta()
     ultimo_cierre = Caja.objects.order_by('-fecha_hora').first()
-    ventas_totales_historicas = sum(t['total_ventas'] for t in turnos)
-    promedio_base = (sum(t['monto_base'] for t in turnos) / total_turnos) if total_turnos > 0 else 0
+    ventas_totales_historicas = sum(t['total_ventas'] for t in turnos_todos)
+    total_vendido_filtrado = sum((t['total_ventas'] for t in turnos), Decimal('0'))
+    promedio_base = (sum(t['monto_base'] for t in turnos_todos) / len(turnos_todos)) if turnos_todos else 0
 
-    base_dejada_anterior = Decimal('0')
-    if ultimo_cierre:
-        if isinstance(ultimo_cierre.denominaciones, dict) and ultimo_cierre.denominaciones.get('monto_base_siguiente') is not None:
-            try:
-                base_dejada_anterior = Decimal(str(ultimo_cierre.denominaciones.get('monto_base_siguiente')))
-            except Exception:
-                base_dejada_anterior = Decimal('0')
-        elif ultimo_cierre.total_efectivo is not None and ultimo_cierre.total_retirado is not None:
-            base_dejada_anterior = max(Decimal('0'), (ultimo_cierre.total_efectivo or Decimal('0')) - (ultimo_cierre.total_retirado or Decimal('0')))
-        else:
-            base_dejada_anterior = ultimo_cierre.monto_base or Decimal('0')
+    _tiene_prev_caja, base_dejada_anterior = obtener_base_dejada_anterior()
 
     # Total que hay en caja activo: lo que se dejó de base + lo que se ha vendido
     total_en_caja_activo = Decimal('0')
@@ -1016,7 +1262,7 @@ def caja(request):
     return render(request, 'ventas/caja.html', {
         'breadcrumb_items': [
             {'nombre': 'Ventas', 'url': reverse('ventas')},
-            {'nombre': 'Control de Caja', 'url': reverse('caja')},
+            {'nombre': 'Control de caja', 'url': reverse('caja')},
         ],
         'turnos': turnos,
         'turnos_js': json.dumps(turnos_dict_for_js),
@@ -1031,7 +1277,12 @@ def caja(request):
         'total_pendiente_dia': total_pendiente_dia,
         'total_cobrado_dia': total_cobrado_dia,
         'ventas_totales_historicas': ventas_totales_historicas,
+        'total_vendido_filtrado': total_vendido_filtrado,
         'promedio_base': promedio_base,
+        'q': filtros_caja['q'],
+        'estado_filtro': filtros_caja['estado_filtro'],
+        'fecha_inicio': filtros_caja['fecha_inicio'],
+        'fecha_fin': filtros_caja['fecha_fin'],
         'billetes_denom': BILLETES_DENOM,
         'monedas_denom': MONEDAS_DENOM,
     })
@@ -1098,6 +1349,34 @@ def obtener_usuario_caja(request):
     return app_user
 
 
+MAX_BASE_APERTURA_SIN_ANTERIOR = Decimal('5000000')
+
+
+def obtener_base_dejada_anterior():
+    """
+    Retorna (tiene_cierre_anterior, base_dejada) del último turno cerrado.
+    Se usa para exigir que la apertura del siguiente turno coincida exactamente
+    con la base que se reservó al cerrar el turno anterior.
+    """
+    ultimo_cerrado = Caja.objects.filter(observacion__icontains='[CERRADO]').order_by('-codigo_caja').first()
+    if not ultimo_cerrado:
+        return False, Decimal('0')
+
+    if isinstance(ultimo_cerrado.denominaciones, dict) and ultimo_cerrado.denominaciones.get('monto_base_siguiente') is not None:
+        try:
+            return True, max(Decimal('0'), Decimal(str(ultimo_cerrado.denominaciones.get('monto_base_siguiente'))))
+        except Exception:
+            return True, Decimal('0')
+
+    if ultimo_cerrado.total_efectivo is not None and ultimo_cerrado.total_retirado is not None:
+        return True, max(
+            Decimal('0'),
+            (ultimo_cerrado.total_efectivo or Decimal('0')) - (ultimo_cerrado.total_retirado or Decimal('0')),
+        )
+
+    return True, max(Decimal('0'), ultimo_cerrado.monto_base or Decimal('0'))
+
+
 @csrf_exempt
 @session_required
 def apertura_caja(request):
@@ -1114,13 +1393,19 @@ def apertura_caja(request):
     if not isinstance(denoms, dict):
         return JsonResponse({'ok': False, 'error': 'El formato de denominaciones es erróneo.'}, status=400)
 
+    suma_denoms = Decimal('0')
     for k, v in denoms.items():
         if k == 'operador':
             continue
         try:
+            denom_int = int(k)
             val_int = int(v)
             if val_int < 0:
                 return JsonResponse({'ok': False, 'error': f'No se permiten cantidades negativas en el conteo (denominación ${k}).'}, status=400)
+            if val_int > 5000:
+                return JsonResponse({'ok': False, 'error': f'Cantidad demasiado alta en la denominación ${k}.'}, status=400)
+            if denom_int > 0 and val_int > 0:
+                suma_denoms += Decimal(denom_int) * Decimal(val_int)
         except (ValueError, TypeError):
             return JsonResponse({'ok': False, 'error': f'Se ingresó un dato erróneo en la denominación ${k}. Debe ser un número entero.'}, status=400)
 
@@ -1140,6 +1425,34 @@ def apertura_caja(request):
             return JsonResponse({'ok': False, 'error': 'No se permite abrir la caja con un monto base negativo. Corrija los valores ingresados.'}, status=400)
     except (TypeError, ValueError):
         return JsonResponse({'ok': False, 'error': 'El monto base contiene datos erróneos no numéricos.'}, status=400)
+
+    # 3. Validar contra la base dejada en el turno anterior (o tope máximo si es primera apertura)
+    monto_base_dec = Decimal(str(round(monto_base)))
+    tiene_anterior, base_anterior = obtener_base_dejada_anterior()
+    if tiene_anterior and base_anterior > 0:
+        base_fmt = "$" + f"{base_anterior:,.0f}".replace(",", ".")
+        ing_fmt = "$" + f"{monto_base_dec:,.0f}".replace(",", ".")
+        if monto_base_dec > base_anterior:
+            return JsonResponse({
+                'ok': False,
+                'error': f'El monto ingresado ({ing_fmt}) supera la base dejada en el turno anterior ({base_fmt}). Solo puedes abrir la caja con exactamente {base_fmt}.',
+            }, status=400)
+        if monto_base_dec < base_anterior:
+            return JsonResponse({
+                'ok': False,
+                'error': f'El monto ingresado ({ing_fmt}) es menor a la base dejada en el turno anterior ({base_fmt}). Debe coincidir exactamente con {base_fmt}.',
+            }, status=400)
+        if suma_denoms > 0 and suma_denoms != base_anterior:
+            return JsonResponse({
+                'ok': False,
+                'error': f'La suma de billetes y monedas debe coincidir exactamente con la base dejada en el turno anterior ({base_fmt}).',
+            }, status=400)
+    elif monto_base_dec > MAX_BASE_APERTURA_SIN_ANTERIOR:
+        max_fmt = "$" + f"{MAX_BASE_APERTURA_SIN_ANTERIOR:,.0f}".replace(",", ".")
+        return JsonResponse({
+            'ok': False,
+            'error': f'La base inicial no puede superar el máximo permitido ({max_fmt}).',
+        }, status=400)
 
     vendedor = obtener_usuario_actual(request)
     usuario_operador = obtener_usuario_caja(request)
@@ -1574,11 +1887,15 @@ def _filtrar_ventas_export(request, modo='ventas'):
     q = request.GET.get('q', '').strip()
     estado = request.GET.get('estado', '').strip().lower()
     metodo = request.GET.get('metodo', '').strip().lower()
+    caja_id = request.GET.get('caja_id', '').strip()
 
     fi = _parse_fecha(fi_str)
     ff = _parse_fecha(ff_str)
 
     ventas_qs = Venta.objects.all()
+
+    if caja_id and caja_id.isdigit():
+        ventas_qs = ventas_qs.filter(caja_id=int(caja_id))
 
     if modo == 'dia':
         if fi_str or ff_str:
@@ -1604,13 +1921,24 @@ def _filtrar_ventas_export(request, modo='ventas'):
         if ff:
             ventas_qs = ventas_qs.filter(fecha__lte=_fin_dia(ff))
 
-    if estado == 'pendiente':
+    if estado == 'pendiente' or metodo == 'pendiente':
         ventas_qs = ventas_qs.filter(saldo_pendiente__gt=0)
     elif estado == 'pagada':
         ventas_qs = ventas_qs.filter(Q(saldo_pendiente__lte=0) | Q(saldo_pendiente__isnull=True))
 
-    if metodo:
-        ventas_qs = ventas_qs.filter(metodo_pago__icontains=metodo)
+    if metodo and metodo != 'pendiente':
+        if metodo == 'efectivo':
+            ventas_qs = ventas_qs.filter(Q(pago_efectivo__gt=0) | Q(metodo_pago__icontains='efectivo'))
+        elif metodo == 'nequi':
+            ventas_qs = ventas_qs.filter(Q(pago_nequi__gt=0) | Q(metodo_pago__icontains='nequi'))
+        elif metodo == 'daviplata':
+            ventas_qs = ventas_qs.filter(Q(pago_daviplata__gt=0) | Q(metodo_pago__icontains='daviplata'))
+        elif metodo == 'tarjeta':
+            ventas_qs = ventas_qs.filter(Q(pago_tarjeta__gt=0) | Q(metodo_pago__icontains='tarjeta'))
+        elif metodo == 'transferencia':
+            ventas_qs = ventas_qs.filter(Q(pago_transferencia__gt=0) | Q(metodo_pago__icontains='transferencia'))
+        else:
+            ventas_qs = ventas_qs.filter(metodo_pago__icontains=metodo)
 
     if q:
         filtro_q = (

@@ -3,13 +3,15 @@
 {% load humanize %}
 {% load l10n %}
 
-{% block title %}Ventas del Día — CYS Ltda{% endblock %}
-{% block page_title %}Ventas del Día{% endblock %}
+{% block title %}Ventas del día — CYS Ltda{% endblock %}
+{% block page_title %}Ventas del día{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/venta/ventas.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'css/venta/ventas_inline.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'css/venta/venta_dias.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'css/venta/metodos_pago.css' %}?v=7">
+<link rel="stylesheet" href="{% static 'css/venta/ventas_design.css' %}?v=8">
 <style>
 .cys-pagination-container {
   display: flex !important;
@@ -231,90 +233,61 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
 </style>
 <div class="cys-module-container p-3">
 
-  <!-- ── BARRA ESTADO DE CAJA (Unificada Estilo Image 3) ── -->
-  <div class="cys-pos-header-bar d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-    <div class="d-flex flex-wrap align-items-center gap-4">
-      {% if caja_abierta %}
-        <div class="cys-status-pill cys-status-pill--abierta">
-          <span class="cys-pulse-dot"></span>
-          CAJA ABIERTA
+  <!-- ── ENCABEZADO: título + estado de caja + navegación (igual a Métodos de pago) ── -->
+  <div class="mp-page">
+    <div class="mp-topbar">
+      <div class="mp-heading">
+        <div class="mp-heading__row">
+          <h1 class="mp-title">VENTAS DEL DÍA</h1>
+          {% if caja_abierta %}
+            <div class="cys-status-pill cys-status-pill--abierta">
+              <span class="cys-pulse-dot"></span>
+              Caja abierta
+            </div>
+          {% else %}
+            <div class="cys-status-pill cys-status-pill--cerrada">
+              <i class="bi bi-lock-fill me-1"></i> Caja bloqueada
+            </div>
+          {% endif %}
         </div>
-        <div class="d-flex align-items-center gap-3">
-          <div>
-            <div style="font-size:.65rem; color:var(--texto-muted); text-transform:uppercase; letter-spacing:.6px; font-weight:700;">Apertura</div>
-            <div class="cys-pos-hora" style="font-size:.92rem; font-weight:800; color:var(--texto);">{{ caja_abierta.fecha_hora|date:"h:i A" }}</div>
-          </div>
-          <div class="cys-pos-divider" style="width:1px; height:24px; background:rgba(255,255,255,0.12);"></div>
-          <div>
-            <div style="font-size:.65rem; color:var(--texto-muted); text-transform:uppercase; letter-spacing:.6px; font-weight:700;">Base Inicial</div>
-            <div class="cys-pos-base" style="font-size:.92rem; font-weight:800; color:var(--azul-claro, #38bdf8);">${{ caja_abierta.monto_base|floatformat:0|intcomma }}</div>
-          </div>
-        </div>
-      {% else %}
-        <div class="cys-status-pill cys-status-pill--cerrada">
-          <i class="bi bi-lock-fill me-1" style="font-size:.75rem;"></i> CAJA BLOQUEADA
-        </div>
-      {% endif %}
 
-      <div class="cys-pos-divider d-none d-md-block" style="width:1px; height:28px; background:rgba(255,255,255,0.12);"></div>
-
-      <div class="d-flex align-items-center gap-2">
-        <div class="rounded-circle d-flex align-items-center justify-content-center cys-pos-cash-icon" style="width:36px; height:36px; background:rgba(34,197,94,0.12); color:#4ade80;">
-          <i class="bi bi-currency-dollar fs-5"></i>
-        </div>
-        <div>
-          <div class="d-flex align-items-center gap-1.5">
-            <span style="font-size:.65rem; color:var(--texto-muted); text-transform:uppercase; letter-spacing:.6px; font-weight:700;">Cobrado Hoy</span>
-            {% if total_pendiente_dia > 0 %}
-            <span class="badge" style="background:rgba(245,158,11,0.2); color:#fbbf24; border:1px solid rgba(245,158,11,0.4); font-size:0.6rem; padding:1px 5px; font-weight:700;">
-              -${{ total_pendiente_dia|floatformat:0|intcomma }} pend.
-            </span>
-            {% endif %}
-          </div>
-          <div style="font-size:1.1rem; font-weight:800; color:var(--verde, #4ade80);">${{ total_cobrado_dia|floatformat:0|intcomma }}</div>
-        </div>
+        <p class="mp-meta">
+          {% if caja_abierta %}
+            Apertura <span class="mp-meta__value cys-pos-hora">{{ caja_abierta.fecha_hora|date:"h:i A" }}</span>
+            <span class="mp-meta__sep">·</span>
+            Base inicial <span class="mp-meta__value cys-pos-base">${{ caja_abierta.monto_base|floatformat:0|intcomma }}</span>
+            <span class="mp-meta__sep">·</span>
+          {% endif %}
+          Cobrado hoy <span class="mp-meta__value mp-meta__value--green">${{ total_cobrado_dia|floatformat:0|intcomma }}</span>
+          {% if total_pendiente_dia > 0 %}
+            <span class="mp-status__pend">-${{ total_pendiente_dia|floatformat:0|intcomma }} pend.</span>
+          {% endif %}
+        </p>
       </div>
-    </div>
 
-    <div class="d-flex gap-2 flex-wrap align-items-center">
-      <a href="{% url 'ventas' %}" class="btn btn-sm fw-bold cys-pos-nav-btn cys-pos-nav-btn--soft"
-         title="Ventas"
-         style="background:#ffffff !important; border:1px solid #cbd5e1 !important; color:#0f172a !important; border-radius:999px !important; padding:0.45rem 1.15rem !important; font-weight:600 !important; box-shadow:0 1px 2px rgba(15,23,42,0.04) !important; display:inline-flex !important; align-items:center !important; gap:0.45rem !important;">
-        <i class="bi bi-cart me-1"></i> Ventas
-      </a>
-      <a href="{% url 'ventas_dia' %}" class="btn btn-sm fw-bold cys-pos-nav-btn cys-pos-nav-btn--active"
-         title="Ventas del Día"
-         style="background:#a82315 !important; border:1px solid #a82315 !important; color:#ffffff !important; border-radius:999px !important; padding:0.45rem 1.25rem !important; font-weight:700 !important; box-shadow:0 2px 6px rgba(168,35,21,0.25) !important; display:inline-flex !important; align-items:center !important; gap:0.45rem !important;">
-        <i class="bi bi-bar-chart me-1"></i> Ventas del día
-      </a>
-      <a href="{% url 'caja' %}" class="btn btn-sm fw-bold cys-pos-nav-btn cys-pos-nav-btn--soft"
-         title="Caja"
-         style="background:#ffffff !important; border:1px solid #cbd5e1 !important; color:#0f172a !important; border-radius:999px !important; padding:0.45rem 1.15rem !important; font-weight:600 !important; box-shadow:0 1px 2px rgba(15,23,42,0.04) !important; display:inline-flex !important; align-items:center !important; gap:0.45rem !important;">
-        <i class="bi bi-cash-stack me-1"></i> Caja
-      </a>
-      <a href="{% url 'lista_metodos_pago' %}" class="btn btn-sm fw-bold cys-pos-nav-btn cys-pos-nav-btn--soft"
-         title="Métodos de Pago"
-         style="background:#ffffff !important; border:1px solid #cbd5e1 !important; color:#0f172a !important; border-radius:999px !important; padding:0.45rem 1.15rem !important; font-weight:600 !important; box-shadow:0 1px 2px rgba(15,23,42,0.04) !important; display:inline-flex !important; align-items:center !important; gap:0.45rem !important;">
-        <i class="bi bi-wallet2 me-1"></i> Métodos de Pago
-      </a>
-      {% if not caja_abierta %}
-        <button type="button" class="btn btn-sm fw-bold cys-pos-nav-btn cys-pos-nav-btn--primary"
-                data-bs-toggle="modal"
-                data-bs-target="#modalConteo"
-                title="Abrir Caja"
-                style="background:#a82315 !important; border:1px solid #a82315 !important; color:#ffffff !important; border-radius:999px !important; padding:0.45rem 1.25rem !important; font-weight:700 !important; box-shadow:0 2px 6px rgba(168,35,21,0.25) !important; display:inline-flex !important; align-items:center !important; gap:0.45rem !important;">
-          <i class="bi bi-unlock me-1"></i> Abrir Caja
-        </button>
-      {% endif %}
-      {% if caja_abierta %}
-        <button type="button" class="btn btn-sm fw-bold cys-pos-nav-btn cys-pos-nav-btn--danger-soft"
-                data-bs-toggle="modal"
-                data-bs-target="#modalCierre"
-                title="Cerrar Caja"
-                style="background:#fee2e2 !important; border:1px solid #fca5a5 !important; color:#b91c1c !important; border-radius:999px !important; padding:0.45rem 1.15rem !important; font-weight:600 !important; display:inline-flex !important; align-items:center !important; gap:0.45rem !important;">
-          <i class="bi bi-lock me-1"></i> Cerrar Caja
-        </button>
-      {% endif %}
+      <nav class="mp-nav" aria-label="Secciones de ventas">
+        <a href="{% url 'ventas' %}" class="mp-nav__link" title="Ventas">Ventas</a>
+        <a href="{% url 'ventas_dia' %}" class="mp-nav__link mp-nav__link--active" title="Ventas del día" aria-current="page">Ventas del día</a>
+        <a href="{% url 'caja' %}" class="mp-nav__link" title="Caja">Caja</a>
+        <a href="{% url 'lista_metodos_pago' %}" class="mp-nav__link" title="Métodos de pago">Métodos de pago</a>
+        <span class="mp-nav__sep" aria-hidden="true"></span>
+        {% if not caja_abierta %}
+          <button type="button" class="mp-nav__link mp-nav__link--green"
+                  data-bs-toggle="modal"
+                  data-bs-target="#modalConteo"
+                  title="Abrir caja">
+            <i class="bi bi-unlock"></i> Abrir caja
+          </button>
+        {% endif %}
+        {% if caja_abierta %}
+          <button type="button" class="mp-nav__link mp-nav__link--danger"
+                  data-bs-toggle="modal"
+                  data-bs-target="#modalCierre"
+                  title="Cerrar caja">
+            <i class="bi bi-lock"></i> Cerrar caja
+          </button>
+        {% endif %}
+      </nav>
     </div>
   </div>
 
@@ -336,7 +309,7 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
     <div class="col-12 col-md-4">
       <div class="cys-kpi-card-mini">
         <div class="d-flex align-items-center justify-content-between mb-2">
-          <span class="cys-kpi-title-mini">Total Recaudado</span>
+          <span class="cys-kpi-title-mini">Total recaudado</span>
           <span class="cys-kpi-icon-mini" style="background:#ecfdf5; color:#15803d; border:1px solid #86efac;">
             <i class="bi bi-cash-stack"></i>
           </span>
@@ -348,7 +321,7 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
             Pendiente: ${{ total_pendiente_dia|floatformat:0|intcomma }} &bull; Facturado: ${{ total_dia|floatformat:0|intcomma }}
           </span>
           {% else %}
-          <span style="color:#16a34a; font-weight:600;">100% Recaudado al día</span>
+          <span style="color:#16a34a; font-weight:600;">100% recaudado al día</span>
           {% endif %}
         </div>
       </div>
@@ -357,7 +330,7 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
     <div class="col-12 col-md-4">
       <div class="cys-kpi-card-mini">
         <div class="d-flex align-items-center justify-content-between mb-2">
-          <span class="cys-kpi-title-mini">Ítems Vendidos</span>
+          <span class="cys-kpi-title-mini">Ítems vendidos</span>
           <span class="cys-kpi-icon-mini" style="background:#ecfdf5; color:#15803d; border:1px solid #86efac;">
             <i class="bi bi-box-seam"></i>
           </span>
@@ -375,7 +348,7 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
       <div class="cys-card-mini">
         <div class="cys-card-mini-header">
           <h6 class="cys-card-mini-title">
-            <i class="bi bi-trophy-fill" style="color:#16a34a;"></i> Productos Más Vendidos
+            <i class="bi bi-trophy-fill" style="color:#16a34a;"></i> Productos más vendidos
           </h6>
           <span class="badge" style="background:#ecfdf5; color:#15803d; border:1px solid #86efac; border-radius:999px; font-size:0.72rem; font-weight:700; padding:0.25rem 0.65rem;">
             Top {{ productos_top|length }} del día
@@ -415,7 +388,7 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
       <div class="cys-card-mini">
         <div class="cys-card-mini-header">
           <h6 class="cys-card-mini-title">
-            <i class="bi bi-clock-history" style="color:#16a34a;"></i> Rendimiento por Horario
+            <i class="bi bi-clock-history" style="color:#16a34a;"></i> Rendimiento por horario
           </h6>
           <span style="font-size:0.72rem; color:var(--texto-muted); font-weight:600;">
             Hora pico: <strong style="color:#16a34a;">{{ hora_pico_nombre }}</strong>
@@ -430,7 +403,7 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
                 <i class="bi {{ item.icon }}" style="font-size:0.8rem;"></i>
               </div>
               <div class="text-truncate">
-                <div class="fw-bold text-uppercase" style="color:var(--texto); font-size:0.8rem; line-height:1.2;">{{ item.label }}</div>
+                <div class="fw-bold" style="color:var(--texto); font-size:0.8rem; line-height:1.2;">{{ item.label }}</div>
                 <div class="text-muted" style="font-size:0.7rem;">{{ item.sublabel }}</div>
               </div>
             </div>
@@ -457,14 +430,14 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
   <section class="cys-card-mini p-0" id="seccionTablaVentasDia" style="overflow: visible !important;">
 
     <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2" style="border-color: color-mix(in srgb, var(--texto) 6%, transparent) !important;">
-      <h6 class="fw-bold mb-0 text-uppercase d-flex align-items-center gap-2" style="color:var(--texto); font-size:0.88rem; letter-spacing:0.5px;">
-        <i class="bi bi-receipt-cutoff" style="color:#16a34a;"></i> Detalle de Transacciones del Día
+      <h6 class="fw-bold mb-0 d-flex align-items-center gap-2" style="color:var(--texto); font-size:0.88rem; letter-spacing:0.3px;">
+        <i class="bi bi-receipt-cutoff" style="color:#16a34a;"></i> Detalle de transacciones del día
       </h6>
     </div>
 
     <form method="GET" action="{% url 'ventas_dia' %}" id="formFiltroVentasDia" hx-boost="false" class="cys-filter-bar d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 border-bottom" style="border-color: color-mix(in srgb, var(--texto) 8%, transparent) !important; overflow: visible !important;">
       <div class="d-flex flex-wrap align-items-center gap-2">
-        <span style="font-size:.75rem; font-weight:700; color:var(--texto); text-transform:uppercase; letter-spacing:0.5px;">
+        <span style="font-size:.75rem; font-weight:700; color:var(--texto);">
           Fechas:
         </span>
 
@@ -561,7 +534,7 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
           </span>
           <div>
             <div class="cys-pending-banner__title">
-              ¡Atención Arqueo / Cierre! Hay {{ ventas_pendientes_count }} venta{{ ventas_pendientes_count|pluralize }} con saldo pendiente
+              ¡Atención arqueo y cierre: hay {{ ventas_pendientes_count }} venta{{ ventas_pendientes_count|pluralize }} con saldo pendiente
             </div>
             <div class="cys-pending-banner__sub">
               Total pendiente por cobrar:
@@ -572,11 +545,11 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
         </div>
         {% if caja_abierta %}
         <button type="button" class="cys-pending-banner__cta" data-bs-toggle="modal" data-bs-target="#modalCierre">
-          <i class="bi bi-clipboard2-check-fill"></i> Revisar en Cierre
+          <i class="bi bi-clipboard2-check-fill"></i> Revisar en cierre
         </button>
         {% else %}
         <a href="{% url 'caja' %}" class="cys-pending-banner__cta">
-          <i class="bi bi-clipboard2-check-fill"></i> Revisar en Cierre
+          <i class="bi bi-clipboard2-check-fill"></i> Revisar en cierre
         </a>
         {% endif %}
       </div>
@@ -589,13 +562,13 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
         <thead>
           <tr>
             <th style="width: 50px; text-align: center;">#</th>
-            <th>Cliente / Usuario</th>
-            <th>Producto / Ítem</th>
+            <th>Cliente / usuario</th>
+            <th>Producto / ítem</th>
             <th style="text-align: center;">Cantidad</th>
-            <th style="text-align: right;">Precio Uni.</th>
+            <th style="text-align: right;">Precio unit.</th>
             <th style="text-align: right;">Total</th>
             <th style="text-align: center;">Fecha</th>
-            <th class="col-accion" style="text-align: center; width: 125px;">Estado / Acción</th>
+            <th class="col-accion" style="text-align: center; width: 125px;">Estado / acción</th>
           </tr>
         </thead>
         <tbody>
@@ -632,7 +605,7 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
                     <span class="text-muted small ms-1">({{ det.presentacion.nombre }})</span>
                     {% endif %}
                   {% else %}
-                    <span class="fw-semibold" style="color:var(--texto);">Ítem General</span>
+                    <span class="fw-semibold" style="color:var(--texto);">Ítem general</span>
                   {% endif %}
                 </td>
                 <td style="text-align: center; color: var(--texto);">{{ det.cantidad }}</td>
@@ -645,7 +618,7 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
                     Cobrado: ${{ venta.total_cobrado|floatformat:0|intcomma }}
                   </div>
                   <span class="badge mt-1" style="background:#fee2e2; border:1px solid #fca5a5; color:#b91c1c; border-radius:999px; font-weight:800; font-size:0.68rem; padding:0.25rem 0.6rem;">
-                    <i class="bi bi-exclamation-circle-fill me-1"></i>PENDIENTE
+                    <i class="bi bi-exclamation-circle-fill me-1"></i>Pendiente
                   </span>
                   {% endif %}
                 </td>
@@ -662,7 +635,7 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
                             data-cobrado="{{ venta.total_cobrado|floatformat:0 }}"
                             data-deuda="{{ venta.saldo_pendiente|floatformat:0 }}"
                             data-obs="{{ venta.observacion|default:'' }}"
-                            title="Cobrar saldo pendiente (Cambiar a pagada)"
+                            title="Cobrar saldo pendiente (cambiar a pagada)"
                             style="background:#fee2e2; border:1px solid #fca5a5; color:#b91c1c; border-radius:999px; padding:0.3rem 0.8rem; font-weight:700; font-size:0.75rem; white-space:nowrap;">
                       <i class="bi bi-pencil-square me-1"></i> Cobrar saldo
                     </button>
@@ -728,7 +701,7 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
                     Cobrado: ${{ venta.total_cobrado|floatformat:0|intcomma }}
                   </div>
                   <span class="badge mt-1" style="background:#fee2e2; border:1px solid #fca5a5; color:#b91c1c; border-radius:999px; font-weight:800; font-size:0.68rem; padding:0.25rem 0.6rem;">
-                    <i class="bi bi-exclamation-circle-fill me-1"></i>PENDIENTE
+                    <i class="bi bi-exclamation-circle-fill me-1"></i>Pendiente
                   </span>
                   {% endif %}
                 </td>
@@ -745,7 +718,7 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
                             data-cobrado="{{ venta.total_cobrado|floatformat:0 }}"
                             data-deuda="{{ venta.saldo_pendiente|floatformat:0 }}"
                             data-obs="{{ venta.observacion|default:'' }}"
-                            title="Cobrar saldo pendiente (Cambiar a pagada)"
+                            title="Cobrar saldo pendiente (cambiar a pagada)"
                             style="background:#fee2e2; border:1px solid #fca5a5; color:#b91c1c; border-radius:999px; padding:0.3rem 0.8rem; font-weight:700; font-size:0.75rem; white-space:nowrap;">
                       <i class="bi bi-pencil-square me-1"></i> Cobrar saldo
                     </button>
@@ -799,7 +772,7 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
 
     <div class="d-flex justify-content-between align-items-center p-3 border-top" style="border-color: color-mix(in srgb, var(--texto) 8%, transparent) !important;">
       <div>
-        <span style="font-size: .8rem; font-weight: 700; color: var(--texto-muted); text-transform: uppercase;">
+        <span style="font-size: .82rem; font-weight: 700; color: var(--texto-muted);">
           Total efectivamente cobrado ({{ ventas|length }} transacciones)
         </span>
         {% if total_pendiente_dia > 0 %}
@@ -836,9 +809,9 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
               <i class="bi bi-cash-coin fs-5"></i>
             </div>
             <div>
-              <div style="font-size:.68rem; color:#fbbf24; text-transform:uppercase; letter-spacing:1px; font-weight:800;">Cobro de Deuda / Fiado</div>
+              <div style="font-size:.72rem; color:#fbbf24; font-weight:800;">Cobro de deuda / fiado</div>
               <div class="cys-modal__title" id="modalCobrarSaldoLabel" style="font-size:1.15rem; font-weight:800; color:#fff; margin:0;">
-                Cobrar Saldo — Venta #<span id="cobroVentaId"></span>
+                Cobrar saldo — venta #<span id="cobroVentaId"></span>
               </div>
             </div>
           </div>
@@ -853,19 +826,19 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
 
           <div class="p-3 rounded-3 mb-3" style="background:rgba(10,20,38,0.6); border:1px solid rgba(255,255,255,0.08);">
             <div class="d-flex justify-content-between align-items-center mb-1.5">
-              <span style="font-size:0.75rem; color:#94a3b8; text-transform:uppercase; font-weight:700;">Cliente</span>
+              <span style="font-size:0.75rem; color:#94a3b8; font-weight:700;">Cliente</span>
               <strong style="color:#f1f5f9; font-size:0.92rem;" id="cobroCliente">Consumidor final</strong>
             </div>
             <div class="d-flex justify-content-between align-items-center mb-1">
-              <span style="font-size:0.75rem; color:#94a3b8; text-transform:uppercase; font-weight:700;">Total Venta</span>
+              <span style="font-size:0.75rem; color:#94a3b8; font-weight:700;">Total venta</span>
               <span style="color:#38bdf8; font-weight:700;" id="cobroTotalVenta">$0</span>
             </div>
             <div class="d-flex justify-content-between align-items-center mb-1">
-              <span style="font-size:0.75rem; color:#94a3b8; text-transform:uppercase; font-weight:700;">Ya Cobrado</span>
+              <span style="font-size:0.75rem; color:#94a3b8; font-weight:700;">Ya cobrado</span>
               <span style="color:#4ade80; font-weight:700;" id="cobroYaCobrado">$0</span>
             </div>
             <div class="d-flex justify-content-between align-items-center pt-2 mt-2" style="border-top:1px dashed rgba(245,158,11,0.3);">
-              <span style="font-size:0.8rem; color:#fbbf24; text-transform:uppercase; font-weight:800;">Saldo Pendiente Actual</span>
+              <span style="font-size:0.8rem; color:#fbbf24; font-weight:800;">Saldo pendiente actual</span>
               <strong style="color:#fbbf24; font-size:1.25rem;" id="cobroSaldoDeuda">$0</strong>
             </div>
             <div id="cobroObsBox" class="mt-2 pt-2" style="border-top:1px solid rgba(255,255,255,0.05); display:none;">
@@ -877,11 +850,11 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
           <div class="mb-3">
             <div class="d-flex justify-content-between align-items-center mb-1">
               <label for="inputMontoCobro" class="form-label text-white small fw-bold mb-0">
-                Monto a Cobrar ($) <span class="text-danger">*</span>
+                Monto a cobrar ($) <span class="text-danger">*</span>
               </label>
               <button type="button" id="btnPagarTodo" class="btn btn-sm py-0.5 px-2"
                       style="background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.3); color:#38bdf8; font-size:0.7rem; font-weight:700; border-radius:5px;">
-                Pagar Totalidad
+                Pagar totalidad
               </button>
             </div>
             <input type="number" name="monto_pago" id="inputMontoCobro" min="1" step="1" required
@@ -891,15 +864,15 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
 
           <div class="mb-3">
             <label for="selectMetodoCobro" class="form-label text-white small fw-bold mb-1">
-              Forma de Pago Recibida <span class="text-danger">*</span>
+              Forma de pago recibida <span class="text-danger">*</span>
             </label>
             <select name="metodo_pago" id="selectMetodoCobro" class="form-select text-white" required
                     style="background:rgba(10,20,38,0.85); border:1px solid rgba(77,168,218,0.3); border-radius:10px; font-size:0.9rem;">
-              <option value="efectivo" selected>Efectivo (Suma al dinero físico de caja)</option>
-              <option value="transferencia">Transferencia Bancaria</option>
+              <option value="efectivo" selected>Efectivo (suma al dinero físico de caja)</option>
+              <option value="transferencia">Transferencia bancaria</option>
               <option value="nequi">Nequi</option>
               <option value="daviplata">Daviplata</option>
-              <option value="tarjeta">Tarjeta Débito/Crédito</option>
+              <option value="tarjeta">Tarjeta débito/crédito</option>
             </select>
             <div class="small mt-1 text-muted" style="font-size:0.73rem;">
               <i class="bi bi-info-circle me-1" style="color:#38bdf8;"></i>
@@ -909,10 +882,10 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
 
           <div class="mb-3">
             <label for="inputNotaCobro" class="form-label text-white small fw-bold mb-1">
-              Nota u Observación (Opcional)
+              Nota u observación (opcional)
             </label>
             <input type="text" name="observacion_cobro" id="inputNotaCobro" class="form-control text-white"
-                   placeholder="Ej: Cancelado en punto de venta por Don Pedro..."
+                   placeholder="Ej: cancelado en punto de venta..."
                    style="background:rgba(10,20,38,0.85); border:1px solid rgba(255,255,255,0.1); border-radius:10px; font-size:0.85rem;">
           </div>
 
@@ -925,7 +898,7 @@ html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) .cys-pag
           </button>
           <button type="submit" class="btn btn-sm fw-bold cys-btn-checkout" id="btnConfirmarCobro"
                   style="padding:.45rem 1.25rem; background:linear-gradient(135deg, #f59e0b, #d97706); color:#fff; border:none; border-radius:10px;">
-            <i class="bi bi-check-circle-fill me-1"></i> Registrar Pago y Marcar como Pagada
+            <i class="bi bi-check-circle-fill me-1"></i> Registrar pago y marcar como pagada
           </button>
         </div>
       </form>
@@ -1382,16 +1355,16 @@ function initVentasDia() {
           <div><strong>Cliente:</strong> ${cliente}</div>
           <div><strong>Fecha:</strong> ${fecha}</div>
           <div><strong>Método de pago:</strong> ${metodo}</div>
-          <div><strong>Estado:</strong> ${saldo !== '0' ? 'PENDIENTE' : 'PAGADA'}</div>
+          <div><strong>Estado:</strong> ${saldo !== '0' ? 'Pendiente' : 'Pagada'}</div>
         </div>
         <table>
-          <thead><tr><th>Producto / Ítem</th><th style="text-align:center;">Cant.</th><th style="text-align:right;">Precio Uni.</th></tr></thead>
+          <thead><tr><th>Producto / ítem</th><th style="text-align:center;">Cant.</th><th style="text-align:right;">Precio unit.</th></tr></thead>
           <tbody>${itemsHtml}</tbody>
         </table>
         <div class="totales">
-          <div class="grand">Total Venta: $${total}</div>
-          <div>Total Cobrado: $${cobrado}</div>
-          ${saldo !== '0' ? `<div class="pend">Saldo Pendiente: $${saldo}</div>` : ''}
+          <div class="grand">Total venta: $${total}</div>
+          <div>Total cobrado: $${cobrado}</div>
+          ${saldo !== '0' ? `<div class="pend">Saldo pendiente: $${saldo}</div>` : ''}
         </div>
         <div class="foot">Gracias por su compra — Distribuciones CYS Ltda</div>
         <script>window.onload=function(){window.print();};<\/script>

@@ -2,8 +2,8 @@
 {% load static l10n %}
 {% load humanize %}
 
-{% block title %}Métodos de Pago — CYS Ltda{% endblock %}
-{% block page_title %}Métodos de Pago{% endblock %}
+{% block title %}Métodos de pago — CYS Ltda{% endblock %}
+{% block page_title %}Métodos de pago{% endblock %}
 {% block nav_metodos_pago %}active{% endblock %}
 
 {% block extra_css %}
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="{% static 'css/venta/venta_caja.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'css/datatables.css' %}">
 {# Este debe ir al final para que sus estilos ganen sobre los anteriores #}
-<link rel="stylesheet" href="{% static 'css/venta/metodos_pago.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'css/venta/metodos_pago.css' %}?v=7">
 {% endblock %}
 
 {% block content %}
@@ -24,7 +24,7 @@
   <div class="mp-topbar">
     <div class="mp-heading">
       <div class="mp-heading__row">
-        <h1 class="mp-title">Métodos de pago</h1>
+        <h1 class="mp-title">MÉTODOS DE PAGO</h1>
         {% if caja_abierta %}
           <div class="cys-status-pill cys-status-pill--abierta">
             <span class="cys-pulse-dot"></span>
@@ -53,9 +53,9 @@
 
     <nav class="mp-nav" aria-label="Secciones de ventas">
       <a href="{% url 'ventas' %}" class="mp-nav__link" title="Ventas">Ventas</a>
-      <a href="{% url 'ventas_dia' %}" class="mp-nav__link" title="Ventas del Día">Ventas del día</a>
+      <a href="{% url 'ventas_dia' %}" class="mp-nav__link" title="Ventas del día">Ventas del día</a>
       <a href="{% url 'caja' %}" class="mp-nav__link" title="Caja">Caja</a>
-      <a href="{% url 'lista_metodos_pago' %}" class="mp-nav__link mp-nav__link--active" title="Métodos de Pago" aria-current="page">Métodos de pago</a>
+      <a href="{% url 'lista_metodos_pago' %}" class="mp-nav__link mp-nav__link--active" title="Métodos de pago" aria-current="page">Métodos de pago</a>
     </nav>
   </div>
 
@@ -65,17 +65,17 @@
   <div class="mp-tabs">
     <nav class="mp-tabs__list" aria-label="Tipo de pagos">
       <a href="?tab=ventas" class="mp-tab {% if tab != 'compras' %}mp-tab--active{% endif %}"{% if tab != 'compras' %} aria-current="page"{% endif %}>
-        <span>Ventas y Caja</span>
+        <span>Ventas y caja</span>
       </a>
       <a href="?tab=compras" class="mp-tab {% if tab == 'compras' %}mp-tab--active{% endif %}"{% if tab == 'compras' %} aria-current="page"{% endif %}>
-        <span>Pagos a Proveedores</span>
+        <span>Pagos a proveedores</span>
       </a>
     </nav>
 
     {% if tab == 'compras' %}
     <div class="mp-tabs__actions">
       <button type="button" class="mp-btn mp-btn--accent" data-bs-toggle="modal" data-bs-target="#modalNuevoPago">
-        <i class="bi bi-plus-lg"></i> Registrar Pago
+        <i class="bi bi-plus-lg"></i> Registrar pago
       </button>
     </div>
     {% endif %}
@@ -91,7 +91,7 @@
     <div class="mp-kpi__item mp-kpi__item--hero">
       <span class="mp-kpi__label">Total físico en caja</span>
       <span class="mp-kpi__value">${{ total_fisico_en_caja|floatformat:0|intcomma }}</span>
-      <span class="mp-kpi__sub">Base (${{ monto_base_caja|floatformat:0|intcomma }}) + Efectivo (${{ total_efectivo_ventas|floatformat:0|intcomma }})</span>
+      <span class="mp-kpi__sub">Base (${{ monto_base_caja|floatformat:0|intcomma }}) + efectivo (${{ total_efectivo_ventas|floatformat:0|intcomma }})</span>
     </div>
 
     <div class="mp-kpi__item">
@@ -103,7 +103,7 @@
     <div class="mp-kpi__item">
       <span class="mp-kpi__label">Canales digitales</span>
       <span class="mp-kpi__value">${{ total_digital_ventas|floatformat:0|intcomma }}</span>
-      <span class="mp-kpi__sub">Nequi, Daviplata, Tarjeta, Transf.</span>
+      <span class="mp-kpi__sub">Nequi, Daviplata, tarjeta, transf.</span>
     </div>
 
     <div class="mp-kpi__item">
@@ -162,6 +162,47 @@
       {% if q or selected_caja or selected_metodo or fecha_inicio or fecha_fin %}
       <a href="?tab=ventas" class="mp-btn mp-btn--link">Limpiar</a>
       {% endif %}
+
+      <!-- Botón único "Exportar" con menú desplegable -->
+      <div class="mp-export-dropdown" id="exportDropdownMP" data-tab="ventas" hx-boost="false">
+        <button type="button" class="mp-export-btn" id="btnExportarMP"
+                aria-haspopup="true" aria-expanded="false">
+          <i class="bi bi-box-arrow-up"></i>
+          <span>Exportar</span>
+          <i class="bi bi-chevron-down mp-export-chevron"></i>
+        </button>
+
+        <div class="mp-export-menu" id="menuExportarMP" role="menu" hx-boost="false">
+          <a href="{% url 'exportar_metodos_pago_word' %}?tab=ventas&q={{ q|urlencode }}&caja_id={{ selected_caja|urlencode }}&metodo={{ selected_metodo|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+             data-base-url="{% url 'exportar_metodos_pago_word' %}"
+             id="btnExportWordMP"
+             class="mp-export-item mp-export-item--word" role="menuitem"
+             hx-boost="false" download>
+            <i class="bi bi-file-earmark-word"></i> Word (.docx)
+          </a>
+          <a href="{% url 'exportar_metodos_pago_excel' %}?tab=ventas&q={{ q|urlencode }}&caja_id={{ selected_caja|urlencode }}&metodo={{ selected_metodo|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+             data-base-url="{% url 'exportar_metodos_pago_excel' %}"
+             id="btnExportExcelMP"
+             class="mp-export-item mp-export-item--excel" role="menuitem"
+             hx-boost="false" download>
+            <i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)
+          </a>
+          <a href="{% url 'exportar_metodos_pago_pdf' %}?tab=ventas&q={{ q|urlencode }}&caja_id={{ selected_caja|urlencode }}&metodo={{ selected_metodo|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+             data-base-url="{% url 'exportar_metodos_pago_pdf' %}"
+             id="btnExportPdfMP"
+             class="mp-export-item mp-export-item--pdf" role="menuitem"
+             hx-boost="false" download target="_blank">
+            <i class="bi bi-file-earmark-pdf"></i> PDF
+          </a>
+          <a href="{% url 'exportar_metodos_pago_imprimir' %}?tab=ventas&q={{ q|urlencode }}&caja_id={{ selected_caja|urlencode }}&metodo={{ selected_metodo|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+             data-base-url="{% url 'exportar_metodos_pago_imprimir' %}"
+             id="btnImprimirMP"
+             class="mp-export-item mp-export-item--print" role="menuitem"
+             hx-boost="false" target="_blank" rel="noopener">
+            <i class="bi bi-printer"></i> Imprimir
+          </a>
+        </div>
+      </div>
     </form>
 
     {% if cant_pendiente > 0 %}
@@ -197,11 +238,11 @@
              data-empty-text="Prueba con otro turno, método o rango de fechas.">
         <thead>
           <tr>
-            <th class="text-center" style="width: 90px;"># Venta</th>
+            <th class="text-center" style="width: 90px;"># venta</th>
             <th>Fecha</th>
             <th>Cliente</th>
             <th class="text-center">Turno</th>
-            <th>Método de Pago</th>
+            <th>Método de pago</th>
             <th class="text-center">Estado</th>
             <th class="text-end">Total</th>
           </tr>
@@ -222,7 +263,7 @@
 
               <td class="text-center">
                 {% if item.caja_info %}
-                  <a href="{% url 'caja' %}#collapseTurno{{ item.caja_info.id }}" class="mp-turno-link" title="Ver en Caja">
+                  <a href="{% url 'caja' %}#collapseTurno{{ item.caja_info.id }}" class="mp-turno-link" title="Ver en caja">
                     Turno #{{ item.caja_info.id }}
                   </a>
                 {% else %}
@@ -291,7 +332,7 @@
     </div>
 
     <div class="mp-kpi__item">
-      <span class="mp-kpi__label">Transferencia / Banco</span>
+      <span class="mp-kpi__label">Transferencia / banco</span>
       <span class="mp-kpi__value">${{ total_transaccion_compras|floatformat:0|intcomma }}</span>
       <span class="mp-kpi__sub">Canales bancarios</span>
     </div>
@@ -328,6 +369,47 @@
       {% if q or fecha_inicio or fecha_fin %}
       <a href="?tab=compras" class="mp-btn mp-btn--link">Limpiar</a>
       {% endif %}
+
+      <!-- Botón único "Exportar" con menú desplegable -->
+      <div class="mp-export-dropdown" id="exportDropdownMP" data-tab="compras" hx-boost="false">
+        <button type="button" class="mp-export-btn" id="btnExportarMP"
+                aria-haspopup="true" aria-expanded="false">
+          <i class="bi bi-box-arrow-up"></i>
+          <span>Exportar</span>
+          <i class="bi bi-chevron-down mp-export-chevron"></i>
+        </button>
+
+        <div class="mp-export-menu" id="menuExportarMP" role="menu" hx-boost="false">
+          <a href="{% url 'exportar_metodos_pago_word' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+             data-base-url="{% url 'exportar_metodos_pago_word' %}"
+             id="btnExportWordMP"
+             class="mp-export-item mp-export-item--word" role="menuitem"
+             hx-boost="false" download>
+            <i class="bi bi-file-earmark-word"></i> Word (.docx)
+          </a>
+          <a href="{% url 'exportar_metodos_pago_excel' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+             data-base-url="{% url 'exportar_metodos_pago_excel' %}"
+             id="btnExportExcelMP"
+             class="mp-export-item mp-export-item--excel" role="menuitem"
+             hx-boost="false" download>
+            <i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)
+          </a>
+          <a href="{% url 'exportar_metodos_pago_pdf' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+             data-base-url="{% url 'exportar_metodos_pago_pdf' %}"
+             id="btnExportPdfMP"
+             class="mp-export-item mp-export-item--pdf" role="menuitem"
+             hx-boost="false" download target="_blank">
+            <i class="bi bi-file-earmark-pdf"></i> PDF
+          </a>
+          <a href="{% url 'exportar_metodos_pago_imprimir' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+             data-base-url="{% url 'exportar_metodos_pago_imprimir' %}"
+             id="btnImprimirMP"
+             class="mp-export-item mp-export-item--print" role="menuitem"
+             hx-boost="false" target="_blank" rel="noopener">
+            <i class="bi bi-printer"></i> Imprimir
+          </a>
+        </div>
+      </div>
     </form>
 
     <div class="table-responsive px-3 pt-1 pb-2">
@@ -337,7 +419,7 @@
              data-empty-text="Prueba con otro rango de fechas o registra un pago nuevo.">
         <thead>
           <tr>
-            <th class="text-center" style="width: 90px;"># Pago</th>
+            <th class="text-center" style="width: 90px;"># pago</th>
             <th>Fecha</th>
             <th>Referencia</th>
             <th>Compra</th>
@@ -399,7 +481,7 @@
     <div class="modal-dialog modal-dialog-centered modal-sm">
       <div class="modal-content prod-modal">
         <div class="modal-header prod-modal-header p-3">
-          <h6 class="modal-title fw-bold mb-0">Confirmar Eliminación</h6>
+          <h6 class="modal-title fw-bold mb-0">Confirmar eliminación</h6>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body p-3 text-start small">
@@ -425,48 +507,48 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content prod-modal">
       <div class="modal-header prod-modal-header p-3 px-4">
-        <h6 class="modal-title fw-bold mb-0"><i class="bi bi-wallet2 text-info me-2"></i>Registrar Pago de Compra</h6>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h6 class="modal-title fw-bold mb-0"><i class="bi bi-wallet2 text-info me-2"></i>Registrar pago de compra</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
       <form method="POST" action="{% url 'crear_metodo_pago' %}">
         {% csrf_token %}
         <div class="modal-body p-4 text-start">
           <div class="mb-3">
-            <label class="form-label prod-label text-uppercase">Valor del Pago ($)</label>
+            <label class="form-label prod-label">Valor del pago ($)</label>
             <input type="number" step="0.01" min="1" name="valor" class="form-control prod-input" placeholder="Ej: 50000" required>
           </div>
 
           <div class="mb-3">
-            <label class="form-label prod-label text-uppercase">Tipo de Método de Pago</label>
+            <label class="form-label prod-label">Tipo de método de pago</label>
             <select name="tipo_pago" class="form-select prod-input" required>
               <option value="efectivo">Efectivo</option>
-              <option value="transaccion">Transacción / Transferencia Banco</option>
+              <option value="transaccion">Transacción / transferencia bancaria</option>
             </select>
           </div>
 
           <div class="mb-3">
-            <label class="form-label prod-label text-uppercase">Referencia / Comprobante</label>
-            <input type="text" name="referencia" class="form-control prod-input" placeholder="Ej: N° Transacción 98765 o N° Recibo">
+            <label class="form-label prod-label">Referencia / comprobante</label>
+            <input type="text" name="referencia" class="form-control prod-input" placeholder="Ej: n.° transacción 98765 o n.° recibo">
           </div>
 
           <div class="mb-3">
-            <label class="form-label prod-label text-uppercase">Vincular a Compra (Opcional)</label>
+            <label class="form-label prod-label">Vincular a compra (opcional)</label>
             <select name="compra_id" class="form-select prod-input">
-              <option value="">— Ninguna (Pago Independiente) —</option>
+              <option value="">— Ninguna (pago independiente) —</option>
               {% for c in compras_disponibles %}
-                <option value="{{ c.pk }}">Compra #{{ c.codigo_compra }} - Saldo: ${{ c.saldo|floatformat:0|intcomma }}</option>
+                <option value="{{ c.pk }}">Compra #{{ c.codigo_compra }} - saldo: ${{ c.saldo|floatformat:0|intcomma }}</option>
               {% endfor %}
             </select>
           </div>
 
           <div class="mb-3">
-            <label class="form-label prod-label text-uppercase">Observación</label>
+            <label class="form-label prod-label">Observación</label>
             <textarea name="observacion" class="form-control prod-input" rows="2" placeholder="Detalles u observaciones del pago..."></textarea>
           </div>
         </div>
         <div class="modal-footer prod-modal-footer p-3 px-4 d-flex justify-content-end gap-2">
           <button type="button" class="btn btn-sm fw-bold cys-btn-ghost-soft px-3" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn btn-sm fw-bold cys-btn-primary px-3"><i class="bi bi-check-lg me-1"></i>Guardar Pago</button>
+          <button type="submit" class="btn btn-sm fw-bold cys-btn-primary px-3"><i class="bi bi-check-lg me-1"></i>Guardar pago</button>
         </div>
       </form>
     </div>
@@ -477,6 +559,5 @@
 {% block extra_js %}
 <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
 <script src="{% static 'js/datatables.min.js' %}"></script>
-<script src="{% static 'js/ventas/metodos_pago.js' %}?v=4"></script>
+<script src="{% static 'js/ventas/metodos_pago.js' %}?v=6"></script>
 {% endblock %}
-</document_content>
