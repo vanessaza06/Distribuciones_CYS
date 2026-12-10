@@ -8,6 +8,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/principal/principal.css' %}?v=20261203a">
+<link rel="stylesheet" href="{% static 'css/principal/guia_inicio.css' %}?v=1">
 {% endblock %}
 
 {% block content %}
@@ -32,6 +33,21 @@
     </a>
     {% endif %}
   </div>
+    <!-- GUÍA DE PRIMEROS PASOS (solo admin) -->
+  {% if guia_inicio %}
+    {% if guia_inicio.oculta %}
+    <div class="text-end mb-3">
+      <form method="post" action="{% url 'guia_inicio_mostrar' %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="cys-guia__link">
+          <i class="bi bi-list-check"></i> Mostrar guía de primeros pasos
+        </button>
+      </form>
+    </div>
+    {% else %}
+      {% include 'partials/guia_inicio.html' %}
+    {% endif %}
+  {% endif %}
 
   <!-- ══════════════════════════════════
        INVENTARIO + VISTAZO RÁPIDO (pestañas)

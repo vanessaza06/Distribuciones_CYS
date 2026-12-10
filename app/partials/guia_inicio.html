@@ -1,0 +1,81 @@
+{% with g=guia_inicio %}
+<section class="cys-card cys-guia mb-4" aria-labelledby="guiaTitulo">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+    <div>
+      <div class="cys-card__title mb-0" id="guiaTitulo">Primeros pasos</div>
+      <div class="cys-guia__sub">
+        {% if g.todo_listo %}Tu licorera ya está configurada.{% else %}Configura tu licorera en este orden.{% endif %}
+      </div>
+    </div>
+    <div class="d-flex gap-3 align-items-center">
+      <button type="button" class="cys-guia__link{% if g.minimizada %} collapsed{% endif %}" id="guiaToggle"
+              data-bs-toggle="collapse" data-bs-target="#guiaCuerpo"
+              aria-expanded="{% if g.minimizada %}false{% else %}true{% endif %}"
+              aria-controls="guiaCuerpo">{% if g.minimizada %}Expandir{% else %}Minimizar{% endif %}</button>
+      <form method="post" action="{% url 'guia_inicio_ocultar' %}" class="m-0">
+        {% csrf_token %}
+        <button type="submit" class="cys-guia__link">Ya lo sé</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center gap-3 mb-2">
+    <progress class="cys-barra flex-grow-1" value="{{ g.completados }}" max="{{ g.total }}"></progress>
+    <span class="cys-guia__conteo">{{ g.completados }} de {{ g.total }} completados</span>
+  </div>
+
+  <div id="guiaCuerpo" class="collapse{% if not g.minimizada %} show{% endif %}">
+    <ol class="cys-guia__lista">
+      {% for p in g.pasos %}
+      <li class="cys-guia__paso {% if p.hecho %}cys-guia__paso--hecho{% elif p.es_actual %}cys-guia__paso--actual{% endif %}">
+        <span class="cys-guia__num">
+          {% if p.hecho %}<i class="bi bi-check-lg" aria-hidden="true"></i>{% else %}{{ p.numero }}{% endif %}
+        </span>
+        <div class="cys-guia__texto">
+          <div class="cys-guia__titulo">{{ p.titulo }}</div>
+          <div class="cys-guia__ayuda">{{ p.ayuda }}</div>
+        </div>
+        {% if p.hecho %}
+          <span class="cys-guia__estado">{{ p.cantidad }} registrados</span>
+          <a href="{% url p.url %}" class="cys-guia__ir">Ver</a>
+        {% else %}
+          <a href="{% url p.url %}"
+             class="cys-guia__ir{% if p.es_actual %} cys-guia__ir--actual{% endif %}">{{ p.boton }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+<script>
+(function () {
+  var cuerpo = document.getElementById('guiaCuerpo');
+  var boton = document.getElementById('guiaToggle');
+  if (!cuerpo || !boton) return;
+
+  function guardar(minimizada) {
+    var m = document.cookie.match(/csrftoken=([^;]+)/);
+    fetch("{% url 'guia_inicio_minimizar' %}", {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'X-CSRFToken': m ? m[1] : '',
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: new URLSearchParams({ estado: minimizada ? '1' : '0' })
+    });
+  }
+
+  cuerpo.addEventListener('hidden.bs.collapse', function (e) {
+    if (e.target !== cuerpo) return;
+    boton.textContent = 'Expandir';
+    guardar(true);
+  });
+  cuerpo.addEventListener('shown.bs.collapse', function (e) {
+    if (e.target !== cuerpo) return;
+    boton.textContent = 'Minimizar';
+    guardar(false);
+  });
+})();
+</script>
+{% endwith %}
