@@ -9,7 +9,6 @@ urlpatterns = [
     path('crear-ajax/',                     views.crear_usuario_ajax,       name='crear_usuario_ajax'),
     path('crear-modal/',                    views.crear_usuario_modal,      name='crear_usuario_modal'),
     path('crear-admin/',                    views.crear_usuario_admin,      name='crear_usuario_admin'),
-    path('recuperar/',                      views.solicitar_recuperacion,   name='recuperar_clave'),
     path('recuperar/otp/',                  views.solicitar_otp_correo,     name='recuperar_otp_correo'),
     path('recuperar/otp/verificar/',        views.verificar_otp_correo,     name='verificar_otp_correo'),
     path('restablecer/<str:token>/',        views.restablecer_clave,        name='restablecer_clave'),

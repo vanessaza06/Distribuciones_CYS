@@ -34,10 +34,33 @@ document.getElementById('btnToggleConfirmar')?.addEventListener('click', functio
   toggleEye('confirmarClave', this);
 });
 
-// ── Validación de formulario ──
+// ── Validación de formulario + bloqueo de doble envío ──
 const form = document.getElementById('formReset');
 if (form) {
-  form.addEventListener('submit', function(e) {
+  const btnSubmit   = form.querySelector('button[type="submit"]');
+  const textoOrigen = btnSubmit ? btnSubmit.innerHTML : '';
+  let enviando = false;
+
+  function bloquearBoton() {
+    if (!btnSubmit) return;
+    btnSubmit.disabled = true;
+    btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Guardando...';
+  }
+
+  function restaurarBoton() {
+    enviando = false;
+    if (!btnSubmit) return;
+    btnSubmit.disabled = false;
+    btnSubmit.innerHTML = textoOrigen;
+  }
+
+  form.addEventListener('submit', function (e) {
+    // Si ya se está enviando, ignorar clics repetidos
+    if (enviando) {
+      e.preventDefault();
+      return;
+    }
+
     const clave        = document.getElementById('nuevaClave').value;
     const confirmar    = document.getElementById('confirmarClave').value;
     const errClave     = document.getElementById('errClave');
@@ -60,6 +83,19 @@ if (form) {
       errConfirmar.textContent = 'Las contraseñas no coinciden.';
       errConfirmar.style.display = 'block'; ok = false;
     }
-    if (!ok) e.preventDefault();
+
+    if (!ok) {
+      e.preventDefault();
+      return;
+    }
+
+    // Validación correcta: marcar como enviando y bloquear el botón
+    enviando = true;
+    bloquearBoton();
+  });
+
+  // Si el usuario vuelve con "Atrás" (caché del navegador), reactivar el botón
+  window.addEventListener('pageshow', function (ev) {
+    if (ev.persisted) restaurarBoton();
   });
 }

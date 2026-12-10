@@ -4,7 +4,6 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <script src="{% static 'js/cuerpo/base.js' %}"></script>
   <title>CYS — Restablecer Contraseña</title>
   <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet"/>
   <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet"/>
@@ -24,7 +23,7 @@
         </a>
 
       {% elif error %}
-        <div class="cys-title">Enlace Inválido</div>
+        <div class="cys-title">No se pudo continuar</div>
         <div class="cys-msg-err">{{ error }}</div>
         <a href="{% url 'cerrar_sesion' %}" class="cys-btn d-block text-center text-decoration-none">
           <i class="bi bi-arrow-left me-1"></i> Volver al Inicio
@@ -33,8 +32,16 @@
       {% else %}
         <div class="cys-title">Nueva Contraseña</div>
         <p class="cys-desc mb-4">
+          {% if cuenta_usuario %}
+            Cuenta: <strong>{{ cuenta_nombre }}</strong> ({{ cuenta_usuario }}).<br>
+          {% endif %}
           Crea una contraseña segura para tu cuenta.
         </p>
+
+        {% if error_form %}
+          <div class="cys-msg-err mb-3">{{ error_form }}</div>
+        {% endif %}
+
         <form method="POST" id="formReset" autocomplete="off">
           {% csrf_token %}
           <div class="mb-3">

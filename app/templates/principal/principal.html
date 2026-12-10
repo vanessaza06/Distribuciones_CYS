@@ -11,6 +11,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/principal/principal.css' %}">
+<style>
+  /* Tablero: sin mayúscula sostenida, sin espaciado raro, fuente limpia */
+  .container-fluid.p-0,
+  .container-fluid.p-0 *:not(.bi) {
+    text-transform: none !important;
+    letter-spacing: normal !important;
+    font-family: 'Outfit', 'Segoe UI', sans-serif !important;
+  }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -72,7 +81,7 @@
                   {% for cat in grupo %}
                   <div class="col-6 col-md-4">
                     <div class="cys-stat-card cys-stat-card--compact text-center">
-                      <div class="cys-stat-card__label">{{ cat.nombre }}</div>
+                      <div class="cys-stat-card__label">{{ cat.nombre|capfirst }}</div>
                       <div class="cys-stat-card__val">{{ cat.total }}</div>
                       <div style="font-size:.65rem; color:var(--texto-muted);">tipos de producto</div>
                     </div>
@@ -153,7 +162,7 @@
               <div class="cys-hero__medalla"><i class="bi bi-trophy-fill"></i></div>
               <div class="cys-hero__info">
                 <div class="cys-hero__etiqueta">Producto estrella</div>
-                <div class="cys-hero__nombre">{{ top.nombre }}</div>
+                <div class="cys-hero__nombre">{{ top.nombre|capfirst }}</div>
                 <div class="cys-hero__datos">
                   <span><i class="bi bi-box-seam"></i>{{ top.cantidad }} und</span>
                   <span><i class="bi bi-cash-coin"></i>${{ top.ingreso|floatformat:0|intcomma }}</span>
@@ -173,7 +182,7 @@
                 <span class="cys-row__pos">{{ forloop.counter|add:1 }}</span>
                 <div class="cys-row__cuerpo">
                   <div class="cys-row__linea">
-                    <span class="cys-row__nombre">{{ p.nombre }}</span>
+                    <span class="cys-row__nombre">{{ p.nombre|capfirst }}</span>
                     <span class="cys-pill">{{ p.pct }}%</span>
                   </div>
                   <div class="cys-row__sub">{{ p.cantidad }} und · ${{ p.ingreso|floatformat:0|intcomma }}</div>
@@ -216,12 +225,12 @@
                 <span class="cys-row__icono cys-row__icono--{{ p.nivel }}"><i class="bi bi-box-seam"></i></span>
                 <div class="cys-row__cuerpo">
                   <div class="cys-row__linea">
-                    <span class="cys-row__nombre">{{ p.nombre }}</span>
+                    <span class="cys-row__nombre">{{ p.nombre|capfirst }}</span>
                     <span class="cys-pill cys-pill--{{ p.nivel }}">
                       {% if p.stock <= 0 %}Agotado{% else %}{{ p.stock }} und{% endif %}
                     </span>
                   </div>
-                  <div class="cys-row__sub">{{ p.categoria }}</div>
+                  <div class="cys-row__sub">{{ p.categoria|capfirst }}</div>
                   <div class="cys-meter cys-meter--{{ p.nivel }}">
                     {% for on in p.segmentos %}<span class="cys-seg{% if on %} cys-seg--on{% endif %}"></span>{% endfor %}
                   </div>
@@ -273,7 +282,7 @@
                 </div>
                 <div class="cys-row__cuerpo">
                   <div class="cys-row__linea">
-                    <span class="cys-row__nombre">{{ p.nombre }}</span>
+                    <span class="cys-row__nombre">{{ p.nombre|capfirst }}</span>
                     <span class="cys-pill cys-pill--{{ p.nivel }}">{{ p.texto }}</span>
                   </div>
                   <div class="cys-row__sub">{{ p.fecha|date:"d/m/Y" }} · {{ p.stock }} und en stock</div>
@@ -296,7 +305,7 @@
               {% if por_vencer.proximo %}
               <div class="cys-chip">
                 <i class="bi bi-hourglass-split"></i>
-                Próximo: <strong>{{ por_vencer.proximo.nombre }}</strong>
+                Próximo: <strong>{{ por_vencer.proximo.nombre|capfirst }}</strong>
                 · {{ por_vencer.proximo.fecha|date:"d/m/Y" }} ({{ por_vencer.proximo.texto }})
               </div>
               {% endif %}
@@ -373,7 +382,7 @@
         <div class="cys-stat-card text-center">
           <div class="cys-stat-card__label">Mejor día</div>
           <div class="cys-stat-card__val" style="font-size:1.1rem;" id="metric-mejor-dia">
-            {{ mejor_dia }}
+            {{ mejor_dia|capfirst }}
           </div>
           <div style="font-size:.65rem; color:var(--texto-muted);" id="metric-mejor-dia-val">
             ${{ mejor_dia_val|floatformat:0|intcomma }}
@@ -449,7 +458,7 @@
           <ul class="cys-pago__chips">
             {% for d in metodos_pago.digital.desglose %}
             <li class="cys-pago__chip">
-              <span><i class="bi {{ d.icono }}"></i>{{ d.nombre }}</span>
+              <span><i class="bi {{ d.icono }}"></i>{{ d.nombre|capfirst }}</span>
               <strong>${{ d.monto|floatformat:0|intcomma }}</strong>
             </li>
             {% endfor %}
@@ -573,14 +582,14 @@
         <div style="padding:12px 16px; background:rgba(29,158,117,0.10);
                     border-bottom:1px solid rgba(29,158,117,0.15);">
           <div style="font-size:.72rem; color:#1D9E75; font-weight:600;
-                      letter-spacing:.04em; text-transform:uppercase; margin-bottom:8px;">
+                      margin-bottom:8px;">
             <i class="bi bi-trophy-fill me-1"></i> Mejores meses
           </div>
           <div class="d-flex gap-2 flex-wrap justify-content-center">
             {% for label, valor, count in mejores_meses %}
             <div style="background:rgba(29,158,117,0.12); border:1px solid #1D9E7540;
                         border-radius:8px; padding:8px 14px; min-width:90px; text-align:center;">
-              <div style="font-size:.85rem; font-weight:700; color:#1D9E75;">{{ label }}</div>
+              <div style="font-size:.85rem; font-weight:700; color:#1D9E75;">{{ label|capfirst }}</div>
               <div style="font-size:.72rem; color:var(--gris-claro); margin-top:2px;">
                 ${{ valor|floatformat:0|intcomma }}
               </div>
@@ -594,14 +603,14 @@
 
         <div style="padding:12px 16px; background:rgba(220,53,69,0.08);">
           <div style="font-size:.72rem; color:#dc3545; font-weight:600;
-                      letter-spacing:.04em; text-transform:uppercase; margin-bottom:8px;">
+                      margin-bottom:8px;">
             <i class="bi bi-exclamation-triangle-fill me-1"></i> Meses bajos
           </div>
           <div class="d-flex gap-2 flex-wrap justify-content-center">
             {% for label, valor, count in peores_meses %}
             <div style="background:rgba(220,53,69,0.10); border:1px solid #dc354540;
                         border-radius:8px; padding:8px 14px; min-width:90px; text-align:center;">
-              <div style="font-size:.85rem; font-weight:700; color:#dc3545;">{{ label }}</div>
+              <div style="font-size:.85rem; font-weight:700; color:#dc3545;">{{ label|capfirst }}</div>
               <div style="font-size:.72rem; color:var(--gris-claro); margin-top:2px;">
                 ${{ valor|floatformat:0|intcomma }}
               </div>
