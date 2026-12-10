@@ -323,6 +323,11 @@
   }
 
   function initDevolucionesPage() {
+    const devPage = document.querySelector('.dev-page');
+    if (!devPage) return;
+    if (devPage.dataset.devInit === '1') return;
+    devPage.dataset.devInit = '1';
+
     initSearchableSelects();
     initPaginacionVentasDevolucion();
     // 1. Lógica del formulario de pasos (si existe)
@@ -636,15 +641,26 @@
     return String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   }
 
+  // Limpia cualquier wrapper residual de DataTables (evita paginación duplicada en HTMX/bfcache)
+  function limpiarWrapperDataTable($table) {
+    if (!$table || !$table.length) return;
+    if (jQuery.fn.DataTable && jQuery.fn.DataTable.isDataTable($table)) {
+      $table.DataTable().destroy();
+    }
+    const wrapper = $table[0].closest('.dt-container');
+    if (wrapper && wrapper.parentNode) {
+      wrapper.parentNode.insertBefore($table[0], wrapper);
+      wrapper.remove();
+    }
+  }
+
   // 3. Tabla Devoluciones Clientes (#tablaDevoluciones) — igual a Compras
   function initTablaDevolucionesClientes() {
     if (!window.jQuery || !jQuery.fn.DataTable) return;
     const $table = jQuery('#tablaDevoluciones');
     if (!$table.length) return;
 
-    if (jQuery.fn.DataTable.isDataTable($table)) {
-      $table.DataTable().destroy();
-    }
+    limpiarWrapperDataTable($table);
 
     const dt = $table.DataTable({
       responsive: true,
@@ -764,9 +780,7 @@
     const $tableProv = jQuery('#tablaDevolucionesProveedor');
     if (!$tableProv.length) return;
 
-    if (jQuery.fn.DataTable.isDataTable($tableProv)) {
-      $tableProv.DataTable().destroy();
-    }
+    limpiarWrapperDataTable($tableProv);
 
     const dtProv = $tableProv.DataTable({
       responsive: true,

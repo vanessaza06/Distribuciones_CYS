@@ -132,13 +132,15 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-USAR_SQLITE = 'test' in sys.argv or os.getenv('DJANGO_USE_SQLITE', 'False').lower() == 'true'
+USAR_TESTS = 'test' in sys.argv
+USAR_SQLITE = USAR_TESTS or os.getenv('DJANGO_USE_SQLITE', 'False').lower() == 'true'
 
 if USAR_SQLITE:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': ':memory:',
+            # En memoria solo para los tests; para desarrollo, un archivo real
+            'NAME': ':memory:' if USAR_TESTS else BASE_DIR / 'db.sqlite3',
         }
     }
 else:

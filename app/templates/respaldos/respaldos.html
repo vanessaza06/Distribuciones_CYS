@@ -6,7 +6,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/datatables.css' %}">
-<link rel="stylesheet" href="{% static 'css/respaldos/respaldos.css' %}?v=20261209e">
+<link rel="stylesheet" href="{% static 'css/respaldos/respaldos.css' %}?v=20261210a">
 {% endblock %}
 
 {% block content %}
@@ -149,7 +149,7 @@
     <!-- Contenido de Tabla / Estado Vacío -->
     <div class="table-responsive resp-table-wrap">
       {% if respaldos %}
-      <table class="resp-table table align-middle mb-0" id="tablaRespaldos">
+      <table class="resp-table table align-middle mb-0 w-100" id="tablaRespaldos">
         <thead>
           <tr>
             <th class="text-center" style="width: 54px;">#</th>
@@ -294,7 +294,7 @@
 <div class="modal fade resp-modal" id="modalCrearRespaldo" tabindex="-1" aria-labelledby="modalCrearRespaldoLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      <form method="POST" action="{% url 'respaldo_crear' %}" id="formCrearRespaldo">
+      <form method="POST" action="{% url 'respaldo_crear' %}" id="formCrearRespaldo" hx-boost="false">
         {% csrf_token %}
         <div class="modal-header">
           <h5 class="modal-title" id="modalCrearRespaldoLabel">
@@ -335,7 +335,7 @@
 <div class="modal fade resp-modal" id="modalEditarRespaldo" tabindex="-1" aria-labelledby="modalEditarRespaldoLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      <form method="POST" action="" id="formEditarRespaldo">
+      <form method="POST" action="" id="formEditarRespaldo" hx-boost="false">
         {% csrf_token %}
         <div class="modal-header">
           <h5 class="modal-title" id="modalEditarRespaldoLabel">
@@ -372,7 +372,7 @@
 <div class="modal fade resp-modal" id="modalRestaurarRespaldo" tabindex="-1" aria-labelledby="modalRestaurarRespaldoLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      <form method="POST" action="" id="formRestaurarRespaldo">
+      <form method="POST" action="" id="formRestaurarRespaldo" hx-boost="false">
         {% csrf_token %}
         <div class="modal-header">
           <h5 class="modal-title text-danger" id="modalRestaurarRespaldoLabel">
@@ -426,7 +426,7 @@
 <div class="modal fade resp-modal" id="modalEliminarRespaldo" tabindex="-1" aria-labelledby="modalEliminarRespaldoLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      <form method="POST" action="" id="formEliminarRespaldo">
+      <form method="POST" action="" id="formEliminarRespaldo" hx-boost="false">
         {% csrf_token %}
         <div class="modal-header">
           <h5 class="modal-title text-danger" id="modalEliminarRespaldoLabel">
@@ -457,7 +457,7 @@
 <div class="modal fade resp-modal" id="modalSubirRespaldo" tabindex="-1" aria-labelledby="modalSubirRespaldoLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      <form method="POST" action="{% url 'respaldo_subir' %}" enctype="multipart/form-data" id="formSubirRespaldo">
+      <form method="POST" action="{% url 'respaldo_subir' %}" enctype="multipart/form-data" id="formSubirRespaldo" hx-boost="false">
         {% csrf_token %}
         <div class="modal-header">
           <h5 class="modal-title" id="modalSubirRespaldoLabel">
@@ -504,5 +504,5 @@
 {% block extra_js %}
 <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
 <script src="{% static 'js/datatables.js' %}"></script>
-<script src="{% static 'js/respaldos/respaldos.js' %}?v=20261209e"></script>
+<script src="{% static 'js/respaldos/respaldos.js' %}?v=20261210b"></script>
 {% endblock %}

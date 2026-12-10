@@ -29,17 +29,28 @@
     return String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   }
 
+  function limpiarWrapperDataTable(tabla) {
+    if (!tabla || !window.jQuery) return;
+    if (jQuery.fn.DataTable && jQuery.fn.DataTable.isDataTable(tabla)) {
+      jQuery(tabla).DataTable().destroy();
+    }
+    var wrapper = tabla.closest('.dt-container');
+    if (wrapper && wrapper.parentNode) {
+      wrapper.parentNode.insertBefore(tabla, wrapper);
+      wrapper.remove();
+    }
+  }
+
   // ── DataTable + Buscador + Filtros desplegables ──
   function initTablaRespaldos() {
     var tabla = byId('tablaRespaldos');
     if (!tabla || !window.jQuery || !jQuery.fn.DataTable) return;
 
-    if (jQuery.fn.DataTable.isDataTable(tabla)) {
-      jQuery(tabla).DataTable().destroy();
-    }
+    limpiarWrapperDataTable(tabla);
 
     var dt = jQuery(tabla).DataTable({
       responsive: true,
+      autoWidth: false,
       paging: true,
       pageLength: 10,
       searching: true,
@@ -704,8 +715,21 @@
     }
   }
 
+  function limpiarEstadoModal() {
+    if (!document.querySelector('.modal.show')) {
+      document.querySelectorAll('.modal-backdrop').forEach(function (el) { el.remove(); });
+      document.body.classList.remove('modal-open');
+      document.body.style.overflow = '';
+      document.body.style.paddingRight = '';
+    }
+  }
+
   function initRespaldosPage() {
-    if (!document.querySelector('.respaldos-container')) return;
+    var cont = document.querySelector('.respaldos-container');
+    if (!cont) return;
+    limpiarEstadoModal();
+    if (cont.dataset.respInit === '1') return;
+    cont.dataset.respInit = '1';
     initAccionesRespaldos();
     initTablaRespaldos();
     initModalesYDropzone();

@@ -9,13 +9,50 @@
 <link rel="stylesheet" href="{% static 'css/cuerpo/fonts.css' %}" />
 <link rel="stylesheet" href="{% static 'css/proveedores/proveedores.css' %}?v=20261209f">
 
-<link rel="stylesheet" href="{% static 'css/proveedores/compras.css' %}?v=20261209h">
+<link rel="stylesheet" href="{% static 'css/proveedores/compras.css' %}?v=20261210b">
 
 <link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=20261203c">
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4 py-4">
+<div class="container-fluid px-4 py-3">
+
+  <!-- ====== ACCIONES SUPERIORES (Exportar + Nueva compra) ====== -->
+  <div class="cmp-top-actions d-flex justify-content-end align-items-center gap-2 flex-wrap mb-3">
+    <!-- Exportar (Excel / PDF / Imprimir) — lo atiende views.py con ?export=... -->
+    <div id="cys-export-compras" class="d-inline-flex align-items-center gap-2">
+      <div class="dropdown d-inline-block">
+        <button class="btn cat-btn-exportar dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Exportar compras">
+          <i class="bi bi-box-arrow-up me-2 ico-exportar"></i>Exportar
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end cat-dropdown-export shadow-sm">
+          <li>
+            <button class="dropdown-item d-flex align-items-center py-2" type="button" data-export="pdf">
+              <i class="bi bi-file-earmark-pdf ico-pdf me-2"></i>Exportar PDF
+            </button>
+          </li>
+          <li>
+            <button class="dropdown-item d-flex align-items-center py-2" type="button" data-export="excel">
+              <i class="bi bi-file-earmark-excel ico-excel me-2"></i>Exportar Excel
+            </button>
+          </li>
+          <li>
+            <button class="dropdown-item d-flex align-items-center py-2" type="button" data-export="imprimir">
+              <i class="bi bi-printer ico-imprimir me-2"></i>Imprimir
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <button type="button"
+            class="btn-nueva-compra"
+            data-bs-toggle="modal"
+            data-bs-target="#modalNuevaCompra"
+            title="Nueva compra">
+      <i class="bi bi-plus-circle ico-nueva-compra"></i> Nueva compra
+    </button>
+  </div>
 
   <!-- ====== TARJETAS KPI (ESTILO INVENTARIO) ====== -->
   <div class="kpi-cards-grid mb-4">
@@ -65,159 +102,130 @@
   </div>
   <!-- ====== FIN TARJETAS KPI ====== -->
 
-  <!-- ====== HEADER PROVEEDOR ====== -->
-  <div class="card card-dev card-header-top mb-4 card-proveedor-header">
-    <div class="card-body p-0">
-      {% if proveedor %}
-      <div class="proveedor-container">
-        <div class="proveedor-main">
-          <div class="proveedor-icon">
-            <i class="bi bi-truck"></i>
-          </div>
-          <div class="proveedor-info">
-            <h2 class="proveedor-nombre">{{ proveedor.nombre_empresa }}</h2>
-            <div class="proveedor-details">
-              {% if proveedor.tipo_proveedor %}
-              <span class="detail-badge">{{ proveedor.get_tipo_proveedor_display }}</span>
-              {% endif %}
-              {% if proveedor.correo %}
-              <div class="detail-item">
-                <i class="bi bi-envelope-fill"></i>
-                <span>{{ proveedor.correo }}</span>
-              </div>
-              {% endif %}
-              {% if proveedor.telefono %}
-              <div class="detail-item">
-                <i class="bi bi-telephone-fill"></i>
-                <span>{{ proveedor.telefono }}</span>
-              </div>
-              {% endif %}
-              <div class="detail-item">
-                <i class="bi bi-check-circle-fill"></i>
-                <span class="estado-badge {% if proveedor.estado == 'activo' %}estado-activo{% else %}estado-{{ proveedor.estado }}{% endif %}">{{ proveedor.get_estado_display }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="proveedor-actions d-flex align-items-center gap-2 flex-wrap">
-          <div class="dropdown">
-            <button class="btn btn-sm dropdown-toggle fw-bold d-flex align-items-center gap-2 btn-filtro-proveedor" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Ver historial de compras de otro proveedor">
-              <i class="bi bi-arrow-repeat"></i>
-              <span>Cambiar proveedor</span>
-            </button>
-            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow-lg dropdown-menu-proveedores">
-              <li class="dropdown-header dropdown-header-proveedores">Proveedores activos</li>
-              {% for p in todos_proveedores %}
-                <li>
-                  <a class="dropdown-item d-flex justify-content-between align-items-center py-2 {% if proveedor and p.pk == proveedor.pk %}active fw-bold{% endif %}" href="?proveedor={{ p.pk }}">
-                    <div>
-                      <div>{{ p.nombre_empresa }}</div>
-                      <small class="text-muted">NIT: {{ p.pk }}</small>
-                    </div>
-                    {% if proveedor and p.pk == proveedor.pk %}
-                      <i class="bi bi-check-circle-fill text-success ms-2"></i>
-                    {% endif %}
-                  </a>
-                </li>
-              {% endfor %}
-              <li><hr class="dropdown-divider"></li>
-              <li>
-                <a class="dropdown-item text-center small py-2 dropdown-item-todos-prov" href="#" data-bs-toggle="modal" data-bs-target="#modalProveedores">
-                  <i class="bi bi-search me-1"></i>Buscar en directorio completo...
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      {% else %}
-      <div class="proveedor-empty">
-        <div class="proveedor-icon-empty">
-          <i class="bi bi-truck"></i>
-        </div>
-        <h3>Registrar Compra</h3>
-        <p>Selecciona un proveedor para comenzar a registrar compras</p>
-      </div>
-      {% endif %}
+  <!-- ====== PASO DE LA COMPRA: PROVEEDOR ACTIVO (estilo Primeros pasos) ====== -->
+  <div id="cmpPasoCompacto" class="cmp-paso-compacto d-none mb-3">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <i class="bi bi-truck cmp-paso-compacto__ico"></i>
+      <span class="cmp-paso-compacto__lbl">Proveedor activo:</span>
+      <strong class="cmp-paso-compacto__nombre">
+        {% if proveedor %}{{ proveedor.nombre_empresa }}{% else %}Sin seleccionar{% endif %}
+      </strong>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <button type="button" class="cmp-paso__link" data-bs-toggle="modal" data-bs-target="#modalProveedores">
+        Cambiar proveedor
+      </button>
+      <button type="button" class="cmp-paso__link" id="cmpPasoMostrar">
+        <i class="bi bi-list-check me-1"></i>Mostrar proveedor
+      </button>
     </div>
   </div>
 
-  {% if proveedor %}
-  <!-- ====== BUSCADOR Y FILTROS (MISMO DISEÑO QUE PROVEEDORES / DEVOLUCIONES) ====== -->
-  <div class="cmp-bp-card mb-4" id="cmp-bp-container">
-    <form method="get" id="filtrosCompras">
-      <input type="hidden" name="proveedor" value="{{ proveedor.pk }}">
-
-      <div class="input-group position-relative">
-        <input type="text" name="q" id="cmp-buscar-input" value="{{ request.GET.q }}"
-               class="form-control cmp-bp-input" autocomplete="off"
-               placeholder="Buscar compra por producto, usuario o # de compra…"
-               title="Busca en el historial de compras">
-
-        <!-- Botón que despliega/oculta los filtros -->
-        <button class="btn cmp-bp-btn-outline cmp-bp-btn-filtro" type="button" id="cmp-btn-filtro"
-                data-bs-toggle="collapse" data-bs-target="#cmp-filtros"
-                aria-expanded="{% if request.GET.desde or request.GET.hasta or request.GET.estado and request.GET.estado != 'todos' or request.GET.pago and request.GET.pago != 'todos' %}true{% else %}false{% endif %}"
-                aria-controls="cmp-filtros"
-                title="Filtrar compras">
-          <i class="bi bi-funnel"></i>
-          <i class="bi bi-chevron-down cmp-bp-filtro-chevron ms-1"></i>
-        </button>
-
-        <button class="btn cmp-bp-btn-primary" type="submit" id="cmp-btn-buscar" title="Buscar compras">
-          <i class="bi bi-search"></i>
-        </button>
+  <section class="cmp-paso-card mb-4" id="cmpPasoCard" aria-labelledby="cmpPasoTitulo">
+    <div class="cmp-paso__head d-flex justify-content-between align-items-start flex-wrap gap-2">
+      <div class="cmp-paso__head-left">
+        <div class="cmp-paso__titulo-wrap">
+          <span class="cmp-paso__barra" aria-hidden="true"></span>
+          <h2 class="cmp-paso__titulo mb-0" id="cmpPasoTitulo">Proveedor de la compra</h2>
+          {% if proveedor %}
+          <span class="cmp-paso__chip-prov d-none" id="cmpPasoChipMin">
+            <i class="bi bi-truck me-1"></i>{{ proveedor.nombre_empresa }}
+          </span>
+          {% endif %}
+        </div>
+        <p class="cmp-paso__sub mb-0">
+          {% if proveedor %}
+            Proveedor activo para registrar y consultar compras.
+          {% else %}
+            Selecciona un proveedor para comenzar a registrar y consultar compras.
+          {% endif %}
+        </p>
       </div>
 
-      <!-- ═══ PANEL DE FILTROS (se despliega debajo de la barra) ═══ -->
-      <div class="collapse {% if request.GET.desde or request.GET.hasta or request.GET.estado and request.GET.estado != 'todos' or request.GET.pago and request.GET.pago != 'todos' %}show{% endif %}" id="cmp-filtros">
-        <div class="cmp-bp-filtros-panel">
-          <div class="row g-2 align-items-end">
-            <div class="col-md-3">
-              <label class="form-label cmp-bp-label" for="filtroComprasDesde">Desde</label>
-              <input type="date" id="filtroComprasDesde" name="desde" value="{{ request.GET.desde }}"
-                     class="form-control cmp-bp-field" title="Compras desde esta fecha">
+      <div class="d-flex gap-3 align-items-center">
+        <button type="button" class="cmp-paso__link" id="cmpPasoToggle"
+                data-bs-toggle="collapse" data-bs-target="#cmpPasoCuerpo"
+                aria-expanded="true" aria-controls="cmpPasoCuerpo">Minimizar</button>
+        <button type="button" class="cmp-paso__link" id="cmpPasoOcultar">Ya lo sé</button>
+      </div>
+    </div>
+
+    <div class="collapse show" id="cmpPasoCuerpo">
+      <ol class="cmp-paso__lista">
+        <!-- PASO 1: PROVEEDOR -->
+        <li class="cmp-paso__item {% if proveedor %}cmp-paso__item--hecho{% else %}cmp-paso__item--actual{% endif %}">
+          <span class="cmp-paso__num" aria-hidden="true">
+            {% if proveedor %}<i class="bi bi-check-lg"></i>{% else %}1{% endif %}
+          </span>
+
+          <div class="cmp-paso__contenido">
+            {% if proveedor %}
+            <div class="cmp-paso__nombre-row">
+              <strong class="proveedor-nombre cmp-paso__prov-nombre">{{ proveedor.nombre_empresa }}</strong>
+              {% if proveedor.tipo_proveedor %}
+              <span class="cmp-paso__tag">{{ proveedor.get_tipo_proveedor_display }}</span>
+              {% endif %}
+              <span class="cmp-paso__estado {% if proveedor.estado == 'activo' %}is-activo{% else %}is-otro{% endif %}">
+                <i class="bi bi-check-circle-fill me-1"></i>{{ proveedor.get_estado_display }}
+              </span>
             </div>
-            <div class="col-md-3">
-              <label class="form-label cmp-bp-label" for="filtroComprasHasta">Hasta</label>
-              <input type="date" id="filtroComprasHasta" name="hasta" value="{{ request.GET.hasta }}"
-                     class="form-control cmp-bp-field" title="Compras hasta esta fecha">
+            <div class="cmp-paso__meta">
+              {% if proveedor.correo %}
+              <span><i class="bi bi-envelope-fill"></i> {{ proveedor.correo }}</span>
+              {% endif %}
+              {% if proveedor.telefono %}
+              <span><i class="bi bi-telephone-fill"></i> {{ proveedor.telefono }}</span>
+              {% endif %}
+              {% if not proveedor.correo and not proveedor.telefono %}
+              <span>Proveedor seleccionado para las compras de esta vista.</span>
+              {% endif %}
             </div>
-            <div class="col-md-2">
-              <label class="form-label cmp-bp-label" for="filtroComprasEstado">Estado</label>
-              <select id="filtroComprasEstado" name="estado" class="form-select cmp-bp-field">
-                <option value="todos">Todos</option>
-                <option value="pendiente" {% if request.GET.estado == 'pendiente' %}selected{% endif %}>Pendiente</option>
-                <option value="confirmada" {% if request.GET.estado == 'confirmada' %}selected{% endif %}>Confirmada</option>
-                <option value="recibida" {% if request.GET.estado == 'recibida' %}selected{% endif %}>Recibida</option>
-                <option value="cancelada" {% if request.GET.estado == 'cancelada' %}selected{% endif %}>Cancelada</option>
-              </select>
+            {% else %}
+            <div class="cmp-paso__nombre-row">
+              <strong class="cmp-paso__prov-nombre">Seleccionar proveedor</strong>
             </div>
-            <div class="col-md-2">
-              <label class="form-label cmp-bp-label" for="filtroComprasPago">Pago</label>
-              <select id="filtroComprasPago" name="pago" class="form-select cmp-bp-field">
-                <option value="todos">Todos</option>
-                <option value="pagada" {% if request.GET.pago == 'pagada' %}selected{% endif %}>Pagada</option>
-                <option value="parcial" {% if request.GET.pago == 'parcial' %}selected{% endif %}>Parcial</option>
-                <option value="pendiente" {% if request.GET.pago == 'pendiente' %}selected{% endif %}>Pendiente</option>
-              </select>
+            <div class="cmp-paso__meta">
+              <span>Elige el proveedor al que le vas a registrar o consultar compras.</span>
             </div>
-            <div class="col-md-2">
-              <button type="button" id="cmp-btn-limpiar" data-reset-url="?proveedor={{ proveedor.pk }}"
-                      class="btn cmp-bp-btn-outline w-100" title="Quitar todos los filtros">
-                <i class="bi bi-x-circle me-1"></i> Limpiar
+            {% endif %}
+          </div>
+
+          <div class="cmp-paso__acciones">
+            <div class="dropdown">
+              <button class="btn btn-sm dropdown-toggle fw-semibold d-flex align-items-center gap-2 btn-filtro-proveedor"
+                      type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                      title="Ver historial de compras de otro proveedor">
+                <i class="bi bi-arrow-repeat"></i>
+                <span>{% if proveedor %}Cambiar proveedor{% else %}Elegir proveedor{% endif %}</span>
               </button>
+              <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow-lg dropdown-menu-proveedores">
+                <li class="dropdown-header dropdown-header-proveedores">Proveedores activos</li>
+                {% for p in todos_proveedores %}
+                  <li>
+                    <a class="dropdown-item d-flex justify-content-between align-items-center py-2 {% if proveedor and p.pk == proveedor.pk %}active fw-bold{% endif %}" href="?proveedor={{ p.pk }}">
+                      <div>
+                        <div>{{ p.nombre_empresa }}</div>
+                        <small class="text-muted">NIT: {{ p.pk }}</small>
+                      </div>
+                      {% if proveedor and p.pk == proveedor.pk %}
+                        <i class="bi bi-check-circle-fill text-success ms-2"></i>
+                      {% endif %}
+                    </a>
+                  </li>
+                {% endfor %}
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <a class="dropdown-item text-center small py-2 dropdown-item-todos-prov" href="#" data-bs-toggle="modal" data-bs-target="#modalProveedores">
+                    <i class="bi bi-search me-1"></i>Buscar en directorio completo...
+                  </a>
+                </li>
+              </ul>
             </div>
           </div>
-          <p class="cmp-bp-label small mb-0 mt-2">
-            <i class="bi bi-info-circle me-1"></i>
-            Estos filtros se aplican a la tabla del historial de compras y también a lo que exportas.
-          </p>
-        </div>
-      </div>
-    </form>
-  </div>
-  {% endif %}
+        </li>
+      </ol>
+    </div>
+  </section>
 
   <!-- ====== HISTORIAL DE COMPRAS (DESPLEGABLE) ====== -->
   <div class="card card-dev card-header-top mb-4">
@@ -236,42 +244,8 @@
               </div>
             </div>
 
-            <!-- Parte derecha (botón + y chevron) -->
+            <!-- Parte derecha (contador y chevron) -->
             <div class="d-flex align-items-center gap-2">
-              <!-- Exportar (Excel / PDF / Imprimir) — lo atiende views.py con ?export=... -->
-              <div id="cys-export-compras" class="d-inline-flex align-items-center gap-2">
-                <div class="dropdown d-inline-block">
-                  <button class="btn cat-btn-exportar dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Exportar compras">
-                    <i class="bi bi-box-arrow-up me-2 ico-exportar"></i>Exportar
-                  </button>
-                  <ul class="dropdown-menu dropdown-menu-end cat-dropdown-export shadow-sm">
-                    <li>
-                      <button class="dropdown-item d-flex align-items-center py-2" type="button" data-export="pdf">
-                        <i class="bi bi-file-earmark-pdf ico-pdf me-2"></i>Exportar PDF
-                      </button>
-                    </li>
-                    <li>
-                      <button class="dropdown-item d-flex align-items-center py-2" type="button" data-export="excel">
-                        <i class="bi bi-file-earmark-excel ico-excel me-2"></i>Exportar Excel
-                      </button>
-                    </li>
-                    <li>
-                      <button class="dropdown-item d-flex align-items-center py-2" type="button" data-export="imprimir">
-                        <i class="bi bi-printer ico-imprimir me-2"></i>Imprimir
-                      </button>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-
-              <button type="button"
-                      class="btn-nueva-compra"
-                      data-bs-toggle="modal"
-                      data-bs-target="#modalNuevaCompra"
-                      title="Nueva compra">
-                <i class="bi bi-plus-circle ico-nueva-compra"></i> Nueva compra
-              </button>
-
               <span class="badge badge-cyan" title="Total de compras registradas para este proveedor">{{ compras_count|default:0 }}</span>
               <!-- Solo el chevron controla el collapse -->
               <i class="bi bi-chevron-down ico-chevron" role="button" tabindex="0" aria-label="Mostrar u ocultar historial de compras"
@@ -286,6 +260,84 @@
 
         <!-- Contenido desplegable -->
         <div class="collapse show" id="collapseHistorial">
+          {% if proveedor %}
+          <!-- ====== BUSCADOR Y FILTROS (MISMO DISEÑO QUE PROVEEDORES / DEVOLUCIONES) ====== -->
+          <div class="px-3 pt-3 pb-2">
+            <div class="cmp-bp-card" id="cmp-bp-container">
+              <form method="get" id="filtrosCompras">
+                <input type="hidden" name="proveedor" value="{{ proveedor.pk }}">
+
+                <div class="input-group position-relative">
+                  <input type="text" name="q" id="cmp-buscar-input" value="{{ request.GET.q }}"
+                         class="form-control cmp-bp-input" autocomplete="off"
+                         placeholder="Buscar compra por producto, usuario o # de compra…"
+                         title="Busca en el historial de compras">
+
+                  <!-- Botón que despliega/oculta los filtros -->
+                  <button class="btn cmp-bp-btn-outline cmp-bp-btn-filtro" type="button" id="cmp-btn-filtro"
+                          data-bs-toggle="collapse" data-bs-target="#cmp-filtros"
+                          aria-expanded="{% if request.GET.desde or request.GET.hasta or request.GET.estado and request.GET.estado != 'todos' or request.GET.pago and request.GET.pago != 'todos' %}true{% else %}false{% endif %}"
+                          aria-controls="cmp-filtros"
+                          title="Filtrar compras">
+                    <i class="bi bi-funnel"></i>
+                    <i class="bi bi-chevron-down cmp-bp-filtro-chevron ms-1"></i>
+                  </button>
+
+                  <button class="btn cmp-bp-btn-primary" type="submit" id="cmp-btn-buscar" title="Buscar compras">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+
+                <!-- ═══ PANEL DE FILTROS (se despliega debajo de la barra) ═══ -->
+                <div class="collapse {% if request.GET.desde or request.GET.hasta or request.GET.estado and request.GET.estado != 'todos' or request.GET.pago and request.GET.pago != 'todos' %}show{% endif %}" id="cmp-filtros">
+                  <div class="cmp-bp-filtros-panel">
+                    <div class="row g-2 align-items-end">
+                      <div class="col-md-3">
+                        <label class="form-label cmp-bp-label" for="filtroComprasDesde">Desde</label>
+                        <input type="date" id="filtroComprasDesde" name="desde" value="{{ request.GET.desde }}"
+                               class="form-control cmp-bp-field" title="Compras desde esta fecha">
+                      </div>
+                      <div class="col-md-3">
+                        <label class="form-label cmp-bp-label" for="filtroComprasHasta">Hasta</label>
+                        <input type="date" id="filtroComprasHasta" name="hasta" value="{{ request.GET.hasta }}"
+                               class="form-control cmp-bp-field" title="Compras hasta esta fecha">
+                      </div>
+                      <div class="col-md-2">
+                        <label class="form-label cmp-bp-label" for="filtroComprasEstado">Estado</label>
+                        <select id="filtroComprasEstado" name="estado" class="form-select cmp-bp-field">
+                          <option value="todos">Todos</option>
+                          <option value="pendiente" {% if request.GET.estado == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                          <option value="confirmada" {% if request.GET.estado == 'confirmada' %}selected{% endif %}>Confirmada</option>
+                          <option value="recibida" {% if request.GET.estado == 'recibida' %}selected{% endif %}>Recibida</option>
+                          <option value="cancelada" {% if request.GET.estado == 'cancelada' %}selected{% endif %}>Cancelada</option>
+                        </select>
+                      </div>
+                      <div class="col-md-2">
+                        <label class="form-label cmp-bp-label" for="filtroComprasPago">Pago</label>
+                        <select id="filtroComprasPago" name="pago" class="form-select cmp-bp-field">
+                          <option value="todos">Todos</option>
+                          <option value="pagada" {% if request.GET.pago == 'pagada' %}selected{% endif %}>Pagada</option>
+                          <option value="parcial" {% if request.GET.pago == 'parcial' %}selected{% endif %}>Parcial</option>
+                          <option value="pendiente" {% if request.GET.pago == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                        </select>
+                      </div>
+                      <div class="col-md-2">
+                        <button type="button" id="cmp-btn-limpiar" data-reset-url="?proveedor={{ proveedor.pk }}"
+                                class="btn cmp-bp-btn-outline w-100" title="Quitar todos los filtros">
+                          <i class="bi bi-x-circle me-1"></i> Limpiar
+                        </button>
+                      </div>
+                    </div>
+                    <p class="cmp-bp-label small mb-0 mt-2">
+                      <i class="bi bi-info-circle me-1"></i>
+                      Estos filtros se aplican a la tabla del historial de compras y también a lo que exportas.
+                    </p>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+          {% endif %}
           <div class="table-responsive table-scroll">
             {% if compras %}
             <table id="tablaHistorialCompras" class="table table-sm align-middle mb-0">
@@ -725,72 +777,93 @@
 </div>
 
 <!-- MODAL: SELECCIONAR PROVEEDOR -->
-<div class="modal fade" id="modalProveedores" tabindex="-1" aria-hidden="true" data-bs-backdrop="false">
-  <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content">
-      <div class="modal-header gradient-header">
-        <div>
-          <h5 class="modal-title fw-bold">
-            <i class="bi bi-truck me-2"></i>Selecciona un Proveedor
-          </h5>
-          <small class="text-muted">Elige proveedor para ver y registrar compras</small>
+<div class="modal fade" id="modalProveedores" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+    <div class="modal-content cmp-prov-modal">
+      <div class="modal-header cmp-prov-modal__head">
+        <div class="d-flex align-items-center gap-3">
+          <div class="cmp-prov-modal__icon">
+            <i class="bi bi-truck"></i>
+          </div>
+          <div>
+            <h5 class="modal-title fw-bold mb-0">Selecciona un proveedor</h5>
+            <small class="text-muted">Elige un proveedor para ver y registrar compras</small>
+          </div>
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
 
-      <div class="modal-body p-4">
-        <div class="dev-search-wrapper mb-3">
-          <i class="dev-search-icon bi bi-search"></i>
-          <input type="text" id="buscarProveedor" class="form-control dev-search-input" placeholder="Buscar por nombre, NIT o teléfono..." title="Filtra la lista de proveedores mientras escribes">
+      <div class="modal-body cmp-prov-modal__body">
+        <div class="cmp-prov-modal__search mb-3">
+          <div class="input-group">
+            <input type="text" id="buscarProveedor" class="form-control cmp-prov-modal__input" autocomplete="off"
+                   placeholder="Buscar proveedor por nombre, NIT, teléfono o correo…"
+                   title="Filtra la lista de proveedores mientras escribes">
+            <button type="button" id="limpiarBuscarProveedor" class="btn cmp-prov-modal__clear d-none" title="Limpiar búsqueda">
+              <i class="bi bi-x-lg"></i>
+            </button>
+            <span class="input-group-text cmp-prov-modal__search-btn">
+              <i class="bi bi-search"></i>
+            </span>
+          </div>
         </div>
 
-        <div id="tablaProveedores" class="table-responsive cmp-prov-scroll">
-          <table id="tablaSeleccionProveedor" class="table table-sm align-middle mb-0 w-100">
-            <thead>
-              <tr>
-                <th>Proveedor</th>
-                <th>NIT</th>
-                <th>Tipo</th>
-                <th>Teléfono</th>
-                <th>Correo</th>
-                <th class="text-end">Acción</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for prov in todos_proveedores %}
-              <tr class="fila-proveedor" data-id="{{ prov.pk }}" data-proveedor-name="{{ prov.nombre_empresa }}">
-                <td>
-                  <a href="?proveedor={{ prov.pk }}" class="fw-bold text-decoration-none" title="Ver historial de compras de {{ prov.nombre_empresa }}">
-                    <i class="bi bi-truck me-2"></i>{{ prov.nombre_empresa }}
-                  </a>
-                </td>
-                <td>{{ prov.pk }}</td>
-                <td>{% if prov.tipo_proveedor %}{{ prov.get_tipo_proveedor_display }}{% endif %}</td>
-                <td>{{ prov.telefono|default:"" }}</td>
-                <td>{{ prov.correo|default:"" }}</td>
-                <td class="text-end">
-                  {% if proveedor and prov.pk == proveedor.pk %}
-                    <span class="badge bg-success px-3 py-2"><i class="bi bi-check-circle-fill me-1"></i>Activo</span>
-                  {% else %}
-                    <a href="?proveedor={{ prov.pk }}" class="btn btn-sm btn-outline-warning px-3 py-1 fw-semibold cmp-prov-btn-select">
-                      Elegir <i class="bi bi-chevron-right ms-1"></i>
-                    </a>
-                  {% endif %}
-                </td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
+        <div id="listaProveedoresModal" class="cmp-prov-modal__list">
+          {% for prov in todos_proveedores %}
+          <a href="?proveedor={{ prov.pk }}"
+             class="cmp-prov-modal__item {% if proveedor and prov.pk == proveedor.pk %}is-active{% endif %}"
+             data-search="{{ prov.nombre_empresa }} {{ prov.pk }} {{ prov.nit|default:'' }} {{ prov.get_tipo_proveedor_display|default:'' }} {{ prov.telefono|default:'' }} {{ prov.correo|default:'' }}">
+            <div class="cmp-prov-modal__item-icon">
+              <i class="bi bi-truck"></i>
+            </div>
+            <div class="cmp-prov-modal__item-info">
+              <div class="cmp-prov-modal__item-top">
+                <strong class="cmp-prov-modal__item-name">{{ prov.nombre_empresa }}</strong>
+                {% if prov.tipo_proveedor %}
+                <span class="cmp-prov-modal__item-tag">{{ prov.get_tipo_proveedor_display }}</span>
+                {% endif %}
+              </div>
+              <div class="cmp-prov-modal__item-meta">
+                <span><i class="bi bi-card-text"></i> NIT: {{ prov.nit|default:prov.pk }}</span>
+                {% if prov.telefono %}
+                <span><i class="bi bi-telephone"></i> {{ prov.telefono }}</span>
+                {% endif %}
+                {% if prov.correo %}
+                <span><i class="bi bi-envelope"></i> {{ prov.correo }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="cmp-prov-modal__item-action">
+              {% if proveedor and prov.pk == proveedor.pk %}
+                <span class="cmp-prov-modal__badge-activo">
+                  <i class="bi bi-check-circle-fill me-1"></i>Activo
+                </span>
+              {% else %}
+                <span class="cmp-prov-modal__btn-elegir">
+                  Elegir <i class="bi bi-chevron-right ms-1"></i>
+                </span>
+              {% endif %}
+            </div>
+          </a>
+          {% empty %}
+          <div class="cmp-prov-modal__empty">
+            <i class="bi bi-truck"></i>
+            <p class="mb-0">No hay proveedores registrados.</p>
+          </div>
+          {% endfor %}
         </div>
 
-        <div id="sinResultados" class="text-center py-4 hidden-element">
-          <i class="bi bi-search icon-empty"></i>
-          <p class="small">No se encontraron proveedores</p>
+        <div id="sinResultados" class="cmp-prov-modal__empty d-none">
+          <i class="bi bi-search"></i>
+          <p class="mb-0">No se encontraron proveedores que coincidan con tu búsqueda.</p>
         </div>
       </div>
 
-      <div class="modal-footer gradient-footer">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+      <div class="modal-footer cmp-prov-modal__foot d-flex justify-content-between align-items-center">
+        <small class="text-muted" id="contadorProveedoresModal">
+          Mostrando {{ todos_proveedores|length }} proveedor{{ todos_proveedores|length|pluralize:"es" }}
+        </small>
+        <button type="button" class="btn cmp-prov-modal__cancel" data-bs-dismiss="modal">Cancelar</button>
       </div>
     </div>
   </div>
@@ -979,5 +1052,5 @@
 <script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
 <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
 <script src="{% static 'js/datatables.js' %}"></script>
-<script src="{% static 'js/proveedores/compras.js' %}?v=20261209g"></script>
+<script src="{% static 'js/proveedores/compras.js' %}?v=20261210c"></script>
 {% endblock %}

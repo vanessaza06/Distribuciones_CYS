@@ -1861,3 +1861,47 @@ html:is([data-tema="claro"], .cys-modo-claro, .cys-a11y-modo-claro) :is(.prov-bp
   background: rgba(178, 42, 26, 0.1) !important;
   border-color: rgba(178, 42, 26, 0.5) !important;
 }
+
+/* ============================================================
+   IMPRESIÓN GLOBAL (@media print)
+   Oculta el aside (#sidebarRight), header, subnav, footer,
+   widget de accesibilidad y chatbot; expande el contenido al 100%.
+   ============================================================ */
+@media print {
+  #sidebarRight,
+  #sidebarRight:not(.cys-sb-mini),
+  #sidebarRight.show,
+  #sidebarRight.offcanvas,
+  .offcanvas,
+  .offcanvas-backdrop,
+  .modal-backdrop,
+  .cys-header,
+  .cys-subnav,
+  .cys-breadcrumb,
+  .cys-footer,
+  #cys-a11y-widget,
+  .cys-a11y-toggle,
+  .bot-wrap,
+  .cys-toast-container,
+  .toast-container,
+  .tooltip {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  html,
+  body,
+  #cys-page-wrap,
+  .cys-main,
+  body.sidebar-open .cys-main,
+  html[data-aside-lado="izquierda"] body.sidebar-open .cys-main {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+}
