@@ -1708,6 +1708,77 @@ html body .cys-categorias-page .dt-info {
   text-align: center !important;
   padding: 14px 0 0 !important;
 }
+/* ══════════ VARIABLES DE ACCIONES (tema oscuro por defecto) ══════════ */
+:root {
+  --acc-btn-bg:        rgba(77, 163, 255, .14);
+  --acc-btn-bg-hover:  rgba(77, 163, 255, .24);
+  --acc-btn-border:    rgba(77, 163, 255, .35);
+  --acc-btn-border-h:  rgba(77, 163, 255, .6);
+  --acc-btn-color:     #4da3ff;
+
+  --acc-menu-bg:       #10284a;
+  --acc-menu-border:   rgba(77, 163, 255, .35);
+  --acc-menu-text:     #e6eefb;
+  --acc-menu-hover:    rgba(77, 163, 255, .12);
+  --acc-menu-divider:  rgba(255, 255, 255, .1);
+  --acc-menu-shadow:   0 12px 28px rgba(0, 0, 0, .45);
+
+  --acc-ok:            #2ecc71;
+  --acc-ok-hover:      rgba(46, 204, 113, .12);
+  --acc-danger:        #ff6b6b;
+  --acc-danger-hover:  rgba(255, 107, 107, .12);
+}
+
+/* ══════════ VARIABLES DE ACCIONES (tema claro / blanco) ══════════ */
+html[data-theme="light"], html[data-bs-theme="light"],
+body[data-theme="light"], body[data-bs-theme="light"],
+html.light, body.light,
+html.light-mode, body.light-mode,
+html.tema-claro, body.tema-claro,
+html.theme-light, body.theme-light,
+.cys-acc-light {
+  --acc-btn-bg:        rgba(37, 99, 235, .08);
+  --acc-btn-bg-hover:  rgba(37, 99, 235, .16);
+  --acc-btn-border:    rgba(37, 99, 235, .35);
+  --acc-btn-border-h:  rgba(37, 99, 235, .6);
+  --acc-btn-color:     #1d4ed8;
+
+  --acc-menu-bg:       #ffffff;
+  --acc-menu-border:   rgba(6, 27, 58, .15);
+  --acc-menu-text:     #0f2744;
+  --acc-menu-hover:    rgba(37, 99, 235, .08);
+  --acc-menu-divider:  rgba(6, 27, 58, .12);
+  --acc-menu-shadow:   0 10px 24px rgba(6, 27, 58, .15);
+
+  --acc-ok:            #15803d;
+  --acc-ok-hover:      rgba(21, 128, 61, .10);
+  --acc-danger:        #dc2626;
+  --acc-danger-hover:  rgba(220, 38, 38, .10);
+}
+
+/* ══════════ VARIABLES DE ACCIONES (alto contraste) ══════════ */
+.cys-acc-hc {
+  --acc-hc-acento:     var(--azul-claro, #00e5ff);
+
+  --acc-btn-bg:        #000;
+  --acc-btn-bg-hover:  color-mix(in srgb, var(--acc-hc-acento) 25%, #000);
+  --acc-btn-border:    var(--acc-hc-acento);
+  --acc-btn-border-h:  #fff;
+  --acc-btn-color:     var(--acc-hc-acento);
+
+  --acc-menu-bg:       #000;
+  --acc-menu-border:   var(--acc-hc-acento);
+  --acc-menu-text:     #fff;
+  --acc-menu-hover:    color-mix(in srgb, var(--acc-hc-acento) 25%, #000);
+  --acc-menu-divider:  rgba(255, 255, 255, .4);
+  --acc-menu-shadow:   0 0 0 1px #000;
+
+  --acc-ok:            #00ff85;
+  --acc-ok-hover:      rgba(0, 255, 133, .18);
+  --acc-danger:        #ff5c5c;
+  --acc-danger-hover:  rgba(255, 92, 92, .2);
+}
+
 /* ══════════ TABLA CATEGORÍAS ══════════ */
 #tablaCategorias th,
 #tablaCategorias td {
@@ -1763,9 +1834,9 @@ html body .cys-categorias-page .dt-info {
   align-items: center !important;
   justify-content: center !important;
   border-radius: 8px !important;
-  background: rgba(77, 163, 255, .14) !important;
-  border: 1px solid rgba(77, 163, 255, .35) !important;
-  color: #4da3ff !important;
+  background: var(--acc-btn-bg) !important;
+  border: 1px solid var(--acc-btn-border) !important;
+  color: var(--acc-btn-color) !important;
   box-shadow: none !important;
   transition: background .15s ease, border-color .15s ease;
 }
@@ -1777,22 +1848,22 @@ html body .cys-categorias-page .dt-info {
 #tablaCategorias .cys-btn-acciones:hover,
 #tablaCategorias .cys-btn-acciones:focus,
 #tablaCategorias .cys-btn-acciones.show {
-  background: rgba(77, 163, 255, .24) !important;
-  border-color: rgba(77, 163, 255, .6) !important;
-  color: #4da3ff !important;
+  background: var(--acc-btn-bg-hover) !important;
+  border-color: var(--acc-btn-border-h) !important;
+  color: var(--acc-btn-color) !important;
   box-shadow: none !important;
   outline: none !important;
 }
 
-/* ══════════ MENÚ DESPLEGABLE OSCURO ══════════ */
+/* ══════════ MENÚ DESPLEGABLE (sigue el tema) ══════════ */
 .cys-menu-acciones.dropdown-menu {
-  --bs-dropdown-bg: #10284a;
-  background: #10284a !important;
-  border: 1px solid rgba(77, 163, 255, .35) !important;
+  --bs-dropdown-bg: var(--acc-menu-bg);
+  background: var(--acc-menu-bg) !important;
+  border: 1px solid var(--acc-menu-border) !important;
   border-radius: 12px !important;
   padding: .3rem !important;
   min-width: 175px !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, .45) !important;
+  box-shadow: var(--acc-menu-shadow) !important;
   opacity: 1 !important;
   z-index: 1060 !important;
 }
@@ -1805,7 +1876,7 @@ html body .cys-categorias-page .dt-info {
   padding: .55rem .85rem !important;
   border-radius: 8px;
   background: transparent !important;
-  color: #e6eefb !important;
+  color: var(--acc-menu-text) !important;
   font-size: .95rem;
   font-weight: 500;
   line-height: 1.3;
@@ -1818,21 +1889,21 @@ html body .cys-categorias-page .dt-info {
 }
 .cys-menu-acciones .dropdown-item:hover,
 .cys-menu-acciones .dropdown-item:focus {
-  background: rgba(77, 163, 255, .12) !important;
+  background: var(--acc-menu-hover) !important;
 }
 
 /* Activar (verde) */
-.cys-menu-acciones .cys-item-activar { color: #2ecc71 !important; }
-.cys-menu-acciones .cys-item-activar:hover { background: rgba(46, 204, 113, .12) !important; }
+.cys-menu-acciones .cys-item-activar { color: var(--acc-ok) !important; }
+.cys-menu-acciones .cys-item-activar:hover { background: var(--acc-ok-hover) !important; }
 
 /* Desactivar (rojo) */
-.cys-menu-acciones .cys-item-desactivar { color: #ff6b6b !important; }
-.cys-menu-acciones .cys-item-desactivar:hover { background: rgba(255, 107, 107, .12) !important; }
+.cys-menu-acciones .cys-item-desactivar { color: var(--acc-danger) !important; }
+.cys-menu-acciones .cys-item-desactivar:hover { background: var(--acc-danger-hover) !important; }
 
 /* Separador */
 .cys-menu-acciones .dropdown-divider {
   margin: .25rem .25rem !important;
-  border-top: 1px solid rgba(255, 255, 255, .1) !important;
+  border-top: 1px solid var(--acc-menu-divider) !important;
   opacity: 1;
 }
 

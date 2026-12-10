@@ -16,6 +16,58 @@
   const ctrl = new AbortController();
   const opt = { signal: ctrl.signal };
   let resizeObs = null;
+  let temaObs = null;
+
+  /* ---------- Tema claro/oscuro (según el color de fondo real) ---------- */
+  // Luminosidad (0 a 1) del primer ancestro con fondo no transparente
+  function luminosidadFondo() {
+    let el = $("#seccionListaCategorias") || page;
+    while (el) {
+      const m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+      if (m && (m.length < 4 || parseFloat(m[3]) > 0.5)) {
+        return (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) / 255;
+      }
+      el = el.parentElement;
+    }
+    return 1;
+  }
+
+  // ¿El tema se llama "alto contraste"? (clase o atributo en <html>/<body>)
+  function nombreAltoContraste() {
+    const re = /contrast/i;
+    return [document.documentElement, document.body].some(function (el) {
+      if (re.test(el.className || "")) return true;
+      return Array.from(el.attributes).some(function (a) {
+        return re.test(a.name) || re.test(a.value);
+      });
+    });
+  }
+
+  // Devuelve "light", "hc" (alto contraste) o "dark"
+  function modoTema() {
+    const lum = luminosidadFondo();
+    if (lum > 0.55) return "light";
+    if (nombreAltoContraste() || lum < 0.05) return "hc";
+    return "dark";
+  }
+
+  function aplicarTema() {
+    const modo = modoTema();
+    const objetivos = [page].concat($$(".cys-menu-acciones"));
+    objetivos.forEach(function (el) {
+      el.classList.toggle("cys-acc-light", modo === "light");
+      el.classList.toggle("cys-acc-hc", modo === "hc");
+    });
+  }
+
+  temaObs = new MutationObserver(function () {
+    aplicarTema();
+    setTimeout(aplicarTema, 350); // por si el cambio de tema tiene transición
+  });
+  [document.documentElement, document.body].forEach(function (el) {
+    temaObs.observe(el, { attributes: true });
+  });
+  aplicarTema();
 
   /* ---------- Menús de acciones (•••) ---------- */
   // Cierra cualquier menú de acciones abierto
@@ -32,6 +84,7 @@
     $$("body > .cys-menu-acciones").forEach(function (m) { m.remove(); });
     ctrl.abort();
     if (resizeObs) resizeObs.disconnect();
+    if (temaObs) temaObs.disconnect();
     document.body.style.overflow = "";
   };
 
@@ -44,6 +97,7 @@
     btn.__cysMenu = menu;
     btn.__cysHogar = btn.parentElement;
     document.body.appendChild(menu);
+    aplicarTema();
   }, opt);
 
   // Al cerrar: el menú vuelve a su fila
