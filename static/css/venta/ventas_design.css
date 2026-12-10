@@ -22,6 +22,30 @@ html[data-cys-tema="claro"] .vn-page {
 }
 
 /* ── 2. Barra superior y acciones de caja (mismo .mp-nav de Métodos de pago) ── */
+.vn-page .mp-topbar {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.25rem;
+}
+
+.vn-page .mp-heading {
+  width: auto;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.vn-page .mp-title {
+  text-transform: none !important;
+}
+
+.vn-page .mp-nav {
+  margin-left: auto;
+  align-self: center;
+}
+
 .vn-topbar-actions {
   display: flex;
   flex-wrap: wrap;
@@ -738,7 +762,8 @@ button.mp-nav__link {
 
 /* ── 7. Historial: menú Exportar, badges, dropdown 3 puntos y paginación ── */
 .vn-page #seccionHistorial,
-.vn-page #seccionHistorial .mp-toolbar {
+.vn-page #seccionHistorial .mp-toolbar,
+.vn-page #seccionHistorial .mp-filters {
   overflow: visible !important;
 }
 
@@ -963,20 +988,20 @@ button.mp-nav__link {
 /* ── 8. Modales unificados (Cobrar saldo, Eliminar, Apertura y Cierre) ── */
 .vn-modal {
   --vn-m-surface: var(--fondo-card, #0a2146);
-  --vn-m-field: rgba(0, 0, 0, 0.22);
-  --vn-m-border: var(--azul-borde, rgba(77, 168, 218, 0.18));
-  --vn-m-divider: rgba(77, 168, 218, 0.12);
+  --vn-m-field: var(--fondo-card2, rgba(0, 0, 0, 0.22));
+  --vn-m-border: var(--azul-borde, rgba(77, 168, 218, 0.22));
+  --vn-m-divider: color-mix(in srgb, var(--azul-claro, #4da8da) 18%, transparent);
   --vn-m-text: var(--texto, #e8edf2);
-  --vn-m-muted: #cbd5e1;
+  --vn-m-muted: color-mix(in srgb, var(--texto, #e8edf2) 76%, transparent);
   --vn-m-accent: var(--azul-claro, #4da8da);
-  --vn-m-accent-ink: #04122b;
-  --vn-m-accent-soft: rgba(77, 168, 218, 0.16);
-  --vn-m-green: #3ddc84;
-  --vn-m-green-soft: rgba(61, 220, 132, 0.12);
+  --vn-m-accent-ink: var(--azul-oscuro, #04122b);
+  --vn-m-accent-soft: color-mix(in srgb, var(--azul-claro, #4da8da) 16%, transparent);
+  --vn-m-green: var(--verde, #3ddc84);
+  --vn-m-green-soft: color-mix(in srgb, var(--verde, #3ddc84) 14%, transparent);
   --vn-m-danger: #ff8a8a;
-  --vn-m-danger-soft: rgba(239, 68, 68, 0.14);
+  --vn-m-danger-soft: rgba(239, 68, 68, 0.16);
   --vn-m-warning: #fbbf24;
-  --vn-m-warning-soft: rgba(245, 158, 11, 0.14);
+  --vn-m-warning-soft: rgba(245, 158, 11, 0.16);
 }
 
 html.cys-a11y-modo-claro .vn-modal,
@@ -1006,6 +1031,16 @@ html[data-cys-tema="claro"] .vn-modal {
   color: var(--vn-m-text) !important;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35) !important;
   overflow: hidden;
+}
+
+.vn-modal .modal-body {
+  background: var(--vn-m-surface) !important;
+  color: var(--vn-m-text) !important;
+}
+
+.vn-modal__body-scroll {
+  max-height: calc(100vh - 175px);
+  overflow-y: auto;
 }
 
 .vn-modal :is(.text-muted, .text-secondary) {
@@ -1113,18 +1148,44 @@ html[data-cys-tema="claro"] .vn-modal {
 }
 
 .vn-modal .form-control,
-.vn-modal .form-select {
+.vn-modal .form-select,
+.cys-caja-container .vn-modal .form-control,
+.cys-caja-container .vn-modal .form-select {
   background: var(--vn-m-field) !important;
+  background-color: var(--vn-m-field) !important;
   border: 1px solid var(--vn-m-border) !important;
   color: var(--vn-m-text) !important;
   border-radius: 10px !important;
   font-size: 0.9rem;
 }
 
+.vn-modal .form-control::placeholder,
+.cys-caja-container .vn-modal .form-control::placeholder {
+  color: var(--vn-m-muted) !important;
+  opacity: 0.72 !important;
+}
+
 .vn-modal .form-control:focus,
-.vn-modal .form-select:focus {
+.vn-modal .form-select:focus,
+.cys-caja-container .vn-modal .form-control:focus,
+.cys-caja-container .vn-modal .form-select:focus {
+  background: var(--vn-m-field) !important;
+  background-color: var(--vn-m-field) !important;
   border-color: var(--vn-m-accent) !important;
   box-shadow: 0 0 0 3px var(--vn-m-accent-soft) !important;
+}
+
+.vn-modal .input-group-text {
+  background: var(--vn-m-surface) !important;
+  border: 1px solid var(--vn-m-border) !important;
+  color: var(--vn-m-muted) !important;
+  font-weight: 700;
+  border-radius: 10px 0 0 10px !important;
+}
+
+.vn-modal .input-group .form-control {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
 }
 
 .vn-modal .form-select option {
@@ -1164,13 +1225,67 @@ html[data-cys-tema="claro"] .vn-modal {
   color: var(--vn-m-text) !important;
 }
 
-.vn-modal .cys-clean-denom-input {
+.vn-modal .cys-clean-denom-input,
+.cys-caja-container .vn-modal .cys-clean-denom-input {
   background: var(--vn-m-surface) !important;
+  background-color: var(--vn-m-surface) !important;
   border: 1px solid var(--vn-m-border) !important;
   color: var(--vn-m-text) !important;
   text-align: center;
   font-weight: 700;
   height: 36px;
+}
+
+.vn-modal .cys-clean-denom-input:focus,
+.cys-caja-container .vn-modal .cys-clean-denom-input:focus {
+  background: var(--vn-m-surface) !important;
+  background-color: var(--vn-m-surface) !important;
+  border-color: var(--vn-m-accent) !important;
+  box-shadow: 0 0 0 3px var(--vn-m-accent-soft) !important;
+}
+
+.vn-modal .vn-modal__badge-green {
+  background: var(--vn-m-green-soft);
+  color: var(--vn-m-green);
+  border: 1px solid color-mix(in srgb, var(--vn-m-green) 35%, transparent);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.vn-modal .vn-modal__badge-warning {
+  background: var(--vn-m-warning-soft);
+  color: var(--vn-m-warning);
+  border: 1px solid color-mix(in srgb, var(--vn-m-warning) 40%, transparent);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.vn-modal .vn-modal__badge-neutral {
+  background: var(--vn-m-surface);
+  color: var(--vn-m-muted);
+  border: 1px solid var(--vn-m-border);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.vn-modal__text-green {
+  color: var(--vn-m-green) !important;
+}
+
+.vn-modal__text-warning {
+  color: var(--vn-m-warning) !important;
+}
+
+.vn-modal__text-danger {
+  color: var(--vn-m-danger) !important;
+}
+
+.vn-modal__text-accent {
+  color: var(--vn-m-accent) !important;
+}
+
+.vn-modal__text-strong {
+  color: var(--vn-m-text) !important;
 }
 
 .vn-modal__footer {
@@ -1179,8 +1294,8 @@ html[data-cys-tema="claro"] .vn-modal {
   align-items: center;
   gap: 0.6rem;
   padding: 0.9rem 1.35rem;
-  border-top: 1px solid var(--vn-m-divider);
-  background: var(--vn-m-surface);
+  border-top: 1px solid var(--vn-m-divider) !important;
+  background: var(--vn-m-surface) !important;
 }
 
 .vn-modal .mp-btn {
@@ -1231,7 +1346,9 @@ html[data-cys-tema="claro"] .vn-modal {
 
 /* ── 10. Caja: buscador limpio, badge neutro, botón detalle y panel colapsable ── */
 .cys-caja-container .mp-search input,
-.cys-caja-container .mp-search input:focus {
+.cys-caja-container .mp-search input:focus,
+.cys-caja-container .mp-searchbar__field input,
+.cys-caja-container .mp-searchbar__field input:focus {
   background: transparent !important;
   background-color: transparent !important;
   border: 0 !important;
@@ -1240,15 +1357,17 @@ html[data-cys-tema="claro"] .vn-modal {
   outline: 0 !important;
   padding: 0 !important;
   color: var(--mp-text) !important;
-  font-size: 0.9rem !important;
+  font-size: 0.92rem !important;
 }
 
-.cys-caja-container .mp-search input::placeholder {
+.cys-caja-container .mp-search input::placeholder,
+.cys-caja-container .mp-searchbar__field input::placeholder {
   color: var(--mp-muted) !important;
-  opacity: 0.85 !important;
+  opacity: 0.9 !important;
 }
 
-.cys-caja-container .mp-toolbar .mp-field {
+.cys-caja-container .mp-toolbar .mp-field,
+.cys-caja-container .mp-adv .mp-field {
   background-color: var(--mp-field) !important;
   border: 1px solid var(--mp-border) !important;
   border-radius: 10px !important;
@@ -1374,4 +1493,354 @@ html[data-cys-tema="claro"] .vn-modal {
 .cj-detail-link:hover {
   filter: brightness(1.1);
   color: var(--mp-accent);
+}
+
+/* ── 11. Encabezado de tabla estilo Proveedores + DataTables (solo Ventas y Caja) ── */
+/* Fondo 100% uniforme en toda la tarjeta de historial (tabla, paginación y pie) */
+html .vn-page #seccionHistorialCaja,
+html[data-cys-tema] .vn-page #seccionHistorialCaja,
+.vn-page #seccionHistorialCaja,
+.vn-page #seccionHistorialCaja:hover {
+  background: var(--mp-surface) !important;
+  background-color: var(--mp-surface) !important;
+  border: 1px solid var(--mp-border) !important;
+  border-left: 1px solid var(--mp-border) !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+.vn-page :is(#tablaHistorial_wrapper, #tablaTurnos_wrapper),
+.vn-page :is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-layout-row,
+.vn-page :is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-layout-cell,
+.vn-page .mp-footer-bar {
+  background: var(--mp-surface) !important;
+  background-color: var(--mp-surface) !important;
+}
+
+/* Filas estáticas con el mismo color del contenedor (sin rebote ni sombra al pasar el mouse) */
+.vn-page :is(#tablaHistorial, #tablaTurnos) {
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
+  background: var(--mp-surface) !important;
+}
+
+.vn-page :is(#tablaHistorial, #tablaTurnos) tbody,
+.vn-page :is(#tablaHistorial, #tablaTurnos) tbody tr,
+.vn-page :is(#tablaHistorial, #tablaTurnos) tbody tr:nth-child(even) {
+  background: var(--mp-surface) !important;
+  background-color: var(--mp-surface) !important;
+  transform: none !important;
+  box-shadow: none !important;
+  transition: background-color 0.12s ease !important;
+}
+
+.vn-page :is(#tablaHistorial, #tablaTurnos) tbody tr:hover,
+.vn-page :is(#tablaHistorial, #tablaTurnos) tbody tr:hover td {
+  background: var(--mp-row-hover) !important;
+  background-color: var(--mp-row-hover) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.vn-page :is(#tablaHistorial, #tablaTurnos) tbody td {
+  background: transparent !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-top: 0 !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--mp-divider) !important;
+  color: var(--mp-text) !important;
+  transform: none !important;
+}
+
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead,
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead tr,
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th {
+  background-color: color-mix(in srgb, var(--mp-accent) 13%, var(--mp-surface)) !important;
+  color: var(--mp-accent) !important;
+  font-weight: 800 !important;
+  font-size: 0.78rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+  padding: 0.92rem 0.95rem !important;
+  border-top: 0 !important;
+  border-bottom: 2px solid color-mix(in srgb, var(--mp-accent) 32%, transparent) !important;
+  vertical-align: middle !important;
+  white-space: nowrap !important;
+}
+
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-asc,
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-desc {
+  cursor: pointer !important;
+  user-select: none;
+  transition: background-color 0.15s ease;
+}
+
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-asc:hover,
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-desc:hover {
+  background-color: color-mix(in srgb, var(--mp-accent) 20%, var(--mp-surface)) !important;
+}
+
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th .dt-column-order::before,
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th .dt-column-order::after {
+  color: var(--mp-accent) !important;
+}
+
+/* Tema claro: franja rosada suave + texto rojo corporativo #a82315 (igual a Proveedores) */
+html.cys-a11y-modo-claro .vn-page :is(#tablaHistorial, #tablaTurnos) thead,
+html.cys-a11y-modo-claro .vn-page :is(#tablaHistorial, #tablaTurnos) thead tr,
+html.cys-a11y-modo-claro .vn-page :is(#tablaHistorial, #tablaTurnos) thead th,
+html.cys-modo-claro .vn-page :is(#tablaHistorial, #tablaTurnos) thead,
+html.cys-modo-claro .vn-page :is(#tablaHistorial, #tablaTurnos) thead tr,
+html.cys-modo-claro .vn-page :is(#tablaHistorial, #tablaTurnos) thead th,
+html[data-cys-tema="claro"] .vn-page :is(#tablaHistorial, #tablaTurnos) thead,
+html[data-cys-tema="claro"] .vn-page :is(#tablaHistorial, #tablaTurnos) thead tr,
+html[data-cys-tema="claro"] .vn-page :is(#tablaHistorial, #tablaTurnos) thead th {
+  background-color: rgba(168, 35, 21, 0.12) !important;
+  color: #a82315 !important;
+  border-bottom-color: rgba(168, 35, 21, 0.28) !important;
+}
+
+/* Pie de DataTables centrado (info arriba, paginación debajo) */
+/* Tabla de Caja 100% estática (ancho fijo, sin baile horizontal ni recálculo de columnas) */
+.vn-page #seccionHistorialCaja .cj-table-wrap,
+.vn-page #tablaTurnos_wrapper .dt-layout-table {
+  overflow-x: hidden !important;
+  width: 100% !important;
+}
+
+.vn-page #tablaTurnos {
+  table-layout: fixed !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.vn-page #tablaTurnos thead th {
+  font-size: 0.72rem !important;
+  letter-spacing: 0.05em !important;
+  padding: 0.82rem 0.5rem !important;
+  white-space: normal !important;
+  line-height: 1.25 !important;
+}
+
+.vn-page #tablaTurnos tbody td {
+  padding: 0.72rem 0.5rem !important;
+  font-size: 0.83rem !important;
+  overflow-wrap: break-word;
+}
+
+.vn-page #tablaTurnos col.cj-col-id { width: 7%; }
+.vn-page #tablaTurnos col.cj-col-estado { width: 10%; }
+.vn-page #tablaTurnos col.cj-col-apertura { width: 11.5%; }
+.vn-page #tablaTurnos col.cj-col-cierre { width: 11.5%; }
+.vn-page #tablaTurnos col.cj-col-operador { width: 12.5%; }
+.vn-page #tablaTurnos col.cj-col-base { width: 10%; }
+.vn-page #tablaTurnos col.cj-col-vendido { width: 10%; }
+.vn-page #tablaTurnos col.cj-col-total { width: 10%; }
+.vn-page #tablaTurnos col.cj-col-sig { width: 10%; }
+.vn-page #tablaTurnos col.cj-col-detalle { width: 7.5%; }
+
+@media (max-width: 991.98px) {
+  .vn-page #seccionHistorialCaja .cj-table-wrap,
+  .vn-page #tablaTurnos_wrapper .dt-layout-table {
+    overflow-x: auto !important;
+  }
+  .vn-page #tablaTurnos {
+    min-width: 860px !important;
+  }
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-layout-row:not(.dt-layout-table) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.55rem !important;
+  padding: 0.9rem 1rem !important;
+  margin: 0 !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-layout-cell {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-info {
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+  padding: 0 !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging,
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging nav,
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging .pagination {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging li.dt-paging-button,
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging li.page-item {
+  display: inline-flex !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-width: 0 !important;
+  height: auto !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging button.dt-paging-button,
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging .pagination .page-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--mp-border) !important;
+  background: var(--mp-field) !important;
+  color: var(--mp-text) !important;
+  font-size: 0.86rem !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging button.dt-paging-button:hover:not(.current):not(.disabled),
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging .pagination .page-item:not(.active):not(.disabled) .page-link:hover {
+  background: var(--mp-accent-soft) !important;
+  border-color: var(--mp-accent) !important;
+  color: var(--mp-text) !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging button.dt-paging-button.current,
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging .pagination .page-item.active .page-link {
+  background: var(--mp-accent) !important;
+  border-color: var(--mp-accent) !important;
+  color: var(--mp-accent-ink) !important;
+  cursor: default !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging button.dt-paging-button.disabled,
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging .pagination .page-item.disabled .page-link {
+  opacity: 0.45 !important;
+  pointer-events: none !important;
+}
+
+:is(#tablaHistorial, #tablaTurnos) td.dt-empty {
+  padding: 0 !important;
+}
+
+.cj-btn-detail[aria-expanded="true"] i {
+  transform: rotate(180deg);
+}
+.cj-btn-detail i {
+  transition: transform 0.18s ease;
+}
+
+/* ── 12. Caja: KPIs y banner de turno activo adaptados a todos los temas ── */
+.cys-caja-container .cys-kpi-card-mini {
+  background: var(--mp-surface, var(--fondo-card, #ffffff)) !important;
+  border: 1px solid rgba(207, 156, 72, 0.4) !important;
+  border-left: 3.5px solid var(--cys-dorado, #CF9C48) !important;
+  border-radius: 12px !important;
+  padding: 1.15rem 1.25rem !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+  height: 100% !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+}
+
+.cys-caja-container .cys-kpi-card-mini:hover {
+  transform: translateY(-2px);
+  border-color: var(--cys-dorado, #CF9C48) !important;
+  box-shadow: 0 6px 16px rgba(207, 156, 72, 0.15) !important;
+}
+
+.cys-caja-container .cys-kpi-title-mini {
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2px !important;
+  color: var(--mp-muted, var(--texto-muted, #64748b)) !important;
+}
+
+.cys-caja-container .cys-kpi-icon-mini {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 9px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 1.1rem !important;
+  flex-shrink: 0 !important;
+}
+
+.cys-caja-container .cys-kpi-num-mini {
+  font-size: 1.75rem !important;
+  font-weight: 800 !important;
+  color: var(--mp-text, var(--texto, #0f172a)) !important;
+  line-height: 1.15 !important;
+  margin-bottom: 0.25rem !important;
+}
+
+.cys-caja-container .cys-kpi-sub-mini {
+  font-size: 0.76rem !important;
+  color: var(--mp-muted, var(--texto-muted, #64748b)) !important;
+}
+
+.vn-page .cj-kpi-icon {
+  background: var(--mp-green-soft) !important;
+  color: var(--mp-green) !important;
+  border: 1px solid color-mix(in srgb, var(--mp-green) 35%, transparent) !important;
+}
+
+.vn-page .cj-kpi-num--warning {
+  color: var(--vn-warning) !important;
+}
+
+.vn-page .cj-kpi-num--green {
+  color: var(--mp-green) !important;
+}
+
+.vn-page .cj-turno-banner {
+  background: var(--mp-green-soft);
+  border: 1px solid color-mix(in srgb, var(--mp-green) 30%, transparent);
+  border-left: 4px solid var(--mp-green);
+}
+
+.vn-page .cj-turno-badge {
+  background: var(--mp-green);
+  color: var(--mp-accent-ink);
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 0.35rem 0.8rem;
+}
+
+.vn-page .cj-turno-meta {
+  color: var(--mp-muted);
+}
+
+.vn-page .cj-turno-meta strong {
+  color: var(--mp-text);
 }

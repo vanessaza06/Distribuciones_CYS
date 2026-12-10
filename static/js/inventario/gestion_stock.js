@@ -89,8 +89,29 @@ $(document).ready(function () {
   inicializarTooltipsLotes();
 
   // ═══════ BUSCADOR ═══════
+  function actualizarEnlacesExportLotes() {
+    var menu = document.getElementById('menuExportarLotes');
+    if (!menu) return;
+    var params = new URLSearchParams();
+    var qVal = ($('#buscarLote').val() || '').trim();
+    if (qVal) params.set('q', qVal);
+    if (filtros.producto) params.set('producto', filtros.producto);
+    if (filtros.estado) params.set('estado', filtros.estado);
+    if (filtros.stockMin !== null && !isNaN(filtros.stockMin)) params.set('stock_min', String(filtros.stockMin));
+    if (filtros.stockMax !== null && !isNaN(filtros.stockMax)) params.set('stock_max', String(filtros.stockMax));
+    if (filtros.venceDesde) params.set('vence_desde', filtros.venceDesde);
+    if (filtros.venceHasta) params.set('vence_hasta', filtros.venceHasta);
+
+    var qs = params.toString();
+    menu.querySelectorAll('a[data-base-url]').forEach(function (link) {
+      var base = link.getAttribute('data-base-url') || '';
+      link.href = qs ? (base + '?' + qs) : base;
+    });
+  }
+
   $('#buscarLote').on('input', function () {
     table.search(this.value).draw();
+    actualizarEnlacesExportLotes();
   });
 
   // ═══════ FILTROS DESPLEGABLES ═══════
@@ -105,7 +126,11 @@ $(document).ready(function () {
   };
 
   // Compara contra los data-* de cada <tr>, no contra el texto formateado
-  $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+  if (window._lotesDtFilter) {
+    var idxPrev = $.fn.dataTable.ext.search.indexOf(window._lotesDtFilter);
+    if (idxPrev !== -1) $.fn.dataTable.ext.search.splice(idxPrev, 1);
+  }
+  window._lotesDtFilter = function (settings, data, dataIndex) {
     if (settings.nTable.id !== 'tablaLotes') return true;     // solo esta tabla
 
     var tr = settings.aoData[dataIndex].nTr;
@@ -128,7 +153,8 @@ $(document).ready(function () {
     }
 
     return true;
-  });
+  };
+  $.fn.dataTable.ext.search.push(window._lotesDtFilter);
 
   // Contador de filtros activos en el botón "Filtros"
   function actualizarContador() {
@@ -147,6 +173,7 @@ $(document).ready(function () {
   function aplicarFiltros() {
     actualizarContador();
     table.draw();
+    actualizarEnlacesExportLotes();
   }
 
   // Un input vacío significa "sin límite" (null), no cero
@@ -246,12 +273,54 @@ $(document).ready(function () {
     });
   }
 
+  // Envío del formulario de filtros (lupa / botón Filtrar / Enter)
+  var formFiltros = document.getElementById('formFiltrosLotes');
+  if (formFiltros) {
+    formFiltros.addEventListener('submit', function (e) {
+      e.preventDefault();
+      table.search($('#buscarLote').val() || '');
+      aplicarFiltros();
+    });
+  }
+
+  // ═══════ MENÚ DESPLEGABLE EXPORTAR (igual a Ventas) ═══════
+  var expWrap = document.getElementById('exportDropdownLotes');
+  var expBtn = document.getElementById('btnExportarLotes');
+  if (expWrap && expBtn) {
+    var cerrarExport = function () {
+      expWrap.classList.remove('is-open');
+      expBtn.setAttribute('aria-expanded', 'false');
+    };
+    expBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      actualizarEnlacesExportLotes();
+      var abierto = expWrap.classList.toggle('is-open');
+      expBtn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+    });
+    expWrap.querySelectorAll('.st-export-item').forEach(function (item) {
+      item.addEventListener('click', function () {
+        actualizarEnlacesExportLotes();
+        setTimeout(cerrarExport, 120);
+      });
+    });
+    document.addEventListener('click', function (e) {
+      if (!expWrap.contains(e.target)) cerrarExport();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') cerrarExport();
+    });
+  }
+
+  actualizarEnlacesExportLotes();
+
   // ═══════ ?buscar=… (viene de otras páginas): busca y resalta la primera fila ═══════
   const params = new URLSearchParams(window.location.search);
   const termino = params.get('buscar');
   if (termino) {
     $('#buscarLote').val(termino);
     table.search(termino).draw();
+    actualizarEnlacesExportLotes();
 
     setTimeout(() => {
       const row = table.row({ search: 'applied' }).node();
