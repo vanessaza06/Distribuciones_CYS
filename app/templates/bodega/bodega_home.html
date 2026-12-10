@@ -121,8 +121,8 @@
                 <tr>
                   <td class="fw-bold">{{ pres.producto.nombre }}</td>
                   <td>{{ pres.nombre }}</td>
-                  <td class="text-center"><span class="badge bg-secondary">{{ pres.cantidad }}</span></td>
-                  <td class="text-end fw-semibold text-info">${{ pres.precio_venta|floatformat:0 }}</td>
+                  <td class="text-center"><span class="inv-tag inv-tag--info">{{ pres.cantidad }}</span></td>
+                  <td class="text-end inv-cell-precio">${{ pres.precio_venta|floatformat:0 }}</td>
                   <td class="text-center">
                     <a href="{% url 'lote_list' %}?presentacion={{ pres.pk }}" class="btn btn-sm rounded-pill fw-semibold btn-solido-azul px-3">
                       <i class="bi bi-plus-circle me-1"></i>Crear Lote
@@ -240,23 +240,23 @@
               <tbody>
                 {% for lote in lotes %}
                 <tr>
-                  <td class="fw-bold font-monospace text-info">#{{ lote.numero_lote }}</td>
+                  <td class="inv-cell-codigo">#{{ lote.numero_lote }}</td>
                   <td class="fw-semibold">{{ lote.presentacion.producto.nombre }}</td>
                   <td>{{ lote.presentacion.nombre }}</td>
                   <td>{{ lote.bodega.nombre|default:"—" }}</td>
                   <td class="text-center">
-                    <span class="badge {% if lote.stock_actual <= 5 %}bg-danger{% else %}bg-secondary{% endif %}">
+                    <span class="inv-tag {% if lote.stock_actual <= 5 %}inv-tag--crit{% else %}inv-tag--info{% endif %}">
                       {{ lote.stock_actual }} uds
                     </span>
                   </td>
                   <td class="text-end fw-semibold">${{ lote.costo_unitario|floatformat:0 }}</td>
                   <td class="text-center" data-filter="{% if lote.esta_vencido %}Vencido{% elif lote.proximo_a_vencer %}Por vencer{% else %}OK{% endif %}">
-                    <span class="badge {% if lote.esta_vencido %}bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50{% elif lote.proximo_a_vencer %}bg-warning bg-opacity-25 text-warning border border-warning border-opacity-50{% else %}bg-success bg-opacity-25 text-success border border-success border-opacity-50{% endif %} px-2.5 py-1 rounded-pill">
+                    <span class="inv-tag {% if lote.esta_vencido %}inv-tag--crit{% elif lote.proximo_a_vencer %}inv-tag--warn{% else %}inv-tag--ok{% endif %}">
                       {% if lote.esta_vencido %}Vencido{% elif lote.proximo_a_vencer %}Por vencer{% else %}OK{% endif %}
                     </span>
                   </td>
                   <td class="text-center">
-                    <a href="{% url 'lote_list' %}?presentacion={{ lote.presentacion.pk }}" class="btn btn-sm btn-outline-info rounded-circle" title="Ver en Lotes">
+                    <a href="{% url 'lote_list' %}?presentacion={{ lote.presentacion.pk }}" class="btn btn-sm inv-btn-icon" title="Ver en Lotes">
                       <i class="bi bi-box-arrow-up-right"></i>
                     </a>
                   </td>

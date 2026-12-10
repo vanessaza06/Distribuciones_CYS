@@ -5,7 +5,60 @@
 {% block nav_categorias %}active{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/producto/producto.css' %}?v=6" />
-<link rel="stylesheet" href="{% static 'css/datatables.css' %}" />
+<link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=8" />
+<style>
+  /* ===== Buscador + panel de filtros ===== */
+  .cys-toolbar { display: flex; gap: .6rem; align-items: stretch; margin-top: 1rem; }
+  .cys-buscador { flex: 1; display: flex; align-items: stretch; min-width: 0; }
+  .cys-buscador__ico {
+    display: flex; align-items: center; padding: 0 .9rem;
+    background: #9B1C1C; color: #fff; border-radius: .6rem 0 0 .6rem;
+  }
+  .cys-buscador input {
+    flex: 1; min-width: 0; padding: .6rem .8rem;
+    border: 1px solid rgba(155, 28, 28, .35); border-left: 0;
+    border-radius: 0 .6rem .6rem 0; background: transparent; color: inherit; outline: none;
+  }
+  .cys-buscador input:focus { border-color: #9B1C1C; }
+  .cys-btn-filtros {
+    display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap;
+    padding: .5rem 1.1rem; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(155, 28, 28, .35); background: transparent; color: inherit;
+  }
+  .cys-btn-filtros.is-activo { border-color: #9B1C1C; font-weight: 600; }
+  .cys-filtros-chev { transition: transform .2s; font-size: .75rem; }
+  .cys-btn-filtros[aria-expanded="true"] .cys-filtros-chev { transform: rotate(180deg); }
+
+  .cys-filtros-panel {
+    display: none; grid-template-columns: repeat(3, 1fr); gap: .9rem 1.2rem;
+    margin-top: .75rem; padding: 1rem;
+    border: 1px solid rgba(155, 28, 28, .25); border-radius: .8rem;
+    background: rgba(127, 127, 127, .06);
+  }
+  .cys-filtros-panel.is-open { display: grid; }
+  .cys-filtros-panel label { display: flex; flex-direction: column; gap: .35rem; font-size: .85rem; }
+  .cys-btn-limpiar {
+    align-self: end; display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+    padding: .55rem 1rem; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(155, 28, 28, .35); background: transparent; color: #9B1C1C;
+  }
+  .cys-btn-limpiar:hover { background: rgba(155, 28, 28, .08); }
+  /* ===== Pie de la tabla centrado (info + paginación) ===== */
+  .cys-dt-pie { text-align: center; width: 100%; }
+  .cys-dt-pie .dataTables_info,
+  .cys-dt-pie .dataTables_paginate,
+  .cys-dt-pie .dt-info,
+  .cys-dt-pie .dt-paging {
+    float: none !important; width: auto; margin: 0 !important; padding: 0 !important; text-align: center;
+  }
+  .cys-dt-pie .pagination,
+  .cys-dt-pie .dt-paging nav { justify-content: center; flex-wrap: wrap; }
+
+  @media (max-width: 768px) {
+    .cys-filtros-panel { grid-template-columns: 1fr; }
+    .cys-toolbar { flex-wrap: wrap; }
+  }
+</style>
 {% endblock %}
 {% block content %}
 
@@ -49,17 +102,6 @@
       <div class="cys-cat-panel__head flex-wrap gap-2">
         <div>
           <h2 class="cys-cat-panel__title mb-1"><i class="bi bi-tags"></i> Categorías</h2>
-          <div class="cys-filtros-estado d-flex align-items-center gap-2 mt-2 cys-no-print">
-            <button type="button" class="btn btn-sm rounded-pill cys-filtro-estado-btn active" data-estado="">
-              Todas <span class="badge bg-secondary ms-1">{{ categorias|length }}</span>
-            </button>
-            <button type="button" class="btn btn-sm rounded-pill cys-filtro-estado-btn" data-estado="Activa">
-              Activas <span class="badge bg-success ms-1">{{ total_activas }}</span>
-            </button>
-            <button type="button" class="btn btn-sm rounded-pill cys-filtro-estado-btn" data-estado="Inactiva">
-              Inactivas <span class="badge bg-danger ms-1">{{ total_inactivas }}</span>
-            </button>
-          </div>
         </div>
 
         <div class="cys-cat-panel__tools cys-no-print d-flex align-items-center gap-2">
@@ -78,6 +120,33 @@
         </div>
       </div>
 
+      <!-- ===== Buscador + botón Filtros ===== -->
+      <div class="cys-toolbar cys-no-print">
+        <div class="cys-buscador">
+          <span class="cys-buscador__ico"><i class="bi bi-search"></i></span>
+          <input type="search" id="cysBuscar" placeholder="Buscar por código, nombre o descripción…" autocomplete="off" />
+        </div>
+        <button type="button" class="cys-btn-filtros" id="cysFiltrosBtn" aria-expanded="false" aria-controls="cysFiltrosPanel">
+          <i class="bi bi-funnel"></i> Filtros <i class="bi bi-chevron-down cys-filtros-chev"></i>
+        </button>
+      </div>
+
+      <!-- ===== Panel desplegable de filtros ===== -->
+      <div class="cys-filtros-panel cys-no-print" id="cysFiltrosPanel">
+        <label>
+          <span>Estado</span>
+          <select id="cysFiltroEstado" class="cys-cat-input">
+            <option value="">Todos ({{ categorias|length }})</option>
+            <option value="Activa">Activas ({{ total_activas }})</option>
+            <option value="Inactiva">Inactivas ({{ total_inactivas }})</option>
+          </select>
+        </label>
+
+        <button type="button" class="cys-btn-limpiar" id="cysLimpiarFiltros">
+          <i class="bi bi-x-circle"></i> Limpiar filtros
+        </button>
+      </div>
+
       <div class="table-responsive mt-3">
         <table id="tablaCategorias" class="cys-inv-table table align-middle cys-table w-100">
           <thead>
@@ -86,13 +155,13 @@
               <th>Nombre</th>
               <th>Descripción</th>
               <th class="text-center">Productos</th>
-              <th class="text-center" style="width: 110px;">Estado</th>
+              <th class="text-center" style="width: 120px;">Estado</th>
               <th class="text-center" style="width: 90px;">Acciones</th>
             </tr>
           </thead>
           <tbody>
             {% for cat in categorias %}
-            <tr class="{% if not cat.activo %}opacity-75{% endif %}">
+            <tr class="{% if not cat.activo %}cys-fila-inactiva{% endif %}">
               <td>
                 <span class="cys-cat-badge font-monospace fw-bold">{{ cat.codigo }}</span>
               </td>
@@ -103,39 +172,40 @@
                   <i class="bi bi-box-seam me-1"></i>{{ cat.total_productos|default:cat.productos.count }}
                 </span>
               </td>
-              <td class="text-center" data-filter="{% if cat.activo %}Activa{% else %}Inactiva{% endif %}">
+              <td class="text-center cys-col-estado" data-filter="{% if cat.activo %}Activa{% else %}Inactiva{% endif %}">
                 {% if cat.activo %}
-                  <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 px-2.5 py-1 rounded-pill">Activa</span>
+                  <span class="cys-estado cys-estado--activa"><i class="bi bi-check-circle"></i> Activa</span>
                 {% else %}
-                  <span class="badge bg-secondary bg-opacity-25 text-muted border border-secondary border-opacity-50 px-2.5 py-1 rounded-pill">Inactiva</span>
+                  <span class="cys-estado cys-estado--inactiva"><i class="bi bi-x-circle"></i> Inactiva</span>
                 {% endif %}
               </td>
-              <td class="text-center">
+              <td class="text-center cys-col-acciones">
                 <div class="dropdown">
-                  <button class="btn btn-sm btn-outline-secondary rounded-circle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Acciones">
+                  <button class="btn btn-sm cys-btn-acciones" type="button"
+                          data-bs-toggle="dropdown" aria-expanded="false" title="Acciones">
                     <i class="bi bi-three-dots"></i>
                   </button>
-                  <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                  <ul class="dropdown-menu dropdown-menu-end cys-menu-acciones">
                     <li>
                       <button class="dropdown-item cys-action-btn--edit" type="button"
                               data-url="{% url 'categoria_editar' cat.pk %}"
                               data-nombre="{{ cat.nombre }}"
                               data-codigo="{{ cat.codigo }}"
                               data-descripcion="{{ cat.descripcion|default_if_none:'' }}">
-                        <i class="bi bi-pencil me-2 text-primary"></i> Editar
+                        <i class="bi bi-pencil"></i> Editar
                       </button>
                     </li>
                     <li><hr class="dropdown-divider"></li>
                     <li>
-                      <form method="post" action="{% url 'categoria_toggle_activo' cat.pk %}" class="cys-form-toggle d-inline" data-nombre="{{ cat.nombre }}">
+                      <form method="post" action="{% url 'categoria_toggle_activo' cat.pk %}" class="cys-form-toggle" data-nombre="{{ cat.nombre }}">
                         {% csrf_token %}
                         {% if cat.activo %}
-                        <button class="dropdown-item text-danger cys-btn-confirmar-toggle" type="button">
-                          <i class="bi bi-pause-circle me-2"></i> Desactivar
+                        <button class="dropdown-item cys-item-desactivar cys-btn-confirmar-toggle" type="button">
+                          <i class="bi bi-pause-circle"></i> Desactivar
                         </button>
                         {% else %}
-                        <button class="dropdown-item text-success" type="submit">
-                          <i class="bi bi-play-circle me-2"></i> Activar
+                        <button class="dropdown-item cys-item-activar" type="submit">
+                          <i class="bi bi-play-circle"></i> Activar
                         </button>
                         {% endif %}
                       </form>
@@ -143,10 +213,6 @@
                   </ul>
                 </div>
               </td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="6" class="text-center py-4 text-muted">No hay categorías registradas.</td>
             </tr>
             {% endfor %}
           </tbody>
@@ -227,6 +293,6 @@
 
 <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
 <script src="{% static 'js/datatables.min.js' %}"></script>
-<script src="{% static 'js/categorias/categorias.js' %}?v=7"></script>
+<script src="{% static 'js/categorias/categorias.js' %}?v=12"></script>
 
 {% endblock %}

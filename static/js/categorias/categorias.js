@@ -15,13 +15,114 @@
 
   const ctrl = new AbortController();
   const opt = { signal: ctrl.signal };
+  let resizeObs = null;
+  let temaObs = null;
+  let filtroProductos = null; // función registrada en $.fn.dataTable.ext.search
+
+  /* ---------- Tema claro/oscuro (según el color de fondo real) ---------- */
+  // Luminosidad (0 a 1) del primer ancestro con fondo no transparente
+  function luminosidadFondo() {
+    let el = $("#seccionListaCategorias") || page;
+    while (el) {
+      const m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+      if (m && (m.length < 4 || parseFloat(m[3]) > 0.5)) {
+        return (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) / 255;
+      }
+      el = el.parentElement;
+    }
+    return 1;
+  }
+
+  // ¿El tema se llama "alto contraste"? (clase o atributo en <html>/<body>)
+  function nombreAltoContraste() {
+    const re = /contrast/i;
+    return [document.documentElement, document.body].some(function (el) {
+      if (re.test(el.className || "")) return true;
+      return Array.from(el.attributes).some(function (a) {
+        return re.test(a.name) || re.test(a.value);
+      });
+    });
+  }
+
+  // Devuelve "light", "hc" (alto contraste) o "dark"
+  function modoTema() {
+    const lum = luminosidadFondo();
+    if (lum > 0.55) return "light";
+    if (nombreAltoContraste() || lum < 0.05) return "hc";
+    return "dark";
+  }
+
+  function aplicarTema() {
+    const modo = modoTema();
+    const objetivos = [page].concat($$(".cys-menu-acciones"));
+    objetivos.forEach(function (el) {
+      el.classList.toggle("cys-acc-light", modo === "light");
+      el.classList.toggle("cys-acc-hc", modo === "hc");
+    });
+  }
+
+  temaObs = new MutationObserver(function () {
+    aplicarTema();
+    setTimeout(aplicarTema, 350); // por si el cambio de tema tiene transición
+  });
+  [document.documentElement, document.body].forEach(function (el) {
+    temaObs.observe(el, { attributes: true });
+  });
+  aplicarTema();
+
+  /* ---------- Menús de acciones (•••) ---------- */
+  // Cierra cualquier menú de acciones abierto
+  function cerrarMenus() {
+    if (!window.bootstrap || !bootstrap.Dropdown) return;
+    $$(".cys-btn-acciones.show").forEach(function (b) {
+      const inst = bootstrap.Dropdown.getInstance(b);
+      if (inst) inst.hide();
+    });
+  }
+
   window.__cysCatCleanup = function () {
+    cerrarMenus();
+    $$("body > .cys-menu-acciones").forEach(function (m) { m.remove(); });
     ctrl.abort();
+    if (resizeObs) resizeObs.disconnect();
+    if (temaObs) temaObs.disconnect();
+    if (filtroProductos && window.jQuery && jQuery.fn.dataTable) {
+      const lista = jQuery.fn.dataTable.ext.search;
+      const pos = lista.indexOf(filtroProductos);
+      if (pos !== -1) lista.splice(pos, 1);
+    }
     document.body.style.overflow = "";
   };
 
+  // Al abrir: el menú se mueve al <body> para que la tabla no lo recorte
+  document.addEventListener("show.bs.dropdown", function (e) {
+    const btn = e.target.closest && e.target.closest(".cys-btn-acciones");
+    if (!btn) return;
+    const menu = btn.__cysMenu || btn.nextElementSibling;
+    if (!menu) return;
+    btn.__cysMenu = menu;
+    btn.__cysHogar = btn.parentElement;
+    document.body.appendChild(menu);
+    aplicarTema();
+  }, opt);
+
+  // Al cerrar: el menú vuelve a su fila
+  document.addEventListener("hidden.bs.dropdown", function (e) {
+    const btn = e.target.closest && e.target.closest(".cys-btn-acciones");
+    if (!btn || !btn.__cysMenu || !btn.__cysHogar) return;
+    btn.__cysHogar.appendChild(btn.__cysMenu);
+  }, opt);
+
   const URL_EXCEL = page.dataset.urlExcel;
   const URL_PDF = page.dataset.urlPdf;
+
+  /* ---------- Utilidad: estilos inline con !important ---------- */
+  function forzar(el, props) {
+    if (!el) return;
+    Object.keys(props).forEach(function (k) {
+      el.style.setProperty(k, props[k], "important");
+    });
+  }
 
   /* ---------- Overlays ---------- */
   function abrirOverlay(o) { o.classList.add("is-open"); document.body.style.overflow = "hidden"; }
@@ -53,6 +154,31 @@
   const INV_CODIGO = /[^A-Za-z0-9]/g;
   const OK_CODIGO = /^[A-Za-z0-9]+$/;
 
+  // Palabras pegadas: "AguilaRubia" (minúscula seguida de mayúscula)
+  // o una sola palabra demasiado larga (debe coincidir con MAX_LARGO_PALABRA del servidor)
+  const PEGADO_MAYUS = /[a-záéíóúüñ][A-ZÁÉÍÓÚÜÑ]/;
+  const MAX_LARGO_PALABRA = 10;
+  // Palabras largas legítimas (minúsculas y sin tildes). Agrega aquí las que necesites.
+  const PALABRAS_LARGAS_OK = [
+    "electrodomesticos", "refrigeradores", "aguardientes", "desodorantes",
+    "detergentes", "desinfectantes", "mantequillas", "chocolatinas",
+    "herramientas", "alimenticios", "limpiadores", "energizantes",
+    "hidratantes", "refrescantes", "destilados", "enlatados", "congelados",
+    "embutidos", "panificados", "perfumeria", "cosmeticos"
+  ];
+  const MSG_PEGADO = "Separa las palabras con un espacio.";
+
+  function sinTildes(s) {
+    return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+
+  function nombrePegado(v) {
+    if (PEGADO_MAYUS.test(v)) return true;
+    return v.split(" ").some(function (w) {
+      return w.length > MAX_LARGO_PALABRA && PALABRAS_LARGAS_OK.indexOf(sinTildes(w)) === -1;
+    });
+  }
+
   function mostrarError(input, msg) {
     const cont = input.closest(".cys-field");
     let err = cont.querySelector(".cys-error");
@@ -71,6 +197,7 @@
       const v = fNombre.value.replace(/\s+/g, " ").trim();
       if (!v) { mostrarError(fNombre, "El nombre es obligatorio."); return false; }
       if (!OK_NOMBRE.test(v)) { mostrarError(fNombre, "Solo letras y espacios."); return false; }
+      if (nombrePegado(v)) { mostrarError(fNombre, MSG_PEGADO); return false; }
       mostrarError(fNombre, ""); fNombre.value = v; return true;
     }
     function okCodigo() {
@@ -83,7 +210,10 @@
 
     fNombre.addEventListener("input", function () {
       const limpio = fNombre.value.replace(INV_NOMBRE, "");
-      mostrarError(fNombre, limpio !== fNombre.value ? "Solo se permiten letras y espacios." : "");
+      let msg = "";
+      if (limpio !== fNombre.value) msg = "Solo se permiten letras y espacios.";
+      else if (nombrePegado(limpio.replace(/\s+/g, " ").trim())) msg = MSG_PEGADO;
+      mostrarError(fNombre, msg);
       fNombre.value = limpio;
     }, opt);
 
@@ -120,36 +250,38 @@
   }
   fDesc.addEventListener("input", contador, opt);
 
-  $$(".cys-action-btn--edit").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      editForm.action = btn.dataset.url;
-      fNombre.value = btn.dataset.nombre || "";
-      fCodigo.value = btn.dataset.codigo || "";
-      fDesc.value = btn.dataset.descripcion || "";
-      [fNombre, fCodigo].forEach(function (i) { mostrarError(i, ""); });
-      contador();
-      abrirOverlay(modalOverlay);
-      fNombre.focus();
-    }, opt);
-  });
-
-  $("#cysModalClose").addEventListener("click", function () { cerrarOverlay(modalOverlay); }, opt);
-  $("#cysCancelBtn").addEventListener("click", function () { cerrarOverlay(modalOverlay); }, opt);
-
   /* ---------- Confirmar desactivación ---------- */
   const confirmOverlay = $("#cysConfirmOverlay");
   let formPendiente = null;
 
-  $$(".cys-btn-confirmar-toggle").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      formPendiente = btn.closest("form");
+  // Delegación: funciona en todas las páginas de la tabla y con el menú en <body>
+  document.addEventListener("click", function (e) {
+    const btnEditar = e.target.closest(".cys-action-btn--edit");
+    if (btnEditar) {
+      editForm.action = btnEditar.dataset.url;
+      fNombre.value = btnEditar.dataset.nombre || "";
+      fCodigo.value = btnEditar.dataset.codigo || "";
+      fDesc.value = btnEditar.dataset.descripcion || "";
+      [fNombre, fCodigo].forEach(function (i) { mostrarError(i, ""); });
+      contador();
+      abrirOverlay(modalOverlay);
+      fNombre.focus();
+      return;
+    }
+
+    const btnDesactivar = e.target.closest(".cys-btn-confirmar-toggle");
+    if (btnDesactivar) {
+      formPendiente = btnDesactivar.closest("form");
       const nombre = formPendiente.dataset.nombre || "esta categoría";
       $("#cysConfirmText").textContent =
         "Las categorías no se eliminan, solo se desactivan para conservar el histórico de productos. " +
         '¿Deseas desactivar "' + nombre + '"?';
       abrirOverlay(confirmOverlay);
-    }, opt);
-  });
+    }
+  }, opt);
+
+  $("#cysModalClose").addEventListener("click", function () { cerrarOverlay(modalOverlay); }, opt);
+  $("#cysCancelBtn").addEventListener("click", function () { cerrarOverlay(modalOverlay); }, opt);
 
   $("#cysConfirmOk").addEventListener("click", function () {
     if (formPendiente) formPendiente.submit();
@@ -166,10 +298,12 @@
         paging: true,
         pageLength: 10,
         lengthMenu: [5, 10, 25, 50, 100],
-        pagingType: "full_numbers",   // Primero / Anterior / números / Siguiente / Último
+        pagingType: "full_numbers",
         searching: true,
         info: true,
-        responsive: true,
+        lengthChange: false, // sin el selector "Mostrar N registros"
+        dom: "rt<'cys-dt-pie d-flex flex-column align-items-center justify-content-center gap-2 mt-3'ip>", // sin buscador ni selector; info y paginación centradas
+        autoWidth: false,
         ordering: true,
         order: [[1, "asc"]],
         columnDefs: [{ targets: [5], orderable: false, searchable: false }],
@@ -185,16 +319,106 @@
         }
       });
 
-      // Filtros rápidos de estado (Todas, Activas, Inactivas)
-      $$(".cys-filtro-estado-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          $$(".cys-filtro-estado-btn").forEach(function (b) { b.classList.remove("active"); });
-          btn.classList.add("active");
-          const estado = btn.dataset.estado || "";
-          // Búsqueda exacta (regex) para que "Activa" no coincida con "Inactiva"
-          dtCat.column(4).search(estado ? "^" + estado + "$" : "", true, false).draw();
-        }, opt);
+      /* ---------- Buscador + panel de filtros ---------- */
+      const inBuscar = $("#cysBuscar");
+      const btnFiltros = $("#cysFiltrosBtn");
+      const panelFiltros = $("#cysFiltrosPanel");
+      const selEstado = $("#cysFiltroEstado");
+
+      function actualizarBotonFiltros() {
+        // El botón queda resaltado si hay algún filtro aplicado
+        btnFiltros.classList.toggle("is-activo", !!selEstado.value);
+      }
+
+      function aplicarFiltros() {
+        const estado = selEstado.value;
+        dtCat.column(4).search(estado ? "^" + estado + "$" : "", true, false);
+        dtCat.search(inBuscar.value).draw();
+        actualizarBotonFiltros();
+        ajustarColumnas();
+      }
+
+      inBuscar.addEventListener("input", aplicarFiltros, opt);
+      selEstado.addEventListener("change", aplicarFiltros, opt);
+
+      btnFiltros.addEventListener("click", function () {
+        const abierto = panelFiltros.classList.toggle("is-open");
+        btnFiltros.setAttribute("aria-expanded", abierto ? "true" : "false");
+      }, opt);
+
+      $("#cysLimpiarFiltros").addEventListener("click", function () {
+        selEstado.value = "";
+        inBuscar.value = "";
+        aplicarFiltros();
+      }, opt);
+
+      /* ===== Ajuste al ancho disponible (barra lateral abierta/cerrada) ===== */
+      const panel = $("#seccionListaCategorias");
+      const tabla = $("#tablaCategorias");
+      const wrap = tabla.closest(".table-responsive") || tabla.parentElement;
+      const dtWrapper = $("#tablaCategorias_wrapper");
+
+      $$(".cys-cat-layout > *").forEach(function (el) { forzar(el, { "min-width": "0" }); });
+      forzar(panel, { "min-width": "0", "max-width": "100%" });
+      forzar(wrap, { "width": "100%", "max-width": "100%", "overflow-x": "auto" });
+      forzar(dtWrapper, { "width": "100%", "max-width": "100%", "min-width": "0" });
+      forzar(tabla, { "width": "100%", "min-width": "0", "table-layout": "auto" });
+
+      // Orden en que se ocultan columnas si no caben: Descripción, Productos, Código
+      const ORDEN_OCULTAR = [2, 3, 0];
+      let ultimoAncho = -1;
+
+      function cabe() {
+        return tabla.offsetWidth <= wrap.clientWidth + 1;
+      }
+
+      function ajustarColumnas() {
+        ORDEN_OCULTAR.forEach(function (i) { dtCat.column(i).visible(true, false); });
+        dtCat.columns.adjust();
+
+        for (let k = 0; k < ORDEN_OCULTAR.length; k++) {
+          if (cabe()) break;
+          dtCat.column(ORDEN_OCULTAR[k]).visible(false, false);
+          dtCat.columns.adjust();
+        }
+      }
+
+      let rafId = 0;
+      function programarAjuste() {
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(function () {
+          const ancho = panel.clientWidth;
+          if (ancho === ultimoAncho) return;
+          ultimoAncho = ancho;
+          cerrarMenus();          // al abrir/cerrar la barra lateral se cierra el menú
+          ajustarColumnas();
+        });
+      }
+
+      if ("ResizeObserver" in window) {
+        resizeObs = new ResizeObserver(programarAjuste);
+        resizeObs.observe(panel);
+      }
+      window.addEventListener("resize", programarAjuste, opt);
+      document.addEventListener("transitionend", programarAjuste, opt);
+
+      // Al cambiar de página se cierra el menú y se revisa el ancho
+      $tablaCat.on("draw.dt", function () {
+        cerrarMenus();
+        requestAnimationFrame(function () { if (!cabe()) ajustarColumnas(); });
       });
+
+      // Si la tabla hace scroll horizontal, se cierra el menú
+      wrap.addEventListener("scroll", cerrarMenus, opt);
+
+      // Al imprimir se muestran todas las columnas
+      window.addEventListener("beforeprint", function () {
+        ORDEN_OCULTAR.forEach(function (i) { dtCat.column(i).visible(true, false); });
+        dtCat.columns.adjust();
+      }, opt);
+      window.addEventListener("afterprint", function () { ultimoAncho = -1; programarAjuste(); }, opt);
+
+      programarAjuste();
     }
   }
 

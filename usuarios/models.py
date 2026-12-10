@@ -38,6 +38,7 @@ class Usuario(AbstractUser):
     reset_token = models.CharField(max_length=64, blank=True, null=True)
     reset_token_expira = models.DateTimeField(blank=True, null=True)
     foto = models.ImageField(upload_to=renombrar_foto_perfil, null=True, blank=True, verbose_name='Foto de Perfil')
+    ocultar_guia_inicio = models.BooleanField(default=False, verbose_name='Ocultar guía de inicio')
 
     REQUIRED_FIELDS = ['identificacion', 'email']
 

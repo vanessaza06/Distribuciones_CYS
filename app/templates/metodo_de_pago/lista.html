@@ -115,92 +115,119 @@
 
   <!-- Tarjeta principal: filtros + tabla de ventas -->
   <div class="mp-card">
-    <form method="GET" class="mp-toolbar">
+        <form method="GET" class="mp-filters">
       <input type="hidden" name="tab" value="ventas">
 
-      <!-- Buscador rápido (filtra en vivo con DataTables; Enter filtra en el servidor) -->
-      <label class="mp-search">
-        <i class="bi bi-search"></i>
-        <input type="text" name="q" id="buscadorTablaMetodosPago"
-               value="{{ q }}" placeholder="Buscar cliente o # venta..." autocomplete="off">
-      </label>
+      <!-- Buscador grande + botón de filtros + lupa + Exportar -->
+      <div class="mp-filters__top">
+        <div class="mp-searchbar">
+          <label class="mp-searchbar__field">
+            <i class="bi bi-search"></i>
+            <input type="text" name="q" id="buscadorTablaMetodosPago"
+                   value="{{ q }}" placeholder="Buscar cliente o # venta..." autocomplete="off">
+          </label>
+          <button type="button" class="mp-searchbar__toggle" data-bs-toggle="collapse" data-bs-target="#mpFiltrosVentas"
+                  aria-expanded="{% if selected_caja or selected_metodo or fecha_inicio or fecha_fin %}true{% else %}false{% endif %}"
+                  aria-controls="mpFiltrosVentas" title="Mostrar u ocultar filtros">
+            <i class="bi bi-funnel"></i><i class="bi bi-chevron-down chev"></i>
+          </button>
+          <button type="submit" class="mp-searchbar__go" title="Aplicar filtros"><i class="bi bi-search"></i></button>
+        </div>
 
-      <!-- Turno de caja -->
-      <select name="caja_id" class="form-select mp-field" aria-label="Turno de caja">
-        <option value="">Todos los turnos</option>
-        {% for c in cajas_disponibles %}
-          <option value="{{ c.id }}" {% if selected_caja == c.id|stringformat:"s" %}selected{% endif %}>
-            {{ c.label }}
-          </option>
-        {% endfor %}
-      </select>
+        <!-- Botón único "Exportar" con menú desplegable -->
+        <div class="mp-export-dropdown" id="exportDropdownMP" data-tab="ventas" hx-boost="false">
+          <button type="button" class="mp-export-btn" id="btnExportarMP"
+                  aria-haspopup="true" aria-expanded="false">
+            <i class="bi bi-box-arrow-up"></i>
+            <span>Exportar</span>
+            <i class="bi bi-chevron-down mp-export-chevron"></i>
+          </button>
 
-      <!-- Método de pago -->
-      <select name="metodo" class="form-select mp-field" aria-label="Método de pago">
-        <option value="">Todos los métodos</option>
-        <option value="efectivo" {% if selected_metodo == 'efectivo' %}selected{% endif %}>Efectivo</option>
-        <option value="nequi" {% if selected_metodo == 'nequi' %}selected{% endif %}>Nequi</option>
-        <option value="daviplata" {% if selected_metodo == 'daviplata' %}selected{% endif %}>Daviplata</option>
-        <option value="tarjeta" {% if selected_metodo == 'tarjeta' %}selected{% endif %}>Tarjeta</option>
-        <option value="transferencia" {% if selected_metodo == 'transferencia' %}selected{% endif %}>Transferencia</option>
-        <option value="pendiente" {% if selected_metodo == 'pendiente' %}selected{% endif %}>Con saldo pendiente</option>
-      </select>
-
-      <!-- Rango de fechas -->
-      <div class="mp-dates">
-        <input type="date" name="fecha_inicio" id="filtroFechaIniMP" value="{{ fecha_inicio }}"
-               class="form-control mp-field" title="Desde" aria-label="Fecha desde">
-        <span class="mp-dates__sep">—</span>
-        <input type="date" name="fecha_fin" id="filtroFechaFinMP" value="{{ fecha_fin }}"
-               class="form-control mp-field" title="Hasta" aria-label="Fecha hasta">
+          <div class="mp-export-menu" id="menuExportarMP" role="menu" hx-boost="false">
+            <a href="{% url 'exportar_metodos_pago_word' %}?tab=ventas&q={{ q|urlencode }}&caja_id={{ selected_caja|urlencode }}&metodo={{ selected_metodo|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+               data-base-url="{% url 'exportar_metodos_pago_word' %}"
+               id="btnExportWordMP"
+               class="mp-export-item mp-export-item--word" role="menuitem"
+               hx-boost="false" download>
+              <i class="bi bi-file-earmark-word"></i> Word (.docx)
+            </a>
+            <a href="{% url 'exportar_metodos_pago_excel' %}?tab=ventas&q={{ q|urlencode }}&caja_id={{ selected_caja|urlencode }}&metodo={{ selected_metodo|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+               data-base-url="{% url 'exportar_metodos_pago_excel' %}"
+               id="btnExportExcelMP"
+               class="mp-export-item mp-export-item--excel" role="menuitem"
+               hx-boost="false" download>
+              <i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)
+            </a>
+            <a href="{% url 'exportar_metodos_pago_pdf' %}?tab=ventas&q={{ q|urlencode }}&caja_id={{ selected_caja|urlencode }}&metodo={{ selected_metodo|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+               data-base-url="{% url 'exportar_metodos_pago_pdf' %}"
+               id="btnExportPdfMP"
+               class="mp-export-item mp-export-item--pdf" role="menuitem"
+               hx-boost="false" download target="_blank">
+              <i class="bi bi-file-earmark-pdf"></i> PDF
+            </a>
+            <a href="{% url 'exportar_metodos_pago_imprimir' %}?tab=ventas&q={{ q|urlencode }}&caja_id={{ selected_caja|urlencode }}&metodo={{ selected_metodo|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+               data-base-url="{% url 'exportar_metodos_pago_imprimir' %}"
+               id="btnImprimirMP"
+               class="mp-export-item mp-export-item--print" role="menuitem"
+               hx-boost="false" target="_blank" rel="noopener">
+              <i class="bi bi-printer"></i> Imprimir
+            </a>
+          </div>
+        </div>
       </div>
 
-      <button type="submit" class="mp-btn mp-btn--accent">
-        <i class="bi bi-funnel"></i> Filtrar
-      </button>
+      <!-- Filtros plegables -->
+      <div class="collapse {% if selected_caja or selected_metodo or fecha_inicio or fecha_fin %}show{% endif %}" id="mpFiltrosVentas">
+        <div class="mp-adv">
+          <div class="mp-adv__grid">
+            <div class="mp-fbox">
+              <label for="filtroTurnoMP">Turno de caja</label>
+              <select name="caja_id" id="filtroTurnoMP" class="form-select mp-field">
+                <option value="">Todos los turnos</option>
+                {% for c in cajas_disponibles %}
+                  <option value="{{ c.id }}" {% if selected_caja == c.id|stringformat:"s" %}selected{% endif %}>
+                    {{ c.label }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
 
-      {% if q or selected_caja or selected_metodo or fecha_inicio or fecha_fin %}
-      <a href="?tab=ventas" class="mp-btn mp-btn--link">Limpiar</a>
-      {% endif %}
+            <div class="mp-fbox">
+              <label for="filtroMetodoMP">Método de pago</label>
+              <select name="metodo" id="filtroMetodoMP" class="form-select mp-field">
+                <option value="">Todos los métodos</option>
+                <option value="efectivo" {% if selected_metodo == 'efectivo' %}selected{% endif %}>Efectivo</option>
+                <option value="nequi" {% if selected_metodo == 'nequi' %}selected{% endif %}>Nequi</option>
+                <option value="daviplata" {% if selected_metodo == 'daviplata' %}selected{% endif %}>Daviplata</option>
+                <option value="tarjeta" {% if selected_metodo == 'tarjeta' %}selected{% endif %}>Tarjeta</option>
+                <option value="transferencia" {% if selected_metodo == 'transferencia' %}selected{% endif %}>Transferencia</option>
+                <option value="pendiente" {% if selected_metodo == 'pendiente' %}selected{% endif %}>Con saldo pendiente</option>
+              </select>
+            </div>
 
-      <!-- Botón único "Exportar" con menú desplegable -->
-      <div class="mp-export-dropdown" id="exportDropdownMP" data-tab="ventas" hx-boost="false">
-        <button type="button" class="mp-export-btn" id="btnExportarMP"
-                aria-haspopup="true" aria-expanded="false">
-          <i class="bi bi-box-arrow-up"></i>
-          <span>Exportar</span>
-          <i class="bi bi-chevron-down mp-export-chevron"></i>
-        </button>
+            <div class="mp-fbox">
+              <label for="filtroFechaIniMP">Desde</label>
+              <input type="date" name="fecha_inicio" id="filtroFechaIniMP" value="{{ fecha_inicio }}"
+                     class="form-control mp-field" title="Desde">
+            </div>
 
-        <div class="mp-export-menu" id="menuExportarMP" role="menu" hx-boost="false">
-          <a href="{% url 'exportar_metodos_pago_word' %}?tab=ventas&q={{ q|urlencode }}&caja_id={{ selected_caja|urlencode }}&metodo={{ selected_metodo|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-             data-base-url="{% url 'exportar_metodos_pago_word' %}"
-             id="btnExportWordMP"
-             class="mp-export-item mp-export-item--word" role="menuitem"
-             hx-boost="false" download>
-            <i class="bi bi-file-earmark-word"></i> Word (.docx)
-          </a>
-          <a href="{% url 'exportar_metodos_pago_excel' %}?tab=ventas&q={{ q|urlencode }}&caja_id={{ selected_caja|urlencode }}&metodo={{ selected_metodo|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-             data-base-url="{% url 'exportar_metodos_pago_excel' %}"
-             id="btnExportExcelMP"
-             class="mp-export-item mp-export-item--excel" role="menuitem"
-             hx-boost="false" download>
-            <i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)
-          </a>
-          <a href="{% url 'exportar_metodos_pago_pdf' %}?tab=ventas&q={{ q|urlencode }}&caja_id={{ selected_caja|urlencode }}&metodo={{ selected_metodo|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-             data-base-url="{% url 'exportar_metodos_pago_pdf' %}"
-             id="btnExportPdfMP"
-             class="mp-export-item mp-export-item--pdf" role="menuitem"
-             hx-boost="false" download target="_blank">
-            <i class="bi bi-file-earmark-pdf"></i> PDF
-          </a>
-          <a href="{% url 'exportar_metodos_pago_imprimir' %}?tab=ventas&q={{ q|urlencode }}&caja_id={{ selected_caja|urlencode }}&metodo={{ selected_metodo|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-             data-base-url="{% url 'exportar_metodos_pago_imprimir' %}"
-             id="btnImprimirMP"
-             class="mp-export-item mp-export-item--print" role="menuitem"
-             hx-boost="false" target="_blank" rel="noopener">
-            <i class="bi bi-printer"></i> Imprimir
-          </a>
+            <div class="mp-fbox">
+              <label for="filtroFechaFinMP">Hasta</label>
+              <input type="date" name="fecha_fin" id="filtroFechaFinMP" value="{{ fecha_fin }}"
+                     class="form-control mp-field" title="Hasta">
+            </div>
+
+            <div class="mp-adv__actions">
+              <button type="submit" class="mp-btn mp-btn--accent">
+                <i class="bi bi-funnel"></i> Filtrar
+              </button>
+              {% if q or selected_caja or selected_metodo or fecha_inicio or fecha_fin %}
+              <a href="?tab=ventas" class="mp-btn mp-btn--link">Limpiar</a>
+              {% endif %}
+            </div>
+          </div>
+
+          <p class="mp-adv__hint"><i class="bi bi-info-circle"></i> Estos filtros se aplican a la tabla de pagos de abajo.</p>
         </div>
       </div>
     </form>
@@ -345,69 +372,92 @@
   </section>
 
   <div class="mp-card">
-    <form method="GET" class="mp-toolbar">
+        <form method="GET" class="mp-filters">
       <input type="hidden" name="tab" value="compras">
 
-      <label class="mp-search">
-        <i class="bi bi-search"></i>
-        <input type="text" name="q" id="buscadorTablaMetodosPago"
-               value="{{ q }}" placeholder="Buscar referencia o compra..." autocomplete="off">
-      </label>
+      <div class="mp-filters__top">
+        <div class="mp-searchbar">
+          <label class="mp-searchbar__field">
+            <i class="bi bi-search"></i>
+            <input type="text" name="q" id="buscadorTablaMetodosPago"
+                   value="{{ q }}" placeholder="Buscar referencia o compra..." autocomplete="off">
+          </label>
+          <button type="button" class="mp-searchbar__toggle" data-bs-toggle="collapse" data-bs-target="#mpFiltrosCompras"
+                  aria-expanded="{% if fecha_inicio or fecha_fin %}true{% else %}false{% endif %}"
+                  aria-controls="mpFiltrosCompras" title="Mostrar u ocultar filtros">
+            <i class="bi bi-funnel"></i><i class="bi bi-chevron-down chev"></i>
+          </button>
+          <button type="submit" class="mp-searchbar__go" title="Aplicar filtros"><i class="bi bi-search"></i></button>
+        </div>
 
-      <div class="mp-dates">
-        <input type="date" name="fecha_inicio" id="filtroFechaIniMP" value="{{ fecha_inicio }}"
-               class="form-control mp-field" title="Desde" aria-label="Fecha desde">
-        <span class="mp-dates__sep">—</span>
-        <input type="date" name="fecha_fin" id="filtroFechaFinMP" value="{{ fecha_fin }}"
-               class="form-control mp-field" title="Hasta" aria-label="Fecha hasta">
+        <!-- Botón único "Exportar" con menú desplegable -->
+        <div class="mp-export-dropdown" id="exportDropdownMP" data-tab="compras" hx-boost="false">
+          <button type="button" class="mp-export-btn" id="btnExportarMP"
+                  aria-haspopup="true" aria-expanded="false">
+            <i class="bi bi-box-arrow-up"></i>
+            <span>Exportar</span>
+            <i class="bi bi-chevron-down mp-export-chevron"></i>
+          </button>
+
+          <div class="mp-export-menu" id="menuExportarMP" role="menu" hx-boost="false">
+            <a href="{% url 'exportar_metodos_pago_word' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+               data-base-url="{% url 'exportar_metodos_pago_word' %}"
+               id="btnExportWordMP"
+               class="mp-export-item mp-export-item--word" role="menuitem"
+               hx-boost="false" download>
+              <i class="bi bi-file-earmark-word"></i> Word (.docx)
+            </a>
+            <a href="{% url 'exportar_metodos_pago_excel' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+               data-base-url="{% url 'exportar_metodos_pago_excel' %}"
+               id="btnExportExcelMP"
+               class="mp-export-item mp-export-item--excel" role="menuitem"
+               hx-boost="false" download>
+              <i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)
+            </a>
+            <a href="{% url 'exportar_metodos_pago_pdf' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+               data-base-url="{% url 'exportar_metodos_pago_pdf' %}"
+               id="btnExportPdfMP"
+               class="mp-export-item mp-export-item--pdf" role="menuitem"
+               hx-boost="false" download target="_blank">
+              <i class="bi bi-file-earmark-pdf"></i> PDF
+            </a>
+            <a href="{% url 'exportar_metodos_pago_imprimir' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+               data-base-url="{% url 'exportar_metodos_pago_imprimir' %}"
+               id="btnImprimirMP"
+               class="mp-export-item mp-export-item--print" role="menuitem"
+               hx-boost="false" target="_blank" rel="noopener">
+              <i class="bi bi-printer"></i> Imprimir
+            </a>
+          </div>
+        </div>
       </div>
 
-      <button type="submit" class="mp-btn mp-btn--accent">
-        <i class="bi bi-funnel"></i> Filtrar
-      </button>
+      <div class="collapse {% if fecha_inicio or fecha_fin %}show{% endif %}" id="mpFiltrosCompras">
+        <div class="mp-adv">
+          <div class="mp-adv__grid mp-adv__grid--2">
+            <div class="mp-fbox">
+              <label for="filtroFechaIniMP">Desde</label>
+              <input type="date" name="fecha_inicio" id="filtroFechaIniMP" value="{{ fecha_inicio }}"
+                     class="form-control mp-field" title="Desde">
+            </div>
 
-      {% if q or fecha_inicio or fecha_fin %}
-      <a href="?tab=compras" class="mp-btn mp-btn--link">Limpiar</a>
-      {% endif %}
+            <div class="mp-fbox">
+              <label for="filtroFechaFinMP">Hasta</label>
+              <input type="date" name="fecha_fin" id="filtroFechaFinMP" value="{{ fecha_fin }}"
+                     class="form-control mp-field" title="Hasta">
+            </div>
 
-      <!-- Botón único "Exportar" con menú desplegable -->
-      <div class="mp-export-dropdown" id="exportDropdownMP" data-tab="compras" hx-boost="false">
-        <button type="button" class="mp-export-btn" id="btnExportarMP"
-                aria-haspopup="true" aria-expanded="false">
-          <i class="bi bi-box-arrow-up"></i>
-          <span>Exportar</span>
-          <i class="bi bi-chevron-down mp-export-chevron"></i>
-        </button>
+            <div class="mp-adv__actions">
+              <button type="submit" class="mp-btn mp-btn--accent">
+                <i class="bi bi-funnel"></i> Filtrar
+              </button>
+              {% if q or fecha_inicio or fecha_fin %}
+              <a href="?tab=compras" class="mp-btn mp-btn--link">Limpiar</a>
+              {% endif %}
+            </div>
+          </div>
 
-        <div class="mp-export-menu" id="menuExportarMP" role="menu" hx-boost="false">
-          <a href="{% url 'exportar_metodos_pago_word' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-             data-base-url="{% url 'exportar_metodos_pago_word' %}"
-             id="btnExportWordMP"
-             class="mp-export-item mp-export-item--word" role="menuitem"
-             hx-boost="false" download>
-            <i class="bi bi-file-earmark-word"></i> Word (.docx)
-          </a>
-          <a href="{% url 'exportar_metodos_pago_excel' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-             data-base-url="{% url 'exportar_metodos_pago_excel' %}"
-             id="btnExportExcelMP"
-             class="mp-export-item mp-export-item--excel" role="menuitem"
-             hx-boost="false" download>
-            <i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)
-          </a>
-          <a href="{% url 'exportar_metodos_pago_pdf' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-             data-base-url="{% url 'exportar_metodos_pago_pdf' %}"
-             id="btnExportPdfMP"
-             class="mp-export-item mp-export-item--pdf" role="menuitem"
-             hx-boost="false" download target="_blank">
-            <i class="bi bi-file-earmark-pdf"></i> PDF
-          </a>
-          <a href="{% url 'exportar_metodos_pago_imprimir' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-             data-base-url="{% url 'exportar_metodos_pago_imprimir' %}"
-             id="btnImprimirMP"
-             class="mp-export-item mp-export-item--print" role="menuitem"
-             hx-boost="false" target="_blank" rel="noopener">
-            <i class="bi bi-printer"></i> Imprimir
-          </a>
+          <p class="mp-adv__hint"><i class="bi bi-info-circle"></i> Estos filtros se aplican a la tabla de pagos de abajo.</p>
         </div>
       </div>
     </form>

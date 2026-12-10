@@ -1,6 +1,7 @@
 import io
 import os
 import re
+import unicodedata
 
 from django.conf import settings
 from django.contrib import messages
@@ -31,17 +32,35 @@ from app.models import Categoria
 
 # ============================================================
 # VALIDACIÓN
-# Nombre: solo letras (con tildes/ñ) y espacios.
+# Nombre: solo letras (con tildes/ñ) y espacios, con las palabras separadas
+#         (no se permite "AguilaRubia"; debe ser "Aguila Rubia").
 # Código: letras y números, con al menos un número; sin espacios ni símbolos.
+# No se permiten nombres ni códigos repetidos (ni siquiera en categorías inactivas).
 # ============================================================
 PATRON_NOMBRE = re.compile(r'^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$')
 PATRON_CODIGO = re.compile(r'^[A-Z0-9]+$')
 TIENE_NUMERO = re.compile(r'[0-9]')
 
+# Palabras pegadas: minúscula seguida de mayúscula ("AguilaRubia")
+PATRON_PEGADO = re.compile(r'[a-záéíóúüñ][A-ZÁÉÍÓÚÜÑ]')
+# Una sola palabra más larga que esto se considera "pegada" (debe coincidir con el JS)
+MAX_LARGO_PALABRA = 10
+# Palabras largas legítimas (minúsculas y sin tildes). Agrega aquí las que necesites
+# (mantenerla igual que PALABRAS_LARGAS_OK en categorias.js).
+PALABRAS_LARGAS_OK = {
+    "electrodomesticos", "refrigeradores", "aguardientes", "desodorantes",
+    "detergentes", "desinfectantes", "mantequillas", "chocolatinas",
+    "herramientas", "alimenticios", "limpiadores", "energizantes",
+    "hidratantes", "refrescantes", "destilados", "enlatados", "congelados",
+    "embutidos", "panificados", "perfumeria", "cosmeticos",
+}
+
+MSG_OBLIGATORIOS = '⚠️ Nombre y código son obligatorios.'
 MSG_NOMBRE_INVALIDO = (
     '⚠️ El nombre solo puede tener letras y espacios, '
     'sin números ni caracteres especiales.'
 )
+MSG_NOMBRE_PEGADO = '⚠️ Separa las palabras del nombre con un espacio.'
 MSG_CODIGO_INVALIDO = (
     '⚠️ El código solo puede tener letras y números, '
     'sin espacios ni símbolos.'
@@ -57,12 +76,110 @@ def _nombre_valido(nombre):
     return bool(PATRON_NOMBRE.match(nombre))
 
 
+def _nombre_pegado(nombre):
+    """True si el nombre tiene palabras pegadas (AguilaRubia) o una palabra exageradamente larga."""
+    if PATRON_PEGADO.search(nombre):
+        return True
+    return any(
+        len(palabra) > MAX_LARGO_PALABRA and _normalizar(palabra) not in PALABRAS_LARGAS_OK
+        for palabra in nombre.split(" ")
+    )
+
+
 def _codigo_valido(codigo):
     return bool(PATRON_CODIGO.match(codigo))
 
 
 def _codigo_tiene_numero(codigo):
     return bool(TIENE_NUMERO.search(codigo))
+
+
+def _normalizar(texto):
+    """Minúsculas, sin tildes y sin espacios repetidos: 'Vinos' == 'VINOS' == 'Víños'."""
+    texto = unicodedata.normalize("NFD", texto or "")
+    texto = "".join(ch for ch in texto if unicodedata.category(ch) != "Mn")
+    return " ".join(texto.split()).lower()
+
+
+def _aviso_inactiva(categoria):
+    return "" if categoria.activo else " (está inactiva, puedes activarla)"
+
+
+def _buscar_duplicados(nombre, codigo, excluir_pk=None):
+    """Devuelve (categoría con el mismo nombre, categoría con el mismo código) o None."""
+    qs = Categoria.objects.only("pk", "nombre", "codigo", "activo")
+    if excluir_pk is not None:
+        qs = qs.exclude(pk=excluir_pk)
+
+    nombre_norm = _normalizar(nombre)
+    codigo_norm = codigo.upper()
+
+    dup_nombre = None
+    dup_codigo = None
+    for cat in qs:
+        if dup_nombre is None and _normalizar(cat.nombre) == nombre_norm:
+            dup_nombre = cat
+        if dup_codigo is None and (cat.codigo or "").upper() == codigo_norm:
+            dup_codigo = cat
+        if dup_nombre and dup_codigo:
+            break
+    return dup_nombre, dup_codigo
+
+
+def _validar_categoria(request, nombre, codigo, excluir_pk=None):
+    """Valida formato y duplicados. Muestra UN solo mensaje de error y devuelve True si todo está bien."""
+    if not nombre or not codigo:
+        messages.error(request, MSG_OBLIGATORIOS)
+        return False
+
+    if not _nombre_valido(nombre):
+        messages.error(request, MSG_NOMBRE_INVALIDO)
+        return False
+
+    if _nombre_pegado(nombre):
+        messages.error(request, MSG_NOMBRE_PEGADO)
+        return False
+
+    if not _codigo_valido(codigo):
+        messages.error(request, MSG_CODIGO_INVALIDO)
+        return False
+
+    if not _codigo_tiene_numero(codigo):
+        messages.error(request, MSG_CODIGO_SIN_NUMERO)
+        return False
+
+    dup_nombre, dup_codigo = _buscar_duplicados(nombre, codigo, excluir_pk)
+
+    if not dup_nombre and not dup_codigo:
+        return True
+
+    if dup_nombre and dup_codigo:
+        if dup_nombre.pk == dup_codigo.pk:
+            # Nombre y código pertenecen a la misma categoría
+            msg = (
+                f'⚠️ Ya existe la categoría "{dup_nombre.nombre}" '
+                f'con el código "{dup_nombre.codigo}"{_aviso_inactiva(dup_nombre)}.'
+            )
+        else:
+            # Nombre y código pertenecen a categorías distintas
+            msg = (
+                f'⚠️ El nombre "{dup_nombre.nombre}" ya existe{_aviso_inactiva(dup_nombre)} '
+                f'y el código "{dup_codigo.codigo}" lo usa la categoría '
+                f'"{dup_codigo.nombre}"{_aviso_inactiva(dup_codigo)}.'
+            )
+    elif dup_nombre:
+        msg = (
+            f'⚠️ Ya existe una categoría llamada '
+            f'"{dup_nombre.nombre}"{_aviso_inactiva(dup_nombre)}.'
+        )
+    else:
+        msg = (
+            f'⚠️ El código "{dup_codigo.codigo}" ya lo usa la categoría '
+            f'"{dup_codigo.nombre}"{_aviso_inactiva(dup_codigo)}.'
+        )
+
+    messages.error(request, msg)
+    return False
 
 
 @login_required
@@ -88,24 +205,7 @@ def categoria_crear(request):
         codigo = (request.POST.get('codigo') or '').strip().upper()
         descripcion = (request.POST.get('descripcion') or '').strip()
 
-        if not nombre or not codigo:
-            messages.error(request, '⚠️ Nombre y código son obligatorios.')
-            return redirect('categorias_lista')
-
-        if not _nombre_valido(nombre):
-            messages.error(request, MSG_NOMBRE_INVALIDO)
-            return redirect('categorias_lista')
-
-        if not _codigo_valido(codigo):
-            messages.error(request, MSG_CODIGO_INVALIDO)
-            return redirect('categorias_lista')
-
-        if not _codigo_tiene_numero(codigo):
-            messages.error(request, MSG_CODIGO_SIN_NUMERO)
-            return redirect('categorias_lista')
-
-        if Categoria.objects.filter(codigo__iexact=codigo).exists():
-            messages.error(request, f'⚠️ Ya existe una categoría con el código "{codigo}".')
+        if not _validar_categoria(request, nombre, codigo):
             return redirect('categorias_lista')
 
         Categoria.objects.create(
@@ -127,24 +227,7 @@ def categoria_editar(request, pk):
         codigo = (request.POST.get('codigo') or '').strip().upper()
         descripcion = (request.POST.get('descripcion') or '').strip()
 
-        if not nombre or not codigo:
-            messages.error(request, '⚠️ Nombre y código son obligatorios.')
-            return redirect('categorias_lista')
-
-        if not _nombre_valido(nombre):
-            messages.error(request, MSG_NOMBRE_INVALIDO)
-            return redirect('categorias_lista')
-
-        if not _codigo_valido(codigo):
-            messages.error(request, MSG_CODIGO_INVALIDO)
-            return redirect('categorias_lista')
-
-        if not _codigo_tiene_numero(codigo):
-            messages.error(request, MSG_CODIGO_SIN_NUMERO)
-            return redirect('categorias_lista')
-
-        if Categoria.objects.filter(codigo__iexact=codigo).exclude(pk=pk).exists():
-            messages.error(request, f'⚠️ Ya existe otra categoría con el código "{codigo}".')
+        if not _validar_categoria(request, nombre, codigo, excluir_pk=pk):
             return redirect('categorias_lista')
 
         categoria.nombre = nombre

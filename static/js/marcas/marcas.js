@@ -20,6 +20,93 @@
   var REGEX_INVALIDOS = /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g;
   var REGEX_VALIDO = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$/;
 
+  /* ---------------- Palabras pegadas ----------------
+     "AguardienteLider" o "AGUARDIENTELIDER" deben escribirse
+     "Aguardiente Lider". Dos reglas:
+       1) camelCase: una minúscula seguida de una mayúscula dentro
+          de una palabra (AguardienteLider).
+       2) Palabras base conocidas (tipos de licor) pegadas a otra
+          palabra, aunque todo esté en mayúsculas.
+     Para cubrir más casos, agrega palabras a PALABRAS_BASE. */
+
+  var PALABRAS_BASE = [
+    "aguardiente", "cerveza", "tequila", "ginebra", "whisky", "whiskey",
+    "vodka", "brandy", "champagne", "champaña", "aperitivo", "espumoso",
+    "mezcal", "cognac"
+  ];
+  var SUFIJOS_PERMITIDOS = ["s", "es"];   // plurales: Aguardientes, Cervezas
+
+  var MSG_PEGADO = "Separa las palabras con un espacio (ej: Aguardiente Lider).";
+
+  function nombrePegado(nombre) {
+    var tokens = String(nombre || "").split(/\s+/);
+
+    for (var i = 0; i < tokens.length; i++) {
+      var token = tokens[i];
+      if (!token) continue;
+
+      // 1) camelCase (se permite el estilo "McAllister")
+      if (!/^Mc[A-ZÁÉÍÓÚÜÑ]/.test(token) &&
+          /[a-záéíóúüñ][A-ZÁÉÍÓÚÜÑ]/.test(token)) {
+        return true;
+      }
+
+      // 2) palabra base pegada al inicio o al final de otra palabra
+      var t = normalizar(token);
+      for (var j = 0; j < PALABRAS_BASE.length; j++) {
+        var b = normalizar(PALABRAS_BASE[j]);
+        if (t.length <= b.length) continue;
+
+        if (b.length >= 5 && t.indexOf(b) === 0 &&
+            SUFIJOS_PERMITIDOS.indexOf(t.slice(b.length)) === -1) {
+          return true;
+        }
+        if (b.length >= 7 && t.slice(-b.length) === b) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /* ---------------- Marcas existentes (anti-duplicados) ---------------- */
+
+  var MARCAS_EXISTENTES = [];
+
+  function cargarExistentes() {
+    var el = $id("cysMarcasExistentes");
+    if (!el) return;
+    try {
+      MARCAS_EXISTENTES = JSON.parse(el.textContent) || [];
+    } catch (err) {
+      MARCAS_EXISTENTES = [];
+    }
+  }
+
+  // Minúsculas, sin tildes (conserva la ñ), un solo espacio entre palabras
+  function normalizar(texto) {
+    var mapa = { "á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u", "ü": "u" };
+    return String(texto || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase()
+      .replace(/[áéíóúü]/g, function (c) { return mapa[c]; });
+  }
+
+  function validarDuplicado(nombre) {
+    var form = $id("cysMarcaForm");
+    var editId = form && form.dataset.editId ? String(form.dataset.editId) : "";
+    var buscado = normalizar(nombre);
+    if (!buscado) return false;
+
+    for (var i = 0; i < MARCAS_EXISTENTES.length; i++) {
+      var m = MARCAS_EXISTENTES[i];
+      if (editId && String(m.id) === editId) continue; // ignora la propia marca al editar
+      if (normalizar(m.nombre) === buscado) return true;
+    }
+    return false;
+  }
+
   function mostrarError(inputId, errId, msg) {
     var input = $id(inputId);
     if (!input) return;
@@ -50,6 +137,14 @@
     }
     if (!REGEX_VALIDO.test(valor)) {
       mostrarErrorNombre("El nombre solo puede tener letras y espacios. Sin números ni símbolos.");
+      return false;
+    }
+    if (nombrePegado(valor)) {
+      mostrarErrorNombre(MSG_PEGADO);
+      return false;
+    }
+    if (validarDuplicado(valor)) {
+      mostrarErrorNombre("Esta marca ya existe. Usa otro nombre.");
       return false;
     }
     mostrarErrorNombre("");
@@ -124,6 +219,7 @@
     $id("cysModalTitle").textContent = "Nueva marca";
     $id("cysModalSubtitle").textContent = "Registra una nueva marca de productos";
     form.reset();
+    form.dataset.editId = "";            // creando: no hay marca que ignorar
     if (page && page.dataset.urlCrear) form.action = page.dataset.urlCrear;
     setEstado(true);
     actualizarContador();
@@ -144,6 +240,7 @@
     $id("cysModalSubtitle").textContent = "Actualiza los datos de la marca";
     $id("fieldNombre").value = btn.dataset.nombre || "";
     $id("fieldDescripcion").value = btn.dataset.descripcion || "";
+    form.dataset.editId = btn.dataset.id || "";   // editando: ignorar esta marca en el chequeo
     setEstado(btn.dataset.estado === "activo");
     actualizarContador();
     resetBotonGuardar();
@@ -425,12 +522,18 @@
       actualizarContador();
     }
 
-    /* Nombre de marca: elimina al instante todo lo que no sea letra o espacio */
+    /* Nombre de marca: elimina todo lo que no sea letra o espacio,
+       avisa si las palabras están pegadas (AguardienteLider)
+       y avisa al instante si la marca ya existe */
     if (t.id === "fieldNombre") {
       var limpio = t.value.replace(REGEX_INVALIDOS, "");
       if (limpio !== t.value) {
         t.value = limpio;
         mostrarErrorNombre("Solo se permiten letras y espacios.");
+      } else if (nombrePegado(limpio)) {
+        mostrarErrorNombre(MSG_PEGADO);
+      } else if (validarDuplicado(limpio)) {
+        mostrarErrorNombre("Esta marca ya existe. Usa otro nombre.");
       } else {
         mostrarErrorNombre("");
       }
@@ -461,6 +564,7 @@
       actualizarEstadoSeleccionado();
       var g = $id("cysGuardarBtn");
       if (g) setTimeout(function () { g.disabled = true; }, 0);
+      setTimeout(cerrarModal, 0);   // cierra la ventana al enviar
       return;
     }
 
@@ -486,6 +590,7 @@
     var nombre = $id("fieldNombre");
     if (nombre) nombre.setAttribute("maxlength", "100");
 
+    cargarExistentes();
     cerrarSelect();
     validarRangoFechas(null);
     actualizarEstadoSeleccionado();
