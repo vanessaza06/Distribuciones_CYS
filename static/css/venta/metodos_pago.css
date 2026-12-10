@@ -1166,3 +1166,27 @@ html[data-cys-tema="claro"] :is(.mp-page, .vn-page, .cys-caja-container, .cys-mo
   ) {
   text-transform: none !important;
 }
+/* ── Las tarjetas KPI no crecen por el contenido ── */
+
+/* Un hijo de grid/flex no baja del ancho de su contenido (min-width: auto).
+   Con min-width: 0 la tarjeta mantiene su ancho y el número no la estira. */
+.mp-kpi > .mp-kpi__item {
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* El número va en una sola línea; el JS le baja el tamaño si no cabe */
+.mp-kpi__value {
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+/* Lo mismo para el texto pequeño de abajo, para que no estire la tarjeta */
+.mp-kpi__sub {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

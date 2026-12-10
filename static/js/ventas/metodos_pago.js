@@ -316,3 +316,21 @@
   document.body.addEventListener('htmx:beforeCache', window._mpCleanupHandler);
   document.body.addEventListener('htmx:beforeSwap', window._mpCleanupHandler);
 })();
+// ── Ajusta el tamaño de las cifras KPI para que quepan en su tarjeta ──
+function ajustarKpi() {
+  document.querySelectorAll('.mp-kpi__value').forEach(function (el) {
+    el.style.fontSize = '';                       // vuelve al tamaño original del CSS
+    var tamano = parseFloat(getComputedStyle(el).fontSize);
+    var minimo = 12;                              // nunca baja de 12px
+
+    // scrollWidth = ancho real del texto, clientWidth = ancho disponible
+    while (el.scrollWidth > el.clientWidth && tamano > minimo) {
+      tamano -= 1;
+      el.style.fontSize = tamano + 'px';
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', ajustarKpi);
+window.addEventListener('load', ajustarKpi);      // otra vez cuando ya cargó la tipografía
+window.addEventListener('resize', ajustarKpi);
