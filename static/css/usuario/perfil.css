@@ -1,4 +1,39 @@
 /* ════════════════════════════════════════════════
+   TOKENS DE TEMA PARA PERFIL
+   Derivados de las variables globales de base.js
+   (--azul-claro, --fondo-card, --texto, etc.), así
+   que cambian solos al cambiar de tema.
+   ════════════════════════════════════════════════ */
+:root {
+  --pf-azul-04: color-mix(in srgb, var(--azul-claro) 4%,  transparent);
+  --pf-azul-07: color-mix(in srgb, var(--azul-claro) 7%,  transparent);
+  --pf-azul-08: color-mix(in srgb, var(--azul-claro) 8%,  transparent);
+  --pf-azul-10: color-mix(in srgb, var(--azul-claro) 10%, transparent);
+  --pf-azul-12: color-mix(in srgb, var(--azul-claro) 12%, transparent);
+  --pf-azul-15: color-mix(in srgb, var(--azul-claro) 15%, transparent);
+  --pf-azul-18: color-mix(in srgb, var(--azul-claro) 18%, transparent);
+  --pf-azul-20: color-mix(in srgb, var(--azul-claro) 20%, transparent);
+  --pf-azul-25: color-mix(in srgb, var(--azul-claro) 25%, transparent);
+  --pf-azul-30: color-mix(in srgb, var(--azul-claro) 30%, transparent);
+  --pf-azul-35: color-mix(in srgb, var(--azul-claro) 35%, transparent);
+  --pf-azul-40: color-mix(in srgb, var(--azul-claro) 40%, transparent);
+  --pf-azul-45: color-mix(in srgb, var(--azul-claro) 45%, transparent);
+  --pf-azul-55: color-mix(in srgb, var(--azul-claro) 55%, transparent);
+
+  --pf-texto-sub:   color-mix(in srgb, var(--texto) 72%, transparent);
+  --pf-texto-hint:  color-mix(in srgb, var(--texto) 55%, transparent);
+  --pf-texto-ph:    color-mix(in srgb, var(--texto) 42%, transparent);
+
+  --pf-surface:  var(--fondo-card);
+  --pf-surface2: var(--fondo-card2, var(--fondo-card));
+  --pf-input:    var(--fondo-input, var(--fondo, var(--fondo-card)));
+  --pf-avatar-bg: linear-gradient(135deg,
+      color-mix(in srgb, var(--azul-claro) 32%, var(--fondo-card)),
+      color-mix(in srgb, var(--azul-claro) 16%, var(--fondo-card)));
+  --pf-sombra: 0 12px 36px rgba(0, 0, 0, .28);
+}
+
+/* ════════════════════════════════════════════════
    ESTILOS EN LÍNEA EXTRAÍDOS
    ════════════════════════════════════════════════ */
 
@@ -22,7 +57,7 @@
 /* Modal body centered */
 .modal-body-centered {
   padding: 1.75rem;
-  background: #0a1e35;
+  background: var(--pf-surface);
   text-align: center;
 }
 
@@ -54,10 +89,10 @@
   height: 120px;
   border-radius: 50%;
   margin: 0 auto 1.25rem;
-  border: 2px solid rgba(77, 168, 218, 0.45);
-  box-shadow: 0 0 0 4px rgba(77, 168, 218, 0.12), 0 0 24px rgba(77, 168, 218, 0.15);
+  border: 2px solid var(--pf-azul-45);
+  box-shadow: 0 0 0 4px var(--pf-azul-12), 0 0 24px var(--pf-azul-15);
   overflow: hidden;
-  background: linear-gradient(135deg, #1a3a5c, #2a5080);
+  background: var(--pf-avatar-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -77,13 +112,13 @@
 
 .modal-body-custom {
   padding: 1.75rem;
-  background: #0a1e35;
+  background: var(--pf-surface);
   text-align: center;
 }
 
 .modal-hint-text {
   font-size: 0.8rem;
-  color: rgba(232, 237, 242, 0.5);
+  color: var(--pf-texto-hint);
   margin-bottom: 1.5rem;
   line-height: 1.6;
 }
@@ -163,8 +198,8 @@
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #1a3a5c, #2a5080);
-  border: 2px solid rgba(77,168,218,.45);
+  background: var(--pf-avatar-bg);
+  border: 2px solid var(--pf-azul-45);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -228,10 +263,10 @@
   top: calc(100% + .5rem);
   left: 50%;
   transform: translateX(-50%);
-  background: #0D1B2E;
-  border: 1px solid rgba(77,168,218,.35);
+  background: var(--pf-surface2);
+  border: 1px solid var(--pf-azul-35);
   border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0,0,0,.55);
+  box-shadow: 0 8px 24px rgba(0,0,0,.22);
   z-index: 100;
   min-width: 170px;
   overflow: hidden;
@@ -257,7 +292,7 @@
 /* Botón destructivo (eliminar foto) — se mantiene rojo, es una acción de borrado */
 .cys-foto-menu button.danger { color: #e87070; }
 .cys-foto-menu button.danger:hover { background: rgba(192,57,43,.1); }
-.cys-foto-menu .menu-sep { height: 1px; background: rgba(77,168,218,.2); }
+.cys-foto-menu .menu-sep { height: 1px; background: var(--pf-azul-20); }
 
 .cys-perfil-nombre {
   font-weight: 700;
@@ -293,7 +328,7 @@
   justify-content: space-between;
   align-items: center;
   padding: .45rem 0;
-  border-bottom: 1px solid rgba(77,168,218,.07);
+  border-bottom: 1px solid var(--pf-azul-07);
   font-size: .82rem;
 }
 .cys-perfil-meta__item:last-child { border-bottom: none; }
@@ -306,8 +341,8 @@
    PERFIL — CAMPOS INFO
 ══════════════════════════════════════════════ */
 .cys-perfil-field {
-  background: rgba(77,168,218,.04);
-  border: 1px solid rgba(77,168,218,.12);
+  background: var(--pf-azul-04);
+  border: 1px solid var(--pf-azul-12);
   border-radius: 10px;
   padding: .75rem 1rem;
   display: flex;
@@ -337,8 +372,8 @@
   align-items: center;
   gap: 1rem;
   padding: .85rem 1rem;
-  background: rgba(77,168,218,.04);
-  border: 1px solid rgba(77,168,218,.12);
+  background: var(--pf-azul-04);
+  border: 1px solid var(--pf-azul-12);
   border-radius: 10px;
   transition: border-color .2s;
 }
@@ -346,8 +381,8 @@
 .cys-perfil-security__icon {
   width: 36px; height: 36px;
   border-radius: 8px;
-  background: rgba(77,168,218,.1);
-  border: 1px solid rgba(77,168,218,.2);
+  background: var(--pf-azul-10);
+  border: 1px solid var(--pf-azul-20);
   display: flex; align-items: center; justify-content: center;
   color: var(--azul-claro);
   font-size: .95rem;
@@ -388,21 +423,24 @@
 
 /* ══════════════════════════════════════════════
    MODALES — BASE COMPARTIDA
+   Ahora siguen el tema: fondo = --fondo-card,
+   textos = --texto / --texto-muted, acento = --azul-claro
 ══════════════════════════════════════════════ */
 .cys-modal-sm { max-width: 420px; }
 
+.modal .cys-modal-content,
 .cys-modal-content {
-  background: #0a1e35;
-  border: 1px solid rgba(77,168,218,.3);
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-azul-30);
   border-radius: 16px;
-  box-shadow: 0 20px 60px rgba(0,0,0,.7);
+  box-shadow: var(--pf-sombra);
   color: var(--texto);
   overflow: hidden;
 }
 
 .cys-modal-header {
-  background: linear-gradient(135deg, rgba(77,168,218,.08) 0%, #0a1e35 70%);
-  border-bottom: 1px solid rgba(77,168,218,.15);
+  background: linear-gradient(135deg, var(--pf-azul-08) 0%, var(--pf-surface) 70%);
+  border-bottom: 1px solid var(--pf-azul-15);
   padding: 1.1rem 1.25rem;
   display: flex;
   align-items: center;
@@ -412,8 +450,8 @@
 .cys-modal-avatar {
   width: 44px; height: 44px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #1a3a5c, #2a5080);
-  border: 2px solid rgba(77,168,218,.45);
+  background: var(--pf-avatar-bg);
+  border: 2px solid var(--pf-azul-45);
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
   transition: border-color .25s;
@@ -445,8 +483,8 @@
 .cys-modal-icon-wrap  { position: relative; flex-shrink: 0; }
 .cys-modal-icon {
   width: 44px; height: 44px;
-  background: linear-gradient(135deg, rgba(77,168,218,.18), rgba(77,168,218,.06));
-  border: 1px solid rgba(77,168,218,.55);
+  background: linear-gradient(135deg, var(--pf-azul-18), var(--pf-azul-07));
+  border: 1px solid var(--pf-azul-55);
   border-radius: 12px;
   display: flex; align-items: center; justify-content: center;
   font-size: 1.2rem;
@@ -455,35 +493,40 @@
 .cys-modal-icon-glow {
   position: absolute; inset: -4px;
   border-radius: 14px;
-  background: radial-gradient(circle, rgba(77,168,218,.25) 0%, transparent 70%);
+  background: radial-gradient(circle, var(--pf-azul-25) 0%, transparent 70%);
   pointer-events: none;
 }
 .cys-modal-eyebrow {
   font-size: .6rem; font-weight: 600;
   letter-spacing: .2em; text-transform: uppercase;
-  color: var(--azul-claro); opacity: .65; margin-bottom: .2rem;
+  color: var(--azul-claro); opacity: .8; margin-bottom: .2rem;
 }
 
 .cys-modal-body {
   padding: 1.25rem;
-  background: #0a1e35;
+  background: var(--pf-surface);
+  color: var(--texto);
 }
-.cys-modal-body-simple { padding: 1.4rem 1.5rem; background: #0a1e35; }
+.cys-modal-body-simple {
+  padding: 1.4rem 1.5rem;
+  background: var(--pf-surface);
+  color: var(--texto);
+}
 .cys-modal-desc {
-  font-size: .82rem; color: var(--texto-sub);
+  font-size: .82rem; color: var(--pf-texto-sub);
   margin-bottom: 1.1rem; line-height: 1.6;
 }
 
 .cys-modal-footer {
   padding: .85rem 1.25rem;
-  border-top: 1px solid rgba(77,168,218,.12);
-  background: #0a1e35;
+  border-top: 1px solid var(--pf-azul-12);
+  background: var(--pf-surface);
   display: flex; justify-content: flex-end; gap: .5rem;
   border-radius: 0 0 16px 16px;
 }
 .cys-modal-footer-row {
-  background: #0d1b2e;
-  border-top: 1px solid rgba(77,168,218,.15);
+  background: var(--pf-surface2);
+  border-top: 1px solid var(--pf-azul-15);
   padding: 1rem 1.5rem;
   display: flex; align-items: center; justify-content: flex-end; gap: .75rem;
 }
@@ -520,8 +563,8 @@
 }
 
 .cys-input {
-  background: var(--fondo-input, #091422) !important;
-  border: 1px solid rgba(77,168,218,.30) !important;
+  background: var(--pf-input) !important;
+  border: 1px solid var(--pf-azul-30) !important;
   color: var(--texto) !important;
   border-radius: 10px !important;
   padding: .65rem 1rem !important;
@@ -532,16 +575,16 @@
 }
 .cys-input:focus {
   border-color: var(--azul-claro, #4DA8DA) !important;
-  box-shadow: 0 0 0 3px rgba(77,168,218,.13) !important;
+  box-shadow: 0 0 0 3px var(--pf-azul-15) !important;
   outline: none !important;
 }
-.cys-input::placeholder { color: rgba(232,237,242,.42) !important; font-size: .82rem !important; }
+.cys-input::placeholder { color: var(--pf-texto-ph) !important; font-size: .82rem !important; }
 
 .cys-input-icon-wrap { position: relative; display: flex; align-items: center; }
 .cys-input-icon-wrap .cys-input { padding-left: 2.5rem !important; }
 .cys-input-icon {
   position: absolute; left: .9rem;
-  color: rgba(77,168,218,.45); font-size: .95rem;
+  color: var(--pf-azul-55); font-size: .95rem;
   pointer-events: none; z-index: 3;
 }
 
@@ -550,7 +593,7 @@
 .cys-eye-btn {
   position: absolute; right: .75rem;
   background: transparent; border: none;
-  color: rgba(77,168,218,.4); cursor: pointer;
+  color: var(--pf-azul-55); cursor: pointer;
   padding: 0; font-size: .95rem;
   transition: color .2s; line-height: 1; z-index: 2;
 }
@@ -566,8 +609,8 @@
    BOTONES
 ══════════════════════════════════════════════ */
 .cys-btn-primary {
-  background: linear-gradient(135deg, #4DA8DA 0%, #3a93c4 100%);
-  color: #011936;
+  background: linear-gradient(135deg, var(--azul-claro) 0%, color-mix(in srgb, var(--azul-claro) 82%, #000) 100%);
+  color: #fff;
   border: none; border-radius: 10px;
   padding: .58rem 1.3rem;
   font-family: 'Plus Jakarta Sans', sans-serif;
@@ -575,18 +618,18 @@
   letter-spacing: .12em; text-transform: uppercase;
   cursor: pointer;
   transition: all .22s;
-  box-shadow: 0 4px 20px rgba(77,168,218,.35);
+  box-shadow: 0 4px 16px var(--pf-azul-30);
 }
-.cys-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(77,168,218,.5); }
-.cys-btn-primary:disabled { background: rgba(77,168,218,.2); cursor: not-allowed; transform: none; box-shadow: none; }
+.cys-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px var(--pf-azul-45); }
+.cys-btn-primary:disabled { background: var(--pf-azul-20); cursor: not-allowed; transform: none; box-shadow: none; }
 .cys-btn-sm { width: auto; padding: .52rem 1.2rem; font-size: .82rem; }
 
 .cys-btn-link {
   display: inline-flex; align-items: center; gap: .4rem;
   background: transparent;
-  border: 1px solid rgba(77,168,218,.30);
+  border: 1px solid var(--pf-azul-30);
   border-radius: 8px;
-  color: rgba(232,237,242,.65);
+  color: var(--texto-muted);
   font-size: .75rem; font-weight: 500;
   padding: .45rem .9rem; cursor: pointer;
   text-decoration: none;
@@ -614,13 +657,13 @@
   bottom: 1.5rem;
   left: 50%;
   transform: translateX(-50%) translateY(20px);
-  background: #0D1B2E;
-  border: 1px solid rgba(77,168,218,.35);
+  background: var(--pf-surface2);
+  border: 1px solid var(--pf-azul-35);
   border-radius: 10px;
   padding: .65rem 1.2rem;
   font-size: .82rem;
   color: var(--texto);
-  box-shadow: 0 8px 24px rgba(0,0,0,.5);
+  box-shadow: 0 8px 24px rgba(0,0,0,.22);
   opacity: 0;
   pointer-events: none;
   transition: opacity .3s ease, transform .3s ease;
@@ -652,9 +695,9 @@
 .cys-input:-webkit-autofill:focus,
 .cys-input:-webkit-autofill:active {
   -webkit-text-fill-color: var(--texto) !important;
-  -webkit-box-shadow: 0 0 0 1000px var(--fondo-input) inset !important;
-  box-shadow: 0 0 0 1000px var(--fondo-input) inset !important;
-  border: 1px solid var(--azul-borde) !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--pf-input) inset !important;
+  box-shadow: 0 0 0 1000px var(--pf-input) inset !important;
+  border: 1px solid var(--azul-borde, var(--pf-azul-30)) !important;
   caret-color: var(--texto);
   transition: background-color 9999s ease-in-out 0s;
 }
