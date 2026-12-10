@@ -1,0 +1,1846 @@
+/* ═══════════════════════════════════════════════════════════════
+   VENTAS (POS) — static/css/venta/ventas_design.css
+   Mismo sistema visual "A · Limpio y ordenado" que metodos_pago.css.
+   Cárgalo DESPUÉS de ventas.css, ventas_inline.css y metodos_pago.css.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 1. Variables complementarias (hereda --mp-* de metodos_pago.css) ── */
+.vn-page {
+  --vn-warning: #fbbf24;
+  --vn-warning-soft: rgba(245, 158, 11, 0.14);
+  --vn-warning-border: rgba(245, 158, 11, 0.38);
+  --vn-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+
+html.cys-a11y-modo-claro .vn-page,
+html.cys-modo-claro .vn-page,
+html[data-cys-tema="claro"] .vn-page {
+  --vn-warning: #b45309;
+  --vn-warning-soft: #fef3c7;
+  --vn-warning-border: #fcd34d;
+  --vn-shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
+}
+
+/* ── 2. Barra superior y acciones de caja (mismo .mp-nav de Métodos de pago) ── */
+.vn-page .mp-topbar {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.25rem;
+}
+
+.vn-page .mp-heading {
+  width: auto;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.vn-page .mp-title {
+  text-transform: none !important;
+}
+
+.vn-page .mp-nav {
+  margin-left: auto;
+  align-self: center;
+}
+
+.vn-topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.mp-nav__sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 6px 2px;
+  background: var(--mp-border);
+}
+
+button.mp-nav__link {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.mp-nav__link--danger {
+  color: var(--mp-danger) !important;
+}
+
+.mp-nav__link--danger:hover {
+  background: var(--mp-danger-soft) !important;
+  color: var(--mp-danger) !important;
+}
+
+.mp-nav__link--green {
+  color: var(--mp-green) !important;
+}
+
+.mp-nav__link--green:hover {
+  background: var(--mp-green-soft) !important;
+  color: var(--mp-green) !important;
+}
+
+.vn-page .mp-btn--danger {
+  background: var(--mp-danger-soft) !important;
+  border: 1px solid color-mix(in srgb, var(--mp-danger) 40%, transparent) !important;
+  color: var(--mp-danger) !important;
+}
+
+.vn-page .mp-btn--danger:hover {
+  background: color-mix(in srgb, var(--mp-danger) 24%, transparent) !important;
+  border-color: var(--mp-danger) !important;
+  color: var(--mp-danger) !important;
+  filter: none;
+}
+
+.vn-page .mp-btn--danger-solid {
+  background: #c0392b !important;
+  border: 1px solid #c0392b !important;
+  color: #ffffff !important;
+}
+
+.vn-page .mp-btn--danger-solid:hover {
+  background: #a82315 !important;
+  border-color: #a82315 !important;
+  color: #ffffff !important;
+}
+
+.vn-page .mp-btn--ghost {
+  background: var(--mp-field) !important;
+  border: 1px solid var(--mp-border) !important;
+  color: var(--mp-text) !important;
+}
+
+.vn-page .mp-btn--ghost:hover {
+  background: var(--mp-accent-soft) !important;
+  border-color: var(--mp-accent) !important;
+  color: var(--mp-text) !important;
+  filter: none;
+}
+
+.vn-page .mp-btn--sm {
+  height: 34px;
+  padding: 0 0.85rem;
+  font-size: 0.8rem;
+  border-radius: 8px;
+}
+
+.vn-page .mp-btn:disabled,
+.vn-page .mp-btn.disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+  pointer-events: none;
+  filter: none !important;
+}
+
+/* ── 3. Tarjetas POS (Catálogo, Orden de venta e Historial) ── */
+.vn-page .vn-card {
+  background: var(--mp-surface) !important;
+  border: 1px solid var(--mp-border) !important;
+  border-left: 1px solid var(--mp-border) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+.vn-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: transparent !important;
+  border-bottom: 1px solid var(--mp-divider) !important;
+}
+
+.vn-card__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--mp-text);
+  letter-spacing: -0.01em;
+}
+
+.vn-card__title i {
+  color: var(--mp-accent);
+  font-size: 1.05rem;
+}
+
+.vn-card__hint {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--mp-muted);
+}
+
+.vn-card__hint--locked {
+  color: var(--mp-danger);
+}
+
+.vn-card__body {
+  padding: 1.25rem;
+}
+
+.vn-count-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--mp-accent-soft) !important;
+  color: var(--mp-accent) !important;
+  border: 1px solid color-mix(in srgb, var(--mp-accent) 32%, transparent) !important;
+}
+
+/* ── 4. Buscador POS con botón limpiar ── */
+.vn-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--mp-muted);
+  padding: 0 0.15rem;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.vn-search-clear:hover {
+  color: var(--mp-danger);
+}
+
+/* ── 5. Catálogo: categorías, productos, presentaciones y miga de pan ── */
+.vn-page .cys-cat-card-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  height: 100%;
+  min-height: 124px;
+  padding: 1rem 0.85rem !important;
+  border-radius: 12px !important;
+  background: var(--mp-field) !important;
+  border: 1px solid var(--mp-border) !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease !important;
+}
+
+.vn-page .cys-cat-card-item:hover {
+  background: var(--mp-accent-soft) !important;
+  border-color: var(--mp-accent) !important;
+  transform: translateY(-2px);
+}
+
+.vn-page .cys-cat-icon-circle {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.6rem;
+  background: var(--mp-accent-soft) !important;
+  color: var(--mp-accent) !important;
+  border: 1px solid color-mix(in srgb, var(--mp-accent) 28%, transparent) !important;
+  font-size: 1.05rem;
+}
+
+.vn-page .cys-cat-card-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--mp-text) !important;
+  line-height: 1.25;
+}
+
+.vn-cat-card-count {
+  font-size: 0.75rem;
+  color: var(--mp-muted);
+  margin-top: 0.25rem;
+}
+
+/* Breadcrumb del catálogo */
+.vn-page .cys-breadcrumb-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.65rem 0.9rem !important;
+  border-radius: 10px !important;
+  background: var(--mp-field) !important;
+  border: 1px solid var(--mp-border) !important;
+}
+
+.vn-page .cys-btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.75rem !important;
+  border-radius: 8px !important;
+  background: var(--mp-surface) !important;
+  border: 1px solid var(--mp-border) !important;
+  color: var(--mp-text) !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+}
+
+.vn-page .cys-btn-back:hover {
+  border-color: var(--mp-accent) !important;
+  color: var(--mp-accent) !important;
+}
+
+.vn-page .cys-breadcrumb-sep {
+  color: var(--mp-muted) !important;
+  font-size: 0.75rem;
+}
+
+.vn-page .cys-breadcrumb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem !important;
+  border-radius: 999px !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  background: var(--mp-surface-soft) !important;
+  color: var(--mp-text) !important;
+  border: 1px solid var(--mp-border) !important;
+}
+
+.vn-page .cys-breadcrumb-chip--active {
+  background: var(--mp-accent-soft) !important;
+  color: var(--mp-accent) !important;
+  border-color: color-mix(in srgb, var(--mp-accent) 35%, transparent) !important;
+}
+
+.vn-page .cys-count-badge {
+  background: var(--mp-accent-soft) !important;
+  color: var(--mp-accent) !important;
+  border: 1px solid color-mix(in srgb, var(--mp-accent) 30%, transparent) !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+  padding: 0.3rem 0.65rem !important;
+}
+
+/* Tarjetas de producto */
+.vn-page .cys-prod-card-item {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1rem !important;
+  border-radius: 12px !important;
+  background: var(--mp-field) !important;
+  border: 1px solid var(--mp-border) !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease !important;
+}
+
+.vn-page .cys-prod-card-item:hover:not(.cys-prod-card-item--nostock) {
+  background: var(--mp-accent-soft) !important;
+  border-color: var(--mp-accent) !important;
+  transform: translateY(-2px);
+}
+
+.vn-page .cys-prod-card-item--nostock {
+  opacity: 0.58;
+}
+
+.vn-page .cys-prod-icon-circle,
+.vn-page .cys-pres-icon-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mp-accent-soft) !important;
+  color: var(--mp-accent) !important;
+  border: 1px solid color-mix(in srgb, var(--mp-accent) 28%, transparent) !important;
+  flex-shrink: 0;
+}
+
+.vn-page .cys-prod-name,
+.vn-page .cys-pres-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--mp-text) !important;
+}
+
+.vn-page .cys-prod-sub,
+.vn-page .cys-prod-price-label,
+.vn-page .cys-pres-price-label {
+  font-size: 0.75rem;
+  color: var(--mp-muted) !important;
+}
+
+.vn-page .cys-prod-card-footer {
+  padding-top: 0.65rem;
+  margin-top: 0.35rem;
+  border-top: 1px solid var(--mp-divider) !important;
+}
+
+.vn-page .cys-prod-price,
+.vn-page .cys-pres-price {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--mp-green) !important;
+}
+
+.vn-page .cys-prod-action-btn,
+.vn-page .cys-pres-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px !important;
+  background: var(--mp-accent) !important;
+  border: 1px solid var(--mp-accent) !important;
+  color: var(--mp-accent-ink) !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+.vn-page .cys-prod-action-btn:hover:not(:disabled),
+.vn-page .cys-pres-add-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  color: var(--mp-accent-ink) !important;
+}
+
+/* Tarjetas de presentación */
+.vn-page .cys-pres-card-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem !important;
+  border-radius: 12px !important;
+  background: var(--mp-field) !important;
+  border: 1px solid var(--mp-border) !important;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease !important;
+}
+
+.vn-page .cys-pres-card-item:hover:not(.cys-pres-card-item--disabled) {
+  background: var(--mp-accent-soft) !important;
+  border-color: var(--mp-accent) !important;
+}
+
+.vn-page .cys-pres-card-item--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Badges de stock */
+.vn-page .cys-stock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.6rem !important;
+  border-radius: 999px !important;
+  font-size: 0.73rem !important;
+  font-weight: 700 !important;
+  border: 1px solid transparent !important;
+}
+
+.vn-page .cys-stock-badge--ok {
+  background: var(--mp-green-soft) !important;
+  color: var(--mp-green) !important;
+  border-color: color-mix(in srgb, var(--mp-green) 32%, transparent) !important;
+}
+
+.vn-page .cys-stock-badge--low {
+  background: var(--vn-warning-soft) !important;
+  color: var(--vn-warning) !important;
+  border-color: var(--vn-warning-border) !important;
+}
+
+.vn-page .cys-stock-badge--empty {
+  background: var(--mp-danger-soft) !important;
+  color: var(--mp-danger) !important;
+  border-color: color-mix(in srgb, var(--mp-danger) 35%, transparent) !important;
+}
+
+/* ── 6. Columna Orden de venta (Carrito + Calculadora de pagos) ── */
+.vn-locked-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  background: var(--mp-danger-soft);
+  border: 1px solid color-mix(in srgb, var(--mp-danger) 38%, transparent);
+  color: var(--mp-danger);
+}
+
+.vn-locked-banner__title {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.vn-locked-banner__sub {
+  font-size: 0.76rem;
+  opacity: 0.9;
+}
+
+.vn-field-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--mp-muted);
+}
+
+.vn-client-input {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 42px;
+  padding: 0 0.9rem;
+  border-radius: 10px;
+  background: var(--mp-field);
+  border: 1px solid var(--mp-border);
+  color: var(--mp-muted);
+}
+
+.vn-client-input:focus-within {
+  border-color: var(--mp-accent);
+}
+
+.vn-client-input input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--mp-text) !important;
+  font-size: 0.9rem;
+}
+
+.vn-client-input input::placeholder {
+  color: var(--mp-muted);
+  opacity: 0.85;
+}
+
+.vn-suggestions {
+  position: absolute;
+  z-index: 120;
+  width: 100%;
+  margin-top: 0.35rem;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--mp-surface);
+  border: 1px solid var(--mp-border);
+  box-shadow: var(--vn-shadow);
+}
+
+.vn-suggestions .list-group-item {
+  background: transparent !important;
+  color: var(--mp-text) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--mp-divider) !important;
+  font-size: 0.88rem;
+  padding: 0.6rem 0.9rem;
+}
+
+.vn-suggestions .list-group-item:last-child {
+  border-bottom: 0 !important;
+}
+
+.vn-suggestions .list-group-item:hover {
+  background: var(--mp-accent-soft) !important;
+  color: var(--mp-text) !important;
+}
+
+.vn-cart-empty {
+  padding: 2.25rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  border: 1px dashed var(--mp-border);
+  background: var(--mp-field);
+  text-align: center;
+}
+
+.vn-page .cys-cart-item {
+  padding: 0.8rem 0.95rem !important;
+  border-radius: 12px !important;
+  background: var(--mp-field) !important;
+  border: 1px solid var(--mp-border) !important;
+  box-shadow: none !important;
+}
+
+.vn-page .cys-cart-item-name,
+.vn-page .cys-cart-item-qty {
+  color: var(--mp-text) !important;
+}
+
+.vn-page .cys-cart-item-total {
+  color: var(--mp-green) !important;
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.vn-page .cys-cart-close-btn {
+  filter: var(--btn-close-filter, brightness(0) saturate(100%) invert(1));
+}
+
+.vn-page .cys-qty-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px !important;
+  background: var(--mp-surface) !important;
+  border: 1px solid var(--mp-border) !important;
+  color: var(--mp-text) !important;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.vn-page .cys-qty-btn:hover {
+  border-color: var(--mp-accent) !important;
+  color: var(--mp-accent) !important;
+}
+
+/* Subpaneles de descuento, total y formas de pago */
+.vn-subpanel {
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: var(--mp-field);
+  border: 1px solid var(--mp-border);
+}
+
+.vn-total-box {
+  padding: 0.95rem 1.1rem;
+  border-radius: 12px;
+  background: var(--mp-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--mp-accent) 32%, transparent);
+}
+
+.vn-total-box__label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--mp-muted);
+}
+
+.vn-total-box__amount {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--mp-green);
+  line-height: 1.1;
+}
+
+.vn-page .cys-payment-panel {
+  padding: 1rem !important;
+  border-radius: 12px !important;
+  background: var(--mp-field) !important;
+  border: 1px solid var(--mp-border) !important;
+  box-shadow: none !important;
+}
+
+.vn-page .cys-btn-pago-pendiente {
+  border-radius: 8px !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  background: var(--vn-warning-soft) !important;
+  border: 1px solid var(--vn-warning-border) !important;
+  color: var(--vn-warning) !important;
+}
+
+.vn-page .cys-btn-pago-pendiente:hover {
+  filter: brightness(1.08);
+}
+
+.vn-page .cys-btn-pago-pendiente.is-active {
+  background: var(--vn-warning) !important;
+  border-color: var(--vn-warning) !important;
+  color: #04122b !important;
+}
+
+.vn-page .cys-btn-pago-exacto {
+  border-radius: 8px !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  background: var(--mp-green-soft) !important;
+  border: 1px solid color-mix(in srgb, var(--mp-green) 38%, transparent) !important;
+  color: var(--mp-green) !important;
+}
+
+.vn-page .cys-btn-pago-exacto:hover {
+  filter: brightness(1.08);
+}
+
+.vn-page .pago-input,
+.vn-page #inputDescuento {
+  height: 38px;
+  border-radius: 9px !important;
+  background: var(--mp-surface) !important;
+  border: 1px solid var(--mp-border) !important;
+  color: var(--mp-text) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+}
+
+.vn-page .pago-input:focus,
+.vn-page #inputDescuento:focus {
+  border-color: var(--mp-accent) !important;
+  box-shadow: 0 0 0 3px var(--mp-accent-soft) !important;
+}
+
+.vn-page .cys-monto-ok {
+  color: var(--mp-green) !important;
+}
+
+.vn-page .cys-monto-pendiente {
+  color: var(--vn-warning) !important;
+}
+
+.vn-page .cys-change-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.9rem !important;
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+}
+
+.vn-page .cys-change-indicator--ok {
+  background: var(--mp-green-soft) !important;
+  border-color: color-mix(in srgb, var(--mp-green) 35%, transparent) !important;
+  color: var(--mp-green) !important;
+}
+
+.vn-page .cys-change-indicator--pending {
+  background: var(--vn-warning-soft) !important;
+  border-color: var(--vn-warning-border) !important;
+  color: var(--vn-warning) !important;
+}
+
+.vn-page .cys-debt-box {
+  background: var(--vn-warning-soft) !important;
+  border: 1px solid var(--vn-warning-border) !important;
+  color: var(--mp-text) !important;
+  border-radius: 12px !important;
+}
+
+.vn-page .cys-debt-box textarea {
+  background: var(--mp-surface) !important;
+  border: 1px solid var(--mp-border) !important;
+  color: var(--mp-text) !important;
+  border-radius: 9px !important;
+  font-size: 0.85rem;
+}
+
+.vn-page .cys-debt-box textarea::placeholder {
+  color: var(--mp-muted) !important;
+  opacity: 0.85;
+}
+
+.vn-page .cys-debt-badge {
+  background: var(--mp-danger-soft) !important;
+  color: var(--mp-danger) !important;
+  border: 1px solid color-mix(in srgb, var(--mp-danger) 35%, transparent) !important;
+  border-radius: 999px !important;
+}
+
+/* ── 7. Historial: menú Exportar, badges, dropdown 3 puntos y paginación ── */
+.vn-page #seccionHistorial,
+.vn-page #seccionHistorial .mp-toolbar,
+.vn-page #seccionHistorial .mp-filters {
+  overflow: visible !important;
+}
+
+.vn-page #seccionHistorial .cys-export-dropdown {
+  position: relative;
+}
+
+.vn-page #seccionHistorial .cys-export-dropdown .cys-export-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.45rem !important;
+  height: 42px !important;
+  padding: 0 1.1rem !important;
+  border-radius: 10px !important;
+  background: var(--mp-field) !important;
+  border: 1px solid var(--mp-border) !important;
+  color: var(--mp-text) !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+  transition: border-color 0.15s ease, background 0.15s ease !important;
+}
+
+.vn-page #seccionHistorial .cys-export-dropdown .cys-export-btn:hover,
+.vn-page #seccionHistorial .cys-export-dropdown .cys-export-btn[aria-expanded="true"] {
+  background: var(--mp-accent-soft) !important;
+  border-color: var(--mp-accent) !important;
+  color: var(--mp-text) !important;
+}
+
+.vn-page #seccionHistorial .cys-export-dropdown .cys-export-btn>i,
+.vn-page #seccionHistorial .cys-export-dropdown .cys-export-chevron {
+  color: inherit !important;
+}
+
+.vn-page #seccionHistorial .cys-export-dropdown .cys-export-menu {
+  background: var(--mp-surface) !important;
+  border: 1px solid var(--mp-border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--vn-shadow) !important;
+  padding: 0.35rem !important;
+  z-index: 2500 !important;
+}
+
+.vn-page #seccionHistorial .cys-export-dropdown .cys-export-menu.show {
+  display: block !important;
+}
+
+.vn-page #seccionHistorial .cys-export-dropdown .cys-export-item {
+  border-radius: 8px !important;
+  color: var(--mp-text) !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+}
+
+.vn-page #seccionHistorial .cys-export-dropdown .cys-export-item:hover {
+  background: var(--mp-accent-soft) !important;
+  color: var(--mp-text) !important;
+}
+
+/* Badges de deuda y observación en la tabla */
+.vn-page .cys-debt-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.6rem !important;
+  border-radius: 999px !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  background: var(--mp-danger-soft) !important;
+  color: var(--mp-danger) !important;
+  border: 1px solid color-mix(in srgb, var(--mp-danger) 35%, transparent) !important;
+  width: fit-content;
+}
+
+.vn-page .cys-debt-obs {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.55rem !important;
+  border-radius: 999px !important;
+  font-size: 0.72rem !important;
+  color: var(--mp-muted) !important;
+  background: var(--mp-surface-soft) !important;
+  border: 1px solid var(--mp-border) !important;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Dropdown de 3 puntos (acciones por fila) */
+.vn-page .dd-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mp-field) !important;
+  border: 1px solid var(--mp-border) !important;
+  color: var(--mp-muted) !important;
+  box-shadow: none !important;
+  transition: all 0.15s ease !important;
+}
+
+.vn-page .dd-btn:hover {
+  background: var(--mp-accent-soft) !important;
+  border-color: var(--mp-accent) !important;
+  color: var(--mp-text) !important;
+}
+
+.vn-page .dd-menu {
+  background: var(--mp-surface) !important;
+  border: 1px solid var(--mp-border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--vn-shadow) !important;
+  padding: 0.35rem !important;
+}
+
+.vn-page .dd-item {
+  border-radius: 8px !important;
+  color: var(--mp-text) !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+}
+
+.vn-page .dd-item:hover {
+  background: var(--mp-accent-soft) !important;
+  color: var(--mp-text) !important;
+}
+
+.vn-page .dd-item.danger {
+  color: var(--mp-danger) !important;
+}
+
+.vn-page .dd-item.danger:hover {
+  background: var(--mp-danger-soft) !important;
+  color: var(--mp-danger) !important;
+}
+
+.vn-page .dd-sep {
+  background: var(--mp-divider) !important;
+}
+
+/* Paginación del historial (texto arriba, botones debajo, igual a Métodos de pago) */
+.vn-page .cys-pagination-container {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.55rem !important;
+  padding: 1rem 1.25rem !important;
+  border-top: 1px solid var(--mp-divider) !important;
+  text-align: center !important;
+}
+
+.vn-page .cys-pagination-info {
+  order: 1 !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  color: var(--mp-muted) !important;
+  margin: 0 !important;
+  text-align: center !important;
+}
+
+.vn-page .cys-pagination-bar {
+  order: 2 !important;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.vn-page .cys-pagination-bar .cys-page-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  padding: 0 10px !important;
+  border: 1px solid var(--mp-border) !important;
+  border-radius: 8px !important;
+  background-color: var(--mp-field) !important;
+  box-shadow: none !important;
+  color: var(--mp-muted) !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  user-select: none !important;
+  transition: all 0.15s ease !important;
+}
+
+.vn-page .cys-pagination-bar .cys-page-btn:hover:not(.active):not(.disabled) {
+  background-color: var(--mp-accent-soft) !important;
+  border-color: var(--mp-accent) !important;
+  color: var(--mp-text) !important;
+}
+
+.vn-page .cys-pagination-bar .cys-page-btn.active {
+  background-color: var(--mp-accent) !important;
+  border-color: var(--mp-accent) !important;
+  color: var(--mp-accent-ink) !important;
+  cursor: default !important;
+}
+
+.vn-page .cys-pagination-bar .cys-page-btn.disabled {
+  opacity: 0.4 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+}
+
+/* ── 8. Modales unificados (Cobrar saldo, Eliminar, Apertura y Cierre) ── */
+.vn-modal {
+  --vn-m-surface: var(--fondo-card, #0a2146);
+  --vn-m-field: var(--fondo-card2, rgba(0, 0, 0, 0.22));
+  --vn-m-border: var(--azul-borde, rgba(77, 168, 218, 0.22));
+  --vn-m-divider: color-mix(in srgb, var(--azul-claro, #4da8da) 18%, transparent);
+  --vn-m-text: var(--texto, #e8edf2);
+  --vn-m-muted: color-mix(in srgb, var(--texto, #e8edf2) 76%, transparent);
+  --vn-m-accent: var(--azul-claro, #4da8da);
+  --vn-m-accent-ink: var(--azul-oscuro, #04122b);
+  --vn-m-accent-soft: color-mix(in srgb, var(--azul-claro, #4da8da) 16%, transparent);
+  --vn-m-green: var(--verde, #3ddc84);
+  --vn-m-green-soft: color-mix(in srgb, var(--verde, #3ddc84) 14%, transparent);
+  --vn-m-danger: #ff8a8a;
+  --vn-m-danger-soft: rgba(239, 68, 68, 0.16);
+  --vn-m-warning: #fbbf24;
+  --vn-m-warning-soft: rgba(245, 158, 11, 0.16);
+}
+
+html.cys-a11y-modo-claro .vn-modal,
+html.cys-modo-claro .vn-modal,
+html[data-cys-tema="claro"] .vn-modal {
+  --vn-m-surface: #ffffff;
+  --vn-m-field: #f8fafc;
+  --vn-m-border: #e2e8f0;
+  --vn-m-divider: #e2e8f0;
+  --vn-m-text: #0f172a;
+  --vn-m-muted: #475569;
+  --vn-m-accent: #a82315;
+  --vn-m-accent-ink: #ffffff;
+  --vn-m-accent-soft: rgba(168, 35, 21, 0.1);
+  --vn-m-green: #15803d;
+  --vn-m-green-soft: #ecfdf5;
+  --vn-m-danger: #b91c1c;
+  --vn-m-danger-soft: #fee2e2;
+  --vn-m-warning: #b45309;
+  --vn-m-warning-soft: #fef3c7;
+}
+
+.vn-modal .modal-content {
+  background: var(--vn-m-surface) !important;
+  border: 1px solid var(--vn-m-border) !important;
+  border-radius: 16px !important;
+  color: var(--vn-m-text) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35) !important;
+  overflow: hidden;
+}
+
+.vn-modal .modal-body {
+  background: var(--vn-m-surface) !important;
+  color: var(--vn-m-text) !important;
+}
+
+.vn-modal__body-scroll {
+  max-height: calc(100vh - 175px);
+  overflow-y: auto;
+}
+
+.vn-modal :is(.text-muted, .text-secondary) {
+  color: var(--vn-m-muted) !important;
+}
+
+.vn-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.35rem;
+  background: var(--vn-m-surface) !important;
+  border-bottom: 1px solid var(--vn-m-divider) !important;
+}
+
+.vn-modal__icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.vn-modal__icon--green {
+  background: var(--vn-m-green-soft);
+  color: var(--vn-m-green);
+  border: 1px solid color-mix(in srgb, var(--vn-m-green) 35%, transparent);
+}
+
+.vn-modal__icon--danger {
+  background: var(--vn-m-danger-soft);
+  color: var(--vn-m-danger);
+  border: 1px solid color-mix(in srgb, var(--vn-m-danger) 35%, transparent);
+}
+
+.vn-modal__icon--warning {
+  background: var(--vn-m-warning-soft);
+  color: var(--vn-m-warning);
+  border: 1px solid color-mix(in srgb, var(--vn-m-warning) 40%, transparent);
+}
+
+.vn-modal__eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--vn-m-muted);
+}
+
+.vn-modal__title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--vn-m-text) !important;
+}
+
+.vn-modal .btn-close {
+  filter: var(--btn-close-filter, brightness(0) saturate(100%) invert(1));
+  opacity: 0.75;
+}
+
+.vn-modal .btn-close:hover {
+  opacity: 1;
+}
+
+.vn-modal__box {
+  padding: 0.95rem 1.05rem;
+  border-radius: 12px;
+  background: var(--vn-m-field) !important;
+  border: 1px solid var(--vn-m-border) !important;
+}
+
+.vn-modal__box--green {
+  background: var(--vn-m-green-soft) !important;
+  border-color: color-mix(in srgb, var(--vn-m-green) 35%, transparent) !important;
+}
+
+.vn-modal__box--danger {
+  background: var(--vn-m-danger-soft) !important;
+  border-color: color-mix(in srgb, var(--vn-m-danger) 38%, transparent) !important;
+  color: var(--vn-m-danger) !important;
+}
+
+.vn-modal__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.45rem 0;
+  font-size: 0.86rem;
+  border-bottom: 1px solid var(--vn-m-divider);
+}
+
+.vn-modal__row:last-child {
+  border-bottom: 0;
+}
+
+.vn-modal__label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--vn-m-muted) !important;
+}
+
+.vn-modal .form-control,
+.vn-modal .form-select,
+.cys-caja-container .vn-modal .form-control,
+.cys-caja-container .vn-modal .form-select {
+  background: var(--vn-m-field) !important;
+  background-color: var(--vn-m-field) !important;
+  border: 1px solid var(--vn-m-border) !important;
+  color: var(--vn-m-text) !important;
+  border-radius: 10px !important;
+  font-size: 0.9rem;
+}
+
+.vn-modal .form-control::placeholder,
+.cys-caja-container .vn-modal .form-control::placeholder {
+  color: var(--vn-m-muted) !important;
+  opacity: 0.72 !important;
+}
+
+.vn-modal .form-control:focus,
+.vn-modal .form-select:focus,
+.cys-caja-container .vn-modal .form-control:focus,
+.cys-caja-container .vn-modal .form-select:focus {
+  background: var(--vn-m-field) !important;
+  background-color: var(--vn-m-field) !important;
+  border-color: var(--vn-m-accent) !important;
+  box-shadow: 0 0 0 3px var(--vn-m-accent-soft) !important;
+}
+
+.vn-modal .input-group-text {
+  background: var(--vn-m-surface) !important;
+  border: 1px solid var(--vn-m-border) !important;
+  color: var(--vn-m-muted) !important;
+  font-weight: 700;
+  border-radius: 10px 0 0 10px !important;
+}
+
+.vn-modal .input-group .form-control {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
+
+.vn-modal .form-select option {
+  background: var(--vn-m-surface);
+  color: var(--vn-m-text);
+}
+
+.vn-modal .cys-denom-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--vn-m-text) !important;
+}
+
+.vn-modal .cys-denom-card {
+  padding: 0.6rem 0.65rem !important;
+  border-radius: 10px !important;
+  background: var(--vn-m-field) !important;
+  border: 1px solid var(--vn-m-border) !important;
+}
+
+.vn-modal .cys-denom-val {
+  color: var(--vn-m-text) !important;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.vn-modal .cys-denom-subtotal {
+  color: var(--vn-m-muted) !important;
+  font-size: 0.72rem;
+}
+
+.vn-modal .cys-denom-subtotal span {
+  color: var(--vn-m-text) !important;
+}
+
+.vn-modal .cys-clean-denom-input,
+.cys-caja-container .vn-modal .cys-clean-denom-input {
+  background: var(--vn-m-surface) !important;
+  background-color: var(--vn-m-surface) !important;
+  border: 1px solid var(--vn-m-border) !important;
+  color: var(--vn-m-text) !important;
+  text-align: center;
+  font-weight: 700;
+  height: 36px;
+}
+
+.vn-modal .cys-clean-denom-input:focus,
+.cys-caja-container .vn-modal .cys-clean-denom-input:focus {
+  background: var(--vn-m-surface) !important;
+  background-color: var(--vn-m-surface) !important;
+  border-color: var(--vn-m-accent) !important;
+  box-shadow: 0 0 0 3px var(--vn-m-accent-soft) !important;
+}
+
+.vn-modal .vn-modal__badge-green {
+  background: var(--vn-m-green-soft);
+  color: var(--vn-m-green);
+  border: 1px solid color-mix(in srgb, var(--vn-m-green) 35%, transparent);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.vn-modal .vn-modal__badge-warning {
+  background: var(--vn-m-warning-soft);
+  color: var(--vn-m-warning);
+  border: 1px solid color-mix(in srgb, var(--vn-m-warning) 40%, transparent);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.vn-modal .vn-modal__badge-neutral {
+  background: var(--vn-m-surface);
+  color: var(--vn-m-muted);
+  border: 1px solid var(--vn-m-border);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.vn-modal__text-green {
+  color: var(--vn-m-green) !important;
+}
+
+.vn-modal__text-warning {
+  color: var(--vn-m-warning) !important;
+}
+
+.vn-modal__text-danger {
+  color: var(--vn-m-danger) !important;
+}
+
+.vn-modal__text-accent {
+  color: var(--vn-m-accent) !important;
+}
+
+.vn-modal__text-strong {
+  color: var(--vn-m-text) !important;
+}
+
+.vn-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1.35rem;
+  border-top: 1px solid var(--vn-m-divider) !important;
+  background: var(--vn-m-surface) !important;
+}
+
+.vn-modal .mp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 40px;
+  padding: 0 1.15rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s ease, background 0.15s ease;
+}
+
+.vn-modal .mp-btn--accent {
+  background: var(--vn-m-accent);
+  color: var(--vn-m-accent-ink);
+}
+
+.vn-modal .mp-btn--accent:hover {
+  filter: brightness(1.08);
+  color: var(--vn-m-accent-ink);
+}
+
+.vn-modal .mp-btn--ghost {
+  background: var(--vn-m-field);
+  border-color: var(--vn-m-border);
+  color: var(--vn-m-text);
+}
+
+.vn-modal .mp-btn--ghost:hover {
+  border-color: var(--vn-m-accent);
+  background: var(--vn-m-accent-soft);
+}
+
+.vn-modal .mp-btn--danger-solid {
+  background: #c0392b;
+  color: #ffffff;
+}
+
+.vn-modal .mp-btn--danger-solid:hover {
+  background: #a82315;
+  color: #ffffff;
+}
+
+/* ── 10. Caja: buscador limpio, badge neutro, botón detalle y panel colapsable ── */
+.cys-caja-container .mp-search input,
+.cys-caja-container .mp-search input:focus,
+.cys-caja-container .mp-searchbar__field input,
+.cys-caja-container .mp-searchbar__field input:focus {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  padding: 0 !important;
+  color: var(--mp-text) !important;
+  font-size: 0.92rem !important;
+}
+
+.cys-caja-container .mp-search input::placeholder,
+.cys-caja-container .mp-searchbar__field input::placeholder {
+  color: var(--mp-muted) !important;
+  opacity: 0.9 !important;
+}
+
+.cys-caja-container .mp-toolbar .mp-field,
+.cys-caja-container .mp-adv .mp-field {
+  background-color: var(--mp-field) !important;
+  border: 1px solid var(--mp-border) !important;
+  border-radius: 10px !important;
+  color: var(--mp-text) !important;
+  height: 42px !important;
+}
+
+.mp-badge--neutral {
+  background: var(--mp-surface-soft);
+  color: var(--mp-muted);
+  border: 1px solid var(--mp-border);
+}
+
+.cj-btn-detail {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.78rem;
+  border-radius: 999px;
+  background: var(--mp-field);
+  border: 1px solid var(--mp-border);
+  color: var(--mp-text);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.cj-btn-detail:hover,
+.cj-btn-detail[aria-expanded="true"] {
+  background: var(--mp-accent-soft);
+  border-color: var(--mp-accent);
+  color: var(--mp-text);
+}
+
+.cj-detail-row>td {
+  padding: 0.75rem 1rem !important;
+  border-bottom: 1px solid var(--mp-divider) !important;
+}
+
+.cj-detail-panel {
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--mp-surface-soft);
+  border: 1px solid var(--mp-border);
+  color: var(--mp-text);
+}
+
+.cj-detail-stat {
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  background: var(--mp-field);
+  border: 1px solid var(--mp-border);
+}
+
+.cj-detail-stat__label {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--mp-muted);
+  margin-bottom: 0.15rem;
+}
+
+.cj-detail-stat__val {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--mp-text);
+}
+
+.cj-detail-stat__val--green {
+  color: var(--mp-green);
+}
+
+.cj-detail-stat__val--danger {
+  color: var(--mp-danger);
+}
+
+.cj-detail-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  background: var(--mp-field);
+  border: 1px solid var(--mp-border);
+}
+
+.cj-detail-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--mp-surface);
+  border: 1px solid var(--mp-border);
+  color: var(--mp-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.cj-detail-chip strong {
+  color: var(--mp-green);
+}
+
+.cj-detail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--mp-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--mp-accent) 40%, transparent);
+  color: var(--mp-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: filter 0.15s ease;
+}
+
+.cj-detail-link:hover {
+  filter: brightness(1.1);
+  color: var(--mp-accent);
+}
+
+/* ── 11. Encabezado de tabla estilo Proveedores + DataTables (solo Ventas y Caja) ── */
+/* Fondo 100% uniforme en toda la tarjeta de historial (tabla, paginación y pie) */
+html .vn-page #seccionHistorialCaja,
+html[data-cys-tema] .vn-page #seccionHistorialCaja,
+.vn-page #seccionHistorialCaja,
+.vn-page #seccionHistorialCaja:hover {
+  background: var(--mp-surface) !important;
+  background-color: var(--mp-surface) !important;
+  border: 1px solid var(--mp-border) !important;
+  border-left: 1px solid var(--mp-border) !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+.vn-page :is(#tablaHistorial_wrapper, #tablaTurnos_wrapper),
+.vn-page :is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-layout-row,
+.vn-page :is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-layout-cell,
+.vn-page .mp-footer-bar {
+  background: var(--mp-surface) !important;
+  background-color: var(--mp-surface) !important;
+}
+
+/* Filas estáticas con el mismo color del contenedor (sin rebote ni sombra al pasar el mouse) */
+.vn-page :is(#tablaHistorial, #tablaTurnos) {
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
+  background: var(--mp-surface) !important;
+}
+
+.vn-page :is(#tablaHistorial, #tablaTurnos) tbody,
+.vn-page :is(#tablaHistorial, #tablaTurnos) tbody tr,
+.vn-page :is(#tablaHistorial, #tablaTurnos) tbody tr:nth-child(even) {
+  background: var(--mp-surface) !important;
+  background-color: var(--mp-surface) !important;
+  transform: none !important;
+  box-shadow: none !important;
+  transition: background-color 0.12s ease !important;
+}
+
+.vn-page :is(#tablaHistorial, #tablaTurnos) tbody tr:hover,
+.vn-page :is(#tablaHistorial, #tablaTurnos) tbody tr:hover td {
+  background: var(--mp-row-hover) !important;
+  background-color: var(--mp-row-hover) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.vn-page :is(#tablaHistorial, #tablaTurnos) tbody td {
+  background: transparent !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-top: 0 !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--mp-divider) !important;
+  color: var(--mp-text) !important;
+  transform: none !important;
+}
+
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead,
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead tr,
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th {
+  background-color: color-mix(in srgb, var(--mp-accent) 13%, var(--mp-surface)) !important;
+  color: var(--mp-accent) !important;
+  font-weight: 800 !important;
+  font-size: 0.78rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+  padding: 0.92rem 0.95rem !important;
+  border-top: 0 !important;
+  border-bottom: 2px solid color-mix(in srgb, var(--mp-accent) 32%, transparent) !important;
+  vertical-align: middle !important;
+  white-space: nowrap !important;
+}
+
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-asc,
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-desc {
+  cursor: pointer !important;
+  user-select: none;
+  transition: background-color 0.15s ease;
+}
+
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-asc:hover,
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-desc:hover {
+  background-color: color-mix(in srgb, var(--mp-accent) 20%, var(--mp-surface)) !important;
+}
+
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th .dt-column-order::before,
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th .dt-column-order::after {
+  color: var(--mp-accent) !important;
+}
+
+/* Tema claro: franja rosada suave + texto rojo corporativo #a82315 (igual a Proveedores) */
+html.cys-a11y-modo-claro .vn-page :is(#tablaHistorial, #tablaTurnos) thead,
+html.cys-a11y-modo-claro .vn-page :is(#tablaHistorial, #tablaTurnos) thead tr,
+html.cys-a11y-modo-claro .vn-page :is(#tablaHistorial, #tablaTurnos) thead th,
+html.cys-modo-claro .vn-page :is(#tablaHistorial, #tablaTurnos) thead,
+html.cys-modo-claro .vn-page :is(#tablaHistorial, #tablaTurnos) thead tr,
+html.cys-modo-claro .vn-page :is(#tablaHistorial, #tablaTurnos) thead th,
+html[data-cys-tema="claro"] .vn-page :is(#tablaHistorial, #tablaTurnos) thead,
+html[data-cys-tema="claro"] .vn-page :is(#tablaHistorial, #tablaTurnos) thead tr,
+html[data-cys-tema="claro"] .vn-page :is(#tablaHistorial, #tablaTurnos) thead th {
+  background-color: rgba(168, 35, 21, 0.12) !important;
+  color: #a82315 !important;
+  border-bottom-color: rgba(168, 35, 21, 0.28) !important;
+}
+
+/* Pie de DataTables centrado (info arriba, paginación debajo) */
+/* Tabla de Caja 100% estática (ancho fijo, sin baile horizontal ni recálculo de columnas) */
+.vn-page #seccionHistorialCaja .cj-table-wrap,
+.vn-page #tablaTurnos_wrapper .dt-layout-table {
+  overflow-x: hidden !important;
+  width: 100% !important;
+}
+
+.vn-page #tablaTurnos {
+  table-layout: fixed !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.vn-page #tablaTurnos thead th {
+  font-size: 0.72rem !important;
+  letter-spacing: 0.05em !important;
+  padding: 0.82rem 0.5rem !important;
+  white-space: normal !important;
+  line-height: 1.25 !important;
+}
+
+.vn-page #tablaTurnos tbody td {
+  padding: 0.72rem 0.5rem !important;
+  font-size: 0.83rem !important;
+  overflow-wrap: break-word;
+}
+
+.vn-page #tablaTurnos col.cj-col-id { width: 7%; }
+.vn-page #tablaTurnos col.cj-col-estado { width: 10%; }
+.vn-page #tablaTurnos col.cj-col-apertura { width: 11.5%; }
+.vn-page #tablaTurnos col.cj-col-cierre { width: 11.5%; }
+.vn-page #tablaTurnos col.cj-col-operador { width: 12.5%; }
+.vn-page #tablaTurnos col.cj-col-base { width: 10%; }
+.vn-page #tablaTurnos col.cj-col-vendido { width: 10%; }
+.vn-page #tablaTurnos col.cj-col-total { width: 10%; }
+.vn-page #tablaTurnos col.cj-col-sig { width: 10%; }
+.vn-page #tablaTurnos col.cj-col-detalle { width: 7.5%; }
+
+@media (max-width: 991.98px) {
+  .vn-page #seccionHistorialCaja .cj-table-wrap,
+  .vn-page #tablaTurnos_wrapper .dt-layout-table {
+    overflow-x: auto !important;
+  }
+  .vn-page #tablaTurnos {
+    min-width: 860px !important;
+  }
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-layout-row:not(.dt-layout-table) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.55rem !important;
+  padding: 0.9rem 1rem !important;
+  margin: 0 !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-layout-cell {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-info {
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+  padding: 0 !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging,
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging nav,
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging .pagination {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging li.dt-paging-button,
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging li.page-item {
+  display: inline-flex !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-width: 0 !important;
+  height: auto !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging button.dt-paging-button,
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging .pagination .page-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--mp-border) !important;
+  background: var(--mp-field) !important;
+  color: var(--mp-text) !important;
+  font-size: 0.86rem !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging button.dt-paging-button:hover:not(.current):not(.disabled),
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging .pagination .page-item:not(.active):not(.disabled) .page-link:hover {
+  background: var(--mp-accent-soft) !important;
+  border-color: var(--mp-accent) !important;
+  color: var(--mp-text) !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging button.dt-paging-button.current,
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging .pagination .page-item.active .page-link {
+  background: var(--mp-accent) !important;
+  border-color: var(--mp-accent) !important;
+  color: var(--mp-accent-ink) !important;
+  cursor: default !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging button.dt-paging-button.disabled,
+:is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-paging .pagination .page-item.disabled .page-link {
+  opacity: 0.45 !important;
+  pointer-events: none !important;
+}
+
+:is(#tablaHistorial, #tablaTurnos) td.dt-empty {
+  padding: 0 !important;
+}
+
+.cj-btn-detail[aria-expanded="true"] i {
+  transform: rotate(180deg);
+}
+.cj-btn-detail i {
+  transition: transform 0.18s ease;
+}
+
+/* ── 12. Caja: KPIs y banner de turno activo adaptados a todos los temas ── */
+.cys-caja-container .cys-kpi-card-mini {
+  background: var(--mp-surface, var(--fondo-card, #ffffff)) !important;
+  border: 1px solid rgba(207, 156, 72, 0.4) !important;
+  border-left: 3.5px solid var(--cys-dorado, #CF9C48) !important;
+  border-radius: 12px !important;
+  padding: 1.15rem 1.25rem !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+  height: 100% !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+}
+
+.cys-caja-container .cys-kpi-card-mini:hover {
+  transform: translateY(-2px);
+  border-color: var(--cys-dorado, #CF9C48) !important;
+  box-shadow: 0 6px 16px rgba(207, 156, 72, 0.15) !important;
+}
+
+.cys-caja-container .cys-kpi-title-mini {
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.2px !important;
+  color: var(--mp-muted, var(--texto-muted, #64748b)) !important;
+}
+
+.cys-caja-container .cys-kpi-icon-mini {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 9px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 1.1rem !important;
+  flex-shrink: 0 !important;
+}
+
+.cys-caja-container .cys-kpi-num-mini {
+  font-size: 1.75rem !important;
+  font-weight: 800 !important;
+  color: var(--mp-text, var(--texto, #0f172a)) !important;
+  line-height: 1.15 !important;
+  margin-bottom: 0.25rem !important;
+}
+
+.cys-caja-container .cys-kpi-sub-mini {
+  font-size: 0.76rem !important;
+  color: var(--mp-muted, var(--texto-muted, #64748b)) !important;
+}
+
+.vn-page .cj-kpi-icon {
+  background: var(--mp-green-soft) !important;
+  color: var(--mp-green) !important;
+  border: 1px solid color-mix(in srgb, var(--mp-green) 35%, transparent) !important;
+}
+
+.vn-page .cj-kpi-num--warning {
+  color: var(--vn-warning) !important;
+}
+
+.vn-page .cj-kpi-num--green {
+  color: var(--mp-green) !important;
+}
+
+.vn-page .cj-turno-banner {
+  background: var(--mp-green-soft);
+  border: 1px solid color-mix(in srgb, var(--mp-green) 30%, transparent);
+  border-left: 4px solid var(--mp-green);
+}
+
+.vn-page .cj-turno-badge {
+  background: var(--mp-green);
+  color: var(--mp-accent-ink);
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 0.35rem 0.8rem;
+}
+
+.vn-page .cj-turno-meta {
+  color: var(--mp-muted);
+}
+
+.vn-page .cj-turno-meta strong {
+  color: var(--mp-text);
+}

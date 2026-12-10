@@ -43,10 +43,38 @@
       });
   }
 
+  // Limpia filas residuales de DataTables (ej. dt-empty con colspan) antes de inicializar
+  function limpiarFilasInvalidas(selector) {
+    const tabla = document.querySelector(selector);
+    if (!tabla) return;
+    const cols = tabla.querySelectorAll('thead th').length;
+    const tbody = tabla.querySelector('tbody');
+    if (!tbody || !cols) return;
+    Array.from(tbody.querySelectorAll('tr')).forEach(function (tr) {
+      if (
+        tr.querySelector('td.dt-empty, td.dataTables_empty, td[colspan]') ||
+        tr.children.length !== cols
+      ) {
+        tr.remove();
+      }
+    });
+  }
+
   // Crea una tabla una sola vez y conecta el buscador rápido a ella
   function crearTabla(selector, opciones) {
     if (!window.jQuery || !jQuery.fn.DataTable) return;
-    if (!jQuery(selector).length || jQuery.fn.DataTable.isDataTable(selector)) return;
+    if (!jQuery(selector).length) return;
+
+    // Evitar alertas emergentes nativas de DataTables (tn/4) en recargas HTMX
+    if (jQuery.fn.dataTable && jQuery.fn.dataTable.ext) {
+      jQuery.fn.dataTable.ext.errMode = 'none';
+    }
+
+    if (jQuery.fn.DataTable.isDataTable(selector)) {
+      return;
+    }
+
+    limpiarFilasInvalidas(selector);
 
     const base = {
       // CAMBIO: bottomStart/bottomEnd (lo que espera el CSS del pie centrado)
@@ -76,11 +104,25 @@
     }
 
     const buscador = document.getElementById('buscadorTablaMetodosPago');
-    if (buscador) {
+    if (buscador && !buscador.dataset.mpSearchBound) {
+      buscador.dataset.mpSearchBound = '1';
       buscador.addEventListener('input', function () {
-        dt.search(this.value.trim()).draw();
+        if (jQuery.fn.DataTable.isDataTable(selector)) {
+          jQuery(selector).DataTable().search(this.value.trim()).draw();
+        }
       });
     }
+  }
+
+  function destruirTablas() {
+    if (!window.jQuery || !jQuery.fn.DataTable) return;
+    ['#tablaVentasMetodosPago', '#tablaPagosCompras'].forEach(function (sel) {
+      if (jQuery(sel).length && jQuery.fn.DataTable.isDataTable(sel)) {
+        try {
+          jQuery(sel).DataTable().destroy();
+        } catch (_e) {}
+      }
+    });
   }
 
   function iniciarTablas() {
@@ -156,11 +198,95 @@
     enlazar();
   }
 
+  // ═══════ EXPORTAR (menú desplegable + sincronización de filtros) ═══════
+
+  function iniciarExportar() {
+    const dropdown = document.getElementById('exportDropdownMP');
+    const btn = document.getElementById('btnExportarMP');
+    const menu = document.getElementById('menuExportarMP');
+    if (!dropdown || !btn || !menu) return;
+
+    const form = dropdown.closest('form');
+    const links = menu.querySelectorAll('a[data-base-url]');
+
+    function actualizarEnlacesExport() {
+      const params = new URLSearchParams();
+      if (form) {
+        const fd = new FormData(form);
+        fd.forEach(function (val, key) {
+          const limpio = String(val || '').trim();
+          if (limpio !== '' || key === 'tab') {
+            params.set(key, limpio);
+          }
+        });
+      } else if (dropdown.dataset.tab) {
+        params.set('tab', dropdown.dataset.tab);
+      }
+      const qs = params.toString();
+      links.forEach(function (link) {
+        const base = link.getAttribute('data-base-url') || '';
+        link.href = qs ? (base + '?' + qs) : base;
+      });
+    }
+
+    function cerrarMenu() {
+      menu.classList.remove('show');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    if (!btn.dataset.mpExportBound) {
+      btn.dataset.mpExportBound = '1';
+
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        actualizarEnlacesExport();
+        const abierto = menu.classList.toggle('show');
+        btn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+      });
+
+      links.forEach(function (link) {
+        link.addEventListener('click', function () {
+          actualizarEnlacesExport();
+          cerrarMenu();
+        });
+      });
+
+      if (form) {
+        form.addEventListener('input', actualizarEnlacesExport);
+        form.addEventListener('change', actualizarEnlacesExport);
+      }
+    }
+
+    // Limpiar manejadores globales previos (necesario con HTMX hx-boost)
+    if (window._mpExportOutsideClick) {
+      document.removeEventListener('click', window._mpExportOutsideClick);
+    }
+    if (window._mpExportKeydown) {
+      document.removeEventListener('keydown', window._mpExportKeydown);
+    }
+
+    window._mpExportOutsideClick = function (e) {
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        cerrarMenu();
+      }
+    };
+    window._mpExportKeydown = function (e) {
+      if (e.key === 'Escape') cerrarMenu();
+    };
+
+    document.addEventListener('click', window._mpExportOutsideClick);
+    document.addEventListener('keydown', window._mpExportKeydown);
+
+    actualizarEnlacesExport();
+  }
+
   // ═══════ ARRANQUE ═══════
 
   function initMetodosPago() {
     iniciarTablas();
     iniciarFechas();
+    iniciarExportar();
 
     if (window.setupStrictCYSTooltips) {
       window.setupStrictCYSTooltips();
@@ -172,6 +298,39 @@
   } else {
     initMetodosPago();
   }
-  document.body.addEventListener('htmx:afterSettle', initMetodosPago);
-  document.body.addEventListener('htmx:load', initMetodosPago);
+
+  if (window._mpInitHandler) {
+    document.body.removeEventListener('htmx:afterSettle', window._mpInitHandler);
+    document.body.removeEventListener('htmx:load', window._mpInitHandler);
+  }
+  if (window._mpCleanupHandler) {
+    document.body.removeEventListener('htmx:beforeCache', window._mpCleanupHandler);
+    document.body.removeEventListener('htmx:beforeSwap', window._mpCleanupHandler);
+  }
+
+  window._mpInitHandler = initMetodosPago;
+  window._mpCleanupHandler = destruirTablas;
+
+  document.body.addEventListener('htmx:afterSettle', window._mpInitHandler);
+  document.body.addEventListener('htmx:load', window._mpInitHandler);
+  document.body.addEventListener('htmx:beforeCache', window._mpCleanupHandler);
+  document.body.addEventListener('htmx:beforeSwap', window._mpCleanupHandler);
 })();
+// ── Ajusta el tamaño de las cifras KPI para que quepan en su tarjeta ──
+function ajustarKpi() {
+  document.querySelectorAll('.mp-kpi__value').forEach(function (el) {
+    el.style.fontSize = '';                       // vuelve al tamaño original del CSS
+    var tamano = parseFloat(getComputedStyle(el).fontSize);
+    var minimo = 12;                              // nunca baja de 12px
+
+    // scrollWidth = ancho real del texto, clientWidth = ancho disponible
+    while (el.scrollWidth > el.clientWidth && tamano > minimo) {
+      tamano -= 1;
+      el.style.fontSize = tamano + 'px';
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', ajustarKpi);
+window.addEventListener('load', ajustarKpi);      // otra vez cuando ya cargó la tipografía
+window.addEventListener('resize', ajustarKpi);

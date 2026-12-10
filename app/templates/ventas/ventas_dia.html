@@ -3,65 +3,50 @@
 {% load humanize %}
 {% load l10n %}
 
-{% block title %}Ventas del Día — CYS Ltda{% endblock %}
-{% block page_title %}Ventas del Día{% endblock %}
+{% block title %}Ventas del día — CYS Ltda{% endblock %}
+{% block page_title %}Ventas del día{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/venta/ventas.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'css/venta/ventas_inline.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'css/venta/venta_dias.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'css/datatables.css' %}">
-{# Este debe ir al final para que sus estilos ganen sobre los anteriores #}
 <link rel="stylesheet" href="{% static 'css/venta/venta_dias.css' %}?v=9">
+<link rel="stylesheet" href="{% static 'css/venta/metodos_pago.css' %}?v=7">
+<link rel="stylesheet" href="{% static 'css/venta/ventas_design.css' %}?v=8">
 {% endblock %}
 
 {% block content %}
 <div class="cys-module-container p-3 vd-page">
 
-  <!-- ── ENCABEZADO (igual al de Métodos de pago) ── -->
-  <div class="vd-topbar">
-    <div class="vd-heading">
-      <div class="vd-heading__row">
-        <h1 class="vd-title">Ventas del día</h1>
-        {% if caja_abierta %}
-          <div class="cys-status-pill cys-status-pill--abierta">
-            <span class="cys-pulse-dot"></span>
-            Caja abierta
-          </div>
-        {% else %}
-          <div class="cys-status-pill cys-status-pill--cerrada">
-            <i class="bi bi-lock-fill me-1"></i> Caja bloqueada
-          </div>
-        {% endif %}
+  <!-- ── ENCABEZADO: título + estado de caja + navegación (igual a Métodos de pago, Ventas y Caja) ── -->
+  <div class="mp-page">
+    <div class="mp-topbar">
+      <div class="mp-heading">
+        <div class="mp-heading__row">
+          <h1 class="mp-title">Ventas del día</h1>
+        </div>
+
+        <p class="mp-meta">
+          {% if caja_abierta %}
+            Apertura <span class="mp-meta__value cys-pos-hora">{{ caja_abierta.fecha_hora|date:"h:i A" }}</span>
+            <span class="mp-meta__sep">·</span>
+            Base inicial <span class="mp-meta__value cys-pos-base">${{ caja_abierta.monto_base|floatformat:0|intcomma }}</span>
+            <span class="mp-meta__sep">·</span>
+          {% endif %}
+          Cobrado hoy <span class="mp-meta__value mp-meta__value--green">${{ total_cobrado_dia|floatformat:0|intcomma }}</span>
+          {% if total_pendiente_dia > 0 %}
+            <span class="mp-status__pend">-${{ total_pendiente_dia|floatformat:0|intcomma }} pend.</span>
+          {% endif %}
+        </p>
       </div>
 
-      <p class="vd-meta">
-        {% if caja_abierta %}
-          Apertura <span class="vd-meta__value cys-pos-hora">{{ caja_abierta.fecha_hora|date:"h:i A" }}</span>
-          <span class="vd-meta__sep">·</span>
-          Base inicial <span class="vd-meta__value cys-pos-base">${{ caja_abierta.monto_base|floatformat:0|intcomma }}</span>
-          <span class="vd-meta__sep">·</span>
-        {% endif %}
-        Cobrado hoy <span class="vd-meta__value vd-meta__value--green">${{ total_cobrado_dia|floatformat:0|intcomma }}</span>
-        {% if total_pendiente_dia > 0 %}
-          <span class="vd-meta__pend">-${{ total_pendiente_dia|floatformat:0|intcomma }} pend.</span>
-        {% endif %}
-      </p>
-    </div>
-
-    <div class="vd-topbar__right">
-      <nav class="vd-nav" aria-label="Secciones de ventas">
-        <a href="{% url 'ventas' %}" class="vd-nav__link" title="Ventas">Ventas</a>
-        <a href="{% url 'ventas_dia' %}" class="vd-nav__link vd-nav__link--active" title="Ventas del Día" aria-current="page">Ventas del día</a>
-        <a href="{% url 'caja' %}" class="vd-nav__link" title="Caja">Caja</a>
-        <a href="{% url 'lista_metodos_pago' %}" class="vd-nav__link" title="Métodos de Pago">Métodos de pago</a>
+      <nav class="mp-nav" aria-label="Secciones de ventas">
+        <a href="{% url 'ventas' %}" class="mp-nav__link" title="Ventas">Ventas</a>
+        <a href="{% url 'ventas_dia' %}" class="mp-nav__link mp-nav__link--active" title="Ventas del día" aria-current="page">Ventas del día</a>
+        <a href="{% url 'caja' %}" class="mp-nav__link" title="Caja">Caja</a>
+        <a href="{% url 'lista_metodos_pago' %}" class="mp-nav__link" title="Métodos de pago">Métodos de pago</a>
       </nav>
-
-      {% if not caja_abierta %}
-        <button type="button" class="vd-btn vd-btn--active" data-bs-toggle="modal" data-bs-target="#modalConteo" title="Abrir Caja">
-          <i class="bi bi-unlock"></i> Abrir Caja
-        </button>
-      {% endif %}
     </div>
   </div>
 
@@ -159,7 +144,7 @@
   <!-- ── TABLA DE TRANSACCIONES (DataTables) ── -->
   <section class="vd-panel p-0" id="seccionTablaVentasDia">
 
-       <div class="vd-panel__head vd-panel__head--line">
+    <div class="vd-panel__head vd-panel__head--line">
       <h6 class="vd-panel__title"><i class="bi bi-receipt-cutoff"></i> Detalle de transacciones del día</h6>
 
       <div class="dropdown" id="dropdownExportVentasDia" hx-boost="false">
@@ -278,7 +263,7 @@
           </span>
           <div>
             <div class="cys-pending-banner__title">
-              ¡Atención Arqueo / Cierre! Hay {{ ventas_pendientes_count }} venta{{ ventas_pendientes_count|pluralize }} con saldo pendiente
+              ¡Atención arqueo y cierre: hay {{ ventas_pendientes_count }} venta{{ ventas_pendientes_count|pluralize }} con saldo pendiente
             </div>
             <div class="cys-pending-banner__sub">
               Total pendiente por cobrar:
@@ -288,7 +273,7 @@
           </div>
         </div>
         <a href="{% url 'caja' %}" class="cys-pending-banner__cta">
-          <i class="bi bi-clipboard2-check-fill"></i> Revisar en Cierre
+          <i class="bi bi-clipboard2-check-fill"></i> Revisar en cierre
         </a>
       </div>
     </div>
@@ -302,13 +287,13 @@
         <thead>
           <tr>
             <th class="text-center vd-col-num">#</th>
-            <th>Cliente / Usuario</th>
-            <th>Producto / Ítem</th>
+            <th>Cliente / usuario</th>
+            <th>Producto / ítem</th>
             <th class="text-center">Cantidad</th>
-            <th class="text-end">Precio Uni.</th>
+            <th class="text-end">Precio unit.</th>
             <th class="text-end">Total</th>
             <th class="text-center">Fecha</th>
-            <th class="text-center col-accion">Estado / Acción</th>
+            <th class="text-center col-accion">Estado / acción</th>
           </tr>
         </thead>
         <tbody>
@@ -343,7 +328,7 @@
                   {% if det.producto %}
                     <span class="fw-semibold">{{ det.producto.nombre }}</span>{% if det.presentacion %} <span class="vd-muted">({{ det.presentacion.nombre }})</span>{% endif %}
                   {% else %}
-                    <span class="fw-semibold">Ítem General</span>
+                    <span class="fw-semibold">Ítem general</span>
                   {% endif %}
                 </span>
               {% empty %}
@@ -363,7 +348,7 @@
               <span class="vd-total">${{ venta.total_venta|floatformat:0|intcomma }}</span>
               {% if venta.saldo_pendiente > 0 %}
               <div class="vd-total__sub">Cobrado: ${{ venta.total_cobrado|floatformat:0|intcomma }}</div>
-              <span class="vd-pill vd-pill--debt vd-pill--xs"><i class="bi bi-exclamation-circle-fill"></i> PENDIENTE</span>
+              <span class="vd-pill vd-pill--debt vd-pill--xs"><i class="bi bi-exclamation-circle-fill"></i> Pendiente</span>
               {% endif %}
             </td>
 
@@ -381,7 +366,7 @@
                         data-cobrado="{{ venta.total_cobrado|floatformat:0 }}"
                         data-deuda="{{ venta.saldo_pendiente|floatformat:0 }}"
                         data-obs="{{ venta.observacion|default:'' }}"
-                        title="Cobrar saldo pendiente (Cambiar a pagada)">
+                        title="Cobrar saldo pendiente (cambiar a pagada)">
                   <i class="bi bi-pencil-square"></i> Cobrar saldo
                 </button>
                 {% else %}
@@ -446,7 +431,7 @@
           <div>
             <div class="vd-modal__kicker">Cobro de deuda / fiado</div>
             <div class="vd-modal__title" id="modalCobrarSaldoLabel">
-              Cobrar saldo — Venta #<span id="cobroVentaId"></span>
+              Cobrar saldo — venta #<span id="cobroVentaId"></span>
             </div>
           </div>
         </div>
@@ -497,11 +482,11 @@
               Forma de pago recibida <span class="text-danger">*</span>
             </label>
             <select name="metodo_pago" id="selectMetodoCobro" class="form-select vd-input" required>
-              <option value="efectivo" selected>Efectivo (Suma al dinero físico de caja)</option>
-              <option value="transferencia">Transferencia Bancaria</option>
+              <option value="efectivo" selected>Efectivo (suma al dinero físico de caja)</option>
+              <option value="transferencia">Transferencia bancaria</option>
               <option value="nequi">Nequi</option>
               <option value="daviplata">Daviplata</option>
-              <option value="tarjeta">Tarjeta Débito/Crédito</option>
+              <option value="tarjeta">Tarjeta débito/crédito</option>
             </select>
             <div class="vd-modal__hint">
               <i class="bi bi-info-circle"></i>
@@ -512,7 +497,7 @@
           <div class="mb-1">
             <label for="inputNotaCobro" class="vd-label">Nota u observación (opcional)</label>
             <input type="text" name="observacion_cobro" id="inputNotaCobro" class="form-control vd-input"
-                   placeholder="Ej: Cancelado en punto de venta por Don Pedro...">
+                   placeholder="Ej: cancelado en punto de venta...">
           </div>
 
         </div>
@@ -536,4 +521,3 @@
 <script src="{% static 'js/datatables.min.js' %}"></script>
 <script src="{% static 'js/ventas/ventas_dia.js' %}?v=1"></script>
 {% endblock %}
-</document_content>
