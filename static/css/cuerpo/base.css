@@ -1215,9 +1215,13 @@ html.cys-a11y-fuente * {
     }
 }
 
-/* ===== Botón de accesibilidad fijo (izquierda) ===== */
+/* ===== Botón de accesibilidad fijo (izquierda) =====
+   El botón y el panel se posicionan con las reglas de arriba
+   (.cys-a11y-toggle y .cys-a11y-panel: fixed, izquierda, abajo).
+   Aquí solo se asegura que el contenedor no interfiera y que
+   nada de lo antiguo (arrastre) vuelva a mover el panel. */
 #cys-a11y-widget {
-  position: static !important;   /* ignora cualquier top/left que deje el JS */
+  position: static !important;
   width: auto;
   height: auto;
 }
@@ -1227,12 +1231,13 @@ html.cys-a11y-fuente * {
   touch-action: manipulation;
 }
 
-/* El panel siempre se abre encima del botón, a la izquierda */
 #cys-a11y-widget .cys-a11y-panel {
+  position: fixed !important;
   top: auto !important;
   left: 24px !important;
   right: auto !important;
   bottom: 88px !important;
+  margin: 0 !important;
 }
 
 @media (max-width: 480px) {
@@ -1240,17 +1245,6 @@ html.cys-a11y-fuente * {
     left: 12px !important;
     bottom: 84px !important;
   }
-}
-
-/* El panel lo posiciona el JS (fixed) junto al botón */
-#cys-a11y-widget .cys-a11y-panel {
-  position: fixed !important;
-  right: auto !important;
-  bottom: auto !important;
-  margin: 0 !important;
-  max-width: calc(100vw - 16px);
-  max-height: calc(100vh - 16px);
-  overflow-y: auto;
 }
 
 /* ============================================================
@@ -1480,7 +1474,6 @@ html.cys-a11y-fuente * {
 }
 
 /* ============================================================
- HEAD
    BOTÓN Y DROPDOWN UNIFICADO DE EXPORTACIÓN (CYS)
    Idéntico al estilo de categorías / marcas
    ============================================================ */
