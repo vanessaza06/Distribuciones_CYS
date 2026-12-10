@@ -25,19 +25,26 @@ function handleDenomPaste(e) {
     e.preventDefault();
   }
 }
+const MAX_CANT_DENOM = 5000;
+const MAX_BASE_APERTURA = 5000000;
+
 function obtenerBaseEsperadaCaja() {
   const modal = document.getElementById('modalConteo');
   if (!modal) return 0;
-  return Math.max(0, parseInt(modal.dataset.baseEsperada || '0', 10) || 0);
+  const val = Math.max(0, parseInt(modal.dataset.baseEsperada || '0', 10) || 0);
+  return val > MAX_BASE_APERTURA ? 0 : val;
 }
 
 function sanitizeDenomInput(input) {
   if (input.value && /[^0-9]/.test(input.value)) {
     input.value = input.value.replace(/[^0-9]/g, '');
   }
+  if (input.value && input.value.length > 4) {
+    input.value = input.value.slice(0, 4);
+  }
   if (input.classList.contains('denom-ct')) {
     const baseEsp = obtenerBaseEsperadaCaja();
-    const limiteMax = baseEsp > 0 ? baseEsp : 5000000;
+    const limiteMax = baseEsp > 0 ? baseEsp : MAX_BASE_APERTURA;
     const denomVal = parseInt(input.dataset.valor, 10) || 0;
     if (denomVal > 0 && input.value !== '') {
       let otros = 0;
@@ -47,7 +54,7 @@ function sanitizeDenomInput(input) {
         }
       });
       const restante = Math.max(0, limiteMax - otros);
-      const maxCant = Math.floor(restante / denomVal);
+      const maxCant = Math.min(MAX_CANT_DENOM, Math.floor(restante / denomVal));
       const cantActual = parseInt(input.value, 10) || 0;
       if (cantActual > maxCant) {
         input.value = maxCant > 0 ? String(maxCant) : '';
@@ -55,9 +62,17 @@ function sanitizeDenomInput(input) {
         setTimeout(() => { input.classList.remove('border-danger'); }, 2500);
         const msg = baseEsp > 0
           ? `No puedes superar la base dejada en el turno anterior ($${baseEsp.toLocaleString('es-CO')}).`
-          : `La base inicial no puede superar el máximo permitido ($${limiteMax.toLocaleString('es-CO')}).`;
+          : `La base inicial no puede superar el máximo permitido ($${limiteMax.toLocaleString('es-CO')}) ni ${MAX_CANT_DENOM.toLocaleString('es-CO')} unidades por denominación.`;
         mostrarAvisoCaja('conteo', msg);
       }
+    }
+  } else if (input.classList.contains('denom-ci')) {
+    const cantActual = parseInt(input.value, 10) || 0;
+    if (cantActual > MAX_CANT_DENOM) {
+      input.value = String(MAX_CANT_DENOM);
+      input.classList.add('border-danger');
+      setTimeout(() => { input.classList.remove('border-danger'); }, 2500);
+      mostrarAvisoCaja('cierre', `Máximo ${MAX_CANT_DENOM.toLocaleString('es-CO')} unidades por denominación.`);
     }
   }
 }
@@ -545,8 +560,17 @@ function initCaja() {
   });
 
   const baseInput = document.getElementById('baseSiguiente');
-  if (baseInput) {
-    ['input', 'change'].forEach(evt => baseInput.addEventListener(evt, recalcCierre));
+  if (baseInput && !baseInput.dataset.cjBaseBound) {
+    baseInput.dataset.cjBaseBound = '1';
+    const validarBaseSig = function () {
+      const val = parseFloat(baseInput.value);
+      if (!isNaN(val) && val > MAX_BASE_APERTURA) {
+        baseInput.value = String(MAX_BASE_APERTURA);
+        mostrarAvisoCaja('cierre', `La base para el siguiente turno no puede superar $${MAX_BASE_APERTURA.toLocaleString('es-CO')}.`);
+      }
+      recalcCierre();
+    };
+    ['input', 'change'].forEach(evt => baseInput.addEventListener(evt, validarBaseSig));
   }
 
   // Confirmar Apertura con Validación Estricta

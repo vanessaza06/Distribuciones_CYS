@@ -1000,6 +1000,8 @@ def _construir_turnos_caja():
         if isinstance(item.denominaciones, dict) and item.denominaciones.get('monto_base_siguiente') is not None:
             try:
                 base_siguiente = Decimal(str(item.denominaciones.get('monto_base_siguiente')))
+                if base_siguiente < 0 or base_siguiente > MAX_MONTO_CAJA:
+                    base_siguiente = Decimal('0')
             except Exception:
                 base_siguiente = Decimal('0')
         elif es_cerrado and item.total_efectivo is not None and item.total_retirado is not None:
@@ -1352,6 +1354,9 @@ def obtener_usuario_caja(request):
 MAX_BASE_APERTURA_SIN_ANTERIOR = Decimal('5000000')
 
 
+MAX_MONTO_CAJA = Decimal('999999999')
+
+
 def obtener_base_dejada_anterior():
     """
     Retorna (tiene_cierre_anterior, base_dejada) del último turno cerrado.
@@ -1364,17 +1369,26 @@ def obtener_base_dejada_anterior():
 
     if isinstance(ultimo_cerrado.denominaciones, dict) and ultimo_cerrado.denominaciones.get('monto_base_siguiente') is not None:
         try:
-            return True, max(Decimal('0'), Decimal(str(ultimo_cerrado.denominaciones.get('monto_base_siguiente'))))
+            val = Decimal(str(ultimo_cerrado.denominaciones.get('monto_base_siguiente')))
+            if val < 0 or val > MAX_MONTO_CAJA:
+                return False, Decimal('0')
+            return True, val
         except Exception:
-            return True, Decimal('0')
+            return False, Decimal('0')
 
     if ultimo_cerrado.total_efectivo is not None and ultimo_cerrado.total_retirado is not None:
-        return True, max(
+        val = max(
             Decimal('0'),
             (ultimo_cerrado.total_efectivo or Decimal('0')) - (ultimo_cerrado.total_retirado or Decimal('0')),
         )
+        if val > MAX_MONTO_CAJA:
+            return False, Decimal('0')
+        return True, val
 
-    return True, max(Decimal('0'), ultimo_cerrado.monto_base or Decimal('0'))
+    val = max(Decimal('0'), ultimo_cerrado.monto_base or Decimal('0'))
+    if val > MAX_MONTO_CAJA:
+        return False, Decimal('0')
+    return True, val
 
 
 @csrf_exempt
@@ -1529,6 +1543,8 @@ def cierre_caja(request):
                 val_int = int(v)
                 if val_int < 0:
                     return JsonResponse({'ok': False, 'error': f'No se permiten cantidades negativas en el conteo de cierre (${k}).'}, status=400)
+                if val_int > 5000:
+                    return JsonResponse({'ok': False, 'error': f'Cantidad demasiado alta en la denominación ${k} (máximo 5.000).'}, status=400)
             except (ValueError, TypeError):
                 return JsonResponse({'ok': False, 'error': f'Se ingresó un dato erróneo en la denominación ${k}.'}, status=400)
 
@@ -1536,10 +1552,17 @@ def cierre_caja(request):
         total_contado = float(data.get('total_contado', 0))
         total_retirado = float(data.get('total_retirado', 0))
         base_sig = float(data.get('monto_base_siguiente', 0))
-        if math.isnan(total_contado) or math.isnan(total_retirado) or math.isnan(base_sig):
+        if (math.isnan(total_contado) or math.isnan(total_retirado) or math.isnan(base_sig) or
+                math.isinf(total_contado) or math.isinf(total_retirado) or math.isinf(base_sig)):
             return JsonResponse({'ok': False, 'error': 'Los valores numéricos de cierre contienen datos erróneos.'}, status=400)
         if total_contado < 0 or total_retirado < 0 or base_sig < 0:
             return JsonResponse({'ok': False, 'error': 'No se permiten valores negativos en el arqueo o cierre de caja.'}, status=400)
+        max_f = float(MAX_MONTO_CAJA)
+        if total_contado > max_f or total_retirado > max_f:
+            return JsonResponse({'ok': False, 'error': 'El monto ingresado supera el límite permitido ($999.999.999).'}, status=400)
+        if base_sig > float(MAX_BASE_APERTURA_SIN_ANTERIOR):
+            max_base_fmt = "$" + f"{MAX_BASE_APERTURA_SIN_ANTERIOR:,.0f}".replace(",", ".")
+            return JsonResponse({'ok': False, 'error': f'La base para el siguiente turno no puede superar {max_base_fmt}.'}, status=400)
     except (TypeError, ValueError):
         return JsonResponse({'ok': False, 'error': 'Los montos de cierre contienen datos erróneos.'}, status=400)
 
