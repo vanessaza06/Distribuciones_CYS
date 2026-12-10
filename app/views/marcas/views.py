@@ -3,6 +3,7 @@ import io
 import os
 import re
 import traceback
+import unicodedata
 from datetime import datetime  # noqa: F401  (por si lo usas en otros lados)
 
 from django.conf import settings
@@ -63,6 +64,38 @@ def nombre_marca_valido(nombre):
 def descripcion_valida(descripcion):
     # La descripción es opcional: vacía es válida
     return descripcion == "" or bool(PATRON_TEXTO.match(descripcion))
+
+
+# ---------------------------------------------------------------------------
+# Anti-duplicados.
+# Misma regla que el JS: ignora mayúsculas, tildes y espacios repetidos
+# (la ñ se conserva). "Corona", "CORONA" y "Coróna" cuentan como la misma marca.
+# ---------------------------------------------------------------------------
+def _normalizar_nombre(texto):
+    texto = " ".join((texto or "").split()).lower()
+    texto = texto.replace("ñ", "\x00")  # proteger la ñ antes de quitar tildes
+    texto = "".join(
+        c for c in unicodedata.normalize("NFD", texto)
+        if unicodedata.category(c) != "Mn"
+    )
+    return texto.replace("\x00", "ñ")
+
+
+def marca_duplicada(nombre, excluir_codigo=None):
+    """True si ya existe otra marca con ese nombre.
+    `excluir_codigo` sirve al editar: la marca no se compara contra sí misma."""
+    buscado = _normalizar_nombre(nombre)
+    existentes = Marca.objects.all()
+    if excluir_codigo is not None:
+        existentes = existentes.exclude(codigo_marca=excluir_codigo)
+    return any(
+        _normalizar_nombre(n) == buscado
+        for n in existentes.values_list('nombre', flat=True)
+    )
+
+
+def msg_marca_duplicada(nombre):
+    return f'La marca "{nombre}" ya existe. Usa otro nombre.'
 
 
 # ---------------------------------------------------------------------------
@@ -162,6 +195,12 @@ def lista_marcas(request):
         inactivas=Count('pk', filter=Q(estado='inactivo')),
     )
 
+    # Todos los nombres (sin filtros ni paginación) para avisar de duplicados en el modal
+    marcas_existentes = [
+        {'id': m['codigo_marca'], 'nombre': m['nombre']}
+        for m in Marca.objects.values('codigo_marca', 'nombre')
+    ]
+
     paginator = Paginator(marcas, 10)
     page_obj = paginator.get_page(request.GET.get('page', 1))
     page_range = paginator.get_elided_page_range(number=page_obj.number, on_each_side=2, on_ends=1)
@@ -174,6 +213,7 @@ def lista_marcas(request):
         'total_marcas': stats['total'],
         'total_activas': stats['activas'],
         'total_inactivas': stats['inactivas'],
+        'marcas_existentes': marcas_existentes,
         'query': filtros['q'],
         'estado_filtro': filtros['estado'],
         'desde': filtros['desde'],
@@ -203,6 +243,8 @@ def crear_marca(request):
             messages.error(request, MSG_NOMBRE_INVALIDO)
         elif not descripcion_valida(descripcion):
             messages.error(request, MSG_DESCRIPCION_INVALIDA)
+        elif marca_duplicada(nombre):
+            messages.error(request, msg_marca_duplicada(nombre))
         else:
             Marca.objects.create(nombre=nombre, descripcion=descripcion, estado=estado)
             messages.success(request, f'La marca "{nombre}" se creó correctamente.')
@@ -222,6 +264,8 @@ def editar_marca(request, codigo_marca):
             messages.error(request, MSG_NOMBRE_INVALIDO)
         elif not descripcion_valida(descripcion):
             messages.error(request, MSG_DESCRIPCION_INVALIDA)
+        elif marca_duplicada(nombre, excluir_codigo=marca.codigo_marca):
+            messages.error(request, msg_marca_duplicada(nombre))
         else:
             marca.nombre = nombre
             marca.descripcion = descripcion

@@ -1708,6 +1708,162 @@ html body .cys-categorias-page .dt-info {
   text-align: center !important;
   padding: 14px 0 0 !important;
 }
+/* ══════════ TABLA CATEGORÍAS ══════════ */
+#tablaCategorias th,
+#tablaCategorias td {
+  white-space: normal;
+  vertical-align: middle;
+}
+#tablaCategorias .badge,
+#tablaCategorias .cys-cat-badge,
+#tablaCategorias .dropdown {
+  white-space: nowrap;
+}
+
+/* Filas inactivas: atenuadas, sin afectar estado ni acciones */
+#tablaCategorias tr.cys-fila-inactiva > td:not(.cys-col-acciones):not(.cys-col-estado) {
+  opacity: .7;
+}
+
+/* ══════════ ESTADO (Activa / Inactiva) ══════════ */
+.cys-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  padding: .22rem .5rem;
+  border-radius: 6px;
+  border: 1px solid;
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+.cys-estado i {
+  font-size: .82rem;
+  line-height: 1;
+}
+.cys-estado--activa {
+  color: #2ecc71;
+  background: rgba(46, 204, 113, .12);
+  border-color: rgba(46, 204, 113, .45);
+}
+.cys-estado--inactiva {
+  color: #ff5c5c;
+  background: rgba(255, 92, 92, .12);
+  border-color: rgba(255, 92, 92, .45);
+}
+
+/* ══════════ BOTÓN DE ACCIONES (•••) ══════════ */
+#tablaCategorias .cys-btn-acciones {
+  width: 38px !important;
+  height: 28px !important;
+  min-width: 38px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 8px !important;
+  background: rgba(77, 163, 255, .14) !important;
+  border: 1px solid rgba(77, 163, 255, .35) !important;
+  color: #4da3ff !important;
+  box-shadow: none !important;
+  transition: background .15s ease, border-color .15s ease;
+}
+#tablaCategorias .cys-btn-acciones i {
+  font-size: .95rem;
+  line-height: 1;
+  color: inherit !important;
+}
+#tablaCategorias .cys-btn-acciones:hover,
+#tablaCategorias .cys-btn-acciones:focus,
+#tablaCategorias .cys-btn-acciones.show {
+  background: rgba(77, 163, 255, .24) !important;
+  border-color: rgba(77, 163, 255, .6) !important;
+  color: #4da3ff !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* ══════════ MENÚ DESPLEGABLE OSCURO ══════════ */
+.cys-menu-acciones.dropdown-menu {
+  --bs-dropdown-bg: #10284a;
+  background: #10284a !important;
+  border: 1px solid rgba(77, 163, 255, .35) !important;
+  border-radius: 12px !important;
+  padding: .3rem !important;
+  min-width: 175px !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .45) !important;
+  opacity: 1 !important;
+  z-index: 1060 !important;
+}
+
+.cys-menu-acciones .dropdown-item {
+  display: flex !important;
+  align-items: center;
+  gap: .6rem;
+  width: 100%;
+  padding: .55rem .85rem !important;
+  border-radius: 8px;
+  background: transparent !important;
+  color: #e6eefb !important;
+  font-size: .95rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+  border: 0;
+}
+.cys-menu-acciones .dropdown-item i {
+  font-size: 1.05rem;
+  color: inherit !important;
+}
+.cys-menu-acciones .dropdown-item:hover,
+.cys-menu-acciones .dropdown-item:focus {
+  background: rgba(77, 163, 255, .12) !important;
+}
+
+/* Activar (verde) */
+.cys-menu-acciones .cys-item-activar { color: #2ecc71 !important; }
+.cys-menu-acciones .cys-item-activar:hover { background: rgba(46, 204, 113, .12) !important; }
+
+/* Desactivar (rojo) */
+.cys-menu-acciones .cys-item-desactivar { color: #ff6b6b !important; }
+.cys-menu-acciones .cys-item-desactivar:hover { background: rgba(255, 107, 107, .12) !important; }
+
+/* Separador */
+.cys-menu-acciones .dropdown-divider {
+  margin: .25rem .25rem !important;
+  border-top: 1px solid rgba(255, 255, 255, .1) !important;
+  opacity: 1;
+}
+
+.cys-menu-acciones form { margin: 0; }
+
+/* ══════════ CONTROLES SUPERIORES (Mostrar / Buscar) ══════════ */
+
+/* "Mostrar [10] registros" en una sola línea */
+#tablaCategorias_wrapper .dt-length,
+#tablaCategorias_wrapper .dataTables_length label {
+  display: flex !important;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  margin: 0;
+}
+#tablaCategorias_wrapper .dt-length label { display: inline !important; margin: 0; }
+#tablaCategorias_wrapper .dt-length select { width: auto !important; display: inline-block !important; }
+
+/* Mostrar y Buscar en la misma fila; si no caben, bajan ordenadamente */
+#tablaCategorias_wrapper .dt-layout-row:has(.dt-length),
+#tablaCategorias_wrapper .dt-layout-row:has(.dt-search) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: space-between !important;
+  align-items: flex-end !important;
+  gap: .75rem !important;
+}
+#tablaCategorias_wrapper .dt-search input { max-width: 100%; }
+
 /* ══════════ PAGINACIÓN CATEGORÍAS ══════════ */
 
 /* 1) Limpiar contenedores: ninguna caja extra */
@@ -1761,7 +1917,7 @@ html body #tablaCategorias_wrapper .dt-paging a:hover {
   border-color: var(--azul-claro) !important;
 }
 
-/* Página activa: rojo sólido */
+/* Página activa: azul sólido */
 html body #tablaCategorias_wrapper .dt-paging button.current,
 html body #tablaCategorias_wrapper .dt-paging button[aria-current="page"],
 html body #tablaCategorias_wrapper .dt-paging li.active button,
@@ -1793,7 +1949,7 @@ html body #tablaCategorias_wrapper .dt-paging .ellipsis {
   font-weight: 800 !important;
 }
 
-/* 4) Texto arriba y botones abajo, centrados */
+/* 4) Info arriba y botones abajo, centrados (solo la fila de paginación) */
 html body #tablaCategorias_wrapper .dt-layout-row:has(.dt-paging) {
   display: flex !important;
   flex-direction: column !important;
@@ -1801,7 +1957,7 @@ html body #tablaCategorias_wrapper .dt-layout-row:has(.dt-paging) {
   justify-content: center !important;
   gap: 12px !important;
 }
-html body #tablaCategorias_wrapper .dt-layout-cell {
+html body #tablaCategorias_wrapper .dt-layout-row:has(.dt-paging) .dt-layout-cell {
   width: 100% !important;
   display: flex !important;
   justify-content: center !important;
@@ -1810,37 +1966,14 @@ html body #tablaCategorias_wrapper .dt-info {
   text-align: center !important;
   padding: 14px 0 0 !important;
 }
-/* Pie de la tabla centrado */
-#cat-tabla-wrap .prod-dt-pie {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: .75rem;
-  padding: 1rem;
-}
-#cat-tabla-wrap .prod-dt-pie > * {
-  float: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  text-align: center !important;
-}
 
-/* "Mostrar [5] productos" en una sola línea */
-#cat-tabla-wrap .dataTables_length label,
-#cat-tabla-wrap .dt-length {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .5rem;
-  margin: 0;
+/* En espacios muy angostos, botones de paginación más pequeños */
+@media (max-width: 576px) {
+  html body #tablaCategorias_wrapper .dt-paging button,
+  html body #tablaCategorias_wrapper .dt-paging a {
+    min-width: 36px !important;
+    height: 36px !important;
+    padding: 0 10px !important;
+    font-size: .85rem !important;
+  }
 }
-#cat-tabla-wrap .prod-dt-pie select { width: auto; }
-
-/* Evita que el pie salga cortado */
-.prod-card-body-rel,
-#cat-tabla-wrap {
-  height: auto !important;
-  max-height: none !important;
-  overflow: visible !important;
-}
-#cat-tabla-wrap.cat-panel-visible { position: relative !important; }
