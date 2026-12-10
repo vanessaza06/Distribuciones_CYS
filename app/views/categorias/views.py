@@ -32,7 +32,8 @@ from app.models import Categoria
 
 # ============================================================
 # VALIDACIÓN
-# Nombre: solo letras (con tildes/ñ) y espacios.
+# Nombre: solo letras (con tildes/ñ) y espacios, con las palabras separadas
+#         (no se permite "AguilaRubia"; debe ser "Aguila Rubia").
 # Código: letras y números, con al menos un número; sin espacios ni símbolos.
 # No se permiten nombres ni códigos repetidos (ni siquiera en categorías inactivas).
 # ============================================================
@@ -40,11 +41,26 @@ PATRON_NOMBRE = re.compile(r'^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$')
 PATRON_CODIGO = re.compile(r'^[A-Z0-9]+$')
 TIENE_NUMERO = re.compile(r'[0-9]')
 
+# Palabras pegadas: minúscula seguida de mayúscula ("AguilaRubia")
+PATRON_PEGADO = re.compile(r'[a-záéíóúüñ][A-ZÁÉÍÓÚÜÑ]')
+# Una sola palabra más larga que esto se considera "pegada" (debe coincidir con el JS)
+MAX_LARGO_PALABRA = 10
+# Palabras largas legítimas (minúsculas y sin tildes). Agrega aquí las que necesites
+# (mantenerla igual que PALABRAS_LARGAS_OK en categorias.js).
+PALABRAS_LARGAS_OK = {
+    "electrodomesticos", "refrigeradores", "aguardientes", "desodorantes",
+    "detergentes", "desinfectantes", "mantequillas", "chocolatinas",
+    "herramientas", "alimenticios", "limpiadores", "energizantes",
+    "hidratantes", "refrescantes", "destilados", "enlatados", "congelados",
+    "embutidos", "panificados", "perfumeria", "cosmeticos",
+}
+
 MSG_OBLIGATORIOS = '⚠️ Nombre y código son obligatorios.'
 MSG_NOMBRE_INVALIDO = (
     '⚠️ El nombre solo puede tener letras y espacios, '
     'sin números ni caracteres especiales.'
 )
+MSG_NOMBRE_PEGADO = '⚠️ Separa las palabras del nombre con un espacio.'
 MSG_CODIGO_INVALIDO = (
     '⚠️ El código solo puede tener letras y números, '
     'sin espacios ni símbolos.'
@@ -58,6 +74,16 @@ def _limpiar_nombre(valor):
 
 def _nombre_valido(nombre):
     return bool(PATRON_NOMBRE.match(nombre))
+
+
+def _nombre_pegado(nombre):
+    """True si el nombre tiene palabras pegadas (AguilaRubia) o una palabra exageradamente larga."""
+    if PATRON_PEGADO.search(nombre):
+        return True
+    return any(
+        len(palabra) > MAX_LARGO_PALABRA and _normalizar(palabra) not in PALABRAS_LARGAS_OK
+        for palabra in nombre.split(" ")
+    )
 
 
 def _codigo_valido(codigo):
@@ -108,6 +134,10 @@ def _validar_categoria(request, nombre, codigo, excluir_pk=None):
 
     if not _nombre_valido(nombre):
         messages.error(request, MSG_NOMBRE_INVALIDO)
+        return False
+
+    if _nombre_pegado(nombre):
+        messages.error(request, MSG_NOMBRE_PEGADO)
         return False
 
     if not _codigo_valido(codigo):
