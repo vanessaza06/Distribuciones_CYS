@@ -562,4 +562,64 @@
     });
   })();
 </script>
+<!-- Validación: el nombre debe tener al menos dos palabras (crear y editar) -->
+<script>
+  (function () {
+    var MSG = "El nombre debe tener al menos dos palabras separadas por un espacio.";
+    var form = document.getElementById("cysMarcaForm");
+    var input = document.getElementById("fieldNombre");
+    if (!form || !input) return;
+
+    var toast = null;
+    var timer = null;
+
+    function cerrarAviso() {
+      if (toast) { toast.remove(); toast = null; }
+      clearTimeout(timer);
+      input.style.borderColor = "";
+    }
+
+    function mostrarAviso(texto) {
+      cerrarAviso();
+      toast = document.createElement("div");
+      toast.setAttribute("role", "alert");
+      toast.style.cssText =
+        "position:fixed;top:24px;right:24px;z-index:99999;max-width:440px;" +
+        "display:flex;gap:14px;align-items:flex-start;background:#fff5f5;" +
+        "border:1px solid #f3c4c4;border-left:6px solid #e11d2e;border-radius:14px;" +
+        "padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.18);" +
+        "font-family:inherit;color:#1f2937;";
+      toast.innerHTML =
+        '<div style="flex:1">' +
+        '<div style="color:#e11d2e;font-weight:700;font-size:13px;letter-spacing:.5px;margin-bottom:4px">ATENCIÓN</div>' +
+        '<div style="font-size:15px;line-height:1.4"></div></div>' +
+        '<button type="button" aria-label="Cerrar" style="border:0;background:#eceef1;' +
+        'border-radius:10px;width:34px;height:34px;cursor:pointer;font-size:16px">✕</button>';
+      toast.querySelector("div div:last-child").textContent = texto;
+      toast.querySelector("button").addEventListener("click", cerrarAviso);
+      document.body.appendChild(toast);
+      input.style.borderColor = "#e11d2e";
+      input.focus();
+      timer = setTimeout(cerrarAviso, 6000);
+    }
+
+    function dosPalabras(v) {
+      return v.trim().split(/\s+/).filter(Boolean).length >= 2;
+    }
+
+    // Captura: corre antes que marcas.js y frena el envío si es inválido
+    form.addEventListener("submit", function (e) {
+      var v = input.value;
+      if (v.trim() !== "" && !dosPalabras(v)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        mostrarAviso(MSG);
+      }
+    }, true);
+
+    input.addEventListener("input", function () {
+      if (dosPalabras(input.value)) cerrarAviso();
+    });
+  })();
+</script>
 {% endblock %}
