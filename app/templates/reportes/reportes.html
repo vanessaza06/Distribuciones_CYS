@@ -8,6 +8,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/reportes/reportes.css' %}">
+<link rel="stylesheet" href="{% static 'css/venta/metodos_pago.css' %}?v=9">
 <link rel="stylesheet" href="{% static 'css/datatables.css' %}">
 {% endblock %}
 
@@ -250,66 +251,53 @@
         <i class="bi bi-graph-up cys-card__title-icon"></i>Historial de ventas
       </div>
 
-      <!-- Barra de filtros -->
-      <div class="cys-hv-filters">
+      <!-- Barra de filtros (mismo estilo que Métodos de pago) -->
+      <form method="GET" action="{% url 'reportes' %}" class="mp-filters">
 
-        <!-- Buscador -->
-        <div class="cys-hv-date-group">
-          <span class="cys-hv-date-label">&nbsp;</span>
-          <div class="cys-hv-search-wrap">
-            <i class="bi bi-search cys-hv-search-icon"></i>
-            <input type="text" id="buscar-historial" class="cys-hv-search-input"
-                   placeholder="Buscar producto, cliente...">
-          </div>
-        </div>
-
-        <!-- Desde -->
-        <div class="cys-hv-date-group">
-          <span class="cys-hv-date-label">Desde</span>
-          <div class="cys-hv-date-input-wrap">
-            <input type="date" id="filtro-fecha-inicio" name="fecha_inicio"
-                   class="cys-hv-date-input" value="{{ fecha_inicio }}">
-            <i class="bi bi-calendar3 cys-hv-cal-icon"></i>
-          </div>
-        </div>
-
-        <!-- Hasta -->
-        <div class="cys-hv-date-group">
-          <span class="cys-hv-date-label">Hasta</span>
-          <div class="cys-hv-date-input-wrap">
-            <input type="date" id="filtro-fecha-fin" name="fecha_fin"
-                   class="cys-hv-date-input" value="{{ fecha_fin }}">
-            <i class="bi bi-calendar3 cys-hv-cal-icon"></i>
-          </div>
-        </div>
-
-        <!-- Dropdown Exportar -->
-        <div class="cys-hv-date-group ms-auto" hx-boost="false">
-          <span class="cys-hv-date-label">&nbsp;</span>
-          <div class="dropdown" hx-boost="false">
-            <button class="cys-hv-btn-exportar dropdown-toggle" type="button"
-                    id="dropdownExportar" data-bs-toggle="dropdown" aria-expanded="false">
-              <i class="bi bi-box-arrow-up"></i>Exportar
+        <div class="mp-filters__top">
+          <div class="mp-searchbar">
+            <label class="mp-searchbar__field">
+              <i class="bi bi-search"></i>
+              <input type="text" id="buscar-historial"
+                     placeholder="Buscar producto, cliente..." autocomplete="off">
+            </label>
+            <button type="button" class="mp-searchbar__toggle"
+                    data-bs-toggle="collapse" data-bs-target="#mpFiltrosHistorial"
+                    aria-expanded="{% if fecha_inicio or fecha_fin %}true{% else %}false{% endif %}"
+                    aria-controls="mpFiltrosHistorial" title="Mostrar u ocultar filtros">
+              <i class="bi bi-funnel"></i><i class="bi bi-chevron-down chev"></i>
             </button>
-            <ul class="dropdown-menu cys-hv-dropdown" aria-labelledby="dropdownExportar">
+            <button type="submit" class="mp-searchbar__go" title="Aplicar filtros">
+              <i class="bi bi-search"></i>
+            </button>
+          </div>
+
+          <div class="mp-export-dropdown dropdown" hx-boost="false">
+            <button type="button" class="mp-export-btn dropdown-toggle" id="dropdownExportar"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-box-arrow-up"></i>
+              <span>Exportar</span>
+              <i class="bi bi-chevron-down mp-export-chevron"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownExportar">
               <li>
                 <a id="btn-export-excel"
                    href="?export=excel&seccion=ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
-                   class="dropdown-item cys-hv-dropdown-item" download="historial_ventas.xlsx" hx-boost="false">
-                  <i class="bi bi-file-earmark-excel me-2 text-success"></i>Excel
+                   class="dropdown-item" download="historial_ventas.xlsx" hx-boost="false">
+                  <i class="bi bi-file-earmark-excel me-2 text-success"></i>Excel (.xlsx)
                 </a>
               </li>
               <li>
                 <a id="btn-export-pdf"
                    href="?export=pdf&seccion=ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
-                   class="dropdown-item cys-hv-dropdown-item" download="historial_ventas.pdf" hx-boost="false">
+                   class="dropdown-item" download="historial_ventas.pdf" hx-boost="false">
                   <i class="bi bi-file-earmark-pdf me-2 text-danger"></i>PDF
                 </a>
               </li>
               <li>
                 <a id="btn-export-print"
                    href="?export=imprimir&seccion=ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
-                   class="dropdown-item cys-hv-dropdown-item" target="_blank" hx-boost="false">
+                   class="dropdown-item" target="_blank" hx-boost="false">
                   <i class="bi bi-printer me-2 text-info"></i>Imprimir
                 </a>
               </li>
@@ -317,7 +305,35 @@
           </div>
         </div>
 
-      </div><!-- /cys-hv-filters -->
+        <div class="collapse {% if fecha_inicio or fecha_fin %}show{% endif %}" id="mpFiltrosHistorial">
+          <div class="mp-adv">
+            <div class="mp-adv__grid mp-adv__grid--2">
+              <div class="mp-fbox">
+                <label for="filtro-fecha-inicio">Desde</label>
+                <input type="date" id="filtro-fecha-inicio" name="fecha_inicio"
+                       value="{{ fecha_inicio }}" class="form-control mp-field" title="Desde">
+              </div>
+
+              <div class="mp-fbox">
+                <label for="filtro-fecha-fin">Hasta</label>
+                <input type="date" id="filtro-fecha-fin" name="fecha_fin"
+                       value="{{ fecha_fin }}" class="form-control mp-field" title="Hasta">
+              </div>
+
+              <div class="mp-adv__actions">
+                <button type="submit" class="mp-btn mp-btn--accent">
+                  <i class="bi bi-funnel"></i> Filtrar
+                </button>
+                {% if fecha_inicio or fecha_fin %}
+                <a href="{% url 'reportes' %}" class="mp-btn">
+                  <i class="bi bi-x-lg"></i> Limpiar
+                </a>
+                {% endif %}
+              </div>
+            </div><!-- /mp-adv__grid -->
+          </div><!-- /mp-adv -->
+        </div><!-- /collapse -->
+      </form>
 
       {% if fecha_inicio or fecha_fin %}
       <div class="cys-busqueda-activa mb-2">
