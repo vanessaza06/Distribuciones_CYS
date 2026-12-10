@@ -687,3 +687,62 @@ button.exp-btn.dropdown-toggle {
 #tablaPresentaciones_wrapper :is(.dt-paging, .dataTables_paginate) .pagination {
   justify-content: center !important;
 }
+.ps-wrap { position: relative; }
+
+/* El select original queda escondido pero sigue existiendo para el formulario */
+.ps-native {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ps-trigger {
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ps-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 2000;
+  padding: 8px;
+  background: var(--fondo-card, #0a2146);
+  border: 1px solid var(--azul-borde, rgba(77, 168, 218, 0.35));
+  border-radius: 10px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+}
+.ps-panel[hidden] { display: none; }
+
+.ps-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.ps-item {
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: var(--texto, #e8edf2);
+  cursor: pointer;
+}
+.ps-item:hover,
+.ps-item.is-active { background: rgba(77, 168, 218, 0.18); }
+.ps-item.is-selected { font-weight: 700; color: var(--azul-claro, #4da8da); }
+
+.ps-empty {
+  padding: 10px;
+  font-size: 0.85rem;
+  color: var(--texto-muted, #cbd5e1);
+}

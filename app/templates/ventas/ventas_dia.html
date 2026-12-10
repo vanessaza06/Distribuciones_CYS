@@ -24,17 +24,7 @@
     <div class="mp-topbar">
       <div class="mp-heading">
         <div class="mp-heading__row">
-          <h1 class="mp-title">VENTAS DEL DÍA</h1>
-          {% if caja_abierta %}
-            <div class="cys-status-pill cys-status-pill--abierta">
-              <span class="cys-pulse-dot"></span>
-              Caja abierta
-            </div>
-          {% else %}
-            <div class="cys-status-pill cys-status-pill--cerrada">
-              <i class="bi bi-lock-fill me-1"></i> Caja bloqueada
-            </div>
-          {% endif %}
+          <h1 class="mp-title">Ventas del día</h1>
         </div>
 
         <p class="mp-meta">
@@ -56,17 +46,6 @@
         <a href="{% url 'ventas_dia' %}" class="mp-nav__link mp-nav__link--active" title="Ventas del día" aria-current="page">Ventas del día</a>
         <a href="{% url 'caja' %}" class="mp-nav__link" title="Caja">Caja</a>
         <a href="{% url 'lista_metodos_pago' %}" class="mp-nav__link" title="Métodos de pago">Métodos de pago</a>
-        <span class="mp-nav__sep" aria-hidden="true"></span>
-        {% if not caja_abierta %}
-          <a href="{% url 'caja' %}" class="mp-nav__link mp-nav__link--green" title="Abrir caja">
-            <i class="bi bi-unlock"></i> Abrir caja
-          </a>
-        {% endif %}
-        {% if caja_abierta %}
-          <a href="{% url 'caja' %}" class="mp-nav__link mp-nav__link--danger" title="Cerrar caja">
-            <i class="bi bi-lock"></i> Cerrar caja
-          </a>
-        {% endif %}
       </nav>
     </div>
   </div>

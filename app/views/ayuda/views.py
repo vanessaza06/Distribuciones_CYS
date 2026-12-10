@@ -1,42 +1,80 @@
-from django import forms
-from django.contrib import messages
-from django.shortcuts import render, redirect
 from pathlib import Path
+
+from django import forms
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import FileResponse, Http404
+from django.shortcuts import redirect, render
 
+# Carpeta donde están los PDFs: <raíz del proyecto>/ayuda/manuales
+MANUALES_DIR = Path(settings.BASE_DIR) / "ayuda" / "manuales"
+
+# Se busca por el INICIO del nombre del archivo
 MANUALES = {
-    "usuario": "Manual_de_Usuario_CYS.pdf",
-    "administrador": "Manual_Administrador_CYS.pdf",
+    "usuario": {"titulo": "Manual de Usuario", "prefijo": "Manual_de_Usu"},
+    "administrador": {"titulo": "Manual del Administrador", "prefijo": "Manual_Admini"},
 }
 
 
 def _es_administrador(user):
-    return user.is_superuser or user.get_rol_display() == "Administrador"
+    if not user.is_authenticated:
+        return False
+    if user.is_superuser or user.is_staff:
+        return True
+    rol = str(getattr(user, "rol", "") or "").lower()
+    try:
+        rol_texto = str(user.get_rol_display()).lower()
+    except Exception:
+        rol_texto = ""
+    return "admin" in rol or "admin" in rol_texto
+
+
+def _buscar_manual(tipo):
+    """Devuelve la ruta del PDF cuyo nombre empieza con el prefijo del tipo."""
+    config = MANUALES.get(tipo)
+    if config is None or not MANUALES_DIR.exists():
+        return None
+    for archivo in sorted(MANUALES_DIR.glob("*.pdf")):
+        if archivo.name.startswith(config["prefijo"]):
+            return archivo
+    return None
 
 
 @login_required
 def ver_manual(request, tipo):
-    nombre = MANUALES.get(tipo)
-    if nombre is None:
+    if tipo not in MANUALES:
         raise Http404("Manual no encontrado")
 
     if tipo == "administrador" and not _es_administrador(request.user):
         raise PermissionDenied
 
-    ruta = Path(settings.BASE_DIR) / "ayuda" / "manuales" / nombre
-    if not ruta.exists():
-        raise Http404("El archivo no existe en el servidor")
+    ruta = _buscar_manual(tipo)
+    if ruta is None:
+        raise Http404(f"No se encontró el manual en: {MANUALES_DIR}")
 
     descargar = request.GET.get("descargar") == "1"
     return FileResponse(
         open(ruta, "rb"),
         content_type="application/pdf",
         as_attachment=descargar,
-        filename=nombre,
+        filename=ruta.name,
     )
+
+
+def _manuales_para(user):
+    """Lista de manuales con su estado, para mostrar en la plantilla."""
+    es_admin = _es_administrador(user)
+    lista = []
+    for clave, config in MANUALES.items():
+        lista.append({
+            "clave": clave,
+            "titulo": config["titulo"],
+            "disponible": _buscar_manual(clave) is not None,
+            "permitido": clave != "administrador" or es_admin,
+        })
+    return lista
 
 
 class SoporteForm(forms.Form):
@@ -118,4 +156,5 @@ def index(request):
         "total_articulos": len(GUIAS) + len(FAQS),
         "guias": guias,
         "faqs": faqs,
+        "manuales": _manuales_para(request.user),
     })

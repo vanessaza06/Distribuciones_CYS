@@ -351,3 +351,172 @@ document.addEventListener('click', function (e) {
   }
   descargarReporte(link);
 }, true);
+
+(function () {
+  'use strict';
+
+  // Quita tildes y pasa a minúsculas para comparar
+  function norm(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function construir(select) {
+    if (select.dataset.psListo) return;
+    select.dataset.psListo = '1';
+
+    var placeholder = select.options[0] ? select.options[0].text : 'Selecciona…';
+    var items = Array.prototype.slice.call(select.options)
+      .filter(function (o) { return o.value !== ''; })
+      .map(function (o) { return { value: o.value, text: o.text.trim(), key: norm(o.text) }; });
+
+    // Envolver el select y esconderlo
+    var wrap = document.createElement('div');
+    wrap.className = 'ps-wrap';
+    select.parentNode.insertBefore(wrap, select);
+    wrap.appendChild(select);
+    select.classList.add('ps-native');
+    select.tabIndex = -1;
+
+    // Botón que parece un select
+    var trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'form-select prod-input ps-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.textContent = placeholder;
+
+    // Panel con buscador y lista
+    var panel = document.createElement('div');
+    panel.className = 'ps-panel';
+    panel.hidden = true;
+
+    var search = document.createElement('input');
+    search.type = 'text';
+    search.className = 'form-control prod-input ps-search';
+    search.placeholder = 'Buscar producto…';
+    search.autocomplete = 'off';
+
+    var list = document.createElement('ul');
+    list.className = 'ps-list';
+    list.setAttribute('role', 'listbox');
+
+    panel.appendChild(search);
+    panel.appendChild(list);
+    wrap.appendChild(trigger);
+    wrap.appendChild(panel);
+
+    var visibles = [];
+    var activo = -1;
+
+    function marcar() {
+      Array.prototype.forEach.call(list.children, function (li, i) {
+        li.classList.toggle('is-active', i === activo);
+        if (i === activo && li.scrollIntoView) li.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    function pintar(filtro) {
+      var palabras = norm(filtro).trim().split(/\s+/).filter(Boolean);
+      visibles = items.filter(function (it) {
+        return palabras.every(function (p) { return it.key.indexOf(p) !== -1; });
+      });
+
+      list.innerHTML = '';
+      if (!visibles.length) {
+        var vacio = document.createElement('li');
+        vacio.className = 'ps-empty';
+        vacio.textContent = 'Sin resultados';
+        list.appendChild(vacio);
+        activo = -1;
+        return;
+      }
+
+      visibles.forEach(function (it) {
+        var li = document.createElement('li');
+        li.className = 'ps-item' + (it.value === select.value ? ' is-selected' : '');
+        li.setAttribute('role', 'option');
+        li.textContent = it.text;
+        li.addEventListener('click', function () { elegir(it); });
+        list.appendChild(li);
+      });
+
+      activo = 0;
+      marcar();
+    }
+
+    function abrir() {
+      panel.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      search.value = '';
+      pintar('');
+      search.focus();
+    }
+
+    function cerrar() {
+      panel.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function elegir(it) {
+      select.value = it.value;
+      trigger.textContent = it.text;
+      // Avisa a otros scripts (por ejemplo el que arma la URL del formulario)
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      cerrar();
+    }
+
+    function reiniciar() {
+      select.value = '';
+      trigger.textContent = placeholder;
+      cerrar();
+    }
+
+    trigger.addEventListener('click', function () {
+      if (panel.hidden) abrir(); else cerrar();
+    });
+
+    search.addEventListener('input', function () { pintar(search.value); });
+
+    search.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (visibles.length) { activo = Math.min(activo + 1, visibles.length - 1); marcar(); }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (visibles.length) { activo = Math.max(activo - 1, 0); marcar(); }
+      } else if (e.key === 'Enter') {
+        e.preventDefault(); // evita enviar el formulario
+        if (visibles[activo]) elegir(visibles[activo]);
+      } else if (e.key === 'Escape') {
+        e.stopPropagation(); // que no cierre también el modal
+        cerrar();
+        trigger.focus();
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!wrap.contains(e.target)) cerrar();
+    });
+
+    // Al cerrar el modal o limpiar el formulario, vuelve a "Selecciona producto"
+    var modal = select.closest('.modal');
+    if (modal) modal.addEventListener('hidden.bs.modal', reiniciar);
+    if (select.form) select.form.addEventListener('reset', function () { setTimeout(reiniciar, 0); });
+  }
+
+  function iniciar() {
+    document.querySelectorAll('select[data-buscable]').forEach(construir);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', iniciar);
+  } else {
+    iniciar();
+  }
+
+  // Tu sistema usa htmx: se vuelve a preparar al cambiar de página
+  if (!window._psBuscableHtmx) {
+    window._psBuscableHtmx = true;
+    document.body.addEventListener('htmx:afterSettle', iniciar);
+  }
+})();
