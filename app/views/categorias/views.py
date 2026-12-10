@@ -32,7 +32,8 @@ from app.models import Categoria
 
 # ============================================================
 # VALIDACIÓN
-# Nombre: solo letras (con tildes/ñ) y espacios, sin palabras pegadas.
+# Nombre: solo letras (con tildes/ñ) y espacios, con al menos dos palabras
+#         separadas por espacio, sin palabras pegadas.
 # Código: letras y números, con al menos un número; sin espacios ni símbolos.
 # No se permiten nombres ni códigos repetidos (ni siquiera en categorías inactivas).
 # ============================================================
@@ -51,6 +52,10 @@ MSG_CODIGO_INVALIDO = (
     'sin espacios ni símbolos.'
 )
 MSG_CODIGO_SIN_NUMERO = '⚠️ El código debe llevar al menos un número.'
+MSG_NOMBRE_UNA_PALABRA = (
+    '⚠️ El nombre debe tener al menos dos palabras separadas por un espacio '
+    
+)
 
 # Palabras base para detectar nombres pegados (ej: "Cervezarubia").
 # Agrega aquí las que uses seguido; también se usan los nombres ya creados.
@@ -147,6 +152,10 @@ def _validar_categoria(request, nombre, codigo, excluir_pk=None):
 
     if not _nombre_valido(nombre):
         messages.error(request, MSG_NOMBRE_INVALIDO)
+        return False
+
+    if " " not in nombre:
+        messages.error(request, MSG_NOMBRE_UNA_PALABRA)
         return False
 
     pegada = _detectar_pegadas(nombre)

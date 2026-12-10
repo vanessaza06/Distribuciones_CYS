@@ -187,7 +187,6 @@
   /* ---------- Validación ---------- */
   const INV_NOMBRE = /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g;
   const OK_NOMBRE = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$/;
-  const PEGADA_MAYUS = /[a-záéíóúüñ][A-ZÁÉÍÓÚÜÑ]/;
   const INV_CODIGO = /[^A-Za-z0-9]/g;
   const OK_CODIGO = /^[A-Za-z0-9]+$/;
 
@@ -199,6 +198,55 @@
       .replace(/ {2,}/g, " ")
       .replace(/^ +/, "")
       .replace(/(^|\s)([a-záéíóúüñ])/g, function (m, a, b) { return a + b.toUpperCase(); });
+  }
+
+  // Palabras que suelen usar en CYS. Agrega aquí las de tus categorías.
+  const PALABRAS = [
+    "cerveza","cervezas","rubia","negra","roja","poker","aguila","club","colombia",
+    "vino","vinos","tinto","blanco","rosado","espumoso","ron","whisky","vodka","tequila",
+    "aguardiente","licor","licores","gaseosa","gaseosas","agua","aguas","jugo","jugos",
+    "snack","snacks","mecato","pasabocas","cigarrillo","cigarrillos","hielo",
+    "energizante","energizantes","bebida","bebidas","aseo","carne","carnes",
+    "lacteo","lacteos","dulce","dulces","importado","importada","nacional","artesanal"
+  ];
+
+  function sinTildes(s) {
+    return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+
+  // ¿La palabra se puede armar juntando 2 o más palabras de la lista?
+  // (cervezarubia = cerveza + rubia)
+  function seArmaConVarias(palabra) {
+    const p = sinTildes(palabra);
+    const n = p.length;
+    const dp = new Array(n + 1).fill(Infinity);
+    dp[0] = 0;
+    for (let i = 1; i <= n; i++) {
+      PALABRAS.forEach(function (w) {
+        const ini = i - w.length;
+        if (ini >= 0 && p.slice(ini, i) === sinTildes(w) && dp[ini] + 1 < dp[i]) {
+          dp[i] = dp[ini] + 1;
+        }
+      });
+    }
+    return dp[n] !== Infinity && dp[n] >= 2;
+  }
+
+  // Palabras largas que SÍ son válidas (agrega aquí las que necesites)
+  const LARGAS_OK = [
+    "aguardiente","aguardientes","cigarrillos","energizantes","refrescantes",
+    "importados","importadas","artesanales","espumosos","alcoholicas","alcoholicos",
+    "congelados","embutidos","chocolates","galletas","mecatos","tradicional","tradicionales"
+  ].map(sinTildes);
+
+  // Una palabra de más de 10 letras que no esté en LARGAS_OK se considera pegada.
+  // Así se detectan también las mal escritas (ej: caervezarubia).
+  const MAX_PALABRA = 10;
+  function hayPalabraPegada(v) {
+    return v.split(" ").some(function (p) {
+      if (seArmaConVarias(p)) return true;
+      return p.length > MAX_PALABRA && LARGAS_OK.indexOf(sinTildes(p)) === -1;
+    });
   }
 
   function mostrarError(input, msg) {
@@ -219,7 +267,11 @@
       const v = formatearNombre(fNombre.value.replace(/\s+/g, " ").trim());
       if (!v) { mostrarError(fNombre, "El nombre es obligatorio."); return false; }
       if (!OK_NOMBRE.test(v)) { mostrarError(fNombre, "Solo letras y espacios."); return false; }
-      if (PEGADA_MAYUS.test(v)) {
+      if (v.indexOf(" ") === -1) {
+        mostrarError(fNombre, "El nombre debe tener al menos dos palabras separadas por un espacio .");
+        return false;
+      }
+      if (hayPalabraPegada(v)) {
         mostrarError(fNombre, "Separa las palabras con un espacio (ej: Cerveza Rubia).");
         return false;
       }
@@ -246,6 +298,11 @@
         const nueva = Math.max(0, Math.min(formateado.length, pos + (formateado.length - original.length)));
         try { fNombre.setSelectionRange(nueva, nueva); } catch (err) { /* ignorar */ }
       }
+    }, opt);
+
+    // Al salir del campo se valida, para mostrar el error antes de enviar
+    fNombre.addEventListener("blur", function () {
+      if (fNombre.value.trim()) okNombre();
     }, opt);
 
     fCodigo.addEventListener("input", function () {
