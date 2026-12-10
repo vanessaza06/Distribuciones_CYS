@@ -20,6 +20,44 @@
   var REGEX_INVALIDOS = /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g;
   var REGEX_VALIDO = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$/;
 
+  /* ---------------- Marcas existentes (anti-duplicados) ---------------- */
+
+  var MARCAS_EXISTENTES = [];
+
+  function cargarExistentes() {
+    var el = $id("cysMarcasExistentes");
+    if (!el) return;
+    try {
+      MARCAS_EXISTENTES = JSON.parse(el.textContent) || [];
+    } catch (err) {
+      MARCAS_EXISTENTES = [];
+    }
+  }
+
+  // Minúsculas, sin tildes (conserva la ñ), un solo espacio entre palabras
+  function normalizar(texto) {
+    var mapa = { "á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u", "ü": "u" };
+    return String(texto || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase()
+      .replace(/[áéíóúü]/g, function (c) { return mapa[c]; });
+  }
+
+  function validarDuplicado(nombre) {
+    var form = $id("cysMarcaForm");
+    var editId = form && form.dataset.editId ? String(form.dataset.editId) : "";
+    var buscado = normalizar(nombre);
+    if (!buscado) return false;
+
+    for (var i = 0; i < MARCAS_EXISTENTES.length; i++) {
+      var m = MARCAS_EXISTENTES[i];
+      if (editId && String(m.id) === editId) continue; // ignora la propia marca al editar
+      if (normalizar(m.nombre) === buscado) return true;
+    }
+    return false;
+  }
+
   function mostrarError(inputId, errId, msg) {
     var input = $id(inputId);
     if (!input) return;
@@ -50,6 +88,10 @@
     }
     if (!REGEX_VALIDO.test(valor)) {
       mostrarErrorNombre("El nombre solo puede tener letras y espacios. Sin números ni símbolos.");
+      return false;
+    }
+    if (validarDuplicado(valor)) {
+      mostrarErrorNombre("Esta marca ya existe. Usa otro nombre.");
       return false;
     }
     mostrarErrorNombre("");
@@ -124,6 +166,7 @@
     $id("cysModalTitle").textContent = "Nueva marca";
     $id("cysModalSubtitle").textContent = "Registra una nueva marca de productos";
     form.reset();
+    form.dataset.editId = "";            // creando: no hay marca que ignorar
     if (page && page.dataset.urlCrear) form.action = page.dataset.urlCrear;
     setEstado(true);
     actualizarContador();
@@ -144,6 +187,7 @@
     $id("cysModalSubtitle").textContent = "Actualiza los datos de la marca";
     $id("fieldNombre").value = btn.dataset.nombre || "";
     $id("fieldDescripcion").value = btn.dataset.descripcion || "";
+    form.dataset.editId = btn.dataset.id || "";   // editando: ignorar esta marca en el chequeo
     setEstado(btn.dataset.estado === "activo");
     actualizarContador();
     resetBotonGuardar();
@@ -266,6 +310,72 @@
     th.classList.add(orden.asc ? "cys-sort-asc" : "cys-sort-desc");
   }
 
+  /* ---------------- Paginación: Primero / Anterior / números / Siguiente / Último ----------------
+     La paginación de Marcas la genera el servidor (enlaces ?page=N).
+     Aquí se completa con textos y con los botones Primero y Último. */
+
+  function estaDeshabilitado(el) {
+    return !!(el && (
+      el.disabled ||
+      el.hasAttribute("disabled") ||
+      el.getAttribute("aria-disabled") === "true" ||
+      el.classList.contains("disabled")
+    ));
+  }
+
+  function urlConPagina(n) {
+    var u = new URL(window.location.href);
+    u.searchParams.set("page", n);
+    return u.pathname + "?" + u.searchParams.toString();
+  }
+
+  function crearBotonPagina(texto, n, deshabilitado) {
+    var el;
+    if (deshabilitado) {
+      el = document.createElement("button");
+      el.type = "button";
+      el.disabled = true;
+    } else {
+      el = document.createElement("a");
+      el.href = urlConPagina(n);
+    }
+    el.className = "cys-page-btn";
+    el.textContent = texto;
+    return el;
+  }
+
+  function mejorarPaginacion() {
+    var pag = document.querySelector(".cys-pagination");
+    if (!pag || pag.dataset.mejorada === "1") return;
+
+    var botones = pag.querySelectorAll(".cys-page-btn");
+    if (botones.length < 2) return;
+
+    var prev = botones[0];
+    var next = botones[botones.length - 1];
+
+    // Total de páginas = el número más alto que aparece en la lista
+    var total = 1;
+    pag.querySelectorAll(".cys-page-numbers a, .cys-page-numbers button").forEach(function (el) {
+      var n = parseInt(el.textContent.trim(), 10);
+      if (!isNaN(n) && n > total) total = n;
+    });
+
+    var enPrimera = estaDeshabilitado(prev);
+    var enUltima = estaDeshabilitado(next);
+
+    prev.textContent = "Anterior";
+    next.textContent = "Siguiente";
+
+    var primero = crearBotonPagina("Primero", 1, enPrimera);
+    var ultimo = crearBotonPagina("Último", total, enUltima);
+
+    pag.insertBefore(primero, prev);
+    next.parentNode.insertBefore(ultimo, next.nextSibling);
+
+    pag.dataset.mejorada = "1";
+  }
+
   /* ---------------- Clicks (fase de captura) ---------------- */
 
   document.addEventListener("click", function (e) {
@@ -359,12 +469,15 @@
       actualizarContador();
     }
 
-    /* Nombre de marca: elimina al instante todo lo que no sea letra o espacio */
+    /* Nombre de marca: elimina todo lo que no sea letra o espacio
+       y avisa al instante si la marca ya existe */
     if (t.id === "fieldNombre") {
       var limpio = t.value.replace(REGEX_INVALIDOS, "");
       if (limpio !== t.value) {
         t.value = limpio;
         mostrarErrorNombre("Solo se permiten letras y espacios.");
+      } else if (validarDuplicado(limpio)) {
+        mostrarErrorNombre("Esta marca ya existe. Usa otro nombre.");
       } else {
         mostrarErrorNombre("");
       }
@@ -395,6 +508,7 @@
       actualizarEstadoSeleccionado();
       var g = $id("cysGuardarBtn");
       if (g) setTimeout(function () { g.disabled = true; }, 0);
+      setTimeout(cerrarModal, 0);   // cierra la ventana al enviar
       return;
     }
 
@@ -420,9 +534,11 @@
     var nombre = $id("fieldNombre");
     if (nombre) nombre.setAttribute("maxlength", "100");
 
+    cargarExistentes();
     cerrarSelect();
     validarRangoFechas(null);
     actualizarEstadoSeleccionado();
+    mejorarPaginacion();
 
     var buscar = $id("inputBuscar");
     if (buscar && buscar.value && new URLSearchParams(window.location.search).has("q")) {

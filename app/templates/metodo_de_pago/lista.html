@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static l10n %}
 {% load humanize %}
 
 {% block title %}Métodos de Pago — CYS Ltda{% endblock %}
@@ -13,719 +13,179 @@
 <link rel="stylesheet" href="{% static 'css/venta/venta_dias.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'css/venta/venta_caja.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'css/datatables.css' %}">
-<style>
-  /* ── Estilos limpios y adaptables al tema (Oscuro / Claro) ── */
-  .mp-header-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .mp-tabs-nav {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0;
-    border-radius: 999px;
-    background: transparent;
-    border: none;
-  }
-
-  .mp-tab-btn {
-    padding: 0.45rem 1.15rem !important;
-    font-size: 0.85rem !important;
-    font-weight: 600 !important;
-    border-radius: 999px !important;
-    border: 1px solid #cbd5e1 !important;
-    background: #ffffff !important;
-    color: #0f172a !important;
-    text-decoration: none !important;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
-    transition: all 0.18s ease !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 0.45rem !important;
-  }
-
-  .mp-tab-btn:hover:not(.active) {
-    color: #0f172a !important;
-    background: #f8fafc !important;
-    border-color: #94a3b8 !important;
-  }
-
-  .mp-tab-btn.active {
-    background: #a82315 !important;
-    border: 1px solid #a82315 !important;
-    color: #ffffff !important;
-    font-weight: 700 !important;
-    box-shadow: 0 2px 6px rgba(168, 35, 21, 0.25) !important;
-  }
-
-  .mp-tab-count {
-    font-size: 0.72rem;
-    font-weight: 700;
-    padding: 0.1rem 0.5rem;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.25) !important;
-    color: #ffffff !important;
-  }
-
-  .mp-tab-btn:not(.active) .mp-tab-count {
-    background: #f1f5f9 !important;
-    color: #475569 !important;
-    border: 1px solid #e2e8f0 !important;
-  }
-
-  .mp-kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 0.85rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .mp-kpi-box {
-    background: var(--fondo-card, rgba(14, 28, 52, 0.65));
-    border: 1px solid var(--azul-borde, rgba(77, 168, 218, 0.18));
-    border-radius: 14px;
-    padding: 1rem 1.15rem;
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
-  }
-
-  .mp-kpi-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 11px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.15rem;
-    flex-shrink: 0;
-  }
-
-  .mp-kpi-label {
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--texto-muted, #94a3b8);
-    margin-bottom: 0.15rem;
-  }
-
-  .mp-kpi-value {
-    font-size: 1.35rem;
-    font-weight: 800;
-    line-height: 1.15;
-    color: var(--texto, #f8fafc);
-  }
-
-  .mp-kpi-sub {
-    font-size: 0.72rem;
-    color: var(--texto-muted, #94a3b8);
-    margin-top: 0.15rem;
-  }
-
-  .mp-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.9rem 1.15rem;
-    border-bottom: 1px solid var(--azul-borde, rgba(77, 168, 218, 0.15));
-  }
-
-  .mp-method-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.25rem 0.65rem;
-    border-radius: 20px;
-    font-size: 0.73rem;
-    font-weight: 700;
-    white-space: nowrap;
-  }
-
-  .mp-turno-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.25rem 0.65rem;
-    border-radius: 999px;
-    font-size: 0.73rem;
-    font-weight: 700;
-    text-decoration: none;
-    background: #fff1f2;
-    color: #b91c1c;
-    border: 1px solid #fecaca;
-    transition: all 0.15s ease;
-  }
-
-  .mp-turno-link:hover {
-    background: #fee2e2;
-    color: #991b1b;
-    border-color: #fca5a5;
-  }
-
-  .mp-card {
-    background: var(--fondo-card, #0F3B6C) !important;
-    border: 1px solid var(--azul-borde, rgba(77, 168, 218, 0.18)) !important;
-    border-radius: 14px;
-    overflow: hidden;
-  }
-
-  .mp-table {
-    --bs-table-bg: transparent !important;
-    --bs-table-accent-bg: transparent !important;
-    --bs-table-striped-bg: transparent !important;
-    --bs-table-hover-bg: transparent !important;
-    --bs-table-color: var(--texto, #E8EDF2) !important;
-    background: transparent !important;
-    color: var(--texto, #E8EDF2) !important;
-    border-collapse: collapse !important;
-  }
-
-  .mp-table thead,
-  .mp-table tbody,
-  .mp-table tfoot,
-  .mp-table tr,
-  .mp-table th,
-  .mp-table td {
-    background-color: transparent !important;
-    box-shadow: none !important;
-  }
-
-  .mp-table th {
-    padding: 0.75rem 1rem !important;
-    font-size: 0.72rem !important;
-    font-weight: 700 !important;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--azul-claro, #4DA8DA) !important;
-    border-bottom: 1px solid var(--azul-borde, rgba(77, 168, 218, 0.2)) !important;
-    background: transparent !important;
-  }
-
-  .mp-table td {
-    padding: 0.8rem 1rem !important;
-    vertical-align: middle;
-    font-size: 0.85rem;
-    color: var(--texto, #E8EDF2) !important;
-    border-bottom: 1px solid color-mix(in srgb, var(--texto, #E8EDF2) 8%, transparent) !important;
-    background: transparent !important;
-  }
-
-  .mp-table tbody tr {
-    transition: background 0.18s ease;
-    background: transparent !important;
-  }
-
-  .mp-table tbody tr:hover td {
-    background-color: var(--azul-glow, rgba(77, 168, 218, 0.08)) !important;
-  }
-
-  .mp-table tbody tr.cys-tr-pendiente td {
-    background-color: rgba(245, 158, 11, 0.12) !important;
-    border-color: rgba(245, 158, 11, 0.25) !important;
-  }
-
-  .mp-table tbody tr.cys-tr-pendiente:hover td {
-    background-color: rgba(245, 158, 11, 0.22) !important;
-  }
-
-  .mp-footer-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    padding: 0.85rem 1.15rem;
-    border-top: 1px solid var(--azul-borde, rgba(77, 168, 218, 0.15));
-  }
-
-  /* Ajustes específicos para Modo Claro */
-  html.cys-a11y-modo-claro .mp-tabs-nav,
-  html.cys-modo-claro .mp-tabs-nav,
-  html[data-cys-tema="claro"] .mp-tabs-nav {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-  }
-
-  html.cys-a11y-modo-claro .mp-kpi-box,
-  html.cys-modo-claro .mp-kpi-box,
-  html[data-cys-tema="claro"] .mp-kpi-box,
-  html.cys-a11y-modo-claro .mp-card,
-  html.cys-modo-claro .mp-card,
-  html[data-cys-tema="claro"] .mp-card {
-    background: #ffffff !important;
-    border-color: #e2e8f0 !important;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
-  }
-
-  html.cys-a11y-modo-claro .mp-kpi-value,
-  html.cys-modo-claro .mp-kpi-value,
-  html[data-cys-tema="claro"] .mp-kpi-value {
-    color: #0f172a !important;
-  }
-
-  html.cys-a11y-modo-claro .mp-table td,
-  html.cys-modo-claro .mp-table td,
-  html[data-cys-tema="claro"] .mp-table td {
-    color: #0f172a !important;
-    border-bottom-color: #e2e8f0 !important;
-  }
-
-  html.cys-a11y-modo-claro .mp-table th,
-  html.cys-modo-claro .mp-table th,
-  html[data-cys-tema="claro"] .mp-table th {
-    color: #0369a1 !important;
-    border-bottom-color: #cbd5e1 !important;
-  }
-
-  html.cys-a11y-modo-claro .mp-toolbar,
-  html.cys-modo-claro .mp-toolbar,
-  html[data-cys-tema="claro"] .mp-toolbar,
-  html.cys-a11y-modo-claro .mp-footer-bar,
-  html.cys-modo-claro .mp-footer-bar,
-  html[data-cys-tema="claro"] .mp-footer-bar {
-    background: #ffffff !important;
-    border-color: #e2e8f0 !important;
-  }
-
-  /* ── Paginación DataTables Centrada estilo Rojo redondeado « ‹ 1 2 › » (DT 1.x y 2.x) ── */
-  div.dt-container .dt-layout-row:not(.dt-layout-table),
-  div.dataTables_wrapper .dataTables_bottom,
-  div.dataTables_wrapper .row:last-child {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex-wrap: wrap !important;
-    gap: 0.45rem !important;
-    margin-top: 0.65rem !important;
-    width: 100% !important;
-    text-align: center !important;
-  }
-  div.dt-container .dt-layout-cell,
-  div.dt-container .dt-layout-full,
-  div.dt-container .dt-layout-start,
-  div.dt-container .dt-layout-end {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 100% !important;
-    margin: 0 auto !important;
-    text-align: center !important;
-  }
-  div.dataTables_wrapper .dataTables_paginate,
-  div.dt-container .dt-paging,
-  div.dt-container .dt-paging nav {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex-wrap: wrap !important;
-    gap: 6px !important;
-    border: none !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    margin: 0 auto !important;
-    padding: 0.25rem 0 !important;
-    list-style: none !important;
-    list-style-type: none !important;
-    width: 100% !important;
-  }
-  div.dataTables_wrapper .dataTables_paginate ul,
-  div.dataTables_wrapper .dataTables_paginate ul.pagination,
-  div.dt-container .dt-paging ul.pagination {
-    display: inline-flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 6px !important;
-    margin: 0 auto !important;
-    padding: 0 !important;
-    list-style: none !important;
-    list-style-type: none !important;
-    border: none !important;
-    box-shadow: none !important;
-  }
-  div.dataTables_wrapper .dataTables_paginate li,
-  div.dataTables_wrapper .dataTables_paginate li.page-item,
-  div.dt-container .dt-paging li.page-item {
-    display: inline-flex !important;
-    align-items: center !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    list-style: none !important;
-    list-style-type: none !important;
-  }
-  div.dataTables_wrapper .dataTables_paginate li::before,
-  div.dataTables_wrapper .dataTables_paginate li::marker,
-  div.dt-container .dt-paging li::before,
-  div.dt-container .dt-paging li::marker {
-    display: none !important;
-    content: "" !important;
-  }
-  div.dataTables_wrapper .dataTables_paginate span,
-  div.dt-container .dt-paging span {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 6px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-  div.dataTables_wrapper .dataTables_paginate .paginate_button,
-  div.dataTables_wrapper .dataTables_paginate .page-link,
-  div.dt-container .dt-paging button.dt-paging-button,
-  div.dt-container .dt-paging .page-link {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    min-width: 34px !important;
-    height: 34px !important;
-    padding: 0 10px !important;
-    margin: 0 !important;
-    font-size: 0.88rem !important;
-    font-weight: 700 !important;
-    line-height: 1 !important;
-    border: 1px solid #fecaca !important;
-    border-radius: 8px !important;
-    text-decoration: none !important;
-    cursor: pointer !important;
-    background-color: #fff1f2 !important;
-    color: #b91c1c !important;
-    box-shadow: 0 1px 2px rgba(168, 35, 21, 0.08) !important;
-    user-select: none !important;
-    box-sizing: border-box !important;
-    transition: all 0.15s ease !important;
-  }
-  div.dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.current):not(.disabled),
-  div.dataTables_wrapper .dataTables_paginate .page-link:hover:not(.disabled),
-  div.dt-container .dt-paging button.dt-paging-button:hover:not(.current):not(.disabled),
-  div.dt-container .dt-paging .page-link:hover:not(.disabled) {
-    background-color: #fee2e2 !important;
-    color: #991b1b !important;
-    border-color: #fca5a5 !important;
-  }
-  div.dataTables_wrapper .dataTables_paginate .paginate_button.current,
-  div.dataTables_wrapper .dataTables_paginate li.active .page-link,
-  div.dataTables_wrapper .dataTables_paginate li.active .paginate_button,
-  div.dt-container .dt-paging button.dt-paging-button.current,
-  div.dt-container .dt-paging li.active .page-link {
-    background-color: #a82315 !important;
-    color: #ffffff !important;
-    border-color: #a82315 !important;
-    box-shadow: 0 2px 6px rgba(168, 35, 21, 0.3) !important;
-    font-weight: 700 !important;
-    cursor: default !important;
-  }
-  div.dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
-  div.dataTables_wrapper .dataTables_paginate li.disabled .page-link,
-  div.dataTables_wrapper .dataTables_paginate li.disabled .paginate_button,
-  div.dt-container .dt-paging button.dt-paging-button.disabled,
-  div.dt-container .dt-paging li.disabled .page-link {
-    background-color: #f8fafc !important;
-    color: #cbd5e1 !important;
-    border: 1px solid #f1f5f9 !important;
-    cursor: not-allowed !important;
-    opacity: 0.65 !important;
-    pointer-events: none !important;
-    box-shadow: none !important;
-  }
-  div.dataTables_wrapper .dataTables_info,
-  div.dt-container .dt-info {
-    font-size: 0.82rem !important;
-    font-weight: 600 !important;
-    color: var(--texto-muted, #64748b) !important;
-    padding: 0.25rem 0 0.5rem !important;
-    margin: 0 auto !important;
-    text-align: center !important;
-    width: 100% !important;
-  }
-
-  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate .paginate_button,
-  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate .page-link,
-  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dt-container .dt-paging button.dt-paging-button,
-  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dt-container .dt-paging .page-link {
-    background-color: rgba(239, 68, 68, 0.12) !important;
-    border-color: rgba(239, 68, 68, 0.3) !important;
-    color: #f87171 !important;
-  }
-  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.current):not(.disabled),
-  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate .page-link:hover:not(.disabled),
-  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dt-container .dt-paging button.dt-paging-button:hover:not(.current):not(.disabled),
-  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dt-container .dt-paging .page-link:hover:not(.disabled) {
-    background-color: rgba(239, 68, 68, 0.22) !important;
-    color: #fca5a5 !important;
-    border-color: #f87171 !important;
-  }
-  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate .paginate_button.current,
-  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate li.active .page-link,
-  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate li.active .paginate_button,
-  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dt-container .dt-paging button.dt-paging-button.current,
-  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dt-container .dt-paging li.active .page-link {
-    background-color: #dc2626 !important;
-    color: #ffffff !important;
-    border-color: #dc2626 !important;
-    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.4) !important;
-  }
-  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
-  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate li.disabled .page-link,
-  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dataTables_wrapper .dataTables_paginate li.disabled .paginate_button,
-  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dt-container .dt-paging button.dt-paging-button.disabled,
-  html[data-tema="oscuro"]:not(.cys-modo-claro):not(.cys-a11y-modo-claro) div.dt-container .dt-paging li.disabled .page-link {
-    background-color: rgba(255, 255, 255, 0.04) !important;
-    border-color: rgba(255, 255, 255, 0.08) !important;
-    color: #64748b !important;
-  }
-
-  /* ── Botones Rojos CYS (Forma redondeada píldora) ── */
-  .cys-btn-primary,
-  .prod-btn-primary,
-  .btn-primary:not(.mp-tab-btn):not(.paginate_button):not(.cys-page-btn) {
-    background: #a82315 !important;
-    color: #ffffff !important;
-    border: 1px solid #a82315 !important;
-    font-weight: 700 !important;
-    border-radius: 999px !important;
-    padding: 0.45rem 1.25rem !important;
-    box-shadow: 0 2px 6px rgba(168, 35, 21, 0.25) !important;
-    transition: all 0.2s ease !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 0.35rem !important;
-    text-decoration: none !important;
-  }
-  .cys-btn-primary:hover,
-  .prod-btn-primary:hover,
-  .btn-primary:not(.mp-tab-btn):not(.paginate_button):not(.cys-page-btn):hover {
-    background: #8b1a0e !important;
-    color: #ffffff !important;
-    border-color: #8b1a0e !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 4px 12px rgba(168, 35, 21, 0.35) !important;
-  }
-</style>
+{# Este debe ir al final para que sus estilos ganen sobre los anteriores #}
+<link rel="stylesheet" href="{% static 'css/venta/metodos_pago.css' %}?v=2">
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid p-0">
+<div class="container-fluid p-0 mp-page">
 
-  <!-- ── BARRA ESTADO DE CAJA (Unificada Estilo Image 1) ── -->
-  <div class="cys-pos-header-bar d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-    <div class="d-flex flex-wrap align-items-center gap-4">
-      {% if caja_abierta %}
-        <div class="cys-status-pill cys-status-pill--abierta">
-          <span class="cys-pulse-dot"></span>
-          CAJA ABIERTA
-        </div>
-        <div class="d-flex align-items-center gap-3">
-          <div>
-            <div style="font-size:.65rem; color:var(--texto-muted); text-transform:uppercase; letter-spacing:.6px; font-weight:700;">Apertura</div>
-            <div class="cys-pos-hora" style="font-size:.92rem; font-weight:800; color:var(--texto);">{{ caja_abierta.fecha_hora|date:"h:i A" }}</div>
+  <!-- ── ENCABEZADO: título + estado de caja + navegación ── -->
+  <div class="mp-topbar">
+    <div class="mp-heading">
+      <div class="mp-heading__row">
+        <h1 class="mp-title">Métodos de pago</h1>
+        {% if caja_abierta %}
+          <div class="cys-status-pill cys-status-pill--abierta">
+            <span class="cys-pulse-dot"></span>
+            Caja abierta
           </div>
-          <div class="cys-pos-divider" style="width:1px; height:24px; background:rgba(255,255,255,0.12);"></div>
-          <div>
-            <div style="font-size:.65rem; color:var(--texto-muted); text-transform:uppercase; letter-spacing:.6px; font-weight:700;">Base Inicial</div>
-            <div class="cys-pos-base" style="font-size:.92rem; font-weight:800; color:var(--azul-claro, #38bdf8);">${{ caja_abierta.monto_base|floatformat:0|intcomma }}</div>
+        {% else %}
+          <div class="cys-status-pill cys-status-pill--cerrada">
+            <i class="bi bi-lock-fill me-1"></i> Caja bloqueada
           </div>
-        </div>
-      {% else %}
-        <div class="cys-status-pill cys-status-pill--cerrada">
-          <i class="bi bi-lock-fill me-1" style="font-size:.75rem;"></i> CAJA BLOQUEADA
-        </div>
-      {% endif %}
-
-      <div class="cys-pos-divider d-none d-md-block" style="width:1px; height:28px; background:rgba(255,255,255,0.12);"></div>
-
-      <div class="d-flex align-items-center gap-2">
-        <div class="rounded-circle d-flex align-items-center justify-content-center cys-pos-cash-icon" style="width:36px; height:36px; background:rgba(34,197,94,0.12); color:#4ade80;">
-          <i class="bi bi-currency-dollar fs-5"></i>
-        </div>
-        <div>
-          <div class="d-flex align-items-center gap-1.5">
-            <span style="font-size:.65rem; color:var(--texto-muted); text-transform:uppercase; letter-spacing:.6px; font-weight:700;">Cobrado Hoy</span>
-            {% if total_pendiente_dia > 0 %}
-            <span class="badge" style="background:rgba(245,158,11,0.2); color:#fbbf24; border:1px solid rgba(245,158,11,0.4); font-size:0.6rem; padding:1px 5px; font-weight:700;">
-              -${{ total_pendiente_dia|floatformat:0|intcomma }} pend.
-            </span>
-            {% endif %}
-          </div>
-          <div style="font-size:1.1rem; font-weight:800; color:var(--verde, #4ade80);">${{ total_cobrado_dia|floatformat:0|intcomma }}</div>
-        </div>
+        {% endif %}
       </div>
+
+      <p class="mp-meta">
+        {% if caja_abierta %}
+          Apertura <span class="mp-meta__value cys-pos-hora">{{ caja_abierta.fecha_hora|date:"h:i A" }}</span>
+          <span class="mp-meta__sep">·</span>
+          Base inicial <span class="mp-meta__value cys-pos-base">${{ caja_abierta.monto_base|floatformat:0|intcomma }}</span>
+          <span class="mp-meta__sep">·</span>
+        {% endif %}
+        Cobrado hoy <span class="mp-meta__value mp-meta__value--green">${{ total_cobrado_dia|floatformat:0|intcomma }}</span>
+        {% if total_pendiente_dia > 0 %}
+          <span class="mp-status__pend">-${{ total_pendiente_dia|floatformat:0|intcomma }} pend.</span>
+        {% endif %}
+      </p>
     </div>
 
-    <div class="d-flex gap-2 flex-wrap align-items-center">
-      <a href="{% url 'ventas' %}" class="btn btn-sm fw-bold cys-pos-nav-btn cys-pos-nav-btn--soft"
-         title="Ventas"
-         style="background:#ffffff !important; border:1px solid #cbd5e1 !important; color:#0f172a !important; border-radius:999px !important; padding:0.45rem 1.15rem !important; font-weight:600 !important; box-shadow:0 1px 2px rgba(15,23,42,0.04) !important; display:inline-flex !important; align-items:center !important; gap:0.45rem !important;">
-        <i class="bi bi-cart me-1"></i> Ventas
-      </a>
-      <a href="{% url 'ventas_dia' %}" class="btn btn-sm fw-bold cys-pos-nav-btn cys-pos-nav-btn--soft"
-         title="Ventas del Día"
-         style="background:#ffffff !important; border:1px solid #cbd5e1 !important; color:#0f172a !important; border-radius:999px !important; padding:0.45rem 1.15rem !important; font-weight:600 !important; box-shadow:0 1px 2px rgba(15,23,42,0.04) !important; display:inline-flex !important; align-items:center !important; gap:0.45rem !important;">
-        <i class="bi bi-bar-chart me-1"></i> Ventas del día
-      </a>
-      <a href="{% url 'caja' %}" class="btn btn-sm fw-bold cys-pos-nav-btn cys-pos-nav-btn--soft"
-         title="Caja"
-         style="background:#ffffff !important; border:1px solid #cbd5e1 !important; color:#0f172a !important; border-radius:999px !important; padding:0.45rem 1.15rem !important; font-weight:600 !important; box-shadow:0 1px 2px rgba(15,23,42,0.04) !important; display:inline-flex !important; align-items:center !important; gap:0.45rem !important;">
-        <i class="bi bi-cash-stack me-1"></i> Caja
-      </a>
-      <a href="{% url 'lista_metodos_pago' %}" class="btn btn-sm fw-bold cys-pos-nav-btn cys-pos-nav-btn--active"
-         title="Métodos de Pago"
-         style="background:#a82315 !important; border:1px solid #a82315 !important; color:#ffffff !important; border-radius:999px !important; padding:0.45rem 1.25rem !important; font-weight:700 !important; box-shadow:0 2px 6px rgba(168,35,21,0.25) !important; display:inline-flex !important; align-items:center !important; gap:0.45rem !important;">
-        <i class="bi bi-wallet2 me-1"></i> Métodos de Pago
-      </a>
-    </div>
+    <nav class="mp-nav" aria-label="Secciones de ventas">
+      <a href="{% url 'ventas' %}" class="mp-nav__link" title="Ventas">Ventas</a>
+      <a href="{% url 'ventas_dia' %}" class="mp-nav__link" title="Ventas del Día">Ventas del día</a>
+      <a href="{% url 'caja' %}" class="mp-nav__link" title="Caja">Caja</a>
+      <a href="{% url 'lista_metodos_pago' %}" class="mp-nav__link mp-nav__link--active" title="Métodos de Pago" aria-current="page">Métodos de pago</a>
+    </nav>
   </div>
 
-  <!-- ── BARRA SUPERIOR: PESTAÑAS REDONDEADAS ── -->
-  <div class="mp-header-bar">
-    <div class="mp-tabs-nav" role="tablist">
-      <a href="?tab=ventas" class="mp-tab-btn {% if tab != 'compras' %}active{% endif %}">
-        <i class="bi bi-wallet2"></i>
+  <!-- ── PESTAÑAS ──
+       Los números de los círculos vienen de la vista (badge_ventas / badge_compras)
+       y NO dependen de los filtros ni de la pestaña activa. -->
+  <div class="mp-tabs">
+    <nav class="mp-tabs__list" aria-label="Tipo de pagos">
+      <a href="?tab=ventas" class="mp-tab {% if tab != 'compras' %}mp-tab--active{% endif %}"{% if tab != 'compras' %} aria-current="page"{% endif %}>
         <span>Ventas y Caja</span>
-        <span class="mp-tab-count">{{ ventas_count }}</span>
       </a>
-      <a href="?tab=compras" class="mp-tab-btn {% if tab == 'compras' %}active{% endif %}">
-        <i class="bi bi-truck"></i>
+      <a href="?tab=compras" class="mp-tab {% if tab == 'compras' %}mp-tab--active{% endif %}"{% if tab == 'compras' %} aria-current="page"{% endif %}>
         <span>Pagos a Proveedores</span>
-        <span class="mp-tab-count">{{ total_registros_compras }}</span>
       </a>
-    </div>
+    </nav>
 
-    <div class="d-flex align-items-center gap-2 flex-wrap">
-      {% if tab == 'compras' %}
-      <button type="button" class="btn btn-sm fw-bold cys-btn-primary px-3" data-bs-toggle="modal" data-bs-target="#modalNuevoPago"
-              style="background:#a82315 !important; border:1px solid #a82315 !important; color:#ffffff !important; border-radius:999px !important; padding:0.45rem 1.25rem !important; font-weight:700 !important; box-shadow:0 2px 6px rgba(168,35,21,0.25) !important;">
-        <i class="bi bi-plus-lg me-1"></i> Registrar Pago
+    {% if tab == 'compras' %}
+    <div class="mp-tabs__actions">
+      <button type="button" class="mp-btn mp-btn--accent" data-bs-toggle="modal" data-bs-target="#modalNuevoPago">
+        <i class="bi bi-plus-lg"></i> Registrar Pago
       </button>
-      {% endif %}
     </div>
+    {% endif %}
   </div>
-
-  {% if messages %}
-    {% for message in messages %}
-      <div class="alert alert-dismissible fade show mb-3 {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}" role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-      </div>
-    {% endfor %}
-  {% endif %}
 
   {% if tab != 'compras' %}
-  <!-- ═══════════════════════════════════════════════════════════════════════════════
+  <!-- ═══════════════════════════════════════════════════════════════════
        VISTA 1: MÉTODOS DE PAGO DE VENTAS Y CAJA
-  ═══════════════════════════════════════════════════════════════════════════════════ -->
+  ════════════════════════════════════════════════════════════════════ -->
 
-  <!-- Tarjetas KPI Limpias y Sincronizadas con Caja -->
-  <div class="mp-kpi-grid">
-    <div class="mp-kpi-box">
-      <div class="mp-kpi-icon" style="background: rgba(22, 163, 74, 0.12); color: #16a34a;">
-        <i class="bi bi-safe2"></i>
-      </div>
-      <div>
-        <div class="mp-kpi-label">Total Físico en Caja</div>
-        <div class="mp-kpi-value" style="color: #16a34a !important;">${{ total_fisico_en_caja|floatformat:0|intcomma }}</div>
-        <div class="mp-kpi-sub">Base (${{ monto_base_caja|floatformat:0|intcomma }}) + Efectivo (${{ total_efectivo_ventas|floatformat:0|intcomma }})</div>
-      </div>
+  <!-- Resumen -->
+  <section class="mp-kpi" aria-label="Resumen de caja">
+    <div class="mp-kpi__item mp-kpi__item--hero">
+      <span class="mp-kpi__label">Total físico en caja</span>
+      <span class="mp-kpi__value">${{ total_fisico_en_caja|floatformat:0|intcomma }}</span>
+      <span class="mp-kpi__sub">Base (${{ monto_base_caja|floatformat:0|intcomma }}) + Efectivo (${{ total_efectivo_ventas|floatformat:0|intcomma }})</span>
     </div>
 
-    <div class="mp-kpi-box">
-      <div class="mp-kpi-icon" style="background: rgba(22, 163, 74, 0.12); color: #16a34a;">
-        <i class="bi bi-cash-stack"></i>
-      </div>
-      <div>
-        <div class="mp-kpi-label">Efectivo Cobrado</div>
-        <div class="mp-kpi-value" style="color: #16a34a !important;">${{ total_efectivo_ventas|floatformat:0|intcomma }}</div>
-        <div class="mp-kpi-sub">{{ cant_efectivo }} cobro{{ cant_efectivo|pluralize }} en efectivo</div>
-      </div>
+    <div class="mp-kpi__item">
+      <span class="mp-kpi__label">Efectivo cobrado</span>
+      <span class="mp-kpi__value">${{ total_efectivo_ventas|floatformat:0|intcomma }}</span>
+      <span class="mp-kpi__sub">{{ cant_efectivo }} cobro{{ cant_efectivo|pluralize }} en efectivo</span>
     </div>
 
-    <div class="mp-kpi-box">
-      <div class="mp-kpi-icon" style="background: rgba(22, 163, 74, 0.12); color: #16a34a;">
-        <i class="bi bi-credit-card-2-front"></i>
-      </div>
-      <div>
-        <div class="mp-kpi-label">Canales Digitales</div>
-        <div class="mp-kpi-value" style="color: #16a34a !important;">${{ total_digital_ventas|floatformat:0|intcomma }}</div>
-        <div class="mp-kpi-sub">Nequi, Daviplata, Tarjeta, Transf.</div>
-      </div>
+    <div class="mp-kpi__item">
+      <span class="mp-kpi__label">Canales digitales</span>
+      <span class="mp-kpi__value">${{ total_digital_ventas|floatformat:0|intcomma }}</span>
+      <span class="mp-kpi__sub">Nequi, Daviplata, Tarjeta, Transf.</span>
     </div>
 
-    <div class="mp-kpi-box">
-      <div class="mp-kpi-icon" style="background: rgba(220, 38, 38, 0.12); color: #dc2626;">
-        <i class="bi bi-clock-history"></i>
-      </div>
-      <div>
-        <div class="mp-kpi-label">Pendiente por Cobrar</div>
-        <div class="mp-kpi-value" style="color: #dc2626 !important;">${{ total_pendiente_ventas|floatformat:0|intcomma }}</div>
-        <div class="mp-kpi-sub">{{ cant_pendiente }} venta{{ cant_pendiente|pluralize }} a crédito</div>
-      </div>
+    <div class="mp-kpi__item">
+      <span class="mp-kpi__label">Pendiente por cobrar</span>
+      <span class="mp-kpi__value {% if total_pendiente_ventas > 0 %}mp-kpi__value--danger{% endif %}">${{ total_pendiente_ventas|floatformat:0|intcomma }}</span>
+      <span class="mp-kpi__sub">{{ cant_pendiente }} venta{{ cant_pendiente|pluralize }} a crédito</span>
     </div>
-  </div>
+  </section>
 
-  <!-- Card Principal: Filtros + Tabla de Ventas -->
-  <div class="prod-card mp-card mb-4">
-    <form method="GET" class="mp-toolbar">
+  <!-- Tarjeta principal: filtros + tabla de ventas -->
+  <div class="mp-card">
+        <form method="GET" class="mp-filters">
       <input type="hidden" name="tab" value="ventas">
 
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <!-- Buscador rápido -->
-        <div class="input-group input-group-sm" style="width: 220px;">
-          <span class="input-group-text prod-input" style="border-right: none;"><i class="bi bi-search text-muted"></i></span>
-          <input type="text" name="q" id="buscadorTablaMetodosPago" class="form-control prod-input"
-                 value="{{ q }}" placeholder="Buscar cliente o # venta..." style="border-left: none;">
-        </div>
-
-        <!-- Turno de Caja -->
-        <select name="caja_id" class="form-select form-select-sm prod-input" style="width: auto;">
-          <option value="">Todos los turnos</option>
-          {% for c in cajas_disponibles %}
-            <option value="{{ c.id }}" {% if selected_caja == c.id|stringformat:"s" %}selected{% endif %}>
-              {{ c.label }}
-            </option>
-          {% endfor %}
-        </select>
-
-        <!-- Método de Pago -->
-        <select name="metodo" class="form-select form-select-sm prod-input" style="width: auto;">
-          <option value="">Todos los métodos</option>
-          <option value="efectivo" {% if selected_metodo == 'efectivo' %}selected{% endif %}>Efectivo</option>
-          <option value="nequi" {% if selected_metodo == 'nequi' %}selected{% endif %}>Nequi</option>
-          <option value="daviplata" {% if selected_metodo == 'daviplata' %}selected{% endif %}>Daviplata</option>
-          <option value="tarjeta" {% if selected_metodo == 'tarjeta' %}selected{% endif %}>Tarjeta</option>
-          <option value="transferencia" {% if selected_metodo == 'transferencia' %}selected{% endif %}>Transferencia</option>
-          <option value="pendiente" {% if selected_metodo == 'pendiente' %}selected{% endif %}>Con saldo pendiente</option>
-        </select>
+      <!-- Buscador grande + botón de filtros + lupa -->
+      <div class="mp-searchbar">
+        <label class="mp-searchbar__field">
+          <i class="bi bi-search"></i>
+          <input type="text" name="q" id="buscadorTablaMetodosPago"
+                 value="{{ q }}" placeholder="Buscar cliente o # venta..." autocomplete="off">
+        </label>
+        <button type="button" class="mp-searchbar__toggle" data-bs-toggle="collapse" data-bs-target="#mpFiltrosVentas"
+                aria-expanded="{% if selected_caja or selected_metodo or fecha_inicio or fecha_fin %}true{% else %}false{% endif %}"
+                aria-controls="mpFiltrosVentas" title="Mostrar u ocultar filtros">
+          <i class="bi bi-funnel"></i><i class="bi bi-chevron-down chev"></i>
+        </button>
+        <button type="submit" class="mp-searchbar__go" title="Aplicar filtros"><i class="bi bi-search"></i></button>
       </div>
 
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <input type="date" name="fecha_inicio" id="filtroFechaIniMP" value="{{ fecha_inicio }}" class="form-control form-control-sm prod-input" style="width: auto;" title="Desde">
-        <span class="small text-muted">—</span>
-        <input type="date" name="fecha_fin" id="filtroFechaFinMP" value="{{ fecha_fin }}" class="form-control form-control-sm prod-input" style="width: auto;" title="Hasta">
+      <!-- Filtros plegables -->
+      <div class="collapse {% if selected_caja or selected_metodo or fecha_inicio or fecha_fin %}show{% endif %}" id="mpFiltrosVentas">
+        <div class="mp-adv">
+          <div class="mp-adv__grid">
+            <div class="mp-fbox">
+              <label for="filtroTurnoMP">Turno de caja</label>
+              <select name="caja_id" id="filtroTurnoMP" class="form-select mp-field">
+                <option value="">Todos los turnos</option>
+                {% for c in cajas_disponibles %}
+                  <option value="{{ c.id }}" {% if selected_caja == c.id|stringformat:"s" %}selected{% endif %}>
+                    {{ c.label }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
 
-        <button type="submit" class="btn btn-sm px-3"
-                style="background:#16a34a; border:1px solid #16a34a; color:#fff; border-radius:999px; font-weight:700;">
-          <i class="bi bi-funnel me-1"></i> Filtrar
-        </button>
+            <div class="mp-fbox">
+              <label for="filtroMetodoMP">Método de pago</label>
+              <select name="metodo" id="filtroMetodoMP" class="form-select mp-field">
+                <option value="">Todos los métodos</option>
+                <option value="efectivo" {% if selected_metodo == 'efectivo' %}selected{% endif %}>Efectivo</option>
+                <option value="nequi" {% if selected_metodo == 'nequi' %}selected{% endif %}>Nequi</option>
+                <option value="daviplata" {% if selected_metodo == 'daviplata' %}selected{% endif %}>Daviplata</option>
+                <option value="tarjeta" {% if selected_metodo == 'tarjeta' %}selected{% endif %}>Tarjeta</option>
+                <option value="transferencia" {% if selected_metodo == 'transferencia' %}selected{% endif %}>Transferencia</option>
+                <option value="pendiente" {% if selected_metodo == 'pendiente' %}selected{% endif %}>Con saldo pendiente</option>
+              </select>
+            </div>
 
-        {% if q or selected_caja or selected_metodo or fecha_inicio or fecha_fin %}
-        <a href="?tab=ventas" class="btn btn-sm px-3"
-           style="background:#fee2e2; border:1px solid #fca5a5; color:#b91c1c; border-radius:999px; font-weight:700;">
-          <i class="bi bi-x-circle me-1"></i> Limpiar
-        </a>
-        {% endif %}
+            <div class="mp-fbox">
+              <label for="filtroFechaIniMP">Desde</label>
+              <input type="date" name="fecha_inicio" id="filtroFechaIniMP" value="{{ fecha_inicio }}"
+                     class="form-control mp-field" title="Desde">
+            </div>
+
+            <div class="mp-fbox">
+              <label for="filtroFechaFinMP">Hasta</label>
+              <input type="date" name="fecha_fin" id="filtroFechaFinMP" value="{{ fecha_fin }}"
+                     class="form-control mp-field" title="Hasta">
+            </div>
+
+            <div class="mp-adv__actions">
+              <button type="submit" class="mp-btn mp-btn--accent">
+                <i class="bi bi-funnel"></i> Filtrar
+              </button>
+              {% if q or selected_caja or selected_metodo or fecha_inicio or fecha_fin %}
+              <a href="?tab=ventas" class="mp-btn mp-btn--link">Limpiar</a>
+              {% endif %}
+            </div>
+          </div>
+
+          <p class="mp-adv__hint"><i class="bi bi-info-circle"></i> Estos filtros se aplican a la tabla de pagos de abajo.</p>
+        </div>
       </div>
     </form>
 
@@ -753,9 +213,13 @@
     </div>
     {% endif %}
 
-    <!-- Tabla Simplificada y Limpia con DataTables -->
-    <div class="table-responsive p-3 pt-2">
-      <table id="tablaVentasMetodosPago" class="cys-inv-table table mb-0 align-middle mp-table w-100">
+    <!-- Tabla (DataTables). El mensaje de "sin registros" lo pinta DataTables
+         con los data-empty-*; NO se usa fila con colspan dentro del tbody. -->
+    <div class="table-responsive px-3 pt-1 pb-2">
+      <table id="tablaVentasMetodosPago" class="cys-inv-table table mb-0 align-middle mp-table w-100"
+             data-empty-icon="bi-wallet2"
+             data-empty-title="No hay registros de pago para los filtros seleccionados."
+             data-empty-text="Prueba con otro turno, método o rango de fechas.">
         <thead>
           <tr>
             <th class="text-center" style="width: 90px;"># Venta</th>
@@ -770,11 +234,9 @@
         <tbody>
           {% for item in ventas %}
             <tr class="fila-metodo-pago {% if item.saldo_pendiente > 0 %}cys-tr-pendiente{% endif %}">
-              <td class="text-center fw-bold" style="color: var(--texto, #0f172a) !important;">
-                #{{ item.venta.codigo_venta }}
-              </td>
+              <td class="text-center fw-bold" data-order="{{ item.venta.codigo_venta|unlocalize }}">#{{ item.venta.codigo_venta }}</td>
 
-              <td style="white-space: nowrap;">
+              <td style="white-space: nowrap;" data-order="{{ item.venta.fecha|date:'Y-m-d H:i:s' }}">
                 <span>{{ item.venta.fecha|date:"d/m/Y" }}</span>
                 <small class="text-muted ms-1">{{ item.venta.fecha|date:"h:i A" }}</small>
               </td>
@@ -785,8 +247,7 @@
 
               <td class="text-center">
                 {% if item.caja_info %}
-                  <a href="{% url 'caja' %}#collapseTurno{{ item.caja_info.id }}" class="mp-turno-link" title="Ver en Caja"
-                     style="background:rgba(22,163,74,0.1); color:#16a34a; border:1px solid rgba(22,163,74,0.25);">
+                  <a href="{% url 'caja' %}#collapseTurno{{ item.caja_info.id }}" class="mp-turno-link" title="Ver en Caja">
                     Turno #{{ item.caja_info.id }}
                   </a>
                 {% else %}
@@ -797,12 +258,13 @@
               <td>
                 <div class="d-flex flex-wrap align-items-center gap-1">
                   {% for badge in item.desglose_badges %}
+                    {# Estos colores vienen de la vista, por eso se quedan inline #}
                     <span class="mp-method-chip" style="background:{{ badge.bg }}; color:{{ badge.color }}; border:1px solid {{ badge.color }}35;">
                       <i class="bi {{ badge.icon }}"></i>
                       {{ badge.tipo }}{% if item.desglose_badges|length > 1 %}: ${{ badge.monto|floatformat:0|intcomma }}{% endif %}
                     </span>
                   {% empty %}
-                    <span class="mp-method-chip" style="background:rgba(22,163,74,0.12); color:#16a34a; border:1px solid rgba(22,163,74,0.25);">
+                    <span class="mp-method-chip mp-method-chip--default">
                       {{ item.venta.metodo_pago|capfirst|default:"Efectivo" }}
                     </span>
                   {% endfor %}
@@ -811,129 +273,114 @@
 
               <td class="text-center">
                 {% if item.saldo_pendiente > 0 %}
-                  <span class="badge" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-size:0.75rem; font-weight:700; border-radius:999px; padding:0.3rem 0.65rem;">
-                    Debe ${{ item.saldo_pendiente|floatformat:0|intcomma }}
-                  </span>
+                  <span class="mp-badge mp-badge--debe">Debe ${{ item.saldo_pendiente|floatformat:0|intcomma }}</span>
                 {% else %}
-                  <span class="badge" style="background:#ecfdf5; color:#16a34a; border:1px solid #86efac; font-size:0.75rem; font-weight:700; border-radius:999px; padding:0.3rem 0.65rem;">
-                    Pagado
-                  </span>
+                  <span class="mp-badge mp-badge--ok">Pagado</span>
                 {% endif %}
               </td>
 
-              <td class="text-end fw-bold" style="color: #16a34a !important; white-space: nowrap;">
-                ${{ item.monto_total|floatformat:0|intcomma }}
-              </td>
-            </tr>
-          {% empty %}
-            <tr>
-              <td colspan="7" class="text-center py-5 text-muted">
-                <i class="bi bi-wallet2 fs-2 d-block mb-2 opacity-50"></i>
-                No hay registros de pago para los filtros seleccionados.
-              </td>
+              <td class="text-end mp-money" data-order="{{ item.monto_total|unlocalize }}">${{ item.monto_total|floatformat:0|intcomma }}</td>
             </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
 
+    <!-- Barra inferior: solo el total. El "Mostrando X a Y de Z" y la paginación
+         los dibuja DataTables dentro de la tabla. -->
     <div class="mp-footer-bar">
-      <span class="small fw-bold text-muted text-uppercase">
-        Mostrando {{ ventas_count }} venta{{ ventas_count|pluralize }}
-      </span>
+      <span class="mp-footer-bar__label">Total de las ventas filtradas</span>
       <div class="d-flex align-items-center gap-2">
         <span class="small text-muted fw-semibold">Total:</span>
-        <span class="fs-5 fw-bold" style="color: #16a34a;">
-          ${{ total_ventas_monto|floatformat:0|intcomma }}
-        </span>
+        <span class="mp-footer-bar__total">${{ total_ventas_monto|floatformat:0|intcomma }}</span>
       </div>
     </div>
   </div>
 
   {% else %}
-  <!-- ═══════════════════════════════════════════════════════════════════════════════
+  <!-- ═══════════════════════════════════════════════════════════════════
        VISTA 2: PAGOS A PROVEEDORES (COMPRAS)
-  ═══════════════════════════════════════════════════════════════════════════════════ -->
+  ════════════════════════════════════════════════════════════════════ -->
 
-  <div class="mp-kpi-grid">
-    <div class="mp-kpi-box">
-      <div class="mp-kpi-icon" style="background: rgba(22, 163, 74, 0.12); color: #16a34a;">
-        <i class="bi bi-currency-dollar"></i>
-      </div>
-      <div>
-        <div class="mp-kpi-label">Total Pagado</div>
-        <div class="mp-kpi-value" style="color: #16a34a !important;">${{ total_recaudado_compras|floatformat:0|intcomma }}</div>
-        <div class="mp-kpi-sub">Pagos a proveedores</div>
-      </div>
+  <section class="mp-kpi" aria-label="Resumen de pagos a proveedores">
+    <div class="mp-kpi__item mp-kpi__item--hero">
+      <span class="mp-kpi__label">Total pagado</span>
+      <span class="mp-kpi__value">${{ total_recaudado_compras|floatformat:0|intcomma }}</span>
+      <span class="mp-kpi__sub">Pagos a proveedores</span>
     </div>
 
-    <div class="mp-kpi-box">
-      <div class="mp-kpi-icon" style="background: rgba(22, 163, 74, 0.12); color: #16a34a;">
-        <i class="bi bi-cash-stack"></i>
-      </div>
-      <div>
-        <div class="mp-kpi-label">Efectivo</div>
-        <div class="mp-kpi-value" style="color: #16a34a !important;">${{ total_efectivo_compras|floatformat:0|intcomma }}</div>
-        <div class="mp-kpi-sub">Desembolso físico</div>
-      </div>
+    <div class="mp-kpi__item">
+      <span class="mp-kpi__label">Efectivo</span>
+      <span class="mp-kpi__value">${{ total_efectivo_compras|floatformat:0|intcomma }}</span>
+      <span class="mp-kpi__sub">Desembolso físico</span>
     </div>
 
-    <div class="mp-kpi-box">
-      <div class="mp-kpi-icon" style="background: rgba(22, 163, 74, 0.12); color: #16a34a;">
-        <i class="bi bi-bank"></i>
-      </div>
-      <div>
-        <div class="mp-kpi-label">Transferencia / Banco</div>
-        <div class="mp-kpi-value" style="color: #16a34a !important;">${{ total_transaccion_compras|floatformat:0|intcomma }}</div>
-        <div class="mp-kpi-sub">Canales bancarios</div>
-      </div>
+    <div class="mp-kpi__item">
+      <span class="mp-kpi__label">Transferencia / Banco</span>
+      <span class="mp-kpi__value">${{ total_transaccion_compras|floatformat:0|intcomma }}</span>
+      <span class="mp-kpi__sub">Canales bancarios</span>
     </div>
 
-    <div class="mp-kpi-box">
-      <div class="mp-kpi-icon" style="background: rgba(220, 38, 38, 0.12); color: #dc2626;">
-        <i class="bi bi-receipt-cutoff"></i>
-      </div>
-      <div>
-        <div class="mp-kpi-label">Comprobantes</div>
-        <div class="mp-kpi-value" style="color: #dc2626 !important;">{{ total_registros_compras }}</div>
-        <div class="mp-kpi-sub">Registros guardados</div>
-      </div>
+    <div class="mp-kpi__item">
+      <span class="mp-kpi__label">Comprobantes</span>
+      <span class="mp-kpi__value">{{ total_registros_compras }}</span>
+      <span class="mp-kpi__sub">Registros guardados</span>
     </div>
-  </div>
+  </section>
 
-  <div class="prod-card mp-card mb-4">
-    <form method="GET" class="mp-toolbar">
+  <div class="mp-card">
+        <form method="GET" class="mp-filters">
       <input type="hidden" name="tab" value="compras">
 
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <div class="input-group input-group-sm" style="width: 240px;">
-          <span class="input-group-text prod-input" style="border-right: none;"><i class="bi bi-search text-muted"></i></span>
-          <input type="text" name="q" id="buscadorTablaMetodosPago" class="form-control prod-input"
-                 value="{{ q }}" placeholder="Buscar referencia o compra..." style="border-left: none;">
-        </div>
+      <div class="mp-searchbar">
+        <label class="mp-searchbar__field">
+          <i class="bi bi-search"></i>
+          <input type="text" name="q" id="buscadorTablaMetodosPago"
+                 value="{{ q }}" placeholder="Buscar referencia o compra..." autocomplete="off">
+        </label>
+        <button type="button" class="mp-searchbar__toggle" data-bs-toggle="collapse" data-bs-target="#mpFiltrosCompras"
+                aria-expanded="{% if fecha_inicio or fecha_fin %}true{% else %}false{% endif %}"
+                aria-controls="mpFiltrosCompras" title="Mostrar u ocultar filtros">
+          <i class="bi bi-funnel"></i><i class="bi bi-chevron-down chev"></i>
+        </button>
+        <button type="submit" class="mp-searchbar__go" title="Aplicar filtros"><i class="bi bi-search"></i></button>
       </div>
 
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <input type="date" name="fecha_inicio" id="filtroFechaIniMP" value="{{ fecha_inicio }}" class="form-control form-control-sm prod-input" style="width: auto;">
-        <span class="small text-muted">—</span>
-        <input type="date" name="fecha_fin" id="filtroFechaFinMP" value="{{ fecha_fin }}" class="form-control form-control-sm prod-input" style="width: auto;">
+      <div class="collapse {% if fecha_inicio or fecha_fin %}show{% endif %}" id="mpFiltrosCompras">
+        <div class="mp-adv">
+          <div class="mp-adv__grid mp-adv__grid--2">
+            <div class="mp-fbox">
+              <label for="filtroFechaIniMP">Desde</label>
+              <input type="date" name="fecha_inicio" id="filtroFechaIniMP" value="{{ fecha_inicio }}"
+                     class="form-control mp-field" title="Desde">
+            </div>
 
-        <button type="submit" class="btn btn-sm px-3"
-                style="background:#16a34a; border:1px solid #16a34a; color:#fff; border-radius:999px; font-weight:700;">
-          <i class="bi bi-funnel me-1"></i> Filtrar
-        </button>
+            <div class="mp-fbox">
+              <label for="filtroFechaFinMP">Hasta</label>
+              <input type="date" name="fecha_fin" id="filtroFechaFinMP" value="{{ fecha_fin }}"
+                     class="form-control mp-field" title="Hasta">
+            </div>
 
-        {% if q or fecha_inicio or fecha_fin %}
-        <a href="?tab=compras" class="btn btn-sm px-3"
-           style="background:#fee2e2; border:1px solid #fca5a5; color:#b91c1c; border-radius:999px; font-weight:700;">
-          <i class="bi bi-x-circle me-1"></i> Limpiar
-        </a>
-        {% endif %}
+            <div class="mp-adv__actions">
+              <button type="submit" class="mp-btn mp-btn--accent">
+                <i class="bi bi-funnel"></i> Filtrar
+              </button>
+              {% if q or fecha_inicio or fecha_fin %}
+              <a href="?tab=compras" class="mp-btn mp-btn--link">Limpiar</a>
+              {% endif %}
+            </div>
+          </div>
+
+          <p class="mp-adv__hint"><i class="bi bi-info-circle"></i> Estos filtros se aplican a la tabla de pagos de abajo.</p>
+        </div>
       </div>
     </form>
 
-    <div class="table-responsive p-3 pt-2">
-      <table id="tablaPagosCompras" class="cys-inv-table table mb-0 align-middle mp-table w-100">
+    <div class="table-responsive px-3 pt-1 pb-2">
+      <table id="tablaPagosCompras" class="cys-inv-table table mb-0 align-middle mp-table w-100"
+             data-empty-icon="bi-truck"
+             data-empty-title="No se encontraron pagos a proveedores."
+             data-empty-text="Prueba con otro rango de fechas o registra un pago nuevo.">
         <thead>
           <tr>
             <th class="text-center" style="width: 90px;"># Pago</th>
@@ -948,67 +395,33 @@
         <tbody>
           {% for p in pagos_compras %}
             <tr class="fila-metodo-pago">
-              <td class="text-center fw-bold">#{{ p.codigo_metodo }}</td>
-              <td style="white-space: nowrap;">
+              <td class="text-center fw-bold" data-order="{{ p.codigo_metodo|unlocalize }}">#{{ p.codigo_metodo }}</td>
+              <td style="white-space: nowrap;" data-order="{{ p.fecha|date:'Y-m-d H:i:s' }}">
                 <span>{{ p.fecha|date:"d/m/Y" }}</span>
                 <small class="text-muted ms-1">{{ p.fecha|date:"h:i A" }}</small>
               </td>
               <td>{{ p.referencia|default:"—" }}</td>
               <td>
                 {% if p.compra %}
-                  <span class="mp-turno-link">Compra #{{ p.compra.codigo_compra }}</span>
+                  <span class="mp-turno-link mp-turno-link--accent">Compra #{{ p.compra.codigo_compra }}</span>
                 {% else %}
                   <span class="text-muted small">General</span>
                 {% endif %}
               </td>
               <td>
                 {% if p.efectivo > 0 %}
-                  <span class="mp-method-chip" style="background:rgba(22,163,74,0.12); color:#16a34a; border:1px solid rgba(22,163,74,0.25);">
-                    <i class="bi bi-cash"></i> Efectivo
-                  </span>
+                  <span class="mp-method-chip mp-method-chip--default"><i class="bi bi-cash"></i> Efectivo</span>
                 {% elif p.transaccion > 0 %}
-                  <span class="mp-method-chip" style="background:rgba(22,163,74,0.12); color:#16a34a; border:1px solid rgba(22,163,74,0.25);">
-                    <i class="bi bi-bank"></i> Transferencia
-                  </span>
+                  <span class="mp-method-chip mp-method-chip--default"><i class="bi bi-bank"></i> Transferencia</span>
                 {% else %}
                   <span class="text-muted small">—</span>
                 {% endif %}
               </td>
-              <td class="text-end fw-bold" style="color: #16a34a !important;">
-                ${{ p.valor|floatformat:0|intcomma }}
-              </td>
+              <td class="text-end mp-money" data-order="{{ p.valor|unlocalize }}">${{ p.valor|floatformat:0|intcomma }}</td>
               <td class="text-center">
                 <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1.5" data-bs-toggle="modal" data-bs-target="#modalEliminarPago{{ p.codigo_metodo }}" title="Eliminar">
                   <i class="bi bi-trash"></i>
                 </button>
-
-                <div class="modal fade" id="modalEliminarPago{{ p.codigo_metodo }}" tabindex="-1" aria-hidden="true">
-                  <div class="modal-dialog modal-dialog-centered modal-sm">
-                    <div class="modal-content prod-modal">
-                      <div class="modal-header prod-modal-header p-3">
-                        <h6 class="modal-title fw-bold mb-0">Confirmar Eliminación</h6>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                      </div>
-                      <div class="modal-body p-3 text-start small">
-                        ¿Eliminar el registro de pago <strong>#{{ p.codigo_metodo }}</strong> por <strong>${{ p.valor|floatformat:0|intcomma }}</strong>?
-                      </div>
-                      <div class="modal-footer prod-modal-footer p-2.5 d-flex justify-content-end gap-2">
-                        <button type="button" class="btn btn-sm fw-bold cys-btn-ghost-soft" data-bs-dismiss="modal">Cancelar</button>
-                        <form method="POST" action="{% url 'eliminar_metodo_pago' p.codigo_metodo %}">
-                          {% csrf_token %}
-                          <button type="submit" class="btn btn-sm fw-bold cys-btn-danger-soft px-3">Eliminar</button>
-                        </form>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </td>
-            </tr>
-          {% empty %}
-            <tr>
-              <td colspan="7" class="text-center py-5 text-muted">
-                <i class="bi bi-truck fs-2 d-block mb-2 opacity-50"></i>
-                No se encontraron pagos a proveedores.
               </td>
             </tr>
           {% endfor %}
@@ -1017,17 +430,38 @@
     </div>
 
     <div class="mp-footer-bar">
-      <span class="small fw-bold text-muted text-uppercase">
-        Mostrando {{ total_registros_compras }} registro{{ total_registros_compras|pluralize }}
-      </span>
+      <span class="mp-footer-bar__label">Total de los pagos filtrados</span>
       <div class="d-flex align-items-center gap-2">
-        <span class="small text-muted fw-semibold">Total Pagado:</span>
-        <span class="fs-5 fw-bold" style="color: #16a34a;">
-          ${{ total_recaudado_compras|floatformat:0|intcomma }}
-        </span>
+        <span class="small text-muted fw-semibold">Total pagado:</span>
+        <span class="mp-footer-bar__total">${{ total_recaudado_compras|floatformat:0|intcomma }}</span>
       </div>
     </div>
   </div>
+
+  <!-- Modales de eliminación FUERA de la tabla (DataTables quita del DOM las filas
+       de las páginas no visibles; así los modales no se pierden). -->
+  {% for p in pagos_compras %}
+  <div class="modal fade" id="modalEliminarPago{{ p.codigo_metodo }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content prod-modal">
+        <div class="modal-header prod-modal-header p-3">
+          <h6 class="modal-title fw-bold mb-0">Confirmar Eliminación</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-3 text-start small">
+          ¿Eliminar el registro de pago <strong>#{{ p.codigo_metodo }}</strong> por <strong>${{ p.valor|floatformat:0|intcomma }}</strong>?
+        </div>
+        <div class="modal-footer prod-modal-footer p-2.5 d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-sm fw-bold cys-btn-ghost-soft" data-bs-dismiss="modal">Cancelar</button>
+          <form method="POST" action="{% url 'eliminar_metodo_pago' p.codigo_metodo %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm fw-bold cys-btn-danger-soft px-3">Eliminar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
   {% endif %}
 
 </div>
@@ -1089,154 +523,6 @@
 {% block extra_js %}
 <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
 <script src="{% static 'js/datatables.min.js' %}"></script>
-<script>
-function initMetodosPago() {
-  // Inicialización de DataTables para Tablas de Métodos de Pago
-  if (window.jQuery && jQuery.fn.DataTable) {
-    if (jQuery('#tablaVentasMetodosPago').length && !jQuery.fn.DataTable.isDataTable('#tablaVentasMetodosPago')) {
-      const dtVentas = jQuery('#tablaVentasMetodosPago').DataTable({
-        layout: {
-          topStart: null,
-          topEnd: null,
-          bottomStart: null,
-          bottomEnd: null,
-          bottom: 'paging',
-          bottom2: 'info'
-        },
-        paging: true,
-        pageLength: 10,
-        lengthMenu: [5, 10, 25, 50, 100],
-        searching: true,
-        info: true,
-        responsive: true,
-        ordering: true,
-        order: [[0, 'desc']],
-        pagingType: 'full_numbers',
-        language: {
-          zeroRecords: "Sin resultados para tu búsqueda.",
-          emptyTable: "No hay ventas registradas con métodos de pago.",
-          info: "Mostrando _START_ a _END_ de _TOTAL_ ventas",
-          infoEmpty: "Mostrando 0 a 0 de 0 ventas",
-          infoFiltered: "(filtrado de _MAX_ totales)",
-          lengthMenu: "Mostrar _MENU_ registros",
-          search: "Buscar en tabla:",
-          paginate: { first: "«", previous: "‹", next: "›", last: "»" }
-        },
-        drawCallback: function() {
-          const wrapper = this.api().table().container();
-          wrapper.querySelectorAll('.dataTables_paginate, .dataTables_paginate ul, .dataTables_paginate li, .dt-paging, .dt-paging ul, .dt-paging li').forEach(el => {
-            el.style.listStyle = 'none';
-            el.style.listStyleType = 'none';
-          });
-        }
-      });
-
-      const buscador = document.getElementById('buscadorTablaMetodosPago');
-      if (buscador) {
-        buscador.addEventListener('input', function() {
-          dtVentas.search(this.value.trim()).draw();
-        });
-      }
-    }
-
-    if (jQuery('#tablaPagosCompras').length && !jQuery.fn.DataTable.isDataTable('#tablaPagosCompras')) {
-      const dtCompras = jQuery('#tablaPagosCompras').DataTable({
-        layout: {
-          topStart: null,
-          topEnd: null,
-          bottomStart: null,
-          bottomEnd: null,
-          bottom: 'paging',
-          bottom2: 'info'
-        },
-        paging: true,
-        pageLength: 10,
-        lengthMenu: [5, 10, 25, 50, 100],
-        searching: true,
-        info: true,
-        responsive: true,
-        ordering: true,
-        order: [[0, 'desc']],
-        pagingType: 'full_numbers',
-        columnDefs: [{ targets: [6], orderable: false, searchable: false }],
-        language: {
-          zeroRecords: "Sin resultados para tu búsqueda.",
-          emptyTable: "No hay pagos de compras registrados.",
-          info: "Mostrando _START_ a _END_ de _TOTAL_ pagos",
-          infoEmpty: "Mostrando 0 a 0 de 0 pagos",
-          infoFiltered: "(filtrado de _MAX_ totales)",
-          lengthMenu: "Mostrar _MENU_ registros",
-          search: "Buscar en tabla:",
-          paginate: { first: "«", previous: "‹", next: "›", last: "»" }
-        },
-        drawCallback: function() {
-          const wrapper = this.api().table().container();
-          wrapper.querySelectorAll('.dataTables_paginate, .dataTables_paginate ul, .dataTables_paginate li, .dt-paging, .dt-paging ul, .dt-paging li').forEach(el => {
-            el.style.listStyle = 'none';
-            el.style.listStyleType = 'none';
-          });
-        }
-      });
-
-      const buscadorCompras = document.getElementById('buscadorTablaMetodosPago');
-      if (buscadorCompras) {
-        buscadorCompras.addEventListener('input', function() {
-          dtCompras.search(this.value.trim()).draw();
-        });
-      }
-    }
-  }
-
-  const fIniMP = document.getElementById('filtroFechaIniMP');
-  const fFinMP = document.getElementById('filtroFechaFinMP');
-  function enlazarFechasMP(origen) {
-    if (!fIniMP || !fFinMP) return;
-    let vi = fIniMP.value;
-    let vf = fFinMP.value;
-    if (vi && vf && vi > vf) {
-      if (origen === 'ini') {
-        fFinMP.value = vi;
-      } else {
-        fIniMP.value = vf;
-      }
-    }
-    if (fIniMP.value) fFinMP.min = fIniMP.value;
-    else fFinMP.removeAttribute('min');
-    if (fFinMP.value) fIniMP.max = fFinMP.value;
-    else fIniMP.removeAttribute('max');
-  }
-
-  if (fIniMP) {
-    fIniMP.addEventListener('change', () => enlazarFechasMP('ini'));
-    fIniMP.addEventListener('input', () => enlazarFechasMP('ini'));
-  }
-  if (fFinMP) {
-    fFinMP.addEventListener('change', () => enlazarFechasMP('fin'));
-    fFinMP.addEventListener('input', () => enlazarFechasMP('fin'));
-  }
-
-  const formMP = fIniMP ? fIniMP.closest('form') : null;
-  if (formMP) {
-    formMP.addEventListener('submit', function() {
-      if (fIniMP && fFinMP && fIniMP.value && fFinMP.value && fIniMP.value > fFinMP.value) {
-        fFinMP.value = fIniMP.value;
-      }
-    });
-  }
-
-  enlazarFechasMP();
-
-  if (window.setupStrictCYSTooltips) {
-    window.setupStrictCYSTooltips();
-  }
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initMetodosPago);
-} else {
-  initMetodosPago();
-}
-document.body.addEventListener('htmx:afterSettle', initMetodosPago);
-document.body.addEventListener('htmx:load', initMetodosPago);
-</script>
+<script src="{% static 'js/ventas/metodos_pago.js' %}?v=4"></script>
 {% endblock %}
+</document_content>

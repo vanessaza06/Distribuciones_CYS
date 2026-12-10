@@ -3344,3 +3344,201 @@ html body .cys-export-btn--pdf:hover {
   background: color-mix(in srgb, var(--rojo, #ef4444) 22%, transparent) !important;
   box-shadow: 0 6px 16px color-mix(in srgb, var(--rojo, #ef4444) 25%, transparent);
 }
+
+/* ══════════════════════════════════════════════════════════
+   HISTORIAL DE VENTAS — formato de texto
+   · Título y filtros (Desde / Hasta): Primera mayúscula, resto minúscula
+   · Encabezados de la tabla: TODO EN MAYÚSCULAS
+   (Va al final para ganar sobre las reglas anteriores)
+   ══════════════════════════════════════════════════════════ */
+
+/* Título "Historial de ventas" y etiquetas "Desde" / "Hasta" */
+html body .cys-card:has(#reportes-table) .cys-card__title,
+html body .cys-card:has(#reportes-table) .cys-hv-date-label {
+  text-transform: none !important;
+  letter-spacing: .02em !important;
+}
+
+/* Encabezados de la tabla: CLIENTE, PRODUCTO, CANTIDAD, PRECIO UNI., TOTAL, FECHA */
+html body #reportes-table thead th,
+html body #reportes-table thead th .dt-column-title {
+  text-transform: uppercase !important;
+  letter-spacing: .06em !important;
+}
+/* ══════════════════════════════════════════════════════════
+   REPORTES — Primera mayúscula, resto minúscula en TODO
+   excepto los encabezados de las TABLAS (siempre MAYÚSCULAS)
+   ══════════════════════════════════════════════════════════ */
+
+/* 1) Todo lo que está dentro de tarjetas y modales: sin mayúsculas forzadas */
+html body .cys-card,
+html body .cys-card *,
+html body .modal .modal-content,
+html body .modal .modal-content * {
+  text-transform: none !important;
+}
+
+/* Títulos y etiquetas: espaciado normal */
+html body .cys-card__title,
+html body .cys-hv-date-label,
+html body .cys-report-card__stat-label,
+html body .cys-modal-kpi-v2__label,
+html body .cys-modal-kpi-v2__sub,
+html body .cys-modal__kpi-single-label,
+html body .cys-modal-section__label,
+html body .cys-modal-list-header__title,
+html body .cys-inv-section-title,
+html body .cys-rd-sidebar__title,
+html body .cys-rd-stat-card__label,
+html body .cys-rd-top-header__label,
+html body .cys-av-kpi-card__label,
+html body .cys-av-table-card__title,
+html body .cys-av-nav-btn,
+html body .cys-modal .nav-tabs .nav-link {
+  letter-spacing: .02em !important;
+}
+
+/* 2) Los encabezados de las TABLAS vuelven a MAYÚSCULAS */
+html body .cys-card table thead th,
+html body .cys-card table thead th *,
+html body .modal .modal-content table thead th,
+html body .modal .modal-content table thead th * {
+  text-transform: uppercase !important;
+  letter-spacing: .06em !important;
+}
+/* ══════════════════════════════════════════════════════════
+   REPORTES — azules / celestes / morados → color del tema (rojo)
+   ══════════════════════════════════════════════════════════ */
+
+/* Números de las tarjetas (text-info / text-primary de Bootstrap) */
+html body .cys-report-card__stat-num.text-info,
+html body .cys-report-card__stat-num.text-primary {
+  color: var(--azul-claro) !important;
+}
+
+/* Iconos con text-info (ej. modal de confirmación) */
+html body .modal .text-info,
+html body .cys-card .text-info {
+  color: var(--azul-claro) !important;
+}
+
+/* KPI celeste (Tasa devolución) */
+html body .cys-modal-kpi-v2--celeste {
+  border-top-color: var(--azul-claro) !important;
+}
+html body .cys-modal-kpi-v2__icon--celeste {
+  background: color-mix(in srgb, var(--azul-claro) 12%, transparent) !important;
+  color: var(--azul-claro) !important;
+}
+html body .cys-modal-kpi-v2__val--celeste {
+  color: var(--azul-claro) !important;
+}
+
+/* Etiquetas y valores celestes */
+html body .cys-reporte-label,
+html body .cys-reporte-val,
+html body .cys-summary-card--ventas .cys-summary-card__label,
+html body .cys-summary-card--productos .cys-summary-card__label,
+html body .cys-summary-card--clientes .cys-summary-card__label {
+  color: var(--azul-claro) !important;
+}
+
+/* Iconos de cabecera de los modales (morado/lila) */
+html body .cys-modal__icon--diario,
+html body .cys-modal__icon--analisis {
+  background: color-mix(in srgb, var(--azul-claro) 12%, transparent) !important;
+  color: var(--azul-claro) !important;
+}
+
+/* Análisis de ventas: menú lateral activo (morado) */
+html body .cys-av-nav-btn.active {
+  background: color-mix(in srgb, var(--azul-claro) 10%, transparent) !important;
+  color: var(--azul-claro) !important;
+  border-left-color: var(--azul-claro) !important;
+}
+html body .cys-av-nav-btn.active .cys-av-nav-btn__icon {
+  background: color-mix(in srgb, var(--azul-claro) 20%, transparent) !important;
+  color: var(--azul-claro) !important;
+}
+@media (max-width: 768px) {
+  html body .cys-av-nav-btn.active {
+    border-left-color: transparent !important;
+    border-bottom-color: var(--azul-claro) !important;
+  }
+}
+
+/* Puntos morados de los títulos de tabla */
+html body .cys-av-table-card__dot--morado,
+html body .cys-av-table-card__dot--azul,
+html body .cys-av-table-card__dot--amarillo,
+html body .cys-rd-top-header__dot {
+  background: var(--azul-claro) !important;
+}
+
+/* Pestañas (Entradas / Ventas) */
+html body .cys-modal .nav-tabs .nav-link.active {
+  color: var(--azul-claro) !important;
+  border-bottom-color: var(--azul-claro) !important;
+}
+
+/* Icono del calendario en los filtros de fecha */
+html body input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: none !important;
+  opacity: .8;
+}
+/* ══════════ PAGINACIÓN — diseño Presentaciones ══════════ */
+html body .cys-hv-table-footer {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  padding: 18px 16px 22px !important;
+  background: transparent !important;
+  border-top: none !important;
+  text-align: center !important;
+}
+html body .cys-hv-table-footer .cys-hv-showing-info {
+  font-size: .95rem !important;
+  font-weight: 500 !important;
+  color: var(--texto-muted) !important;
+}
+html body .cys-hv-table-footer .cys-hv-pagination-wrap {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+html body .cys-hv-table-footer .cys-hv-pagination-wrap .cys-pag-btn {
+  min-width: 42px !important;
+  width: auto !important;
+  height: 40px !important;
+  padding: 0 16px !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--azul-claro) 10%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 45%, transparent) !important;
+  color: var(--azul-claro) !important;
+  font-size: .95rem !important;
+  font-weight: 700 !important;
+}
+html body .cys-hv-table-footer .cys-hv-pagination-wrap .cys-pag-btn:hover:not(:disabled):not(.active) {
+  background: color-mix(in srgb, var(--azul-claro) 20%, transparent) !important;
+  border-color: var(--azul-claro) !important;
+  color: var(--azul-claro) !important;
+}
+html body .cys-hv-table-footer .cys-hv-pagination-wrap .cys-pag-btn.active {
+  background: var(--azul-claro) !important;
+  border-color: var(--azul-claro) !important;
+  color: #fff !important;
+}
+html body .cys-hv-table-footer .cys-hv-pagination-wrap .cys-pag-btn:disabled {
+  background: transparent !important;
+  border-color: color-mix(in srgb, var(--azul-claro) 15%, transparent) !important;
+  color: var(--texto-muted) !important;
+  opacity: .55 !important;
+}
+html body .cys-hv-table-footer .cys-pag-dots {
+  color: var(--azul-claro) !important;
+  font-weight: 800 !important;
+}

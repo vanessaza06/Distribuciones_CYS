@@ -221,94 +221,344 @@ if (typeof window.cysCrearDropdownExportar !== 'function') {
   };
 }
 
-$(document).ready(function() {
+// Función para mostrar notificaciones unificadas CYS
+function showToast(message, type = 'success', options) {
+  if (typeof window.cysNotificar === 'function') {
+    return window.cysNotificar(message, type, options);
+  }
+  const mainContent = document.querySelector('main') || document.body;
+  const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+  const icon = type === 'success' ? 'bi-check-circle' : 'bi-exclamation-circle';
+
+  const wrapper = document.createElement('div');
+  wrapper.className = `alert ${alertClass} alert-dismissible fade show d-flex align-items-center`;
+  wrapper.setAttribute('role', 'alert');
+
+  const iconEl = document.createElement('i');
+  iconEl.className = `bi ${icon} me-2`;
+  const textEl = document.createElement('div');
+  textEl.textContent = String(message || '');
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'btn-close';
+  closeBtn.setAttribute('data-bs-dismiss', 'alert');
+  closeBtn.setAttribute('aria-label', 'Cerrar');
+
+  wrapper.append(iconEl, textEl, closeBtn);
+  mainContent.insertAdjacentElement('afterbegin', wrapper);
+}
+
+// ============================================
+// VALIDACIÓN DE NUEVO PROVEEDOR (independiente de DataTables y compatible con HTMX)
+// ============================================
+function initFormularioNuevoProveedor() {
+  const formNuevoProveedor = document.getElementById('formNuevoProveedor');
+  const modalNuevoProveedor = document.getElementById('modalNuevoProveedor');
+  if (!formNuevoProveedor || !modalNuevoProveedor) return;
+  if (formNuevoProveedor.dataset.provFormBound === 'true') return;
+  formNuevoProveedor.dataset.provFormBound = 'true';
+
+  const alertBox = document.getElementById('proveedorFormAlert');
+  const btnGuardar = document.getElementById('btnGuardarProveedor') ||
+    modalNuevoProveedor.querySelector('button[type="submit"][form="formNuevoProveedor"]');
+
+  const limpiarAlerta = () => {
+    if (!alertBox) return;
+    alertBox.textContent = '';
+    alertBox.classList.add('d-none');
+  };
+
+  const mostrarAlerta = (mensajes) => {
+    if (!alertBox || !mensajes.length) return;
+    alertBox.textContent = '';
+    if (mensajes.length === 1) {
+      const icon = document.createElement('i');
+      icon.className = 'bi bi-exclamation-triangle-fill me-2';
+      alertBox.append(icon, document.createTextNode(mensajes[0]));
+    } else {
+      const title = document.createElement('div');
+      title.className = 'fw-bold mb-1';
+      const icon = document.createElement('i');
+      icon.className = 'bi bi-exclamation-triangle-fill me-2';
+      title.append(icon, document.createTextNode('No se pudo registrar el proveedor:'));
+      const ul = document.createElement('ul');
+      ul.className = 'mb-0 ps-3';
+      mensajes.forEach(msg => {
+        const li = document.createElement('li');
+        li.textContent = msg;
+        ul.appendChild(li);
+      });
+      alertBox.append(title, ul);
+    }
+    alertBox.classList.remove('d-none');
+  };
+
+  const limpiarErroresProveedor = () => {
+    formNuevoProveedor.querySelectorAll('.invalid-feedback').forEach(el => {
+      el.textContent = '';
+      el.classList.remove('d-block');
+    });
+    formNuevoProveedor.querySelectorAll('.prod-input').forEach(el => {
+      el.classList.remove('is-invalid');
+    });
+    limpiarAlerta();
+  };
+
+  // Limpiar errores cuando se cierre manualmente el modal
+  modalNuevoProveedor.addEventListener('hidden.bs.modal', function() {
+    limpiarErroresProveedor();
+    formNuevoProveedor.reset();
+    formNuevoProveedor.dataset.submitting = 'false';
+    if (btnGuardar) btnGuardar.disabled = false;
+  });
+
+  // Limpiar error de un campo individual al escribir
+  formNuevoProveedor.querySelectorAll('.prod-input').forEach(input => {
+    input.addEventListener('input', function() {
+      this.classList.remove('is-invalid');
+      const errDiv = this.parentElement.querySelector('.invalid-feedback');
+      if (errDiv) {
+        errDiv.textContent = '';
+        errDiv.classList.remove('d-block');
+      }
+      if (!formNuevoProveedor.querySelector('.is-invalid')) {
+        limpiarAlerta();
+      }
+    });
+  });
+
+  // Manejar el envío del formulario por AJAX sin cerrar el modal si hay errores
+  formNuevoProveedor.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+
+    if (formNuevoProveedor.dataset.submitting === 'true') return;
+    limpiarErroresProveedor();
+    formNuevoProveedor.dataset.submitting = 'true';
+    if (btnGuardar) btnGuardar.disabled = true;
+
+    let registrado = false;
+    try {
+      const formData = new FormData(this);
+      const response = await fetch(this.action, {
+        method: 'POST',
+        body: formData,
+        credentials: 'same-origin',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'Accept': 'application/json'
+        }
+      });
+
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('Respuesta inesperada del servidor.');
+      }
+
+      const data = await response.json();
+
+      if (response.ok && data && data.success) {
+        registrado = true;
+        const msg = data.message || 'Proveedor registrado exitosamente.';
+        const modal = bootstrap.Modal.getOrCreateInstance(modalNuevoProveedor);
+        modal.hide();
+        if (typeof window.cysNotificarAlRecargar === 'function') {
+          window.cysNotificarAlRecargar(msg, 'success');
+          setTimeout(() => location.reload(), 260);
+        } else {
+          showToast(msg, 'success');
+          setTimeout(() => location.reload(), 1500);
+        }
+      } else {
+        // Mantener el modal abierto y mostrar todos los errores
+        const mensajesResumen = [];
+        let primerCampoInvalido = null;
+
+        if (data && data.errors) {
+          for (const [field, messages] of Object.entries(data.errors)) {
+            const errorMsg = String(Array.isArray(messages) ? messages[0] : messages);
+            mensajesResumen.push(errorMsg);
+
+            const errorDiv = document.getElementById(`error-${field}`);
+            const input = document.getElementById(`id_${field}`);
+            if (errorDiv && input) {
+              errorDiv.textContent = '';
+              const small = document.createElement('small');
+              small.className = 'text-danger fw-bold';
+              const icon = document.createElement('i');
+              icon.className = 'bi bi-exclamation-circle me-1';
+              small.append(icon, document.createTextNode(errorMsg));
+              errorDiv.appendChild(small);
+              errorDiv.classList.add('d-block');
+              input.classList.add('is-invalid');
+              if (!primerCampoInvalido) primerCampoInvalido = input;
+            }
+          }
+        }
+
+        if (!mensajesResumen.length) {
+          mensajesResumen.push((data && data.error) || 'No se pudo registrar el proveedor. Verifica los datos.');
+        }
+        mostrarAlerta(mensajesResumen);
+        if (primerCampoInvalido) primerCampoInvalido.focus();
+      }
+    } catch (error) {
+      console.error('[Proveedores] Error al registrar proveedor:', error);
+      mostrarAlerta(['No se pudo registrar el proveedor. Verifica los datos e intenta nuevamente.']);
+    } finally {
+      if (!registrado) {
+        formNuevoProveedor.dataset.submitting = 'false';
+        if (btnGuardar) btnGuardar.disabled = false;
+      }
+    }
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initFormularioNuevoProveedor);
+} else {
+  initFormularioNuevoProveedor();
+}
+
+if (!window._cysProvFormHtmxBound) {
+  window._cysProvFormHtmxBound = true;
+  document.addEventListener('htmx:afterSettle', initFormularioNuevoProveedor);
+}
+
+function normTextoProv(txt) {
+  return String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
+function initProveedoresPage() {
+  if (!document.getElementById('tablaProveedores') && !document.getElementById('prov-bp-container')) {
+    return;
+  }
+
+  initFormularioNuevoProveedor();
+
   // Inicializar gráficas (aislado: si falla, la tabla y los botones siguen funcionando)
   try {
+    const ctxGastos = document.getElementById('chartGastosProveedor');
+    if (ctxGastos && window.Chart && Chart.getChart(ctxGastos)) {
+      Chart.getChart(ctxGastos).destroy();
+    }
     initializeCharts();
   } catch (err) {
     console.error('[Proveedores] Error en initializeCharts:', err);
   }
 
-  if ($.fn.DataTable.isDataTable('#tablaProveedores')) {
-    $('#tablaProveedores').DataTable().destroy();
+  var table = null;
+  var tieneFilas = window.jQuery && $('#tablaProveedores tbody tr.fila-proveedor').length > 0;
+  if (tieneFilas && $.fn.DataTable) {
+    try {
+      if ($.fn.DataTable.isDataTable('#tablaProveedores')) {
+        $('#tablaProveedores').DataTable().destroy();
+      }
+
+      // Sin `buttons`: la exportación la hace el servidor. Declarar excelHtml5/pdfHtml5
+      // sin JSZip/pdfmake cargados hacía fallar la tabla completa.
+      table = $('#tablaProveedores').DataTable({
+        responsive: true,
+        paging: true,
+        searching: true,
+        info: true,
+        lengthChange: false,
+        pageLength: 10,
+        ordering: true,
+        columnDefs: [
+          { orderable: false, targets: 8, searchable: false }
+        ],
+        language: {
+          info: "Mostrando _START_ a _END_ de _TOTAL_ proveedores",
+          infoEmpty: "Mostrando 0 a 0 de 0 proveedores",
+          infoFiltered: "(filtrado de _MAX_ totales)",
+          emptyTable: "No hay proveedores registrados.",
+          zeroRecords: "Sin resultados para tu búsqueda.",
+          paginate: { first:'«', previous:'‹', next:'›', last:'»' }
+        },
+        layout: {
+          topStart: null,
+          topEnd: null,
+          bottomStart: 'info',
+          bottomEnd: 'paging'
+        }
+      });
+    } catch (err) {
+      console.error('[Proveedores] Error al inicializar DataTable:', err);
+      table = null;
+    }
   }
 
-  // Sin `buttons`: la exportación la hace el servidor. Declarar excelHtml5/pdfHtml5
-  // sin JSZip/pdfmake cargados hacía fallar la tabla completa.
-  var table = $('#tablaProveedores').DataTable({
-    responsive: true,
-    paging: true,
-    searching: true,
-    info: true,
-    lengthChange: false,
-    pageLength: 10,
-    ordering: true,
-    columnDefs: [
-      { orderable: false, targets: 8, searchable: false }
-    ],
-    language: {
-      info: "Mostrando _START_ a _END_ de _TOTAL_ proveedores",
-      infoEmpty: "Mostrando 0 a 0 de 0 proveedores",
-      emptyTable: "No hay proveedores registrados.",
-      zeroRecords: "Sin resultados para tu búsqueda.",
-      paginate: { first:'«', previous:'‹', next:'›', last:'»' }
-    },
-    layout: {
-      topStart: null,
-      topEnd: null,
-      bottomStart: 'info',
-      bottomEnd: 'paging'
-    }
-  });
-
-  // Conectar input principal de búsqueda y botón lupa
-  $('#buscar-proveedores').on('input', function() {
-    table.search(this.value.trim()).draw();
-  });
-
-  $('#buscar-proveedores').on('keydown', function(e) {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      table.search(this.value.trim()).draw();
-    }
-  });
-
-  $('#prov-btn-buscar').on('click', function() {
-    table.search($('#buscar-proveedores').val().trim()).draw();
-  });
-
-  // Filtro por NIT (columna 2)
-  $('#prov-f-nit').on('input', function() {
-    table.column(2).search(this.value.trim()).draw();
-  });
-
-  // Filtro por estado y tipo (solo se registra una vez en DataTables)
-  if (!window._cysProvExtSearchBound) {
+  // Filtro unificado (texto, NIT, estado y tipo) sin sensibilidad a tildes
+  if (window.jQuery && $.fn.dataTable && !window._cysProvExtSearchBound) {
     window._cysProvExtSearchBound = true;
     $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
       if (settings.sTableId !== 'tablaProveedores') return true;
-      var estadoSel = $('#prov-f-estado').val() || 'todos';
-      var tipoSel = $('#prov-f-tipo').val() || 'todos';
       var rowNode = settings.aoData[dataIndex] && settings.aoData[dataIndex].nTr;
       if (!rowNode) return true;
-      if (estadoSel !== 'todos' && $(rowNode).attr('data-estado') !== estadoSel) return false;
-      if (tipoSel !== 'todos' && $(rowNode).attr('data-tipo') !== tipoSel) return false;
+
+      var q = normTextoProv($('#buscar-proveedores').val());
+      var nitSel = normTextoProv($('#prov-f-nit').val());
+      var estadoSel = ($('#prov-f-estado').val() || 'todos').trim().toLowerCase();
+      var tipoSel = ($('#prov-f-tipo').val() || 'todos').trim().toLowerCase();
+
+      var estadoRow = ($(rowNode).attr('data-estado') || '').trim().toLowerCase();
+      var tipoRow = ($(rowNode).attr('data-tipo') || '').trim().toLowerCase();
+      var nitRow = normTextoProv($(rowNode).attr('data-nit') || data[2] || '');
+
+      if (q) {
+        var textoFila = normTextoProv(rowNode.textContent) + ' ' + nitRow;
+        if (textoFila.indexOf(q) === -1) return false;
+      }
+      if (nitSel && nitRow.indexOf(nitSel) === -1) return false;
+      if (estadoSel !== 'todos' && estadoRow !== estadoSel) return false;
+      if (tipoSel !== 'todos' && tipoRow !== tipoSel) return false;
       return true;
     });
   }
 
-  $('#prov-f-estado, #prov-f-tipo').on('change', function() {
-    table.draw();
-  });
+  var aplicarFiltrosProv = function() {
+    if (table) table.draw();
+  };
+
+  // Conectar input principal de búsqueda y botón lupa
+  $('#buscar-proveedores').off('.provFiltros')
+    .on('input.provFiltros', aplicarFiltrosProv)
+    .on('keydown.provFiltros', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        aplicarFiltrosProv();
+      }
+    });
+
+  $('#prov-btn-buscar').off('.provFiltros').on('click.provFiltros', aplicarFiltrosProv);
+
+  // Filtro por NIT
+  $('#prov-f-nit').off('.provFiltros')
+    .on('input.provFiltros', aplicarFiltrosProv)
+    .on('keydown.provFiltros', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        aplicarFiltrosProv();
+      }
+    });
+
+  $('#prov-f-estado, #prov-f-tipo').off('.provFiltros').on('change.provFiltros', aplicarFiltrosProv);
 
   // Botón Limpiar filtros
-  $('#prov-btn-limpiar').on('click', function() {
+  $('#prov-btn-limpiar').off('.provFiltros').on('click.provFiltros', function() {
     $('#buscar-proveedores').val('');
     $('#prov-f-nit').val('');
     $('#prov-f-tipo').val('todos');
     $('#prov-f-estado').val('todos');
-    table.search('').columns().search('').draw();
+    if (table) table.search('').columns().search('').draw();
   });
+
+  if (table && (normTextoProv($('#buscar-proveedores').val()) || normTextoProv($('#prov-f-nit').val()) ||
+      ($('#prov-f-estado').val() || 'todos') !== 'todos' || ($('#prov-f-tipo').val() || 'todos') !== 'todos')) {
+    table.draw();
+  }
 
   // Aplicar ancho dinámico a las barras desde data-width
   document.querySelectorAll('.bar-visual').forEach(bar => {
@@ -319,109 +569,6 @@ $(document).ready(function() {
   });
 
   // ============================================
-  // VALIDACIÓN DE NUEVO PROVEEDOR
-  // ============================================
-  const formNuevoProveedor = document.getElementById('formNuevoProveedor');
-  const modalNuevoProveedor = document.getElementById('modalNuevoProveedor');
-
-  if (formNuevoProveedor && modalNuevoProveedor) {
-    const limpiarErroresProveedor = () => {
-      document.querySelectorAll('#formNuevoProveedor .invalid-feedback').forEach(el => {
-        el.innerHTML = '';
-        el.classList.remove('d-block');
-      });
-      document.querySelectorAll('#formNuevoProveedor .prod-input').forEach(el => {
-        el.classList.remove('is-invalid');
-      });
-    };
-
-    // Limpiar errores cuando se cierre el modal
-    modalNuevoProveedor.addEventListener('hidden.bs.modal', function() {
-      limpiarErroresProveedor();
-      formNuevoProveedor.reset();
-    });
-
-    // Limpiar error de un campo individual al escribir
-    formNuevoProveedor.querySelectorAll('.prod-input').forEach(input => {
-      input.addEventListener('input', function() {
-        this.classList.remove('is-invalid');
-        const errDiv = this.parentElement.querySelector('.invalid-feedback');
-        if (errDiv) {
-          errDiv.innerHTML = '';
-          errDiv.classList.remove('d-block');
-        }
-      });
-    });
-
-    // Manejar el envío del formulario
-    formNuevoProveedor.addEventListener('submit', function(e) {
-      e.preventDefault();
-      limpiarErroresProveedor();
-
-      // Enviar formulario via AJAX
-      const formData = new FormData(this);
-      fetch(this.action, {
-        method: 'POST',
-        body: formData,
-        headers: {
-          'X-Requested-With': 'XMLHttpRequest'
-        }
-      })
-      .then(response => response.json())
-      .then(data => {
-        if (data.success) {
-          // Mostrar toast de éxito
-          showToast('Proveedor registrado exitosamente', 'success');
-
-          // Cerrar modal y recargar tabla después de 2 segundos
-          const modal = bootstrap.Modal.getInstance(modalNuevoProveedor);
-          modal.hide();
-          setTimeout(() => location.reload(), 1500);
-        } else {
-          // Mostrar errores debajo de cada campo
-          if (data.errors) {
-            for (const [field, messages] of Object.entries(data.errors)) {
-              const errorDiv = document.getElementById(`error-${field}`);
-              const input = document.getElementById(`id_${field}`);
-              if (errorDiv && input) {
-                const errorMsg = Array.isArray(messages) ? messages[0] : messages;
-                errorDiv.textContent = '';
-                const small = document.createElement('small');
-                small.className = 'text-danger fw-bold';
-                const icon = document.createElement('i');
-                icon.className = 'bi bi-exclamation-circle me-1';
-                small.append(icon, document.createTextNode(String(errorMsg)));
-                errorDiv.appendChild(small);
-                errorDiv.classList.add('d-block');
-                input.classList.add('is-invalid');
-              }
-            }
-          }
-        }
-      })
-      .catch(error => console.error('Error:', error));
-    });
-  }
-
-  // Función para mostrar notificaciones estilo Bootstrap Alert
-  function showToast(message, type = 'success') {
-    const mainContent = document.querySelector('main') || document.body;
-
-    const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
-    const icon = type === 'success' ? 'bi-check-circle' : 'bi-exclamation-circle';
-
-    const alertHTML = `
-      <div class="alert ${alertClass} alert-dismissible fade show d-flex align-items-center" role="alert" style="margin: 0; border-radius: 0; position: sticky; top: 0; z-index: 1050;">
-        <i class="bi ${icon} me-2"></i>
-        <div>${message}</div>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-      </div>
-    `;
-
-    mainContent.insertAdjacentHTML('afterbegin', alertHTML);
-  }
-
-  // ============================================
   // MENÚ DE ACCIONES (⋯) CON POSICIONAMIENTO FIJO
   // ============================================
   function cerrarDropdownsProv() {
@@ -429,7 +576,7 @@ $(document).ready(function() {
     document.querySelectorAll('#tablaProveedores .dd-btn[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
   }
 
-  table.on('draw.dt', cerrarDropdownsProv);
+  if (table) table.on('draw.dt', cerrarDropdownsProv);
 
   if (!window._cysProvDdBound) {
     window._cysProvDdBound = true;
@@ -509,8 +656,13 @@ $(document).ready(function() {
             .then(data => {
               if (data.success) {
                 modal.hide();
-                showToast(data.message, 'success');
-                setTimeout(() => location.reload(), 1500);
+                if (typeof window.cysNotificarAlRecargar === 'function') {
+                  window.cysNotificarAlRecargar(data.message, 'success');
+                  setTimeout(() => location.reload(), 260);
+                } else {
+                  showToast(data.message, 'success');
+                  setTimeout(() => location.reload(), 1500);
+                }
               } else {
                 showToast(data.error || 'Error al desactivar', 'error');
               }
@@ -541,8 +693,13 @@ $(document).ready(function() {
             .then(response => response.json())
             .then(data => {
               if (data.success) {
-                showToast(data.message, 'success');
-                setTimeout(() => location.reload(), 1500);
+                if (typeof window.cysNotificarAlRecargar === 'function') {
+                  window.cysNotificarAlRecargar(data.message, 'success');
+                  location.reload();
+                } else {
+                  showToast(data.message, 'success');
+                  setTimeout(() => location.reload(), 1500);
+                }
               } else {
                 showToast(data.error || 'Error al reactivar', 'error');
               }
@@ -590,8 +747,13 @@ $(document).ready(function() {
             .then(data => {
               if (data.success) {
                 modal.hide();
-                showToast(data.message, 'success');
-                setTimeout(() => location.reload(), 1500);
+                if (typeof window.cysNotificarAlRecargar === 'function') {
+                  window.cysNotificarAlRecargar(data.message, 'success');
+                  setTimeout(() => location.reload(), 260);
+                } else {
+                  showToast(data.message, 'success');
+                  setTimeout(() => location.reload(), 1500);
+                }
               } else {
                 showToast(data.error || 'Error al sancionar', 'error');
               }
@@ -622,8 +784,13 @@ $(document).ready(function() {
             .then(response => response.json())
             .then(data => {
               if (data.success) {
-                showToast(data.message, 'success');
-                setTimeout(() => location.reload(), 1500);
+                if (typeof window.cysNotificarAlRecargar === 'function') {
+                  window.cysNotificarAlRecargar(data.message, 'success');
+                  location.reload();
+                } else {
+                  showToast(data.message, 'success');
+                  setTimeout(() => location.reload(), 1500);
+                }
               } else {
                 showToast(data.error || 'Error al levantar sanción', 'error');
               }
@@ -633,4 +800,15 @@ $(document).ready(function() {
       }
     });
   }
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initProveedoresPage);
+} else {
+  initProveedoresPage();
+}
+
+if (!window._cysProvPageHtmxBound) {
+  window._cysProvPageHtmxBound = true;
+  document.addEventListener('htmx:afterSettle', initProveedoresPage);
+}

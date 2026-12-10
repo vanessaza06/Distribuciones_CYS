@@ -1,11 +1,11 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 {% load static %}
 {% block title %}Categorías — CYS Ltda{% endblock %}
 {% block page_title %}Gestión de categorías{% endblock %}
 {% block nav_categorias %}active{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/producto/producto.css' %}?v=6" />
-<link rel="stylesheet" href="{% static 'css/datatables.css' %}" />
+<link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=8" />
 {% endblock %}
 {% block content %}
 
@@ -14,12 +14,6 @@
   data-url-excel="{% url 'categoria_exportar_excel' %}"
   data-url-pdf="{% url 'categoria_exportar_pdf' %}"
 >
-  {% if messages %}
-  {% for message in messages %}
-  <div class="cys-alert cys-alert--{{ message.tags }} cys-no-print">{{ message }}</div>
-  {% endfor %}
-  {% endif %}
-
   <div class="cys-cat-layout">
 
     <!-- ===== Nueva categoría ===== -->
@@ -55,7 +49,7 @@
       <div class="cys-cat-panel__head flex-wrap gap-2">
         <div>
           <h2 class="cys-cat-panel__title mb-1"><i class="bi bi-tags"></i> Categorías</h2>
-          <div class="cys-filtros-estado d-flex align-items-center gap-2 mt-2 cys-no-print">
+          <div class="cys-filtros-estado d-flex flex-wrap align-items-center gap-2 mt-2 cys-no-print">
             <button type="button" class="btn btn-sm rounded-pill cys-filtro-estado-btn active" data-estado="">
               Todas <span class="badge bg-secondary ms-1">{{ categorias|length }}</span>
             </button>
@@ -92,13 +86,13 @@
               <th>Nombre</th>
               <th>Descripción</th>
               <th class="text-center">Productos</th>
-              <th class="text-center" style="width: 110px;">Estado</th>
+              <th class="text-center" style="width: 120px;">Estado</th>
               <th class="text-center" style="width: 90px;">Acciones</th>
             </tr>
           </thead>
           <tbody>
             {% for cat in categorias %}
-            <tr class="{% if not cat.activo %}opacity-75{% endif %}">
+            <tr class="{% if not cat.activo %}cys-fila-inactiva{% endif %}">
               <td>
                 <span class="cys-cat-badge font-monospace fw-bold">{{ cat.codigo }}</span>
               </td>
@@ -109,39 +103,40 @@
                   <i class="bi bi-box-seam me-1"></i>{{ cat.total_productos|default:cat.productos.count }}
                 </span>
               </td>
-              <td class="text-center" data-filter="{% if cat.activo %}Activa{% else %}Inactiva{% endif %}">
+              <td class="text-center cys-col-estado" data-filter="{% if cat.activo %}Activa{% else %}Inactiva{% endif %}">
                 {% if cat.activo %}
-                  <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 px-2.5 py-1 rounded-pill">Activa</span>
+                  <span class="cys-estado cys-estado--activa"><i class="bi bi-check-circle"></i> Activa</span>
                 {% else %}
-                  <span class="badge bg-secondary bg-opacity-25 text-muted border border-secondary border-opacity-50 px-2.5 py-1 rounded-pill">Inactiva</span>
+                  <span class="cys-estado cys-estado--inactiva"><i class="bi bi-x-circle"></i> Inactiva</span>
                 {% endif %}
               </td>
-              <td class="text-center">
+              <td class="text-center cys-col-acciones">
                 <div class="dropdown">
-                  <button class="btn btn-sm btn-outline-secondary rounded-circle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Acciones">
+                  <button class="btn btn-sm cys-btn-acciones" type="button"
+                          data-bs-toggle="dropdown" aria-expanded="false" title="Acciones">
                     <i class="bi bi-three-dots"></i>
                   </button>
-                  <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                  <ul class="dropdown-menu dropdown-menu-end cys-menu-acciones">
                     <li>
                       <button class="dropdown-item cys-action-btn--edit" type="button"
                               data-url="{% url 'categoria_editar' cat.pk %}"
                               data-nombre="{{ cat.nombre }}"
                               data-codigo="{{ cat.codigo }}"
                               data-descripcion="{{ cat.descripcion|default_if_none:'' }}">
-                        <i class="bi bi-pencil me-2 text-primary"></i> Editar
+                        <i class="bi bi-pencil"></i> Editar
                       </button>
                     </li>
                     <li><hr class="dropdown-divider"></li>
                     <li>
-                      <form method="post" action="{% url 'categoria_toggle_activo' cat.pk %}" class="cys-form-toggle d-inline" data-nombre="{{ cat.nombre }}">
+                      <form method="post" action="{% url 'categoria_toggle_activo' cat.pk %}" class="cys-form-toggle" data-nombre="{{ cat.nombre }}">
                         {% csrf_token %}
                         {% if cat.activo %}
-                        <button class="dropdown-item text-danger cys-btn-confirmar-toggle" type="button">
-                          <i class="bi bi-pause-circle me-2"></i> Desactivar
+                        <button class="dropdown-item cys-item-desactivar cys-btn-confirmar-toggle" type="button">
+                          <i class="bi bi-pause-circle"></i> Desactivar
                         </button>
                         {% else %}
-                        <button class="dropdown-item text-success" type="submit">
-                          <i class="bi bi-play-circle me-2"></i> Activar
+                        <button class="dropdown-item cys-item-activar" type="submit">
+                          <i class="bi bi-play-circle"></i> Activar
                         </button>
                         {% endif %}
                       </form>
@@ -149,10 +144,6 @@
                   </ul>
                 </div>
               </td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="6" class="text-center py-4 text-muted">No hay categorías registradas.</td>
             </tr>
             {% endfor %}
           </tbody>
@@ -233,6 +224,6 @@
 
 <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
 <script src="{% static 'js/datatables.min.js' %}"></script>
-<script src="{% static 'js/categorias/categorias.js' %}?v=7"></script>
+<script src="{% static 'js/categorias/categorias.js' %}?v=11"></script>
 
 {% endblock %}

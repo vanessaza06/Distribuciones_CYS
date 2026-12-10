@@ -99,8 +99,8 @@
   font-size: .78rem;
   font-weight: 700;
   color: var(--texto-muted);
-  text-transform: uppercase;
-  letter-spacing: .05em;
+  text-transform: none;
+  letter-spacing: .01em;
   margin: 0;
 }
 
@@ -156,8 +156,13 @@
   box-shadow: none !important;
 }
 
+.resp-bp-card .resp-bp-btn-outline i {
+  color: var(--azul-claro) !important;
+}
+
 .resp-bp-card .resp-bp-btn-outline:hover,
-.resp-bp-card .resp-bp-btn-outline:focus {
+.resp-bp-card .resp-bp-btn-outline:focus,
+.resp-bp-card .resp-bp-btn-filtro[aria-expanded="true"] {
   background: color-mix(in srgb, var(--azul-claro) 10%, transparent) !important;
   border-color: color-mix(in srgb, var(--azul-claro) 50%, transparent) !important;
   color: var(--azul-claro) !important;
@@ -190,6 +195,10 @@
   box-shadow: none !important;
 }
 
+.resp-bp-card .resp-bp-btn-primary i {
+  color: var(--fondo) !important;
+}
+
 .resp-bp-card .resp-bp-btn-primary:hover,
 .resp-bp-card .resp-bp-btn-primary:focus {
   background: var(--azul-claro) !important;
@@ -214,12 +223,21 @@
   margin-bottom: 0.45rem !important;
 }
 
+.resp-bp-card .resp-bp-label i {
+  color: var(--texto-muted) !important;
+}
+
 .resp-bp-card .resp-bp-field {
   background-color: color-mix(in srgb, var(--texto) 5%, transparent) !important;
   border: 1px solid color-mix(in srgb, var(--azul-claro) 20%, transparent) !important;
   color: var(--texto) !important;
   border-radius: 8px !important;
   font-size: 0.9rem !important;
+  min-height: 38px;
+}
+
+.resp-bp-filtros-panel .resp-bp-btn-outline {
+  min-height: 38px;
 }
 
 .resp-bp-card .resp-bp-field:focus {
@@ -232,6 +250,29 @@
 .resp-bp-card select.resp-bp-field option {
   background-color: var(--fondo-card) !important;
   color: var(--texto) !important;
+}
+
+/* Modo claro — mismo diseño que Devoluciones / Compras / Proveedores */
+html[data-tema="claro"] .resp-bp-card,
+html.cys-modo-claro .resp-bp-card,
+html.cys-a11y-modo-claro .resp-bp-card,
+html[data-tema="claro"] .resp-bp-filtros-panel,
+html.cys-modo-claro .resp-bp-filtros-panel,
+html.cys-a11y-modo-claro .resp-bp-filtros-panel {
+  border-color: rgba(207, 156, 72, 0.45) !important;
+}
+
+html[data-tema="claro"] .resp-bp-card .resp-bp-btn-primary,
+html.cys-modo-claro .resp-bp-card .resp-bp-btn-primary,
+html.cys-a11y-modo-claro .resp-bp-card .resp-bp-btn-primary,
+html[data-tema="claro"] .resp-bp-card .resp-bp-btn-primary i,
+html[data-tema="claro"] .resp-bp-card .resp-bp-btn-primary .bi,
+html.cys-modo-claro .resp-bp-card .resp-bp-btn-primary i,
+html.cys-modo-claro .resp-bp-card .resp-bp-btn-primary .bi,
+html.cys-a11y-modo-claro .resp-bp-card .resp-bp-btn-primary i,
+html.cys-a11y-modo-claro .resp-bp-card .resp-bp-btn-primary .bi {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
 }
 
 /* ── Panel Principal ── */
@@ -359,8 +400,8 @@
   background: color-mix(in srgb, var(--azul-claro) 7%, transparent) !important;
   color: var(--azul-claro) !important;
   font-weight: 700 !important;
-  text-transform: uppercase !important;
-  font-size: 11px !important;
+  text-transform: none !important;
+  font-size: 12px !important;
   letter-spacing: 0.06em !important;
   padding: 12px 16px !important;
   border: 0 !important;
@@ -418,7 +459,7 @@
 .resp-file-title {
   font-weight: 600;
   color: var(--texto);
-  font-family: monospace;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: .9rem;
   word-break: break-all;
 }
@@ -438,7 +479,7 @@
   background: color-mix(in srgb, var(--azul-claro) 10%, transparent);
   color: var(--azul-claro);
   border: 1px solid color-mix(in srgb, var(--azul-claro) 22%, transparent);
-  font-family: monospace;
+  font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
 /* Badges de estado (estilo Activa / Inactiva) */

@@ -27,7 +27,7 @@
           <span class="badge rounded-pill qc-badge-rojo">CÓDIGOS</span>
         </div>
         <div class="fw-bold mt-1 qc-valor-rojo">{{ sin_codigo }}</div>
-        <div class="fw-semibold mt-1 qc-titulo">Registrar Códigos</div>
+        <div class="fw-semibold mt-1 qc-titulo">Registrar códigos</div>
         <div class="text-muted small mt-1 qc-desc">Asignar códigos de barras</div>
         <div class="mt-2 pt-2 w-100 d-flex align-items-center gap-1 qc-footer-borde-rojo">
           <span class="qc-footer-texto-rojo">Sin código: {{ sin_codigo }}</span>
@@ -201,6 +201,8 @@
           No se encontraron productos.
         </div>
 
+        <div id="gpPaginacion"></div>
+
         <!-- PANEL DE DETALLE -->
         <div class="gp-md-detail">
           {% for p in productos %}
@@ -240,7 +242,7 @@
 
             <div class="row g-3 mb-3">
               <div class="col-6 col-md-3">
-                <div class="small mb-1 gp-label-muted">Stock Total</div>
+                <div class="small mb-1 gp-label-muted">Stock total</div>
                 <span class="fw-bold fs-5 {% if p.stock_critico %}text-danger{% else %}text-success{% endif %}">
                   {{ p.stock_total }} uds
                 </span>
@@ -363,7 +365,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn rounded-pill px-4 gp-btn-outline-blue" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn rounded-pill fw-bold px-4 gp-btn-fill-blue">Guardar Cambios</button>
+          <button type="submit" class="btn rounded-pill fw-bold px-4 gp-btn-fill-blue">Guardar cambios</button>
         </div>
       </form>
     </div>
@@ -384,19 +386,19 @@
         <div class="row g-3 mb-3">
           <div class="col-4">
             <div class="inv-stat-card text-center">
-              <div class="text-muted small">Total Productos</div>
+              <div class="text-muted small">Total productos</div>
               <div class="fw-bold fs-4 text-info">{{ productos|length }}</div>
             </div>
           </div>
           <div class="col-4">
             <div class="inv-stat-card text-center">
-              <div class="text-muted small">Con Código</div>
+              <div class="text-muted small">Con código</div>
               <div class="fw-bold fs-4 text-success">{{ con_codigo }}</div>
             </div>
           </div>
           <div class="col-4">
             <div class="inv-stat-card text-center">
-              <div class="text-muted small">Sin Código</div>
+              <div class="text-muted small">Sin código</div>
               <div class="fw-bold fs-4 text-danger">{{ sin_codigo }}</div>
             </div>
           </div>

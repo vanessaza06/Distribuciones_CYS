@@ -1,0 +1,938 @@
+/* ═══════════════════════════════════════════════════════════════
+   MÉTODOS DE PAGO — static/css/venta/metodos_pago.css
+   Diseño "A · Limpio y ordenado". Solo estética.
+   Cárgalo DESPUÉS de producto.css, ventas*.css y datatables.css.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 1. Variables del tema (oscuro por defecto, claro más abajo) ── */
+.mp-page {
+  --mp-surface: var(--fondo-card, #0a2146);
+  --mp-surface-soft: rgba(255, 255, 255, 0.05);
+  --mp-field: rgba(0, 0, 0, 0.22);
+  --mp-border: var(--azul-borde, rgba(77, 168, 218, 0.18));
+  --mp-divider: rgba(77, 168, 218, 0.12);
+  --mp-text: var(--texto, #e8edf2);
+  --mp-muted: var(--texto-muted, #9bb3cf);
+  --mp-accent: var(--azul-claro, #4da8da);
+  --mp-accent-ink: #04122b;
+  --mp-accent-soft: rgba(77, 168, 218, 0.16);
+  --mp-green: #3ddc84;
+  --mp-green-ink: #04122b;
+  --mp-green-soft: rgba(61, 220, 132, 0.12);
+  --mp-danger: #ff8a8a;
+  --mp-danger-soft: rgba(239, 68, 68, 0.14);
+  color: var(--mp-text);
+}
+
+html.cys-a11y-modo-claro .mp-page,
+html.cys-modo-claro .mp-page,
+html[data-cys-tema="claro"] .mp-page {
+  --mp-surface: #ffffff;
+  --mp-surface-soft: #f1f5f9;
+  --mp-field: #f8fafc;
+  --mp-border: #e2e8f0;
+  --mp-divider: #e2e8f0;
+  --mp-text: #0f172a;
+  --mp-muted: #475569;
+  --mp-accent: #a82315;
+  --mp-accent-ink: #ffffff;
+  --mp-accent-soft: rgba(168, 35, 21, 0.1);
+  --mp-green: #15803d;
+  --mp-green-ink: #ffffff;
+  --mp-green-soft: #ecfdf5;
+  --mp-danger: #b91c1c;
+  --mp-danger-soft: #fee2e2;
+}
+
+/* ── 2. Barra superior: estado de caja + navegación ── */
+.mp-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.mp-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mp-heading__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.mp-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--mp-text);
+}
+
+.mp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--mp-muted);
+}
+
+/* ventas.css da estilo propio a estas clases: aquí se igualan al resto del texto */
+.mp-page .mp-meta__value,
+.mp-page .mp-meta .cys-pos-hora,
+.mp-page .mp-meta .cys-pos-base {
+  font-size: inherit !important;
+  font-weight: 600 !important;
+  color: var(--mp-text) !important;
+}
+.mp-page .mp-meta__value--green { color: var(--mp-green) !important; }
+.mp-meta__sep { color: var(--mp-muted); }
+
+.mp-status__pend {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: rgba(245, 158, 11, 0.16);
+  color: #d97706;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+/* La etiqueta "Caja abierta" viene de ventas.css con mayúsculas: se normaliza aquí */
+.mp-page .cys-status-pill {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.mp-nav {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--mp-surface);
+  border: 1px solid var(--mp-border);
+}
+
+.mp-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 9px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--mp-muted);
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.mp-nav__link:hover {
+  background: var(--mp-surface-soft);
+  color: var(--mp-text);
+}
+.mp-nav__link--active,
+.mp-nav__link--active:hover {
+  background: var(--mp-accent);
+  color: var(--mp-accent-ink);
+  font-weight: 700;
+}
+
+/* ── 3. Pestañas con subrayado ── */
+.mp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--mp-border);
+}
+
+.mp-tabs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.75rem;
+}
+
+.mp-tabs__actions { padding-bottom: 0.6rem; }
+
+.mp-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 0.15rem 0.8rem;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--mp-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.mp-tab:hover { color: var(--mp-text); }
+.mp-tab--active,
+.mp-tab--active:hover {
+  color: var(--mp-text);
+  font-weight: 700;
+  border-bottom-color: var(--mp-accent);
+}
+
+.mp-tab__count {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--mp-surface-soft);
+  color: var(--mp-muted);
+}
+.mp-tab--active .mp-tab__count {
+  background: var(--mp-accent-soft);
+  color: var(--mp-accent);
+}
+
+/* ── 4. Botones ── */
+.mp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 42px;
+  padding: 0 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter 0.15s ease, color 0.15s ease;
+}
+.mp-btn--green  { background: var(--mp-green);  color: var(--mp-green-ink); }
+.mp-btn--accent { background: var(--mp-accent); color: var(--mp-accent-ink); }
+.mp-btn--green:hover,
+.mp-btn--accent:hover { filter: brightness(1.08); }
+.mp-btn--green:hover  { color: var(--mp-green-ink); }
+.mp-btn--accent:hover { color: var(--mp-accent-ink); }
+
+.mp-btn--link {
+  padding: 0 0.5rem;
+  background: none;
+  color: var(--mp-muted);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.mp-btn--link:hover { color: var(--mp-danger); }
+
+.mp-btn:focus-visible,
+.mp-nav__link:focus-visible,
+.mp-tab:focus-visible {
+  outline: 2px solid var(--mp-accent);
+  outline-offset: 2px;
+}
+
+/* ── 5. Resumen (una sola tarjeta con 4 columnas) ── */
+.mp-kpi {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 1fr;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  background: var(--mp-surface);
+  border: 1px solid var(--mp-border);
+  border-radius: 16px;
+}
+
+.mp-kpi__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 1.2rem 1.5rem;
+}
+.mp-kpi__item + .mp-kpi__item { border-left: 1px solid var(--mp-divider); }
+
+.mp-kpi__label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--mp-muted);
+}
+
+.mp-kpi__value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--mp-text);
+}
+.mp-kpi__item--hero .mp-kpi__value { font-size: 2.1rem; color: var(--mp-green); }
+.mp-kpi__value--danger { color: var(--mp-danger); }
+
+.mp-kpi__sub {
+  font-size: 0.78rem;
+  color: var(--mp-muted);
+}
+
+@media (max-width: 991.98px) {
+  .mp-kpi { grid-template-columns: repeat(2, 1fr); }
+  .mp-kpi__item + .mp-kpi__item { border-left: 0; }
+  .mp-kpi__item:nth-child(even) { border-left: 1px solid var(--mp-divider); }
+  .mp-kpi__item:nth-child(n+3) { border-top: 1px solid var(--mp-divider); }
+}
+@media (max-width: 575.98px) {
+  .mp-kpi { grid-template-columns: 1fr; }
+  .mp-kpi__item:nth-child(even) { border-left: 0; }
+  .mp-kpi__item + .mp-kpi__item { border-top: 1px solid var(--mp-divider); }
+}
+
+/* ── 6. Tarjeta principal: filtros + tabla ── */
+.mp-card {
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  background: var(--mp-surface);
+  border: 1px solid var(--mp-border);
+  border-radius: 16px;
+}
+
+.mp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--mp-divider);
+}
+
+.mp-search {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 200px;
+  height: 42px;
+  padding: 0 0.9rem;
+  border-radius: 10px;
+  background: var(--mp-field);
+  border: 1px solid var(--mp-border);
+  color: var(--mp-muted);
+}
+.mp-search:focus-within { border-color: var(--mp-accent); }
+.mp-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: none;
+  color: var(--mp-text);
+  font: inherit;
+  font-size: 0.9rem;
+}
+.mp-search input::placeholder { color: var(--mp-muted); opacity: 0.85; }
+
+.mp-page .mp-field {
+  width: auto;
+  height: 42px;
+  border-radius: 10px !important;
+  border: 1px solid var(--mp-border) !important;
+  background-color: var(--mp-field) !important;
+  color: var(--mp-text) !important;
+  font-size: 0.88rem;
+  color-scheme: dark;
+}
+html.cys-a11y-modo-claro .mp-page .mp-field,
+html.cys-modo-claro .mp-page .mp-field,
+html[data-cys-tema="claro"] .mp-page .mp-field { color-scheme: light; }
+
+.mp-page .mp-field:focus {
+  border-color: var(--mp-accent) !important;
+  box-shadow: 0 0 0 3px var(--mp-accent-soft) !important;
+}
+.mp-field option { background: var(--mp-surface); color: var(--mp-text); }
+
+.mp-dates {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.mp-dates__sep { color: var(--mp-muted); }
+
+/* ── 7. Tabla ── */
+.mp-table {
+  --bs-table-bg: transparent !important;
+  --bs-table-accent-bg: transparent !important;
+  --bs-table-striped-bg: transparent !important;
+  --bs-table-hover-bg: transparent !important;
+  --bs-table-color: var(--mp-text) !important;
+  background: transparent !important;
+  color: var(--mp-text) !important;
+  border-collapse: collapse !important;
+}
+
+.mp-table thead,
+.mp-table tbody,
+.mp-table tfoot,
+.mp-table tr,
+.mp-table th,
+.mp-table td {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Encabezado: se refuerza la especificidad para ganarle a cys-inv-table / datatables.css */
+.mp-page table.mp-table thead,
+.mp-page table.mp-table thead tr,
+.mp-page table.mp-table thead th {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.mp-page table.mp-table thead th {
+  padding: 0.85rem 1rem !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--mp-muted) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--mp-border) !important;
+}
+
+.mp-table td {
+  padding: 0.85rem 1rem !important;
+  vertical-align: middle;
+  font-size: 0.88rem;
+  color: var(--mp-text) !important;
+  border-bottom: 1px solid var(--mp-divider) !important;
+}
+
+.mp-table tbody tr:hover td { background-color: var(--mp-accent-soft) !important; }
+
+.mp-table tbody tr.cys-tr-pendiente td {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+  border-color: rgba(245, 158, 11, 0.25) !important;
+}
+.mp-table tbody tr.cys-tr-pendiente:hover td {
+  background-color: rgba(245, 158, 11, 0.22) !important;
+}
+
+.mp-money {
+  color: var(--mp-green) !important;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Estado vacío */
+.mp-table .mp-empty { padding: 3rem 1rem !important; text-align: center; }
+.mp-empty__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 0.9rem;
+  border-radius: 50%;
+  background: var(--mp-accent-soft);
+  color: var(--mp-accent);
+  font-size: 1.6rem;
+}
+.mp-empty__title { display: block; font-size: 1rem; font-weight: 700; color: var(--mp-text); }
+.mp-empty__text  { display: block; margin-top: 0.2rem; font-size: 0.85rem; color: var(--mp-muted); }
+
+/* Etiquetas */
+.mp-method-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 20px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mp-method-chip--default {
+  background: var(--mp-green-soft);
+  color: var(--mp-green);
+  border: 1px solid color-mix(in srgb, var(--mp-green) 35%, transparent);
+}
+
+.mp-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.mp-badge--ok {
+  background: var(--mp-green-soft);
+  color: var(--mp-green);
+  border-color: color-mix(in srgb, var(--mp-green) 35%, transparent);
+}
+.mp-badge--debe {
+  background: var(--mp-danger-soft);
+  color: var(--mp-danger);
+  border-color: color-mix(in srgb, var(--mp-danger) 35%, transparent);
+}
+
+.mp-turno-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--mp-green) 35%, transparent);
+  border-radius: 999px;
+  background: var(--mp-green-soft);
+  color: var(--mp-green);
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: filter 0.15s ease;
+}
+.mp-turno-link:hover { filter: brightness(1.15); color: var(--mp-green); }
+.mp-turno-link--accent {
+  background: var(--mp-accent-soft);
+  color: var(--mp-accent);
+  border-color: color-mix(in srgb, var(--mp-accent) 35%, transparent);
+}
+.mp-turno-link--accent:hover { color: var(--mp-accent); }
+
+/* Pie de la tarjeta */
+.mp-footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--mp-divider);
+}
+.mp-footer-bar__label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--mp-muted);
+}
+.mp-footer-bar__total {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--mp-green);
+}
+
+/* ── 8. Paginación DataTables centrada (DT 1.x y 2.x) ── */
+.mp-card div.dt-container .dt-layout-row:not(.dt-layout-table),
+.mp-card div.dataTables_wrapper .dataTables_bottom,
+.mp-card div.dataTables_wrapper .row:last-child {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 0.45rem !important;
+  margin-top: 0.65rem !important;
+  width: 100% !important;
+  text-align: center !important;
+}
+
+.mp-card div.dt-container .dt-layout-cell,
+.mp-card div.dt-container .dt-layout-full,
+.mp-card div.dt-container .dt-layout-start,
+.mp-card div.dt-container .dt-layout-end {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  text-align: center !important;
+}
+
+.mp-card div.dataTables_wrapper .dataTables_paginate,
+.mp-card div.dt-container .dt-paging,
+.mp-card div.dt-container .dt-paging nav {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 0.25rem 0 !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  list-style: none !important;
+}
+
+.mp-card div.dataTables_wrapper .dataTables_paginate ul,
+.mp-card div.dt-container .dt-paging ul.pagination {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  list-style: none !important;
+}
+
+.mp-card div.dataTables_wrapper .dataTables_paginate li,
+.mp-card div.dt-container .dt-paging li {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+.mp-card div.dataTables_wrapper .dataTables_paginate li::before,
+.mp-card div.dataTables_wrapper .dataTables_paginate li::marker,
+.mp-card div.dt-container .dt-paging li::before,
+.mp-card div.dt-container .dt-paging li::marker {
+  display: none !important;
+  content: "" !important;
+}
+
+.mp-card div.dataTables_wrapper .dataTables_paginate span,
+.mp-card div.dt-container .dt-paging span {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Botones de página */
+.mp-card div.dataTables_wrapper .dataTables_paginate .paginate_button,
+.mp-card div.dataTables_wrapper .dataTables_paginate .page-link,
+.mp-card div.dt-container .dt-paging button.dt-paging-button,
+.mp-card div.dt-container .dt-paging .page-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  border: 1px solid var(--mp-border) !important;
+  border-radius: 8px !important;
+  background-color: var(--mp-field) !important;
+  box-shadow: none !important;
+  color: var(--mp-muted) !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  user-select: none !important;
+  transition: all 0.15s ease !important;
+}
+
+.mp-card div.dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.current):not(.disabled),
+.mp-card div.dataTables_wrapper .dataTables_paginate .page-link:hover:not(.disabled),
+.mp-card div.dt-container .dt-paging button.dt-paging-button:hover:not(.current):not(.disabled),
+.mp-card div.dt-container .dt-paging .page-link:hover:not(.disabled) {
+  background-color: var(--mp-accent-soft) !important;
+  border-color: var(--mp-accent) !important;
+  color: var(--mp-text) !important;
+}
+
+.mp-card div.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+.mp-card div.dataTables_wrapper .dataTables_paginate li.active .page-link,
+.mp-card div.dataTables_wrapper .dataTables_paginate li.active .paginate_button,
+.mp-card div.dt-container .dt-paging button.dt-paging-button.current,
+.mp-card div.dt-container .dt-paging li.active .page-link {
+  background-color: var(--mp-accent) !important;
+  border-color: var(--mp-accent) !important;
+  color: var(--mp-accent-ink) !important;
+  cursor: default !important;
+}
+
+.mp-card div.dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
+.mp-card div.dataTables_wrapper .dataTables_paginate li.disabled .page-link,
+.mp-card div.dataTables_wrapper .dataTables_paginate li.disabled .paginate_button,
+.mp-card div.dt-container .dt-paging button.dt-paging-button.disabled,
+.mp-card div.dt-container .dt-paging li.disabled .page-link {
+  opacity: 0.4 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+}
+
+.mp-card div.dataTables_wrapper .dataTables_info,
+.mp-card div.dt-container .dt-info {
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 0.25rem 0 0.75rem !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  color: var(--mp-muted) !important;
+  text-align: center !important;
+}
+
+/* ── 9. Botones primarios CYS (los usa el modal "Registrar Pago")
+      Se conservan tal cual estaban en la plantilla original. ── */
+.cys-btn-primary,
+.prod-btn-primary,
+.btn-primary:not(.mp-tab-btn):not(.paginate_button):not(.cys-page-btn) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.35rem !important;
+  padding: 0.45rem 1.25rem !important;
+  border: 1px solid #a82315 !important;
+  border-radius: 999px !important;
+  background: #a82315 !important;
+  box-shadow: 0 2px 6px rgba(168, 35, 21, 0.25) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease !important;
+}
+.cys-btn-primary:hover,
+.prod-btn-primary:hover,
+.btn-primary:not(.mp-tab-btn):not(.paginate_button):not(.cys-page-btn):hover {
+  border-color: #8b1a0e !important;
+  background: #8b1a0e !important;
+  box-shadow: 0 4px 12px rgba(168, 35, 21, 0.35) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px) !important;
+}
+/* ════════════════════════════════════════════════════════════════
+   PIE DE TABLA DATATABLES — Métodos de pago
+   PEGAR AL FINAL de static/css/venta/metodos_pago.css
+   Es el mismo diseño que Proveedores/Compras (botones arriba,
+   "Mostrando..." debajo, centrado), aplicado a estas 2 tablas.
+   ════════════════════════════════════════════════════════════════ */
+
+:is(#tablaVentasMetodosPago_wrapper, #tablaPagosCompras_wrapper) .dt-layout-row:last-child {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.55rem !important;
+  padding: 1rem 1.15rem !important;
+  margin: 0 !important;
+  border-top: 1px solid color-mix(in srgb, var(--azul-claro) 16%, transparent) !important;
+  text-align: center !important;
+}
+
+:is(#tablaVentasMetodosPago_wrapper, #tablaPagosCompras_wrapper) .dt-layout-row:last-child .dt-layout-end {
+  order: 1 !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+
+:is(#tablaVentasMetodosPago_wrapper, #tablaPagosCompras_wrapper) .dt-layout-row:last-child .dt-layout-start {
+  order: 2 !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+
+:is(#tablaVentasMetodosPago_wrapper, #tablaPagosCompras_wrapper) .dt-paging {
+  padding-top: 0 !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+:is(#tablaVentasMetodosPago_wrapper, #tablaPagosCompras_wrapper) .dt-paging nav,
+:is(#tablaVentasMetodosPago_wrapper, #tablaPagosCompras_wrapper) .dt-paging .pagination {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin: 0 auto !important;
+}
+
+:is(#tablaVentasMetodosPago_wrapper, #tablaPagosCompras_wrapper) .dt-info {
+  padding-top: 0 !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  color: var(--texto-muted) !important;
+  text-align: center !important;
+}
+
+/* Estado vacío dentro de DataTables (antes era una fila con colspan) */
+:is(#tablaVentasMetodosPago, #tablaPagosCompras) td.dt-empty {
+  padding: 0 !important;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   ANCHO COMPLETO — evita que la tabla se encoja al centro
+   ════════════════════════════════════════════════════════════════ */
+.mp-card .table-responsive {
+  width: 100% !important;
+}
+
+:is(#tablaVentasMetodosPago_wrapper, #tablaPagosCompras_wrapper) {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+:is(#tablaVentasMetodosPago_wrapper, #tablaPagosCompras_wrapper) .dt-layout-row {
+  width: 100% !important;
+}
+
+:is(#tablaVentasMetodosPago_wrapper, #tablaPagosCompras_wrapper) .dt-layout-cell,
+:is(#tablaVentasMetodosPago_wrapper, #tablaPagosCompras_wrapper) .dt-layout-table {
+  width: 100% !important;
+}
+
+:is(#tablaVentasMetodosPago, #tablaPagosCompras) {
+  width: 100% !important;
+  table-layout: auto !important;
+}
+
+/* Que la referencia y la fecha no se partan en 3 líneas */
+:is(#tablaVentasMetodosPago, #tablaPagosCompras) tbody td {
+  white-space: nowrap;
+}
+
+.mp-filters {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--mp-divider);
+}
+
+/* Barra de búsqueda: campo + botón de filtros + lupa */
+.mp-searchbar {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  background: var(--mp-field);
+  border: 1px solid var(--mp-border);
+  border-radius: 14px;
+  transition: border-color 0.15s ease;
+}
+.mp-searchbar:focus-within { border-color: var(--mp-accent); }
+
+.mp-searchbar__field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0 1rem;
+  color: var(--mp-muted);
+}
+.mp-searchbar__field input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: none;
+  color: var(--mp-text);
+  font: inherit;
+  font-size: 0.92rem;
+}
+.mp-searchbar__field input::placeholder { color: var(--mp-muted); opacity: 0.9; }
+
+.mp-searchbar__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 1rem;
+  border: 0;
+  border-left: 1px solid var(--mp-border);
+  background: transparent;
+  color: var(--mp-accent);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.mp-searchbar__toggle:hover { background: var(--mp-surface-soft); }
+.mp-searchbar__toggle .chev { font-size: 0.68rem; transition: transform 0.15s ease; }
+.mp-searchbar__toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+.mp-searchbar__go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  border: 0;
+  background: var(--mp-accent);
+  color: var(--mp-accent-ink);
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+.mp-searchbar__go:hover { filter: brightness(1.08); }
+.mp-searchbar__toggle:focus-visible,
+.mp-searchbar__go:focus-visible { outline: 2px solid var(--mp-accent); outline-offset: -2px; }
+
+/* Panel plegable */
+.mp-adv {
+  margin-top: 0.75rem;
+  padding: 1rem 1.1rem;
+  background: var(--mp-surface-soft);
+  border: 1px solid var(--mp-border);
+  border-radius: 14px;
+}
+.mp-adv__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: 0.75rem 1rem;
+  align-items: end;
+}
+.mp-adv__grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
+
+.mp-fbox { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.mp-fbox > label {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--mp-muted);
+}
+.mp-page .mp-adv .mp-field { width: 100%; }
+
+/* Flecha de los select visible en claro y oscuro */
+.mp-page .mp-adv select.mp-field {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 2rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--mp-muted) 50%),
+    linear-gradient(135deg, var(--mp-muted) 50%, transparent 50%) !important;
+  background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55% !important;
+  background-size: 5px 5px, 5px 5px !important;
+  background-repeat: no-repeat !important;
+}
+
+.mp-adv__actions { display: flex; align-items: center; gap: 0.5rem; }
+.mp-adv__hint {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.78rem;
+  color: var(--mp-muted);
+}
+
+@media (max-width: 991.98px) {
+  .mp-adv__grid,
+  .mp-adv__grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mp-adv__actions { grid-column: 1 / -1; }
+}
+@media (max-width: 575.98px) {
+  .mp-adv__grid,
+  .mp-adv__grid--2 { grid-template-columns: 1fr; }
+  .mp-searchbar__toggle span { display: none; }
+}

@@ -1,7 +1,7 @@
 from decimal import Decimal
 from django import forms
 from django.utils import timezone
-from app.validators import validar_nombre_producto, validar_nombre_presentacion, validar_numero_lote
+from app.validators import validar_nombre_producto, validar_nombre_presentacion, validar_numero_lote, validar_producto_unico, validar_presentacion_unica
 from app.models import (
     Proveedor, Compra, Producto, Lote, Categoria, PresentacionProducto,
     AgendaInventario,
@@ -77,6 +77,25 @@ class ProveedorForm(forms.ModelForm):
             'tipo_proveedor': forms.Select(attrs={'class': 'form-select prod-input'}),
             'observacion': forms.Textarea(attrs={'class': 'form-control prod-input', 'rows': 3}),
         }
+
+    def clean_nit_proveedores(self):
+        nit = (self.cleaned_data.get('nit_proveedores') or '').strip()
+        qs = Proveedor.objects.filter(pk=nit)
+        if self.instance and self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        if nit and qs.exists():
+            raise forms.ValidationError('Ya existe un proveedor registrado con ese NIT.')
+        return nit
+
+    def clean_telefono(self):
+        telefono = (self.cleaned_data.get('telefono') or '').strip()
+        if telefono:
+            qs = Proveedor.objects.filter(telefono=telefono)
+            if self.instance and self.instance.pk:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.exists():
+                raise forms.ValidationError('Ya existe un proveedor registrado con ese teléfono.')
+        return telefono
 
 #-----COMPRA-----#
 class NuevaCompraForm(forms.Form):
@@ -241,7 +260,10 @@ class ProductoRegistroForm(forms.ModelForm):
             }),
         }
     def clean_nombre(self):
-        return validar_nombre_producto(self.cleaned_data.get('nombre'))
+        nombre = validar_nombre_producto(self.cleaned_data.get('nombre'))
+        if not (self.instance.pk and nombre == self.instance.nombre):
+            validar_producto_unico(nombre, excluir_pk=self.instance.pk)
+        return nombre
 
 class ProductoForm(forms.ModelForm):
     class Meta:
@@ -262,7 +284,10 @@ class ProductoForm(forms.ModelForm):
             }),
         }
     def clean_nombre(self):
-        return validar_nombre_producto(self.cleaned_data.get('nombre'))
+        nombre = validar_nombre_producto(self.cleaned_data.get('nombre'))
+        if not (self.instance.pk and nombre == self.instance.nombre):
+            validar_producto_unico(nombre, excluir_pk=self.instance.pk)
+        return nombre
 #-----PRESENTACION-----#
 
 class PresentacionForm(forms.ModelForm):
@@ -275,10 +300,21 @@ class PresentacionForm(forms.ModelForm):
             'precio_venta':  forms.NumberInput(attrs={'class': 'gp-input', 'min': '0.01', 'step': '0.01'}),
             'observaciones': forms.Textarea(attrs={'class': 'gp-input', 'rows': 2}),
         }
-        
+
+    def __init__(self, *args, producto=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Producto dueño de la presentación: se pasa al crear; al editar sale de la instancia
+        if producto is None and self.instance.pk:
+            producto = self.instance.producto
+        self.producto = producto
+
     def clean_nombre(self):
-        return validar_nombre_presentacion(self.cleaned_data.get('nombre'))
-    
+        nombre = validar_nombre_presentacion(self.cleaned_data.get('nombre'))
+        # Al editar, si el nombre no cambió no se revalida (no bloquea presentaciones viejas)
+        if self.producto is not None and not (self.instance.pk and nombre == self.instance.nombre):
+            validar_presentacion_unica(self.producto, nombre, excluir_pk=self.instance.pk)
+        return nombre
+
     def clean_cantidad(self):
         cantidad = self.cleaned_data.get('cantidad')
         if cantidad is None or cantidad < 1:

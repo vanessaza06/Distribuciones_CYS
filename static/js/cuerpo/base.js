@@ -186,6 +186,10 @@ document.addEventListener('DOMContentLoaded', function () {
    que extienda base.html (por eso funciona igual en Reportes,
    Ventas, Inventario, etc. sin repetir nada).
 
+   El botón flotante queda FIJO en la esquina inferior izquierda
+   (la posición la define solo el CSS: .cys-a11y-toggle y
+   .cys-a11y-panel). Ya no se puede arrastrar.
+
    El "Modo de color" (Predeterminado / Alto contraste / Claro) reutiliza
    window.aplicarTemaCYS() definida arriba en este mismo archivo,
    así nunca queda desincronizado con el sistema de temas.

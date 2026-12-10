@@ -1,10 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
-
 /* ============================================================
    TOKENS GLOBALES
    (los temas de base.js sobrescriben la mayoría de estas variables)
    ============================================================ */
 :root {
+  --bs-body-font-family: 'Plus Jakarta Sans', sans-serif;
+  --bs-font-sans-serif:  'Plus Jakarta Sans', sans-serif;
+  --bs-font-monospace:   'Plus Jakarta Sans', sans-serif;
   --azul-oscuro:   #0A2A52;
   --azul-medio:    #0F3B6C;
   --azul-claro:    #4DA8DA;
@@ -42,11 +43,35 @@ html, body {
   overflow-y: hidden; /* Evita que el navegador duplique el scroll en la derecha */
 }
 
+html,
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
 body {
   font-family: 'Plus Jakarta Sans', sans-serif;
   background: var(--fondo);
   color: var(--texto);
   min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea,
+optgroup,
+table,
+th,
+td,
+h1, h2, h3, h4, h5, h6,
+.btn,
+.form-control,
+.form-select,
+.modal,
+.dropdown-menu,
+.font-monospace,
+.text-monospace {
+  font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
 /* Bootstrap no puede mover el body */
@@ -1190,6 +1215,38 @@ html.cys-a11y-fuente * {
     }
 }
 
+/* ===== Botón de accesibilidad fijo (izquierda) =====
+   El botón y el panel se posicionan con las reglas de arriba
+   (.cys-a11y-toggle y .cys-a11y-panel: fixed, izquierda, abajo).
+   Aquí solo se asegura que el contenedor no interfiera y que
+   nada de lo antiguo (arrastre) vuelva a mover el panel. */
+#cys-a11y-widget {
+  position: static !important;
+  width: auto;
+  height: auto;
+}
+
+#cys-a11y-widget .cys-a11y-toggle {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#cys-a11y-widget .cys-a11y-panel {
+  position: fixed !important;
+  top: auto !important;
+  left: 24px !important;
+  right: auto !important;
+  bottom: 88px !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 480px) {
+  #cys-a11y-widget .cys-a11y-panel {
+    left: 12px !important;
+    bottom: 84px !important;
+  }
+}
+
 /* ============================================================
    WIDGET FLOTANTE DE CHATBOT (ASISTENTE CYS)
    La imagen muñeco_sin_fondo_.png directamente como botón de acceso
@@ -1417,7 +1474,6 @@ html.cys-a11y-fuente * {
 }
 
 /* ============================================================
- HEAD
    BOTÓN Y DROPDOWN UNIFICADO DE EXPORTACIÓN (CYS)
    Idéntico al estilo de categorías / marcas
    ============================================================ */
@@ -1632,4 +1688,176 @@ html.cys-a11y-modo-claro .cys-footer__marca,
 html.cys-modo-claro .cys-footer__marca,
 html[data-cys-tema="claro"] .cys-footer__marca {
   color: #1e293b;
+}
+/* ============================================================
+   TOOLTIPS — estilo CYS global
+   Usan las mismas variables que el desplegable de notificaciones:
+   claro en modo claro, oscuro en modo oscuro.
+   ============================================================ */
+.tooltip .tooltip-inner {
+  background-color: var(--fondo-card2) !important;
+  color: var(--texto) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 25%, transparent) !important;
+  font-size: .78rem !important;
+  font-weight: 600 !important;
+  padding: .45rem .8rem !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25) !important;
+}
+.tooltip[data-popper-placement^="top"] .tooltip-arrow::before { border-top-color: var(--fondo-card2) !important; }
+.tooltip[data-popper-placement^="bottom"] .tooltip-arrow::before { border-bottom-color: var(--fondo-card2) !important; }
+.tooltip[data-popper-placement^="left"] .tooltip-arrow::before { border-left-color: var(--fondo-card2) !important; }
+.tooltip[data-popper-placement^="right"] .tooltip-arrow::before { border-right-color: var(--fondo-card2) !important; }
+
+/* ============================================================
+   BUSCADOR + PANEL DE FILTROS UNIFICADO (Proveedores / Compras /
+   Devoluciones / Devoluciones Proveedor / Copia de Seguridad)
+   Mismos colores, bordes y diseño en todos los temas.
+   ============================================================ */
+:is(.prov-bp-card, .cmp-bp-card, .dev-bp-card, .resp-bp-card) {
+  background: var(--fondo-card) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 12%, transparent) !important;
+  border-radius: 12px !important;
+  padding: 1rem !important;
+  color: var(--texto) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
+}
+
+:is(.prov-bp-card, .cmp-bp-card, .dev-bp-card, .resp-bp-card) .input-group :is(.prov-bp-input, .cmp-bp-input, .dev-bp-input, .resp-bp-input) {
+  background: color-mix(in srgb, var(--texto) 5%, transparent) !important;
+  background-color: color-mix(in srgb, var(--texto) 5%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 20%, transparent) !important;
+  color: var(--texto) !important;
+  -webkit-text-fill-color: var(--texto) !important;
+  border-radius: 30px 0 0 30px !important;
+  padding: 0.45rem 0.9rem 0.45rem 1.15rem !important;
+  font-size: 0.95rem !important;
+  box-shadow: none !important;
+}
+
+:is(.prov-bp-card, .cmp-bp-card, .dev-bp-card, .resp-bp-card) .input-group :is(.prov-bp-input, .cmp-bp-input, .dev-bp-input, .resp-bp-input):focus {
+  background: color-mix(in srgb, var(--texto) 8%, transparent) !important;
+  background-color: color-mix(in srgb, var(--texto) 8%, transparent) !important;
+  border-color: var(--azul-claro) !important;
+  color: var(--texto) !important;
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--azul-claro) 15%, transparent) !important;
+}
+
+:is(.prov-bp-card, .cmp-bp-card, .dev-bp-card, .resp-bp-card) :is(.prov-bp-input, .cmp-bp-input, .dev-bp-input, .resp-bp-input, .prov-bp-field, .cmp-bp-field, .dev-bp-field, .resp-bp-field)::placeholder {
+  color: color-mix(in srgb, var(--texto) 35%, transparent) !important;
+  -webkit-text-fill-color: color-mix(in srgb, var(--texto) 35%, transparent) !important;
+}
+
+:is(.prov-bp-card, .cmp-bp-card, .dev-bp-card, .resp-bp-card) :is(.prov-bp-btn-outline, .cmp-bp-btn-outline, .dev-bp-btn-outline, .resp-bp-btn-outline) {
+  background: transparent !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 35%, transparent) !important;
+  color: var(--azul-claro) !important;
+  -webkit-text-fill-color: var(--azul-claro) !important;
+  border-radius: 20px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+:is(.prov-bp-card, .cmp-bp-card, .dev-bp-card, .resp-bp-card) :is(.prov-bp-btn-outline, .cmp-bp-btn-outline, .dev-bp-btn-outline, .resp-bp-btn-outline) :is(i, .bi) {
+  color: var(--azul-claro) !important;
+  -webkit-text-fill-color: var(--azul-claro) !important;
+}
+
+:is(.prov-bp-card, .cmp-bp-card, .dev-bp-card, .resp-bp-card) :is(.prov-bp-btn-outline:hover, .prov-bp-btn-outline:focus, .prov-bp-btn-filtro[aria-expanded="true"], .cmp-bp-btn-outline:hover, .cmp-bp-btn-outline:focus, .cmp-bp-btn-filtro[aria-expanded="true"], .dev-bp-btn-outline:hover, .dev-bp-btn-outline:focus, .dev-bp-btn-filtro[aria-expanded="true"], .resp-bp-btn-outline:hover, .resp-bp-btn-outline:focus, .resp-bp-btn-filtro[aria-expanded="true"]) {
+  background: color-mix(in srgb, var(--azul-claro) 10%, transparent) !important;
+  border-color: color-mix(in srgb, var(--azul-claro) 50%, transparent) !important;
+  color: var(--azul-claro) !important;
+  -webkit-text-fill-color: var(--azul-claro) !important;
+  transform: none !important;
+}
+
+:is(.prov-bp-card, .cmp-bp-card, .dev-bp-card, .resp-bp-card) :is(.prov-bp-btn-filtro, .cmp-bp-btn-filtro, .dev-bp-btn-filtro, .resp-bp-btn-filtro) {
+  border-radius: 0 !important;
+  padding: 0.45rem 0.85rem !important;
+}
+
+:is(.prov-bp-card, .cmp-bp-card, .dev-bp-card, .resp-bp-card) :is(.prov-bp-btn-primary, .cmp-bp-btn-primary, .dev-bp-btn-primary, .resp-bp-btn-primary) {
+  background: var(--azul-claro) !important;
+  border: 1px solid var(--azul-claro) !important;
+  color: var(--fondo) !important;
+  -webkit-text-fill-color: var(--fondo) !important;
+  font-weight: 700 !important;
+  border-radius: 0 10px 10px 0 !important;
+  padding: 0.45rem 0.95rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+:is(.prov-bp-card, .cmp-bp-card, .dev-bp-card, .resp-bp-card) :is(.prov-bp-btn-primary, .cmp-bp-btn-primary, .dev-bp-btn-primary, .resp-bp-btn-primary) :is(i, .bi) {
+  color: var(--fondo) !important;
+  -webkit-text-fill-color: var(--fondo) !important;
+}
+
+:is(.prov-bp-filtros-panel, .cmp-bp-filtros-panel, .dev-bp-filtros-panel, .resp-bp-filtros-panel) {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--texto) 3%, transparent) !important;
+  border: 1px solid var(--azul-borde) !important;
+  border-radius: 10px !important;
+}
+
+:is(.prov-bp-card, .cmp-bp-card, .dev-bp-card, .resp-bp-card) :is(.prov-bp-label, .cmp-bp-label, .dev-bp-label, .resp-bp-label) {
+  color: var(--texto-muted) !important;
+  -webkit-text-fill-color: var(--texto-muted) !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  margin-bottom: 0.45rem !important;
+}
+
+:is(.prov-bp-card, .cmp-bp-card, .dev-bp-card, .resp-bp-card) :is(.prov-bp-field, .cmp-bp-field, .dev-bp-field, .resp-bp-field) {
+  background-color: color-mix(in srgb, var(--texto) 5%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 20%, transparent) !important;
+  color: var(--texto) !important;
+  -webkit-text-fill-color: var(--texto) !important;
+  border-radius: 8px !important;
+  font-size: 0.9rem !important;
+  min-height: 38px;
+}
+
+:is(.prov-bp-filtros-panel, .cmp-bp-filtros-panel, .dev-bp-filtros-panel, .resp-bp-filtros-panel) :is(.prov-bp-btn-outline, .cmp-bp-btn-outline, .dev-bp-btn-outline, .resp-bp-btn-outline) {
+  min-height: 38px;
+}
+
+/* Modo claro — colores exactos de Proveedores (rojo #B22A1A + bordes dorados #CF9C48) */
+html:is([data-tema="claro"], .cys-modo-claro, .cys-a11y-modo-claro) :is(.prov-bp-card, .cmp-bp-card, .dev-bp-card, .resp-bp-card),
+html:is([data-tema="claro"], .cys-modo-claro, .cys-a11y-modo-claro) :is(.prov-bp-filtros-panel, .cmp-bp-filtros-panel, .dev-bp-filtros-panel, .resp-bp-filtros-panel) {
+  border-color: rgba(207, 156, 72, 0.45) !important;
+}
+
+html:is([data-tema="claro"], .cys-modo-claro, .cys-a11y-modo-claro) :is(.prov-bp-card, .cmp-bp-card, .dev-bp-card, .resp-bp-card) :is(.prov-bp-btn-primary, .cmp-bp-btn-primary, .dev-bp-btn-primary, .resp-bp-btn-primary) {
+  background: #B22A1A !important;
+  border-color: #B22A1A !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html:is([data-tema="claro"], .cys-modo-claro, .cys-a11y-modo-claro) :is(.prov-bp-card, .cmp-bp-card, .dev-bp-card, .resp-bp-card) :is(.prov-bp-btn-primary, .cmp-bp-btn-primary, .dev-bp-btn-primary, .resp-bp-btn-primary) :is(i, .bi) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html:is([data-tema="claro"], .cys-modo-claro, .cys-a11y-modo-claro) :is(.prov-bp-card, .cmp-bp-card, .dev-bp-card, .resp-bp-card) :is(.prov-bp-btn-outline, .cmp-bp-btn-outline, .dev-bp-btn-outline, .resp-bp-btn-outline),
+html:is([data-tema="claro"], .cys-modo-claro, .cys-a11y-modo-claro) :is(.prov-bp-card, .cmp-bp-card, .dev-bp-card, .resp-bp-card) :is(.prov-bp-btn-outline, .cmp-bp-btn-outline, .dev-bp-btn-outline, .resp-bp-btn-outline) :is(i, .bi) {
+  color: #B22A1A !important;
+  -webkit-text-fill-color: #B22A1A !important;
+  border-color: rgba(178, 42, 26, 0.35) !important;
+}
+
+html:is([data-tema="claro"], .cys-modo-claro, .cys-a11y-modo-claro) :is(.prov-bp-card, .cmp-bp-card, .dev-bp-card, .resp-bp-card) :is(.prov-bp-btn-outline:hover, .prov-bp-btn-outline:focus, .prov-bp-btn-filtro[aria-expanded="true"], .cmp-bp-btn-outline:hover, .cmp-bp-btn-outline:focus, .cmp-bp-btn-filtro[aria-expanded="true"], .dev-bp-btn-outline:hover, .dev-bp-btn-outline:focus, .dev-bp-btn-filtro[aria-expanded="true"], .resp-bp-btn-outline:hover, .resp-bp-btn-outline:focus, .resp-bp-btn-filtro[aria-expanded="true"]) {
+  background: rgba(178, 42, 26, 0.1) !important;
+  border-color: rgba(178, 42, 26, 0.5) !important;
 }

@@ -1966,13 +1966,13 @@ div.dt-container .dt-length label {
   font-weight: 500 !important;
 }
 
-/* Paginador (Botones de páginas) */
+/* Paginador (Botones de páginas — adaptable a los 5 temas) */
 div.dataTables_wrapper .dataTables_paginate,
 div.dt-container .dt-paging {
   padding-top: 0.65rem !important;
   display: flex !important;
   justify-content: flex-end !important;
-  gap: 3px !important;
+  gap: 6px !important;
 }
 
 div.dataTables_wrapper .dataTables_paginate .paginate_button,
@@ -1981,18 +1981,18 @@ div.dt-container .dt-paging .pagination .page-link {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  min-width: 34px !important;
-  height: 34px !important;
-  padding: 0 10px !important;
-  margin: 0 3px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  padding: 0 11px !important;
+  margin: 0 !important;
   font-size: 0.88rem !important;
   font-weight: 700 !important;
   font-family: inherit !important;
-  border-radius: 8px !important;
-  color: #b91c1c !important;
-  background-color: #fff1f2 !important;
-  border: 1px solid #fecaca !important;
-  box-shadow: 0 1px 2px rgba(168, 35, 21, 0.08) !important;
+  border-radius: 10px !important;
+  color: var(--azul-claro) !important;
+  background-color: color-mix(in srgb, var(--azul-claro) 12%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 30%, transparent) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14) !important;
   cursor: pointer !important;
   transition: all 0.15s ease !important;
   text-decoration: none !important;
@@ -2004,32 +2004,284 @@ div.dt-container .dt-paging .pagination .page-link {
 div.dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.current):not(.disabled),
 div.dt-container .dt-paging button.dt-paging-button:hover:not(.current):not(.disabled),
 div.dt-container .dt-paging .pagination .page-link:hover:not(.disabled) {
-  background-color: #fee2e2 !important;
-  color: #991b1b !important;
-  border-color: #fca5a5 !important;
+  background-color: color-mix(in srgb, var(--azul-claro) 22%, transparent) !important;
+  color: var(--texto) !important;
+  border-color: var(--azul-claro) !important;
 }
 
 div.dataTables_wrapper .dataTables_paginate .paginate_button.current,
 div.dt-container .dt-paging button.dt-paging-button.current,
 div.dt-container .dt-paging .pagination .page-item.active .page-link {
-  background-color: #a82315 !important;
-  border-color: #a82315 !important;
-  color: #ffffff !important;
+  background-color: var(--azul-claro) !important;
+  border-color: var(--azul-claro) !important;
+  color: var(--fondo) !important;
   font-weight: 700 !important;
-  box-shadow: 0 2px 6px rgba(168, 35, 21, 0.3) !important;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--azul-claro) 35%, transparent) !important;
   cursor: default !important;
 }
 
 div.dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
 div.dt-container .dt-paging button.dt-paging-button.disabled,
 div.dt-container .dt-paging .pagination .page-item.disabled .page-link {
-  background-color: #f8fafc !important;
-  border: 1px solid #f1f5f9 !important;
-  color: #cbd5e1 !important;
-  opacity: 0.65 !important;
+  background-color: color-mix(in srgb, var(--texto) 5%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--texto) 10%, transparent) !important;
+  color: color-mix(in srgb, var(--texto) 28%, transparent) !important;
+  opacity: 0.7 !important;
   cursor: not-allowed !important;
   box-shadow: none !important;
   pointer-events: none !important;
+}
+
+/* Modo Claro — diseño limpio idéntico a Ventas */
+html[data-tema="claro"] div.dataTables_wrapper .dataTables_paginate .paginate_button,
+html[data-tema="claro"] div.dt-container .dt-paging button.dt-paging-button,
+html[data-tema="claro"] div.dt-container .dt-paging .pagination .page-link,
+html.cys-modo-claro div.dataTables_wrapper .dataTables_paginate .paginate_button,
+html.cys-modo-claro div.dt-container .dt-paging button.dt-paging-button,
+html.cys-modo-claro div.dt-container .dt-paging .pagination .page-link,
+html.cys-a11y-modo-claro div.dataTables_wrapper .dataTables_paginate .paginate_button,
+html.cys-a11y-modo-claro div.dt-container .dt-paging button.dt-paging-button,
+html.cys-a11y-modo-claro div.dt-container .dt-paging .pagination .page-link {
+  color: #b91c1c !important;
+  background-color: #fff1f2 !important;
+  border: 1px solid #fecaca !important;
+  box-shadow: 0 1px 2px rgba(168, 35, 21, 0.08) !important;
+}
+
+html[data-tema="claro"] div.dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.current):not(.disabled),
+html[data-tema="claro"] div.dt-container .dt-paging button.dt-paging-button:hover:not(.current):not(.disabled),
+html[data-tema="claro"] div.dt-container .dt-paging .pagination .page-link:hover:not(.disabled),
+html.cys-modo-claro div.dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.current):not(.disabled),
+html.cys-modo-claro div.dt-container .dt-paging button.dt-paging-button:hover:not(.current):not(.disabled),
+html.cys-modo-claro div.dt-container .dt-paging .pagination .page-link:hover:not(.disabled),
+html.cys-a11y-modo-claro div.dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.current):not(.disabled),
+html.cys-a11y-modo-claro div.dt-container .dt-paging button.dt-paging-button:hover:not(.current):not(.disabled),
+html.cys-a11y-modo-claro div.dt-container .dt-paging .pagination .page-link:hover:not(.disabled) {
+  background-color: #fee2e2 !important;
+  color: #991b1b !important;
+  border-color: #fca5a5 !important;
+}
+
+html[data-tema="claro"] div.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+html[data-tema="claro"] div.dt-container .dt-paging button.dt-paging-button.current,
+html[data-tema="claro"] div.dt-container .dt-paging .pagination .page-item.active .page-link,
+html.cys-modo-claro div.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+html.cys-modo-claro div.dt-container .dt-paging button.dt-paging-button.current,
+html.cys-modo-claro div.dt-container .dt-paging .pagination .page-item.active .page-link,
+html.cys-a11y-modo-claro div.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+html.cys-a11y-modo-claro div.dt-container .dt-paging button.dt-paging-button.current,
+html.cys-a11y-modo-claro div.dt-container .dt-paging .pagination .page-item.active .page-link {
+  background-color: #a82315 !important;
+  border-color: #a82315 !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px rgba(168, 35, 21, 0.28) !important;
+}
+
+html[data-tema="claro"] div.dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
+html[data-tema="claro"] div.dt-container .dt-paging button.dt-paging-button.disabled,
+html[data-tema="claro"] div.dt-container .dt-paging .pagination .page-item.disabled .page-link,
+html.cys-modo-claro div.dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
+html.cys-modo-claro div.dt-container .dt-paging button.dt-paging-button.disabled,
+html.cys-modo-claro div.dt-container .dt-paging .pagination .page-item.disabled .page-link,
+html.cys-a11y-modo-claro div.dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
+html.cys-a11y-modo-claro div.dt-container .dt-paging button.dt-paging-button.disabled,
+html.cys-a11y-modo-claro div.dt-container .dt-paging .pagination .page-item.disabled .page-link {
+  background-color: #f8fafc !important;
+  border: 1px solid #f1f5f9 !important;
+  color: #cbd5e1 !important;
+  opacity: 0.78 !important;
+  box-shadow: none !important;
+}
+
+/* ── Paginación centrada (botones arriba + "Mostrando..." debajo) ──
+   Aplicada a Proveedores, Compras y Devoluciones */
+#tablaProveedores_wrapper .dt-layout-row:last-child,
+#tablaHistorialCompras_wrapper .dt-layout-row:last-child,
+#tablaDetalleCompra_wrapper .dt-layout-row:last-child,
+#tablaDevoluciones_wrapper .dt-layout-row:last-child,
+#tablaDevolucionesProveedor_wrapper .dt-layout-row:last-child {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.55rem !important;
+  padding: 1rem 1.15rem !important;
+  margin: 0 !important;
+  border-top: 1px solid color-mix(in srgb, var(--azul-claro) 16%, transparent) !important;
+  text-align: center !important;
+}
+
+#tablaProveedores_wrapper .dt-layout-row:last-child .dt-layout-end,
+#tablaHistorialCompras_wrapper .dt-layout-row:last-child .dt-layout-end,
+#tablaDetalleCompra_wrapper .dt-layout-row:last-child .dt-layout-end,
+#tablaDevoluciones_wrapper .dt-layout-row:last-child .dt-layout-end,
+#tablaDevolucionesProveedor_wrapper .dt-layout-row:last-child .dt-layout-end {
+  order: 1 !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+
+#tablaProveedores_wrapper .dt-layout-row:last-child .dt-layout-start,
+#tablaHistorialCompras_wrapper .dt-layout-row:last-child .dt-layout-start,
+#tablaDetalleCompra_wrapper .dt-layout-row:last-child .dt-layout-start,
+#tablaDevoluciones_wrapper .dt-layout-row:last-child .dt-layout-start,
+#tablaDevolucionesProveedor_wrapper .dt-layout-row:last-child .dt-layout-start {
+  order: 2 !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+
+#tablaProveedores_wrapper .dt-paging,
+#tablaHistorialCompras_wrapper .dt-paging,
+#tablaDetalleCompra_wrapper .dt-paging,
+#tablaDevoluciones_wrapper .dt-paging,
+#tablaDevolucionesProveedor_wrapper .dt-paging {
+  padding-top: 0 !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+#tablaProveedores_wrapper .dt-paging nav,
+#tablaHistorialCompras_wrapper .dt-paging nav,
+#tablaDetalleCompra_wrapper .dt-paging nav,
+#tablaDevoluciones_wrapper .dt-paging nav,
+#tablaDevolucionesProveedor_wrapper .dt-paging nav,
+#tablaProveedores_wrapper .dt-paging .pagination,
+#tablaHistorialCompras_wrapper .dt-paging .pagination,
+#tablaDetalleCompra_wrapper .dt-paging .pagination,
+#tablaDevoluciones_wrapper .dt-paging .pagination,
+#tablaDevolucionesProveedor_wrapper .dt-paging .pagination {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin: 0 auto !important;
+}
+
+#tablaProveedores_wrapper .dt-info,
+#tablaHistorialCompras_wrapper .dt-info,
+#tablaDetalleCompra_wrapper .dt-info,
+#tablaDevoluciones_wrapper .dt-info,
+#tablaDevolucionesProveedor_wrapper .dt-info {
+  padding-top: 0 !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  color: var(--texto-muted) !important;
+  text-align: center !important;
+}
+
+/* Paginador reutilizable para listas (ej. listado de ventas en Devoluciones) */
+.cys-list-pagination:not(.d-none) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 0.55rem 1rem !important;
+  padding: 1rem 0.5rem 0.4rem !important;
+  margin-top: 0.85rem !important;
+  border-top: 1px solid color-mix(in srgb, var(--azul-claro) 16%, transparent) !important;
+  text-align: left !important;
+}
+
+.cys-list-pagination__bar {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+.cys-list-pagination__btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  padding: 0 11px !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  font-family: inherit !important;
+  border-radius: 10px !important;
+  color: var(--azul-claro) !important;
+  background-color: color-mix(in srgb, var(--azul-claro) 12%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 30%, transparent) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14) !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+  line-height: 1 !important;
+}
+
+.cys-list-pagination__btn:hover:not(.active):not(:disabled) {
+  background-color: color-mix(in srgb, var(--azul-claro) 22%, transparent) !important;
+  border-color: var(--azul-claro) !important;
+  color: var(--texto) !important;
+}
+
+.cys-list-pagination__btn.active {
+  background-color: var(--azul-claro) !important;
+  border-color: var(--azul-claro) !important;
+  color: var(--fondo) !important;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--azul-claro) 35%, transparent) !important;
+  cursor: default !important;
+}
+
+.cys-list-pagination__btn:disabled {
+  background-color: color-mix(in srgb, var(--texto) 5%, transparent) !important;
+  border-color: color-mix(in srgb, var(--texto) 10%, transparent) !important;
+  color: color-mix(in srgb, var(--texto) 28%, transparent) !important;
+  opacity: 0.7 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+
+.cys-list-pagination__info {
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  color: var(--texto-muted) !important;
+  margin: 0 !important;
+}
+
+html[data-tema="claro"] .cys-list-pagination__btn,
+html.cys-modo-claro .cys-list-pagination__btn,
+html.cys-a11y-modo-claro .cys-list-pagination__btn {
+  color: #b91c1c !important;
+  background-color: #fff1f2 !important;
+  border: 1px solid #fecaca !important;
+  box-shadow: 0 1px 2px rgba(168, 35, 21, 0.08) !important;
+}
+
+html[data-tema="claro"] .cys-list-pagination__btn:hover:not(.active):not(:disabled),
+html.cys-modo-claro .cys-list-pagination__btn:hover:not(.active):not(:disabled),
+html.cys-a11y-modo-claro .cys-list-pagination__btn:hover:not(.active):not(:disabled) {
+  background-color: #fee2e2 !important;
+  color: #991b1b !important;
+  border-color: #fca5a5 !important;
+}
+
+html[data-tema="claro"] .cys-list-pagination__btn.active,
+html.cys-modo-claro .cys-list-pagination__btn.active,
+html.cys-a11y-modo-claro .cys-list-pagination__btn.active {
+  background-color: #a82315 !important;
+  border-color: #a82315 !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px rgba(168, 35, 21, 0.28) !important;
+}
+
+html[data-tema="claro"] .cys-list-pagination__btn:disabled,
+html.cys-modo-claro .cys-list-pagination__btn:disabled,
+html.cys-a11y-modo-claro .cys-list-pagination__btn:disabled {
+  background-color: #f8fafc !important;
+  border: 1px solid #f1f5f9 !important;
+  color: #cbd5e1 !important;
+  opacity: 0.78 !important;
+  box-shadow: none !important;
 }
 
 /* Iconos de Ordenamiento (DataTables Header Arrows) */

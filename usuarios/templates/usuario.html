@@ -7,9 +7,12 @@
   <script src="{% static 'js/cuerpo/base.js' %}"></script>
   <title>CYS — Acceso al Sistema</title>
   <link rel="icon" type="image/png" href="{% static 'img/logo.20.png' %}">
+  <link rel="stylesheet" href="{% static 'css/cuerpo/fonts.css' %}"/>
   <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet"/>
   <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet"/>
+  <link rel="stylesheet" href="{% static 'css/cuerpo/notificaciones.css' %}?v=20261203b"/>
   <link rel="stylesheet" href="{% static 'css/usuario/usuario.css' %}">
+  <script src="{% static 'js/cuerpo/notificaciones.js' %}?v=20261203b"></script>
 </head>
 <body>
 
@@ -52,6 +55,9 @@
           <!-- Mensajes informativos (código enviado, etc.): aviso en línea, sin overlay ni redirección -->
           <div class="alert alert-success text-center py-2 small mb-3" role="alert">
             <i class="bi bi-envelope-check me-1"></i> {{ message }}
+          <!-- Mensajes informativos (código enviado, enlace enviado, etc.): notificación unificada -->
+          <div class="d-none" data-cys-messages aria-hidden="true">
+            <span data-cys-level="{{ message.tags|default:'success' }}" data-cys-msg="{{ message|escape }}"></span>
           </div>
           {% endif %}
         {% endfor %}

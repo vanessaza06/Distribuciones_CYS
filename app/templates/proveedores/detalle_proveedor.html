@@ -14,16 +14,6 @@
 <div class="container-fluid dp-page">
   <div class="dp-container">
 
-    {% if messages %}
-    <div aria-live="polite" class="mb-4">
-      {% for message in messages %}
-      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show mb-2" role="alert">
-        {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-      </div>
-      {% endfor %}
-    </div>
-    {% endif %}
-
     <!-- BARRA SUPERIOR -->
     <div class="dp-topbar">
       <a href="{% url 'lista_proveedores' %}" class="dp-back-link">

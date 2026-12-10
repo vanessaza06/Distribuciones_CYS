@@ -95,7 +95,7 @@ button#presentacion-lote-btn {
   color: var(--lt-titulo);
   letter-spacing: .08em;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 1.1rem;
+  font-size: 1.4rem;
 }
 
 .lote-subtitulo {
@@ -121,9 +121,7 @@ button.lote-btn-crear,
   background-color: #3b9ad6 !important;
   color: #0d1b2a !important;
   border: none !important;
-  font-size: .9rem;
-  white-space: nowrap;
-  opacity: 1 !important;
+  font-size: 1.05rem;
 }
 button.lote-btn-crear:hover,
 .lote-btn-crear:hover,
@@ -157,7 +155,6 @@ button.lote-btn-crear:active,
 .lote-presentacion-menu .dropdown-header {
   color: #4DA8DA;
   font-size: .72rem;
-  text-transform: uppercase;
   letter-spacing: .05em;
 }
 .lote-presentacion-menu .dropdown-item {
@@ -554,4 +551,29 @@ button.lote-btn-crear:active,
 
 @media print {
   .exp-toast { display: none !important; }
+}
+/* ── Textos: primera letra en mayúscula, el resto en minúscula ── */
+.lote-titulo,
+.lote-subtitulo,
+.lote-stat-label,
+.lote-panel-titulo,
+.lote-presentacion-menu .dropdown-header {
+  display: block;
+  text-transform: lowercase !important;
+}
+.lote-titulo::first-letter,
+.lote-subtitulo::first-letter,
+.lote-stat-label::first-letter,
+.lote-panel-titulo::first-letter,
+.lote-presentacion-menu .dropdown-header::first-letter {
+  text-transform: uppercase !important;
+}
+/* ── Etiquetas del formulario: primera en mayúscula, resto en minúscula ── */
+#form-lote .inv-label {
+  display: block;
+  text-transform: lowercase !important;
+}
+
+#form-lote .inv-label::first-letter {
+  text-transform: uppercase !important;
 }

@@ -12,17 +12,6 @@
 
 {% block content %}
 
-{% if messages %}
-<div class="mb-3">
-  {% for message in messages %}
-  <div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'warning' %}alert-warning{% else %}alert-success{% endif %} alert-dismissible fade show" role="alert">
-    {{ message }}
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-  </div>
-  {% endfor %}
-</div>
-{% endif %}
-
 <div class="d-flex justify-content-end align-items-center gap-2 mb-3">
 
   <!-- MENÚ EXPORTAR (mismo diseño que Marcas) -->
@@ -38,7 +27,7 @@
   </div>
 
 <a href="{% url 'gestion_stock' %}" class="btn btn-outline-info rounded-pill lote-btn-stock">
-  <i class="bi bi-table"></i><span>Ver Stock</span>
+  <span>Ver stock</span>
 </a>
 </div>
 
@@ -52,7 +41,7 @@
           <i class="bi bi-plus-circle-fill"></i>
         </div>
         <div>
-          <h6 class="mb-0 fw-bold text-uppercase lote-titulo">Registrar Nuevo Lote</h6>
+          <h6 class="mb-0 fw-bold text-uppercase lote-titulo">Registrar nuevo lote</h6>
           <small class="lote-subtitulo">El precio de costo se guarda en la presentación</small>
         </div>
       </div>
@@ -215,7 +204,7 @@
 
         <button type="submit" class="btn fw-bold rounded-pill px-4 py-2 w-100 lote-btn-crear"
               {% if not hay_presentaciones %}disabled{% endif %}>
-          <i class="bi bi-plus-circle me-2" title="Crear Lotes"></i> Nuevo Lote
+          <i class="bi bi-plus-circle me-2" title="Crear lotes"></i> Nuevo lote
         </button>
       </form>
     </div>
@@ -227,7 +216,7 @@
       <div class="col-6">
         <div class="stat-mini p-3 d-flex align-items-center justify-content-between">
           <div>
-            <small class="d-block text-uppercase lote-stat-label">Ingresos Hoy</small>
+            <small class="d-block lote-stat-label">Ingresos hoy</small>
             <h4 class="mb-0 fw-bold mt-1 lote-stat-value-success">+{{ ingresos_hoy }} uds</h4>
           </div>
           <i class="bi bi-box-arrow-in-down fs-3 lote-icon-opacidad"></i>
@@ -236,7 +225,7 @@
       <div class="col-6">
         <div class="stat-mini lote-stat-mini--info p-3 d-flex align-items-center justify-content-between">
           <div>
-            <small class="d-block text-uppercase lote-stat-label">Lotes del Mes</small>
+            <small class="d-block lote-stat-label">Lotes del mes</small>
             <h4 class="mb-0 fw-bold mt-1 lote-stat-value-info">{{ ordenes_mes }}</h4>
           </div>
           <i class="bi bi-cart-check fs-3 lote-icon-info"></i>
@@ -247,7 +236,7 @@
             <div class="inv-card p-4 flex-grow-1 d-flex flex-column">
       <div class="d-flex align-items-center gap-2 mb-1">
         <i class="bi bi-arrow-repeat lote-icon-azul"></i>
-        <h6 class="mb-0 fw-bold text-uppercase lote-panel-titulo">Rotación de últimos lotes</h6>
+        <h6 class="mb-0 fw-bold lote-panel-titulo">Rotación de últimos lotes</h6>
       </div>
       <small class="lote-subtitulo mb-3">Cantidad inicial vs. stock actual</small>
       <div class="flex-grow-1 position-relative lote-chart-wrap">

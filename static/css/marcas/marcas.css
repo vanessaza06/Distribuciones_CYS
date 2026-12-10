@@ -1980,22 +1980,24 @@ html body .cys-table .cys-status--inactiva {
   display: inline-flex;
 }
 
-html body .cys-row-menu__trigger {
-  width: 40px;
-  height: 32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  border: 1px solid var(--cys-accent-border);
-  background: var(--cys-accent-soft);
-  color: var(--cys-accent);
-  font-size: 14px;
+/* Botón de los tres puntos: CUADRADO con esquinas redondeadas */
+html body .cys-marcas-page .cys-row-menu__trigger {
+  width: 46px !important;
+  height: 38px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--cys-accent-border) !important;
+  background: var(--cys-accent-soft) !important;
+  color: var(--cys-accent) !important;
+  font-size: 16px !important;
+  padding: 0 !important;
   cursor: pointer;
   transition: background 0.15s ease;
 }
-html body .cys-row-menu__trigger:hover {
-  background: color-mix(in srgb, var(--cys-accent) 24%, transparent);
+html body .cys-marcas-page .cys-row-menu__trigger:hover {
+  background: color-mix(in srgb, var(--cys-accent) 24%, transparent) !important;
 }
 
 html body .cys-row-menu__list {
@@ -2232,4 +2234,130 @@ html body .cys-marcas-page .cys-btn--limpiar:hover {
   html body .cys-marcas-page .cys-filtros-grid {
     grid-template-columns: 1fr !important;
   }
+}
+/* ══════════════════════════════════════════════════════════
+   MARCAS — Primera mayúscula, resto minúscula en TODO
+   excepto los encabezados de las TABLAS (siempre MAYÚSCULAS)
+   ══════════════════════════════════════════════════════════ */
+
+/* 1) Toda la página y sus modales: sin mayúsculas forzadas */
+html body .cys-marcas-page,
+html body .cys-marcas-page *,
+html body .cys-marcas-page *::before,
+html body .cys-marcas-page *::after,
+html body .cys-modal-overlay,
+html body .cys-modal-overlay *,
+html body .cys-table-footer,
+html body .cys-table-footer * {
+  text-transform: none !important;
+}
+
+/* Etiquetas y títulos: espaciado normal (antes iban con espaciado de mayúsculas) */
+html body .cys-marcas-page .cys-kpi__label,
+html body .cys-marcas-page .cys-date-field label,
+html body .cys-marcas-page .cys-filtro-label,
+html body .cys-marcas-page .cys-btn {
+  letter-spacing: .02em !important;
+}
+
+/* 2) Los encabezados de la TABLA vuelven a MAYÚSCULAS */
+html body .cys-table thead th,
+html body .cys-table thead th *,
+html body .cys-table-card .cys-table thead th,
+html body .cys-marcas-page .cys-table thead th,
+html body .cys-marcas-page .cys-table thead th * {
+  text-transform: uppercase !important;
+  letter-spacing: .06em !important;
+}
+/* ══════════════════════════════════════════════════════════
+   MARCAS — tarjetas y etiquetas: primera mayúscula, resto minúscula
+   (selectores más específicos para ganar a las reglas "blindadas")
+   ══════════════════════════════════════════════════════════ */
+
+/* Tarjetas: "Marcas", "Activas", "Inactivas" */
+html body .cys-marcas-page .cys-stats .cys-kpi .cys-kpi__body .cys-kpi__label,
+html body .cys-marcas-page .cys-kpi .cys-kpi__label,
+html body .cys-marcas-page .cys-kpi--total .cys-kpi__label,
+html body .cys-marcas-page .cys-kpi--active .cys-kpi__label,
+html body .cys-marcas-page .cys-kpi--inactive .cys-kpi__label {
+  text-transform: none !important;
+  letter-spacing: .02em !important;
+}
+
+/* Etiquetas "Desde" y "Hasta" */
+html body .cys-marcas-page .cys-page-header .cys-date-field label,
+html body .cys-marcas-page .cys-page-header__right .cys-date-field label {
+  text-transform: none !important;
+  letter-spacing: .02em !important;
+}
+
+/* Botones de la barra superior */
+html body .cys-marcas-page .cys-page-header .cys-btn,
+html body .cys-marcas-page .cys-toolbar .cys-btn,
+html body .cys-marcas-page .cys-filtros-panel .cys-btn {
+  text-transform: none !important;
+}
+
+/* Los encabezados de la TABLA siguen en MAYÚSCULAS */
+html body .cys-marcas-page .cys-table-card .cys-table thead th,
+html body .cys-marcas-page .cys-table-card .cys-table thead th * {
+  text-transform: uppercase !important;
+  letter-spacing: .06em !important;
+}
+/* ══════════ PAGINACIÓN — diseño Presentaciones ══════════ */
+html body .cys-table-footer {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  text-align: center !important;
+}
+html body .cys-table-footer .cys-table-count {
+  font-size: .95rem !important;
+  font-weight: 500 !important;
+  color: var(--texto-muted) !important;
+}
+html body .cys-table-footer .cys-pagination,
+html body .cys-table-footer .cys-page-numbers {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+html body .cys-table-footer .cys-page-btn,
+html body .cys-table-footer .cys-page-numbers a,
+html body .cys-table-footer .cys-page-numbers button {
+  min-width: 42px !important;
+  width: auto !important;
+  height: 40px !important;
+  padding: 0 16px !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--azul-claro) 10%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 45%, transparent) !important;
+  color: var(--azul-claro) !important;
+  font-size: .95rem !important;
+  font-weight: 700 !important;
+}
+html body .cys-table-footer .cys-page-btn:hover:not(:disabled),
+html body .cys-table-footer .cys-page-numbers a:hover,
+html body .cys-table-footer .cys-page-numbers button:hover {
+  background: color-mix(in srgb, var(--azul-claro) 20%, transparent) !important;
+  border-color: var(--azul-claro) !important;
+  color: var(--azul-claro) !important;
+}
+html body .cys-table-footer .cys-page-numbers .cys-page-numbers__active {
+  background: var(--azul-claro) !important;
+  border-color: var(--azul-claro) !important;
+  color: #fff !important;
+}
+html body .cys-table-footer .cys-page-btn:disabled {
+  background: transparent !important;
+  border-color: color-mix(in srgb, var(--azul-claro) 15%, transparent) !important;
+  color: var(--texto-muted) !important;
+  opacity: .55 !important;
+}
+html body .cys-table-footer .cys-page-ellipsis {
+  color: var(--azul-claro) !important;
 }

@@ -278,13 +278,16 @@ def lista_metodos_pago(request):
 
     total_cobrado_dia = total_efectivo_ventas + total_digital_ventas
     total_pendiente_dia = total_pendiente_ventas
-
+    badge_ventas = Venta.objects.count()
+    badge_compras = MetodoPago.objects.count()
     context = {
         'breadcrumb_items': [
             {'nombre': 'Ventas', 'url': reverse('ventas')},
             {'nombre': 'Métodos de Pago', 'url': reverse('lista_metodos_pago')},
         ],
         'tab': tab,
+        'badge_ventas': badge_ventas,
+        'badge_compras': badge_compras,
         # Estado de caja sincronizado
         'caja_abierta': caja_abierta,
         'caja_seleccionada': caja_seleccionada_obj,

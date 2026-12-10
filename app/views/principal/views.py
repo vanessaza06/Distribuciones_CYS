@@ -1,6 +1,6 @@
 import json
 from datetime import date, datetime, time, timedelta
-
+from app.onboarding import contexto_guia_inicio
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
 from django.utils import timezone
@@ -535,6 +535,7 @@ def principal(request):
         'mejores_meses': mejores_meses,
         'peores_meses':  peores_meses,
     }
+    context.update(contexto_guia_inicio(request))
     return render(request, 'principal/principal.html', context)
 
 

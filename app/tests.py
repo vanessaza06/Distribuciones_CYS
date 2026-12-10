@@ -970,6 +970,177 @@ class RespaldosValidacionTest(TestCase):
 
 
 # ─────────────────────────────────────────────
+#  TESTS: Proveedor (validación NIT y teléfono duplicados)
+# ─────────────────────────────────────────────
+class ProveedorFormularioTest(TestCase):
+
+    def setUp(self):
+        from app.models import Proveedor
+        self.Proveedor = Proveedor
+        self.user = Usuario.objects.create_user(
+            username='admin_prov_test',
+            email='admin_prov@cys.com',
+            identificacion='7777777777',
+            first_name='Admin',
+            last_name='Prov',
+            rol='admin',
+            password='clave123',
+        )
+        self.client.force_login(self.user)
+        self.prov_existente = Proveedor.objects.create(
+            nit_proveedores='900111222',
+            nombre_empresa='Distribuciones Alfa',
+            correo='alfa@empresa.com',
+            telefono='3001112233',
+            tipo_proveedor='distribuidor',
+            estado='activo',
+        )
+
+    def test_crear_proveedor_valido_ajax_retorna_200(self):
+        resp = self.client.post(
+            reverse('crear_proveedor'),
+            {
+                'nombre_empresa': 'Distribuciones Beta',
+                'nit': '900333444',
+                'email': 'beta@empresa.com',
+                'telefono': '3004445566',
+            },
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(resp.json()['success'])
+        self.assertTrue(self.Proveedor.objects.filter(pk='900333444').exists())
+
+    def test_crear_proveedor_nit_duplicado_retorna_400_y_no_crea(self):
+        antes = self.Proveedor.objects.count()
+        resp = self.client.post(
+            reverse('crear_proveedor'),
+            {
+                'nombre_empresa': 'Otra Empresa',
+                'nit': '900111222',
+                'email': 'otra@empresa.com',
+                'telefono': '3009998877',
+            },
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(resp.status_code, 400)
+        data = resp.json()
+        self.assertFalse(data['success'])
+        self.assertIn('nit', data['errors'])
+        self.assertEqual(self.Proveedor.objects.count(), antes)
+
+    def test_crear_proveedor_telefono_duplicado_retorna_400_y_no_crea(self):
+        antes = self.Proveedor.objects.count()
+        resp = self.client.post(
+            reverse('crear_proveedor'),
+            {
+                'nombre_empresa': 'Otra Empresa',
+                'nit': '900555666',
+                'email': 'otra@empresa.com',
+                'telefono': '3001112233',
+            },
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(resp.status_code, 400)
+        data = resp.json()
+        self.assertFalse(data['success'])
+        self.assertIn('telefono', data['errors'])
+        self.assertEqual(self.Proveedor.objects.count(), antes)
+
+    def test_crear_proveedor_nit_y_telefono_duplicados_reporta_ambos_errores(self):
+        antes = self.Proveedor.objects.count()
+        resp = self.client.post(
+            reverse('crear_proveedor'),
+            {
+                'nombre_empresa': 'Empresa Repetida',
+                'nit': '900111222',
+                'email': '',
+                'telefono': '3001112233',
+            },
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(resp.status_code, 400)
+        data = resp.json()
+        self.assertFalse(data['success'])
+        self.assertIn('nit', data['errors'])
+        self.assertIn('telefono', data['errors'])
+        self.assertEqual(self.Proveedor.objects.count(), antes)
+
+    def test_editar_proveedor_rechaza_telefono_de_otro_proveedor(self):
+        otro = self.Proveedor.objects.create(
+            nit_proveedores='900777888',
+            nombre_empresa='Distribuciones Gamma',
+            correo='gamma@empresa.com',
+            telefono='3102223344',
+            tipo_proveedor='fabricante',
+            estado='activo',
+        )
+        resp = self.client.post(
+            reverse('editar_proveedor', args=[otro.pk]),
+            {
+                'nombre_empresa': 'Distribuciones Gamma',
+                'correo': 'gamma@empresa.com',
+                'telefono': '3001112233',  # ya usado por prov_existente
+                'tipo_proveedor': 'fabricante',
+                'observacion': '',
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('telefono', resp.context['errors'])
+        otro.refresh_from_db()
+        self.assertEqual(otro.telefono, '3102223344')
+
+    def test_editar_proveedor_permite_conservar_su_propio_telefono(self):
+        resp = self.client.post(
+            reverse('editar_proveedor', args=[self.prov_existente.pk]),
+            {
+                'nombre_empresa': 'Distribuciones Alfa Editada',
+                'correo': 'alfa@empresa.com',
+                'telefono': '3001112233',
+                'tipo_proveedor': 'distribuidor',
+                'observacion': '',
+            },
+        )
+        self.assertEqual(resp.status_code, 302)
+        self.prov_existente.refresh_from_db()
+        self.assertEqual(self.prov_existente.nombre_empresa, 'Distribuciones Alfa Editada')
+
+    def test_modal_nuevo_proveedor_desactiva_hx_boost(self):
+        resp = self.client.get(reverse('lista_proveedores'))
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode('utf-8')
+        self.assertIn('id="formNuevoProveedor"', html)
+        self.assertIn('hx-boost="false"', html)
+        self.assertIn('id="proveedorFormAlert"', html)
+
+    def test_notificaciones_unificadas_en_proveedores_compras_y_devoluciones(self):
+        for ruta in ('lista_proveedores', 'lista_compras', 'lista_devoluciones'):
+            with self.subTest(ruta=ruta):
+                resp = self.client.get(reverse(ruta))
+                self.assertEqual(resp.status_code, 200)
+                html = resp.content.decode('utf-8')
+                self.assertIn('css/cuerpo/notificaciones.css', html)
+                self.assertIn('js/cuerpo/notificaciones.js', html)
+
+        # Verificar que un mensaje Django en editar proveedor se renderiza en el contenedor unificado
+        resp_msg = self.client.post(
+            reverse('editar_proveedor', args=[self.prov_existente.pk]),
+            {
+                'nombre_empresa': 'Distribuciones Alfa',
+                'correo': 'alfa@empresa.com',
+                'telefono': '3001112233',
+                'tipo_proveedor': 'distribuidor',
+                'observacion': '',
+            },
+            follow=True,
+        )
+        self.assertEqual(resp_msg.status_code, 200)
+        html_msg = resp_msg.content.decode('utf-8')
+        self.assertIn('data-cys-messages', html_msg)
+        self.assertIn('data-cys-msg', html_msg)
+
+
+# ─────────────────────────────────────────────
 #  IMPORTACIÓN DE SUITES ESPECIALIZADAS
 # ─────────────────────────────────────────────
 from app.tests_caja import CajaModuleTests

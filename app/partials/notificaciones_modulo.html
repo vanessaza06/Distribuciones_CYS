@@ -1,0 +1,7 @@
+{% if messages %}
+<div class="d-none" data-cys-messages aria-hidden="true">
+  {% for message in messages %}
+  <span data-cys-level="{{ message.tags|default:'info' }}" data-cys-msg="{{ message|escape }}"></span>
+  {% endfor %}
+</div>
+{% endif %}

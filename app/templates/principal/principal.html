@@ -20,17 +20,16 @@
     font-family: 'Outfit', 'Segoe UI', sans-serif !important;
   }
 </style>
+<link rel="stylesheet" href="{% static 'css/principal/principal.css' %}?v=20261203a">
+<link rel="stylesheet" href="{% static 'css/principal/guia_inicio.css' %}?v=1">
 {% endblock %}
 
 {% block content %}
 <div class="container-fluid p-0">
 
   {% if acceso_denegado %}
-  <div class="alert alert-danger alert-dismissible fade show mx-0 mb-3" role="alert"
-       style="background:rgba(192,57,43,.12); border:1px solid rgba(192,57,43,.35);
-              color:#e87070; border-radius:10px; font-size:.85rem;">
-    <i class="bi bi-shield-lock-fill me-2"></i> {{ acceso_denegado }}
-    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+  <div class="d-none" data-cys-messages aria-hidden="true">
+    <span data-cys-level="error" data-cys-msg="{{ acceso_denegado|escape }}"></span>
   </div>
   {% endif %}
 
@@ -47,6 +46,21 @@
     </a>
     {% endif %}
   </div>
+    <!-- GUÍA DE PRIMEROS PASOS (solo admin) -->
+  {% if guia_inicio %}
+    {% if guia_inicio.oculta %}
+    <div class="text-end mb-3">
+      <form method="post" action="{% url 'guia_inicio_mostrar' %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="cys-guia__link">
+          <i class="bi bi-list-check"></i> Mostrar guía de primeros pasos
+        </button>
+      </form>
+    </div>
+    {% else %}
+      {% include 'partials/guia_inicio.html' %}
+    {% endif %}
+  {% endif %}
 
   <!-- ══════════════════════════════════
        INVENTARIO + VISTAZO RÁPIDO (pestañas)

@@ -382,58 +382,6 @@
   background: rgba(239, 68, 68, .12) !important;
 }
 
-/* ══════════════════════════════════════════
-   Presentaciones: pie de tabla (Mostrar / info / paginación) en tema oscuro
-   ══════════════════════════════════════════ */
-#tablaPresentaciones_wrapper .dataTables_length,
-#tablaPresentaciones_wrapper .dataTables_info,
-#tablaPresentaciones_wrapper .dt-length,
-#tablaPresentaciones_wrapper .dt-info {
-  color: rgba(230, 238, 252, .6);
-  font-size: .82rem;
-}
-
-#tablaPresentaciones_wrapper select {
-  color-scheme: dark;
-  background-color: #0d2a4f;
-  color: #e6eefc;
-  border: 1px solid rgba(77, 168, 218, .25);
-  border-radius: 8px;
-  padding: .25rem 1.75rem .25rem .6rem;
-}
-
-#tablaPresentaciones_wrapper .pagination {
-  gap: 4px;
-  margin: 0;
-}
-
-#tablaPresentaciones_wrapper .pagination .page-link {
-  background: transparent;
-  color: #e6eefc;
-  border: 1px solid rgba(77, 168, 218, .25);
-  border-radius: 8px !important;
-  box-shadow: none;
-}
-
-#tablaPresentaciones_wrapper .pagination .page-link:hover,
-#tablaPresentaciones_wrapper .pagination .page-link:focus {
-  background: rgba(77, 168, 218, .15);
-  border-color: #4DA8DA;
-  color: #ffffff;
-}
-
-#tablaPresentaciones_wrapper .pagination .active > .page-link {
-  background: #4DA8DA;
-  border-color: #4DA8DA;
-  color: #0b1d33;
-  font-weight: 600;
-}
-
-#tablaPresentaciones_wrapper .pagination .disabled > .page-link {
-  background: transparent;
-  border-color: rgba(77, 168, 218, .12);
-  color: rgba(230, 238, 252, .35);
-}
 button.exp-btn.dropdown-toggle {
   height: 38px !important;
   min-height: 0 !important;
@@ -468,4 +416,274 @@ button.exp-btn.dropdown-toggle {
   font-weight: 600;
   line-height: 1 !important;
   border-radius: 999px !important;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   Presentaciones: pie de tabla CENTRADO y con colores del tema
+   (info "Mostrando 1 a 10…" + paginación)
+
+   Colores: variables del tema (se adaptan a modo claro / oscuro)
+     --azul-claro  → acento (rojo en claro, azul en oscuro)
+     --azul-oscuro → texto sobre el botón activo
+     --texto       → texto normal
+
+   Estructura: DataTables 2 con Bootstrap 5
+     .dt-layout-row  → fila del pie
+     .dt-layout-cell → celdas (info / paginación)
+     ul.pagination > li > a.page-link
+   El <li> se deja SIN borde ni fondo: el botón es solo el <a>.
+   ══════════════════════════════════════════════════════════════ */
+
+/* 1a. Tu contenedor propio (si presentaciones.js lo usa) */
+#tablaPresentaciones_wrapper .pres-dt-footer {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: .65rem !important;
+  margin: 0 !important;
+  padding: 1rem .75rem 1.1rem !important;
+  text-align: center !important;
+}
+
+/* 1b. Fila de DataTables 2 que contiene info + paginación */
+#tablaPresentaciones_wrapper .dt-layout-row:has(.dt-info, .dt-paging) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: .65rem !important;
+  margin: 0 !important;
+  padding: 1rem .75rem 1.1rem !important;
+  text-align: center !important;
+}
+
+/* 1c. Sus celdas ocupan todo el ancho y centran su contenido */
+#tablaPresentaciones_wrapper .dt-layout-row:has(.dt-info, .dt-paging) > .dt-layout-cell {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: 0 0 auto !important;
+}
+
+/* 2. Cada pieza sin floats ni márgenes heredados */
+#tablaPresentaciones_wrapper :is(.dataTables_info, .dataTables_length, .dataTables_paginate, .dt-info, .dt-length, .dt-paging) {
+  float: none !important;
+  width: auto !important;
+  max-width: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: center !important;
+}
+
+/* 3. Texto informativo */
+#tablaPresentaciones_wrapper :is(.dataTables_info, .dataTables_length, .dt-info, .dt-length) {
+  color: color-mix(in srgb, var(--texto) 70%, transparent) !important;
+  font-size: .82rem;
+}
+
+/* 4. Fila de botones centrada, con salto de línea en pantallas pequeñas */
+#tablaPresentaciones_wrapper :is(.dataTables_paginate, .dt-paging),
+#tablaPresentaciones_wrapper .dataTables_paginate > span,
+#tablaPresentaciones_wrapper .pagination {
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+/* 5. El <li> NO es el botón: sin borde, fondo ni relleno (evita el doble borde) */
+#tablaPresentaciones_wrapper .pagination > li {
+  display: block;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+  height: auto !important;
+  box-shadow: none !important;
+}
+
+/* 6. Botones (solo el elemento clicable) */
+#tablaPresentaciones_wrapper :is(.pagination .page-link, button.dt-paging-button, a.paginate_button, .dataTables_paginate .ellipsis, .dt-paging .ellipsis) {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 34px;
+  padding: 0 .75rem !important;
+  margin: 0 !important;
+  background: color-mix(in srgb, var(--azul-claro) 10%, transparent) !important;
+  color: var(--azul-claro) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 35%, transparent) !important;
+  border-radius: 8px !important;
+  font-size: .82rem;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: none !important;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+/* 7. Hover */
+#tablaPresentaciones_wrapper :is(
+  a.paginate_button:hover:not(.disabled):not(.current),
+  .pagination li:not(.disabled):not(.active) > .page-link:hover,
+  button.dt-paging-button:hover:not(.disabled):not(.current)
+) {
+  background: color-mix(in srgb, var(--azul-claro) 20%, transparent) !important;
+  border-color: var(--azul-claro) !important;
+  color: var(--azul-claro) !important;
+}
+
+/* 8. Página actual */
+#tablaPresentaciones_wrapper :is(
+  a.paginate_button.current,
+  a.paginate_button.current:hover,
+  .pagination .active > .page-link,
+  button.dt-paging-button.current,
+  button.dt-paging-button.current:hover
+) {
+  background: var(--azul-claro) !important;
+  border-color: var(--azul-claro) !important;
+  color: var(--azul-oscuro) !important;
+}
+
+/* 9. Deshabilitados (Primero / Anterior en la primera página, "…") */
+#tablaPresentaciones_wrapper :is(
+  a.paginate_button.disabled,
+  a.paginate_button.disabled:hover,
+  .pagination .disabled > .page-link,
+  button.dt-paging-button.disabled,
+  button.dt-paging-button.disabled:hover
+) {
+  background: transparent !important;
+  border-color: color-mix(in srgb, var(--azul-claro) 15%, transparent) !important;
+  color: color-mix(in srgb, var(--texto) 40%, transparent) !important;
+  cursor: not-allowed;
+}
+
+/* 10. Selector "Mostrar N" */
+#tablaPresentaciones_wrapper :is(.dataTables_length, .dt-length) select {
+  background-color: var(--fondo-card2) !important;
+  color: var(--texto) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 30%, transparent) !important;
+  border-radius: 8px;
+  padding: .25rem 1.75rem .25rem .6rem;
+}
+/* ── Presentaciones: cuadro de la lupa — sigue el color del tema ── */
+.pres-search-prefix {
+  background: var(--azul-claro) !important;
+  border-color: var(--azul-claro) !important;
+  color: var(--azul-oscuro) !important;
+}
+
+.pres-search-prefix i,
+.pres-search-prefix svg {
+  color: var(--azul-oscuro) !important;
+}
+/* ── Presentaciones: pie de tabla
+      Línea 1: "Mostrando 1 a 10 de 523 presentaciones"
+      Línea 2: "Mostrar [10]" + botones de paginación (al lado de "Primero")
+      Todo centrado ── */
+
+/* El contenedor reparte sus piezas en líneas centradas */
+#tablaPresentaciones_wrapper {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  column-gap: 1rem;
+  row-gap: .65rem;
+  padding-bottom: 1.1rem;
+}
+
+/* La fila de la tabla ocupa todo el ancho y va primero */
+#tablaPresentaciones_wrapper > .row:not(:first-child):not(:last-child) {
+  order: 0;
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+/* Las filas de arriba y de abajo desaparecen como cajas:
+   sus columnas pasan a ser hijas directas del contenedor */
+#tablaPresentaciones_wrapper > .row:first-child,
+#tablaPresentaciones_wrapper > .row:last-child {
+  display: contents !important;
+}
+
+/* Las columnas dejan de ocupar un % del ancho */
+#tablaPresentaciones_wrapper > .row:first-child > *,
+#tablaPresentaciones_wrapper > .row:last-child > * {
+  width: auto !important;
+  max-width: 100% !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Línea 1: texto "Mostrando…" solo, centrado */
+#tablaPresentaciones_wrapper > .row:last-child > *:first-child {
+  order: 1;
+  flex: 0 0 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  margin-top: .9rem !important;
+}
+
+/* Línea 2: "Mostrar [10]" y, a su lado, los botones */
+#tablaPresentaciones_wrapper > .row:first-child > * {
+  order: 2;
+  display: flex !important;
+  align-items: center !important;
+}
+
+#tablaPresentaciones_wrapper > .row:last-child > *:last-child {
+  order: 3;
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* "Mostrar [10]" en una sola línea, con el mismo alto que los botones */
+#tablaPresentaciones_wrapper :is(.dt-length, .dataTables_length) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: .5rem;
+  white-space: nowrap;
+}
+
+#tablaPresentaciones_wrapper :is(.dt-length, .dataTables_length) label {
+  display: inline-block !important;
+  margin: 0 !important;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--texto) 70%, transparent);
+  font-size: .82rem;
+}
+
+#tablaPresentaciones_wrapper :is(.dt-length, .dataTables_length) select {
+  width: auto !important;
+  min-width: 72px;
+  height: 34px;
+  display: inline-block !important;
+}
+
+/* Texto "Mostrando…" */
+#tablaPresentaciones_wrapper :is(.dt-info, .dataTables_info) {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Botones de la paginación al centro */
+#tablaPresentaciones_wrapper :is(.dt-paging, .dataTables_paginate) .pagination {
+  justify-content: center !important;
 }
