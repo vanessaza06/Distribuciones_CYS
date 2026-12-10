@@ -11,18 +11,23 @@
 <link rel="stylesheet" href="{% static 'css/venta/ventas_inline.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'css/venta/venta_dias.css' %}?v=6">
 <link rel="stylesheet" href="{% static 'css/venta/venta_caja.css' %}?v=6">
-<link rel="stylesheet" href="{% static 'css/venta/metodos_pago.css' %}?v=7">
-<link rel="stylesheet" href="{% static 'css/venta/ventas_design.css' %}?v=8">
+<link rel="stylesheet" href="{% static 'css/datatables.css' %}">
+<link rel="stylesheet" href="{% static 'css/venta/metodos_pago.css' %}?v=8">
+<link rel="stylesheet" href="{% static 'css/venta/ventas_design.css' %}?v=16">
 {% endblock %}
 
 {% block content %}
-<div class="cys-caja-container mp-page vn-page pb-4">
+<div class="cys-caja-container mp-page vn-page pb-4"
+     id="cajaPageRoot"
+     data-url-apertura-caja="{% url 'apertura_caja' %}"
+     data-url-cierre-caja="{% url 'cierre_caja' %}"
+     data-csrf="{{ csrf_token }}">
 
   <!-- ── ENCABEZADO: título + estado de caja + navegación (igual a Métodos de pago) ── -->
   <div class="mp-topbar">
       <div class="mp-heading">
         <div class="mp-heading__row">
-          <h1 class="mp-title">CAJA</h1>
+          <h1 class="mp-title">Caja</h1>
           {% if caja_abierta %}
             <div class="cys-status-pill cys-status-pill--abierta">
               <span class="cys-pulse-dot"></span>
@@ -82,7 +87,7 @@
       <div class="cys-kpi-card-mini">
         <div class="d-flex align-items-center justify-content-between mb-2">
           <span class="cys-kpi-title-mini">Estado de caja</span>
-          <span class="cys-kpi-icon-mini" style="background:#ecfdf5; color:#15803d; border:1px solid #86efac;">
+          <span class="cys-kpi-icon-mini cj-kpi-icon">
             {% if turno_activo %}<i class="bi bi-clock-history"></i>{% else %}<i class="bi bi-lock-fill"></i>{% endif %}
           </span>
         </div>
@@ -100,12 +105,12 @@
       <div class="cys-kpi-card-mini">
         <div class="d-flex align-items-center justify-content-between mb-2">
           <span class="cys-kpi-title-mini">Base en caja</span>
-          <span class="cys-kpi-icon-mini" style="background:#ecfdf5; color:#15803d; border:1px solid #86efac;">
+          <span class="cys-kpi-icon-mini cj-kpi-icon">
             <i class="bi bi-cash-coin"></i>
           </span>
         </div>
-        <div class="cys-kpi-num-mini" style="color:#b45309;">
-          {% if turno_activo %}${{ turno_activo.monto_base|floatformat:0|intcomma }}{% elif ultimo_cierre %}${{ ultimo_cierre.monto_base_siguiente|floatformat:0|intcomma }}{% else %}$0{% endif %}
+        <div class="cys-kpi-num-mini cj-kpi-num--warning">
+          {% if turno_activo %}${{ turno_activo.monto_base|default:0|floatformat:0|intcomma }}{% elif ultimo_cierre %}${{ ultimo_cierre.monto_base_siguiente|default:0|floatformat:0|intcomma }}{% else %}$0{% endif %}
         </div>
         <div class="cys-kpi-sub-mini">Fondo base de apertura</div>
       </div>
@@ -116,11 +121,11 @@
       <div class="cys-kpi-card-mini">
         <div class="d-flex align-items-center justify-content-between mb-2">
           <span class="cys-kpi-title-mini">Vendido en turno</span>
-          <span class="cys-kpi-icon-mini" style="background:#ecfdf5; color:#15803d; border:1px solid #86efac;">
+          <span class="cys-kpi-icon-mini cj-kpi-icon">
             <i class="bi bi-graph-up-arrow"></i>
           </span>
         </div>
-        <div class="cys-kpi-num-mini" style="color:#16a34a;">
+        <div class="cys-kpi-num-mini cj-kpi-num--green">
           {% if turno_activo %}${{ turno_activo.total_ventas|floatformat:0|intcomma }}{% else %}$0{% endif %}
         </div>
         <div class="cys-kpi-sub-mini">
@@ -134,11 +139,11 @@
       <div class="cys-kpi-card-mini">
         <div class="d-flex align-items-center justify-content-between mb-2">
           <span class="cys-kpi-title-mini">Total en caja</span>
-          <span class="cys-kpi-icon-mini" style="background:#ecfdf5; color:#15803d; border:1px solid #86efac;">
+          <span class="cys-kpi-icon-mini cj-kpi-icon">
             <i class="bi bi-safe2"></i>
           </span>
         </div>
-        <div class="cys-kpi-num-mini" style="color:#15803d;">
+        <div class="cys-kpi-num-mini cj-kpi-num--green">
           {% if turno_activo %}${{ total_en_caja_activo|floatformat:0|intcomma }}{% else %}$0{% endif %}
         </div>
         <div class="cys-kpi-sub-mini">Base + recaudo</div>
@@ -149,50 +154,49 @@
 
   <!-- ── BANNER DESTACADO DEL TURNO ACTIVO (Limpio y compacto) ── -->
   {% if turno_activo %}
-  <div class="p-3 mb-4 rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-3"
-       style="background:rgba(22,163,74,0.04); border:1px solid rgba(22,163,74,0.22); border-left:4px solid #16a34a;">
+  <div class="p-3 mb-4 rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-3 cj-turno-banner">
     <div class="d-flex align-items-center gap-3 flex-wrap">
       <div class="d-flex align-items-center gap-2">
-        <span class="badge" style="background:#16a34a; color:#fff; border-radius:999px; font-weight:700; font-size:0.75rem; padding:0.35rem 0.8rem;">
+        <span class="badge cj-turno-badge">
           <i class="bi bi-play-circle-fill me-1"></i>En curso
         </span>
-        <span class="fw-bold" style="color:var(--texto); font-size:0.95rem;">Turno #{{ turno_activo.id }}</span>
+        <span class="fw-bold" style="color:var(--mp-text); font-size:0.95rem;">Turno #{{ turno_activo.id }}</span>
       </div>
       <span class="text-muted small">&bull;</span>
-      <span class="small" style="color:var(--texto-muted);">
-        <i class="bi bi-clock me-1 text-success"></i>Apertura: <strong>{{ turno_activo.fecha_inicio|date:"h:i A" }}</strong>
+      <span class="small cj-turno-meta">
+        <i class="bi bi-clock me-1 cj-kpi-num--green"></i>Apertura: <strong>{{ turno_activo.fecha_inicio|date:"h:i A" }}</strong>
       </span>
       <span class="text-muted small">&bull;</span>
-      <span class="small" style="color:var(--texto-muted);">
-        <i class="bi bi-person me-1 text-success"></i>Operador: <strong>{{ turno_activo.operador }}</strong>
+      <span class="small cj-turno-meta">
+        <i class="bi bi-person me-1 cj-kpi-num--green"></i>Operador: <strong>{{ turno_activo.operador }}</strong>
       </span>
     </div>
 
     <!-- Pastillas limpias de recaudos por método en el turno -->
     <div class="d-flex align-items-center gap-2 flex-wrap">
       {% if turno_activo.pago_efectivo > 0 %}
-        <span class="badge py-1 px-2.5 rounded-pill" style="background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1; font-size:0.74rem;">
-          Efectivo: <strong style="color:#16a34a;">${{ turno_activo.pago_efectivo|floatformat:0|intcomma }}</strong>
+        <span class="cj-detail-chip">
+          Efectivo: <strong>${{ turno_activo.pago_efectivo|floatformat:0|intcomma }}</strong>
         </span>
       {% endif %}
       {% if turno_activo.pago_nequi > 0 %}
-        <span class="badge py-1 px-2.5 rounded-pill" style="background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1; font-size:0.74rem;">
-          Nequi: <strong style="color:#16a34a;">${{ turno_activo.pago_nequi|floatformat:0|intcomma }}</strong>
+        <span class="cj-detail-chip">
+          Nequi: <strong>${{ turno_activo.pago_nequi|floatformat:0|intcomma }}</strong>
         </span>
       {% endif %}
       {% if turno_activo.pago_daviplata > 0 %}
-        <span class="badge py-1 px-2.5 rounded-pill" style="background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1; font-size:0.74rem;">
-          Daviplata: <strong style="color:#16a34a;">${{ turno_activo.pago_daviplata|floatformat:0|intcomma }}</strong>
+        <span class="cj-detail-chip">
+          Daviplata: <strong>${{ turno_activo.pago_daviplata|floatformat:0|intcomma }}</strong>
         </span>
       {% endif %}
       {% if turno_activo.pago_tarjeta > 0 %}
-        <span class="badge py-1 px-2.5 rounded-pill" style="background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1; font-size:0.74rem;">
-          Tarjeta: <strong style="color:#16a34a;">${{ turno_activo.pago_tarjeta|floatformat:0|intcomma }}</strong>
+        <span class="cj-detail-chip">
+          Tarjeta: <strong>${{ turno_activo.pago_tarjeta|floatformat:0|intcomma }}</strong>
         </span>
       {% endif %}
       {% if turno_activo.pago_transferencia > 0 %}
-        <span class="badge py-1 px-2.5 rounded-pill" style="background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1; font-size:0.74rem;">
-          Transf: <strong style="color:#16a34a;">${{ turno_activo.pago_transferencia|floatformat:0|intcomma }}</strong>
+        <span class="cj-detail-chip">
+          Transf: <strong>${{ turno_activo.pago_transferencia|floatformat:0|intcomma }}</strong>
         </span>
       {% endif %}
       {% if turno_activo.total_ventas == 0 %}
@@ -205,85 +209,125 @@
   <!-- ── SECCIÓN TABLA HISTORIAL DE TURNOS (Diseño unificado igual a Ventas y Métodos de pago) ── -->
   <section class="mp-card" id="seccionHistorialCaja">
 
-    <form method="GET" action="{% url 'caja' %}" class="mp-toolbar" id="formFiltrosCaja">
-      <!-- Buscador rápido -->
-      <label class="mp-search">
-        <i class="bi bi-search"></i>
-        <input type="text" name="q" id="buscadorTurnos"
-               value="{{ q }}" placeholder="Buscar por turno, fecha u operador..." autocomplete="off">
-      </label>
+    <form method="GET" action="{% url 'caja' %}" class="mp-filters" id="formFiltrosCaja">
+      <!-- Buscador grande + botón de filtros plegables + lupa + Exportar (igual a Métodos de pago) -->
+      <div class="mp-filters__top">
+        <div class="mp-searchbar">
+          <label class="mp-searchbar__field">
+            <i class="bi bi-search"></i>
+            <input type="text" name="q" id="buscadorTurnos"
+                   value="{{ q }}" placeholder="Buscar por turno, fecha u operador..." autocomplete="off">
+          </label>
+          <button type="button" class="mp-searchbar__toggle" data-bs-toggle="collapse" data-bs-target="#mpFiltrosCaja"
+                  aria-expanded="{% if estado_filtro or fecha_inicio or fecha_fin %}true{% else %}false{% endif %}"
+                  aria-controls="mpFiltrosCaja" title="Mostrar u ocultar filtros">
+            <i class="bi bi-funnel"></i><i class="bi bi-chevron-down chev"></i>
+          </button>
+          <button type="submit" class="mp-searchbar__go" title="Aplicar filtros"><i class="bi bi-search"></i></button>
+        </div>
 
-      <!-- Estado del turno -->
-      <select name="estado" id="filtroEstadoCaja" class="form-select mp-field" aria-label="Estado del turno">
-        <option value="">Todos los estados</option>
-        <option value="ACTIVO" {% if estado_filtro == 'ACTIVO' %}selected{% endif %}>Activo</option>
-        <option value="CERRADO" {% if estado_filtro == 'CERRADO' %}selected{% endif %}>Cerrado</option>
-        <option value="FINALIZADO" {% if estado_filtro == 'FINALIZADO' %}selected{% endif %}>Finalizado</option>
-      </select>
+        <!-- Botón único "Exportar" con menú desplegable -->
+        <div class="mp-export-dropdown" id="exportDropdownCaja" hx-boost="false">
+          <button type="button" class="mp-export-btn" id="btnExportarCaja"
+                  aria-haspopup="true" aria-expanded="false">
+            <i class="bi bi-box-arrow-up"></i>
+            <span>Exportar</span>
+            <i class="bi bi-chevron-down mp-export-chevron"></i>
+          </button>
 
-      <!-- Rango de fechas -->
-      <div class="mp-dates">
-        <input type="date" name="fecha_inicio" id="filtroFechaIniCaja" value="{{ fecha_inicio }}"
-               class="form-control mp-field" title="Desde" aria-label="Fecha desde">
-        <span class="mp-dates__sep">—</span>
-        <input type="date" name="fecha_fin" id="filtroFechaFinCaja" value="{{ fecha_fin }}"
-               class="form-control mp-field" title="Hasta" aria-label="Fecha hasta">
+          <div class="mp-export-menu" id="menuExportarCaja" role="menu" hx-boost="false">
+            <a href="{% url 'exportar_caja_word' %}?q={{ q|urlencode }}&estado={{ estado_filtro|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+               data-base-url="{% url 'exportar_caja_word' %}"
+               id="btnExportWordCaja"
+               class="mp-export-item mp-export-item--word" role="menuitem"
+               hx-boost="false" download>
+              <i class="bi bi-file-earmark-word"></i> Word (.docx)
+            </a>
+            <a href="{% url 'exportar_caja_excel' %}?q={{ q|urlencode }}&estado={{ estado_filtro|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+               data-base-url="{% url 'exportar_caja_excel' %}"
+               id="btnExportExcelCaja"
+               class="mp-export-item mp-export-item--excel" role="menuitem"
+               hx-boost="false" download>
+              <i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)
+            </a>
+            <a href="{% url 'exportar_caja_pdf' %}?q={{ q|urlencode }}&estado={{ estado_filtro|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+               data-base-url="{% url 'exportar_caja_pdf' %}"
+               id="btnExportPdfCaja"
+               class="mp-export-item mp-export-item--pdf" role="menuitem"
+               hx-boost="false" download target="_blank">
+              <i class="bi bi-file-earmark-pdf"></i> PDF
+            </a>
+            <a href="{% url 'exportar_caja_imprimir' %}?q={{ q|urlencode }}&estado={{ estado_filtro|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+               data-base-url="{% url 'exportar_caja_imprimir' %}"
+               id="btnImprimirCaja"
+               class="mp-export-item mp-export-item--print" role="menuitem"
+               hx-boost="false" target="_blank" rel="noopener">
+              <i class="bi bi-printer"></i> Imprimir
+            </a>
+          </div>
+        </div>
       </div>
 
-      <button type="submit" class="mp-btn mp-btn--accent">
-        <i class="bi bi-funnel"></i> Filtrar
-      </button>
+      <!-- Panel de filtros plegable -->
+      <div class="collapse {% if estado_filtro or fecha_inicio or fecha_fin %}show{% endif %}" id="mpFiltrosCaja">
+        <div class="mp-adv">
+          <div class="mp-adv__grid mp-adv__grid--3">
+            <div class="mp-fbox">
+              <label for="filtroEstadoCaja">Estado</label>
+              <select name="estado" id="filtroEstadoCaja" class="form-select mp-field" aria-label="Estado del turno">
+                <option value="">Todos los estados</option>
+                <option value="ACTIVO" {% if estado_filtro == 'ACTIVO' %}selected{% endif %}>Activo</option>
+                <option value="CERRADO" {% if estado_filtro == 'CERRADO' %}selected{% endif %}>Cerrado</option>
+                <option value="FINALIZADO" {% if estado_filtro == 'FINALIZADO' %}selected{% endif %}>Finalizado</option>
+              </select>
+            </div>
 
-      <a href="{% url 'caja' %}" id="btnLimpiarCaja" class="mp-btn mp-btn--link">Limpiar</a>
+            <div class="mp-fbox">
+              <label for="filtroFechaIniCaja">Desde</label>
+              <input type="date" name="fecha_inicio" id="filtroFechaIniCaja" value="{{ fecha_inicio }}"
+                     class="form-control mp-field" title="Desde" aria-label="Fecha desde">
+            </div>
 
-      <!-- Botón único "Exportar" con menú desplegable -->
-      <div class="mp-export-dropdown" id="exportDropdownCaja" hx-boost="false">
-        <button type="button" class="mp-export-btn" id="btnExportarCaja"
-                aria-haspopup="true" aria-expanded="false">
-          <i class="bi bi-box-arrow-up"></i>
-          <span>Exportar</span>
-          <i class="bi bi-chevron-down mp-export-chevron"></i>
-        </button>
+            <div class="mp-fbox">
+              <label for="filtroFechaFinCaja">Hasta</label>
+              <input type="date" name="fecha_fin" id="filtroFechaFinCaja" value="{{ fecha_fin }}"
+                     class="form-control mp-field" title="Hasta" aria-label="Fecha hasta">
+            </div>
 
-        <div class="mp-export-menu" id="menuExportarCaja" role="menu" hx-boost="false">
-          <a href="{% url 'exportar_caja_word' %}?q={{ q|urlencode }}&estado={{ estado_filtro|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-             data-base-url="{% url 'exportar_caja_word' %}"
-             id="btnExportWordCaja"
-             class="mp-export-item mp-export-item--word" role="menuitem"
-             hx-boost="false" download>
-            <i class="bi bi-file-earmark-word"></i> Word (.docx)
-          </a>
-          <a href="{% url 'exportar_caja_excel' %}?q={{ q|urlencode }}&estado={{ estado_filtro|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-             data-base-url="{% url 'exportar_caja_excel' %}"
-             id="btnExportExcelCaja"
-             class="mp-export-item mp-export-item--excel" role="menuitem"
-             hx-boost="false" download>
-            <i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)
-          </a>
-          <a href="{% url 'exportar_caja_pdf' %}?q={{ q|urlencode }}&estado={{ estado_filtro|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-             data-base-url="{% url 'exportar_caja_pdf' %}"
-             id="btnExportPdfCaja"
-             class="mp-export-item mp-export-item--pdf" role="menuitem"
-             hx-boost="false" download target="_blank">
-            <i class="bi bi-file-earmark-pdf"></i> PDF
-          </a>
-          <a href="{% url 'exportar_caja_imprimir' %}?q={{ q|urlencode }}&estado={{ estado_filtro|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-             data-base-url="{% url 'exportar_caja_imprimir' %}"
-             id="btnImprimirCaja"
-             class="mp-export-item mp-export-item--print" role="menuitem"
-             hx-boost="false" target="_blank" rel="noopener">
-            <i class="bi bi-printer"></i> Imprimir
-          </a>
+            <div class="mp-adv__actions">
+              <button type="submit" class="mp-btn mp-btn--accent">
+                <i class="bi bi-funnel"></i> Filtrar
+              </button>
+              <a href="{% url 'caja' %}" id="btnLimpiarCaja" class="mp-btn mp-btn--link">Limpiar</a>
+            </div>
+          </div>
+
+          <p class="mp-adv__hint"><i class="bi bi-info-circle"></i> Estos filtros se aplican al historial de turnos de abajo.</p>
         </div>
       </div>
     </form>
 
-    <!-- Tabla limpia estilo Ventas / Métodos de pago -->
-    <div class="table-responsive px-3 pt-1 pb-2">
-      <table class="cys-inv-table table mb-0 align-middle mp-table w-100" id="tablaTurnos">
+    <!-- Tabla con DataTables (ordenamiento en encabezado + filas hijas de detalle) -->
+    <div class="cj-table-wrap px-3 pt-1 pb-2">
+      <table class="cys-inv-table table mb-0 align-middle mp-table w-100" id="tablaTurnos"
+             data-empty-icon="bi-inbox"
+             data-empty-title="No hay turnos registrados para los filtros seleccionados."
+             data-empty-text="Prueba con otro estado o rango de fechas.">
+        <colgroup>
+          <col class="cj-col-id">
+          <col class="cj-col-estado">
+          <col class="cj-col-apertura">
+          <col class="cj-col-cierre">
+          <col class="cj-col-operador">
+          <col class="cj-col-base">
+          <col class="cj-col-vendido">
+          <col class="cj-col-total">
+          <col class="cj-col-sig">
+          <col class="cj-col-detalle">
+        </colgroup>
         <thead>
           <tr>
-            <th class="text-center" style="width: 85px;"># turno</th>
+            <th class="text-center"># turno</th>
             <th class="text-center">Estado</th>
             <th>Apertura</th>
             <th>Cierre</th>
@@ -292,7 +336,7 @@
             <th class="text-end">Vendido</th>
             <th class="text-end">Total en caja</th>
             <th class="text-end">Base siguiente</th>
-            <th class="text-center" style="width: 100px;">Detalle</th>
+            <th class="text-center">Detalle</th>
           </tr>
         </thead>
         <tbody>
@@ -303,7 +347,7 @@
               data-fecha-ini="{{ t.fecha_inicio|date:'Y-m-d' }}"
               data-vendido="{{ t.total_ventas|unlocalize }}"
               data-search="#{{ t.id }} {{ t.id }} {{ t.operador }} {{ t.estado }} {{ t.fecha_inicio|date:'d/m/Y h:i A' }} {{ t.observacion|default:'' }}">
-            <td class="text-center fw-bold">#{{ t.id }}</td>
+            <td class="text-center fw-bold" data-order="{{ t.id|unlocalize }}">#{{ t.id }}</td>
             <td class="text-center">
               {% if t.estado == 'ACTIVO' %}
                 <span class="mp-badge mp-badge--ok">Activo</span>
@@ -313,14 +357,14 @@
                 <span class="mp-badge mp-badge--neutral">Finalizado</span>
               {% endif %}
             </td>
-            <td style="white-space: nowrap;">
-              <span>{{ t.fecha_inicio|date:"d/m/Y" }}</span>
-              <small class="text-muted ms-1">{{ t.fecha_inicio|date:"h:i A" }}</small>
+            <td data-order="{{ t.fecha_inicio|date:'Y-m-d H:i:s' }}">
+              <span class="d-block">{{ t.fecha_inicio|date:"d/m/Y" }}</span>
+              <small class="text-muted">{{ t.fecha_inicio|date:"h:i A" }}</small>
             </td>
-            <td style="white-space: nowrap;">
+            <td data-order="{% if t.fecha_fin %}{{ t.fecha_fin|date:'Y-m-d H:i:s' }}{% else %}9999-12-31 23:59:59{% endif %}">
               {% if t.fecha_fin %}
-                <span>{{ t.fecha_fin|date:"d/m/Y" }}</span>
-                <small class="text-muted ms-1">{{ t.fecha_fin|date:"h:i A" }}</small>
+                <span class="d-block">{{ t.fecha_fin|date:"d/m/Y" }}</span>
+                <small class="text-muted">{{ t.fecha_fin|date:"h:i A" }}</small>
               {% else %}
                 <span class="mp-badge mp-badge--ok"><i class="bi bi-play-fill me-1"></i>En curso</span>
               {% endif %}
@@ -328,135 +372,105 @@
             <td>
               <span class="fw-semibold">{{ t.operador }}</span>
             </td>
-            <td class="text-end fw-semibold">
+            <td class="text-end fw-semibold" data-order="{{ t.monto_base|unlocalize }}">
               ${{ t.monto_base|floatformat:0|intcomma }}
             </td>
-            <td class="text-end">
+            <td class="text-end" data-order="{{ t.total_ventas|unlocalize }}">
               <div class="mp-money">${{ t.total_ventas|floatformat:0|intcomma }}</div>
               <small class="text-muted" style="font-size: 0.72rem;">
                 {{ t.cant_ventas }} venta{{ t.cant_ventas|pluralize }}
               </small>
             </td>
-            <td class="text-end fw-bold">
+            <td class="text-end fw-bold" data-order="{{ t.monto_total_acumulado|unlocalize }}">
               ${{ t.monto_total_acumulado|floatformat:0|intcomma }}
             </td>
-            <td class="text-end">
+            <td class="text-end" data-order="{{ t.base_siguiente|unlocalize }}">
               ${{ t.base_siguiente|floatformat:0|intcomma }}
             </td>
             <td class="text-center">
               <button type="button" class="cj-btn-detail"
-                      data-bs-toggle="collapse"
-                      data-bs-target="#detalleTurnoRow{{ t.id }}"
+                      data-detalle-turno="{{ t.id }}"
                       aria-expanded="false"
                       title="Ver desglose del turno">
                 <i class="bi bi-chevron-down"></i> Ver
               </button>
             </td>
           </tr>
-
-          <!-- Fila colapsable de desglose adaptada a todos los temas -->
-          <tr class="collapse cj-detail-row" id="detalleTurnoRow{{ t.id }}">
-            <td colspan="10">
-              <div class="cj-detail-panel">
-                <div class="row g-2 mb-3">
-                  <div class="col-6 col-md-3">
-                    <div class="cj-detail-stat">
-                      <span class="cj-detail-stat__label">Base inicial</span>
-                      <span class="cj-detail-stat__val">${{ t.monto_base|floatformat:0|intcomma }}</span>
-                    </div>
-                  </div>
-                  <div class="col-6 col-md-3">
-                    <div class="cj-detail-stat">
-                      <span class="cj-detail-stat__label">Ventas en turno</span>
-                      <span class="cj-detail-stat__val cj-detail-stat__val--green">${{ t.total_ventas|floatformat:0|intcomma }}</span>
-                    </div>
-                  </div>
-                  <div class="col-6 col-md-3">
-                    <div class="cj-detail-stat">
-                      <span class="cj-detail-stat__label">Total retirado</span>
-                      <span class="cj-detail-stat__val cj-detail-stat__val--danger">${{ t.total_retirado|floatformat:0|intcomma }}</span>
-                    </div>
-                  </div>
-                  <div class="col-6 col-md-3">
-                    <div class="cj-detail-stat">
-                      <span class="cj-detail-stat__label">Se dejó en caja</span>
-                      <span class="cj-detail-stat__val">${{ t.base_siguiente|floatformat:0|intcomma }}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="cj-detail-bar mb-2">
-                  <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <span class="small fw-bold text-muted" style="font-size: 0.72rem;">Métodos:</span>
-                    {% if t.pago_efectivo > 0 %}<span class="cj-detail-chip">Efectivo: <strong>${{ t.pago_efectivo|floatformat:0|intcomma }}</strong></span>{% endif %}
-                    {% if t.pago_nequi > 0 %}<span class="cj-detail-chip">Nequi: <strong>${{ t.pago_nequi|floatformat:0|intcomma }}</strong></span>{% endif %}
-                    {% if t.pago_daviplata > 0 %}<span class="cj-detail-chip">Daviplata: <strong>${{ t.pago_daviplata|floatformat:0|intcomma }}</strong></span>{% endif %}
-                    {% if t.pago_tarjeta > 0 %}<span class="cj-detail-chip">Tarjeta: <strong>${{ t.pago_tarjeta|floatformat:0|intcomma }}</strong></span>{% endif %}
-                    {% if t.pago_transferencia > 0 %}<span class="cj-detail-chip">Transf: <strong>${{ t.pago_transferencia|floatformat:0|intcomma }}</strong></span>{% endif %}
-                    {% if t.total_ventas == 0 %}<span class="text-muted small">Sin cobros en este turno</span>{% endif %}
-                  </div>
-                  <a href="{% url 'lista_metodos_pago' %}?caja_id={{ t.id }}" class="cj-detail-link">
-                    <i class="bi bi-box-arrow-up-right"></i> Ver métodos
-                  </a>
-                </div>
-
-                {% if t.productos_top %}
-                <div class="mt-2">
-                  <span class="text-muted small fw-bold d-block mb-1" style="font-size: 0.72rem;">Top productos vendidos:</span>
-                  <div class="d-flex flex-wrap gap-2">
-                    {% for p in t.productos_top %}
-                    <span class="cj-detail-chip">
-                      <span class="text-muted">#{{ forloop.counter }}</span>
-                      <span>{{ p.nombre }}</span>
-                      <strong>(${{ p.total|floatformat:0|intcomma }})</strong>
-                      <span class="text-muted">{{ p.cantidad }}u</span>
-                    </span>
-                    {% endfor %}
-                  </div>
-                </div>
-                {% endif %}
-
-                {% if t.observacion %}
-                <div class="mt-2 small text-muted">
-                  <i class="bi bi-chat-left-text me-1"></i><strong>Nota:</strong> {{ t.observacion }}
-                </div>
-                {% endif %}
-              </div>
-            </td>
-          </tr>
-          {% empty %}
-          <tr>
-            <td colspan="10" class="text-center py-5">
-              <div class="mp-empty">
-                <span class="mp-empty__icon"><i class="bi bi-inbox"></i></span>
-                <span class="mp-empty__title">No hay turnos registrados para los filtros seleccionados.</span>
-                <span class="mp-empty__text">Prueba con otro estado o rango de fechas.</span>
-              </div>
-            </td>
-          </tr>
           {% endfor %}
         </tbody>
       </table>
-    </div>
 
-    <div id="sinResultadosTurnos" style="display:none;" class="text-center py-4">
-      <div class="mp-empty">
-        <span class="mp-empty__icon"><i class="bi bi-search"></i></span>
-        <span class="mp-empty__title">No se encontraron turnos que coincidan con la búsqueda.</span>
-        <span class="mp-empty__text">Ajusta los filtros o haz clic en Limpiar.</span>
-      </div>
-    </div>
+      <!-- Plantillas de desglose fuera del tbody (DataTables child rows) -->
+      {% for t in turnos %}
+      <template id="tplDetalleTurno{{ t.id }}">
+        <div class="cj-detail-panel">
+          <div class="row g-2 mb-3">
+            <div class="col-6 col-md-3">
+              <div class="cj-detail-stat">
+                <span class="cj-detail-stat__label">Base inicial</span>
+                <span class="cj-detail-stat__val">${{ t.monto_base|floatformat:0|intcomma }}</span>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="cj-detail-stat">
+                <span class="cj-detail-stat__label">Ventas en turno</span>
+                <span class="cj-detail-stat__val cj-detail-stat__val--green">${{ t.total_ventas|floatformat:0|intcomma }}</span>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="cj-detail-stat">
+                <span class="cj-detail-stat__label">Total retirado</span>
+                <span class="cj-detail-stat__val cj-detail-stat__val--danger">${{ t.total_retirado|floatformat:0|intcomma }}</span>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="cj-detail-stat">
+                <span class="cj-detail-stat__label">Se dejó en caja</span>
+                <span class="cj-detail-stat__val">${{ t.base_siguiente|floatformat:0|intcomma }}</span>
+              </div>
+            </div>
+          </div>
 
-    <!-- Paginación centrada (texto arriba, botones debajo, igual a Ventas y Métodos de pago) -->
-    {% if turnos %}
-    <div class="cys-pagination-container" id="contenedorPaginacionTurnos">
-      <div class="cys-pagination-info" id="infoPaginacionTurnos">
-        Mostrando 0 a 0 de 0 turnos
-      </div>
-      <div class="cys-pagination-bar" id="paginacionTurnos" role="group" aria-label="Paginación de turnos">
-      </div>
+          <div class="cj-detail-bar mb-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <span class="small fw-bold text-muted" style="font-size: 0.72rem;">Métodos:</span>
+              {% if t.pago_efectivo > 0 %}<span class="cj-detail-chip">Efectivo: <strong>${{ t.pago_efectivo|floatformat:0|intcomma }}</strong></span>{% endif %}
+              {% if t.pago_nequi > 0 %}<span class="cj-detail-chip">Nequi: <strong>${{ t.pago_nequi|floatformat:0|intcomma }}</strong></span>{% endif %}
+              {% if t.pago_daviplata > 0 %}<span class="cj-detail-chip">Daviplata: <strong>${{ t.pago_daviplata|floatformat:0|intcomma }}</strong></span>{% endif %}
+              {% if t.pago_tarjeta > 0 %}<span class="cj-detail-chip">Tarjeta: <strong>${{ t.pago_tarjeta|floatformat:0|intcomma }}</strong></span>{% endif %}
+              {% if t.pago_transferencia > 0 %}<span class="cj-detail-chip">Transf: <strong>${{ t.pago_transferencia|floatformat:0|intcomma }}</strong></span>{% endif %}
+              {% if t.total_ventas == 0 %}<span class="text-muted small">Sin cobros en este turno</span>{% endif %}
+            </div>
+            <a href="{% url 'lista_metodos_pago' %}?caja_id={{ t.id }}" class="cj-detail-link">
+              <i class="bi bi-box-arrow-up-right"></i> Ver métodos
+            </a>
+          </div>
+
+          {% if t.productos_top %}
+          <div class="mt-2">
+            <span class="text-muted small fw-bold d-block mb-1" style="font-size: 0.72rem;">Top productos vendidos:</span>
+            <div class="d-flex flex-wrap gap-2">
+              {% for p in t.productos_top %}
+              <span class="cj-detail-chip">
+                <span class="text-muted">#{{ forloop.counter }}</span>
+                <span>{{ p.nombre }}</span>
+                <strong>(${{ p.total|floatformat:0|intcomma }})</strong>
+                <span class="text-muted">{{ p.cantidad }}u</span>
+              </span>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          {% if t.observacion %}
+          <div class="mt-2 small text-muted">
+            <i class="bi bi-chat-left-text me-1"></i><strong>Nota:</strong> {{ t.observacion }}
+          </div>
+          {% endif %}
+        </div>
+      </template>
+      {% endfor %}
     </div>
-    {% endif %}
 
     <!-- Barra inferior de totales (igual a Ventas y Métodos de pago) -->
     <div class="mp-footer-bar">
@@ -469,123 +483,120 @@
   </section>
 
   <!-- ══ MODAL APERTURA DE CAJA ══ -->
-  <div class="modal fade" id="modalConteo" tabindex="-1"
+  <div class="modal fade vn-modal" id="modalConteo" tabindex="-1"
        data-base-esperada="{{ base_dejada_anterior|default:0|floatformat:0|unlocalize }}">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-      <div class="modal-content cys-modal" style="border-radius:18px; box-shadow:0 15px 50px rgba(0,0,0,0.3); border:1px solid #cbd5e1;">
-        
-        <div class="cys-modal__header p-3 border-bottom d-flex align-items-center justify-content-between" style="background:#f8fafc; border-radius:18px 18px 0 0;">
-          <div class="d-flex align-items-center gap-2.5">
-            <div style="width:38px; height:38px; border-radius:10px; background:#ecfdf5; color:#15803d; border:1px solid #86efac; display:flex; align-items:center; justify-content:center;">
-              <i class="bi bi-unlock-fill fs-5"></i>
+      <div class="modal-content">
+
+        <div class="vn-modal__header">
+          <div class="d-flex align-items-center gap-3">
+            <div class="vn-modal__icon vn-modal__icon--green">
+              <i class="bi bi-unlock-fill"></i>
             </div>
             <div>
-              <div style="font-size:.72rem; color:#16a34a; font-weight:800;">Apertura de turno</div>
-              <h5 class="fw-bold mb-0 text-dark">Conteo de caja inicial</h5>
+              <div class="vn-modal__eyebrow">Apertura de turno</div>
+              <h5 class="vn-modal__title">Conteo de caja inicial</h5>
             </div>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
 
-        <div class="modal-body p-3 p-md-4" style="max-height: calc(100vh - 160px); overflow-y: auto;">
-          
-          <div id="ctErrorMsg" class="alert alert-danger py-2 px-3 small rounded-3 mb-3 d-none align-items-center gap-2" role="alert">
-            <i class="bi bi-exclamation-triangle-fill fs-6 text-danger"></i>
+        <div class="modal-body p-3 p-md-4 vn-modal__body-scroll">
+
+          <div id="ctErrorMsg" class="vn-modal__box vn-modal__box--danger py-2 px-3 small mb-3 d-none align-items-center gap-2" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-6"></i>
             <span id="ctErrorText">No se permiten números negativos ni datos erróneos en el conteo.</span>
           </div>
 
           {% if base_dejada_anterior and base_dejada_anterior > 0 %}
-          <div class="p-2.5 rounded-3 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2" style="background:#eff6ff; border:1px solid #bfdbfe;">
+          <div class="vn-modal__box vn-modal__box--green mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div class="d-flex align-items-center gap-2">
-              <i class="bi bi-shield-check text-primary" style="font-size:1.15rem;"></i>
+              <i class="bi bi-shield-check vn-modal__text-green fs-5"></i>
               <div>
-                <span class="text-dark small fw-semibold">Base requerida del turno anterior:</span>
-                <strong style="color:#16a34a; font-size:1rem; margin-left:0.35rem;">${{ base_dejada_anterior|floatformat:0|intcomma }}</strong>
-                <div class="small text-muted" style="font-size:.73rem;">Solo se permite abrir la caja contando exactamente este monto.</div>
+                <span class="vn-modal__text-strong small fw-semibold">Base requerida del turno anterior:</span>
+                <strong class="vn-modal__text-green ms-1">${{ base_dejada_anterior|floatformat:0|intcomma }}</strong>
+                <div class="small text-muted">Solo se permite abrir la caja contando exactamente este monto.</div>
               </div>
             </div>
-            <span class="badge rounded-pill px-3 py-1.5 fw-bold" id="badgeEstadoBaseApertura"
-                  style="background:#fef3c7; color:#92400e; border:1px solid #fcd34d; font-size:.75rem;">
+            <span class="badge rounded-pill px-3 py-2 vn-modal__badge-warning" id="badgeEstadoBaseApertura">
               Faltan ${{ base_dejada_anterior|floatformat:0|intcomma }}
             </span>
           </div>
           {% endif %}
 
           <p class="small text-muted mb-3">
-            <i class="bi bi-info-circle me-1 text-success"></i>
+            <i class="bi bi-info-circle me-1 vn-modal__text-accent"></i>
             Ingresa la cantidad física de billetes y monedas con los que inicias la caja registradora.
           </p>
 
           <!-- Sección Billetes -->
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="fw-bold small text-dark"><i class="bi bi-cash-stack me-1 text-success"></i> Billetes</span>
-            <span class="badge bg-success" style="font-size:.78rem;" id="totalBilletesCt">$0</span>
+          <div class="cys-denom-section-title">
+            <span><i class="bi bi-cash-stack me-1 vn-modal__text-green"></i> Billetes</span>
+            <span class="badge vn-modal__badge-green" id="totalBilletesCt">$0</span>
           </div>
           <div class="row g-2 mb-3">
             {% for valor in billetes_denom %}
             <div class="col-6 col-sm-4 col-md-3">
-              <div class="p-2 rounded-3 border bg-light">
-                <div class="d-flex align-items-center justify-content-between mb-1">
-                  <span class="small text-success"><i class="bi bi-cash-stack"></i></span>
-                  <span class="text-dark fw-bold small">${{ valor|floatformat:0|intcomma }}</span>
+              <div class="cys-denom-card cys-denom-card--billete">
+                <div class="cys-denom-header d-flex align-items-center justify-content-between mb-1">
+                  <span class="small vn-modal__text-green" title="Billete"><i class="bi bi-cash-stack"></i></span>
+                  <span class="cys-denom-val">${{ valor|floatformat:0|intcomma }}</span>
                 </div>
-                <input type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="0"
-                       class="form-control form-control-sm denom-ct text-center fw-bold"
-                       data-valor="{{ valor|stringformat:'d' }}"
-                       onkeydown="preventInvalidDenomKeys(event)"
-                       onpaste="handleDenomPaste(event)"
-                       oninput="sanitizeDenomInput(this)">
-                <div class="small text-muted text-end mt-1" style="font-size:.72rem;">Sub: <span class="fw-bold text-dark">$0</span></div>
+                <div class="mb-1">
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="0"
+                         class="form-control form-control-sm denom-ct cys-clean-denom-input"
+                         data-valor="{{ valor|stringformat:'d' }}">
+                </div>
+                <div class="cys-denom-subtotal text-end">Sub: <span class="fw-bold">$0</span></div>
               </div>
             </div>
             {% endfor %}
           </div>
 
           <!-- Sección Monedas -->
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="fw-bold small text-dark"><i class="bi bi-coin me-1 text-success"></i> Monedas</span>
-            <span class="badge bg-success" style="font-size:.78rem;" id="totalMonedasCt">$0</span>
+          <div class="cys-denom-section-title">
+            <span><i class="bi bi-coin me-1 vn-modal__text-warning"></i> Monedas</span>
+            <span class="badge vn-modal__badge-warning" id="totalMonedasCt">$0</span>
           </div>
           <div class="row g-2 mb-3">
             {% for valor in monedas_denom %}
             <div class="col-6 col-sm-4 col-md-3">
-              <div class="p-2 rounded-3 border bg-light">
-                <div class="d-flex align-items-center justify-content-between mb-1">
-                  <span class="small text-success"><i class="bi bi-coin"></i></span>
-                  <span class="text-dark fw-bold small">${{ valor|floatformat:0|intcomma }}</span>
+              <div class="cys-denom-card cys-denom-card--moneda">
+                <div class="cys-denom-header d-flex align-items-center justify-content-between mb-1">
+                  <span class="small vn-modal__text-warning" title="Moneda"><i class="bi bi-coin"></i></span>
+                  <span class="cys-denom-val">${{ valor|floatformat:0|intcomma }}</span>
                 </div>
-                <input type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="0"
-                       class="form-control form-control-sm denom-ct text-center fw-bold"
-                       data-valor="{{ valor|stringformat:'d' }}"
-                       onkeydown="preventInvalidDenomKeys(event)"
-                       onpaste="handleDenomPaste(event)"
-                       oninput="sanitizeDenomInput(this)">
-                <div class="small text-muted text-end mt-1" style="font-size:.72rem;">Sub: <span class="fw-bold text-dark">$0</span></div>
+                <div class="mb-1">
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="0"
+                         class="form-control form-control-sm denom-ct cys-clean-denom-input"
+                         data-valor="{{ valor|stringformat:'d' }}">
+                </div>
+                <div class="cys-denom-subtotal text-end">Sub: <span class="fw-bold">$0</span></div>
               </div>
             </div>
             {% endfor %}
           </div>
 
           <!-- Total Calculado de Apertura -->
-          <div class="p-3 rounded-3 border d-flex justify-content-between align-items-center mb-3" style="background:#f8fafc;">
+          <div class="vn-modal__box vn-modal__box--green d-flex justify-content-between align-items-center mb-3">
             <div>
-              <div class="small text-muted fw-bold" style="font-size:.74rem;">Monto base de apertura</div>
-              <div class="small text-muted" style="font-size:.75rem;">Suma de billetes y monedas</div>
+              <div class="small fw-bold vn-modal__text-strong">Monto base de apertura</div>
+              <div class="small text-muted">Suma de billetes y monedas</div>
             </div>
-            <div class="fs-4 fw-bold text-success" id="totalAperturaCalculado">$0</div>
+            <div class="fs-4 fw-bold vn-modal__text-green" id="totalAperturaCalculado">$0</div>
           </div>
 
           <div class="mb-2">
-            <label for="ctObservacion" class="form-label small fw-bold text-dark">Observación o nota (opcional)</label>
+            <label for="ctObservacion" class="vn-modal__label">Observación o nota (opcional)</label>
             <input type="text" id="ctObservacion" class="form-control form-control-sm" placeholder="Ej. Inicio turno de la tarde...">
           </div>
 
         </div>
 
-        <div class="modal-footer p-3 border-top" style="background:#f8fafc; border-radius:0 0 18px 18px;">
-          <button type="button" class="btn btn-sm btn-light border px-3 rounded-pill" data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn btn-sm btn-success px-4 rounded-pill fw-bold" id="btnConfirmarConteo">
-            <i class="bi bi-check-circle-fill me-1"></i> Confirmar e iniciar turno
+        <div class="vn-modal__footer">
+          <button type="button" class="mp-btn mp-btn--ghost" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="mp-btn mp-btn--accent" id="btnConfirmarConteo">
+            <i class="bi bi-check-circle-fill"></i> Confirmar e iniciar turno
           </button>
         </div>
 
@@ -594,110 +605,108 @@
   </div>
 
   <!-- ══ MODAL CIERRE Y ARQUEO DE CAJA ══ -->
-  <div class="modal fade" id="modalCierre" tabindex="-1">
+  <div class="modal fade vn-modal" id="modalCierre" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-      <div class="modal-content cys-modal" style="border-radius:18px; box-shadow:0 15px 50px rgba(0,0,0,0.3); border:1px solid #cbd5e1;">
-        
-        <div class="cys-modal__header p-3 border-bottom d-flex align-items-center justify-content-between" style="background:#f8fafc; border-radius:18px 18px 0 0;">
-          <div class="d-flex align-items-center gap-2.5">
-            <div style="width:38px; height:38px; border-radius:10px; background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; display:flex; align-items:center; justify-content:center;">
-              <i class="bi bi-lock-fill fs-5"></i>
+      <div class="modal-content">
+
+        <div class="vn-modal__header">
+          <div class="d-flex align-items-center gap-3">
+            <div class="vn-modal__icon vn-modal__icon--danger">
+              <i class="bi bi-lock-fill"></i>
             </div>
             <div>
-              <div style="font-size:.72rem; color:#b91c1c; font-weight:800;">Arqueo y cierre</div>
-              <h5 class="fw-bold mb-0 text-dark">Cierre de turno de caja</h5>
+              <div class="vn-modal__eyebrow">Arqueo y cierre</div>
+              <h5 class="vn-modal__title">Cierre de turno de caja</h5>
             </div>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
 
-        <div class="modal-body p-3 p-md-4" style="max-height: calc(100vh - 160px); overflow-y: auto;">
-          
-          <div id="ciErrorMsg" class="alert alert-danger py-2 px-3 small rounded-3 mb-3 d-none align-items-center gap-2" role="alert">
-            <i class="bi bi-exclamation-triangle-fill fs-6 text-danger"></i>
+        <div class="modal-body p-3 p-md-4 vn-modal__body-scroll">
+
+          <div id="ciErrorMsg" class="vn-modal__box vn-modal__box--danger py-2 px-3 small mb-3 d-none align-items-center gap-2" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-6"></i>
             <span id="ciErrorText">No se permiten números negativos ni datos erróneos en el arqueo o cierre.</span>
           </div>
 
           <!-- Resumen de Cuadre del Sistema -->
-          <div class="p-3 rounded-3 border mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3" style="background:#f8fafc;">
+          <div class="vn-modal__box mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-              <span class="text-muted small fw-bold d-block" style="font-size:.72rem;">Esperado en caja registradora</span>
-              <span class="fw-bold fs-5 text-dark" id="sistemaEsperadoEnCaja" data-esperado="{{ total_en_caja_activo|default:0|unlocalize }}">
+              <span class="text-muted small fw-bold d-block">Esperado en caja registradora</span>
+              <span class="fw-bold fs-5 vn-modal__text-strong" id="sistemaEsperadoEnCaja" data-esperado="{{ total_en_caja_activo|default:0|unlocalize }}">
                 ${{ total_en_caja_activo|default:0|floatformat:0|intcomma }}
               </span>
-              <span class="text-muted small d-block" style="font-size:.73rem;">Base (${{ turno_activo.monto_base|default:0|floatformat:0|intcomma }}) + Lo vendido (${{ turno_activo.total_ventas|default:0|floatformat:0|intcomma }})</span>
+              <span class="text-muted small d-block">Base (${{ turno_activo.monto_base|default:0|floatformat:0|intcomma }}) + lo vendido (${{ turno_activo.total_ventas|default:0|floatformat:0|intcomma }})</span>
             </div>
             <div class="text-md-end">
-              <span class="text-muted small fw-bold d-block" style="font-size:.72rem;">Estado del cuadre</span>
-              <span class="badge py-1.5 px-3 rounded-pill fw-bold" id="badgeCuadreCaja" style="font-size:.8rem; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;">
+              <span class="text-muted small fw-bold d-block mb-1">Estado del cuadre</span>
+              <span class="badge py-2 px-3 rounded-pill vn-modal__badge-neutral" id="badgeCuadreCaja">
                 Ingresa el conteo
               </span>
             </div>
           </div>
 
           <!-- Billetes Cierre -->
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="fw-bold small text-dark"><i class="bi bi-cash-stack me-1 text-success"></i> Billetes físicos en caja</span>
-            <span class="badge bg-success" style="font-size:.78rem;" id="totalBilletesCi">$0</span>
+          <div class="cys-denom-section-title">
+            <span><i class="bi bi-cash-stack me-1 vn-modal__text-green"></i> Billetes físicos en caja</span>
+            <span class="badge vn-modal__badge-green" id="totalBilletesCi">$0</span>
           </div>
           <div class="row g-2 mb-3">
             {% for valor in billetes_denom %}
             <div class="col-6 col-sm-4 col-md-3">
-              <div class="p-2 rounded-3 border bg-light">
-                <div class="d-flex align-items-center justify-content-between mb-1">
-                  <span class="small text-success"><i class="bi bi-cash-stack"></i></span>
-                  <span class="text-dark fw-bold small">${{ valor|floatformat:0|intcomma }}</span>
+              <div class="cys-denom-card cys-denom-card--billete">
+                <div class="cys-denom-header d-flex align-items-center justify-content-between mb-1">
+                  <span class="small vn-modal__text-green" title="Billete"><i class="bi bi-cash-stack"></i></span>
+                  <span class="cys-denom-val">${{ valor|floatformat:0|intcomma }}</span>
                 </div>
-                <input type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="0"
-                       class="form-control form-control-sm denom-ci text-center fw-bold"
-                       data-valor="{{ valor|stringformat:'d' }}"
-                       onkeydown="preventInvalidDenomKeys(event)"
-                       onpaste="handleDenomPaste(event)"
-                       oninput="sanitizeDenomInput(this)">
-                <div class="small text-muted text-end mt-1" style="font-size:.72rem;">Sub: <span class="fw-bold text-dark">$0</span></div>
+                <div class="mb-1">
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="0"
+                         class="form-control form-control-sm denom-ci cys-clean-denom-input"
+                         data-valor="{{ valor|stringformat:'d' }}">
+                </div>
+                <div class="cys-denom-subtotal text-end">Sub: <span class="fw-bold">$0</span></div>
               </div>
             </div>
             {% endfor %}
           </div>
 
           <!-- Monedas Cierre -->
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="fw-bold small text-dark"><i class="bi bi-coin me-1 text-success"></i> Monedas físicas en caja</span>
-            <span class="badge bg-success" style="font-size:.78rem;" id="totalMonedasCi">$0</span>
+          <div class="cys-denom-section-title">
+            <span><i class="bi bi-coin me-1 vn-modal__text-warning"></i> Monedas físicas en caja</span>
+            <span class="badge vn-modal__badge-warning" id="totalMonedasCi">$0</span>
           </div>
           <div class="row g-2 mb-3">
             {% for valor in monedas_denom %}
             <div class="col-6 col-sm-4 col-md-3">
-              <div class="p-2 rounded-3 border bg-light">
-                <div class="d-flex align-items-center justify-content-between mb-1">
-                  <span class="small text-success"><i class="bi bi-coin"></i></span>
-                  <span class="text-dark fw-bold small">${{ valor|floatformat:0|intcomma }}</span>
+              <div class="cys-denom-card cys-denom-card--moneda">
+                <div class="cys-denom-header d-flex align-items-center justify-content-between mb-1">
+                  <span class="small vn-modal__text-warning" title="Moneda"><i class="bi bi-coin"></i></span>
+                  <span class="cys-denom-val">${{ valor|floatformat:0|intcomma }}</span>
                 </div>
-                <input type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="0"
-                       class="form-control form-control-sm denom-ci text-center fw-bold"
-                       data-valor="{{ valor|stringformat:'d' }}"
-                       onkeydown="preventInvalidDenomKeys(event)"
-                       onpaste="handleDenomPaste(event)"
-                       oninput="sanitizeDenomInput(this)">
-                <div class="small text-muted text-end mt-1" style="font-size:.72rem;">Sub: <span class="fw-bold text-dark">$0</span></div>
+                <div class="mb-1">
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="0"
+                         class="form-control form-control-sm denom-ci cys-clean-denom-input"
+                         data-valor="{{ valor|stringformat:'d' }}">
+                </div>
+                <div class="cys-denom-subtotal text-end">Sub: <span class="fw-bold">$0</span></div>
               </div>
             </div>
             {% endfor %}
           </div>
 
           <!-- Total Físico Contado -->
-          <div class="p-3 rounded-3 border d-flex justify-content-between align-items-center mb-3" style="background:#f8fafc;">
+          <div class="vn-modal__box vn-modal__box--green d-flex justify-content-between align-items-center mb-3">
             <div>
-              <div class="small text-muted fw-bold" style="font-size:.74rem;">Total físico contado</div>
-              <div class="small text-muted" style="font-size:.73rem;">Billetes + monedas físicas</div>
+              <div class="small fw-bold vn-modal__text-strong">Total físico contado</div>
+              <div class="small text-muted">Billetes + monedas físicas</div>
             </div>
-            <div class="fs-4 fw-bold text-success" id="totalCierreCalculado">$0</div>
+            <div class="fs-4 fw-bold vn-modal__text-green" id="totalCierreCalculado">$0</div>
           </div>
 
           <!-- Cuánto se deja de base para el siguiente turno -->
-          <div class="mb-3 p-3 rounded-3 border" style="background:#f8fafc;">
-            <label for="baseSiguiente" class="form-label small fw-bold text-dark mb-1">
-              ¿Cuánto dinero se dejará en caja para el siguiente turno? <span class="text-danger">*</span>
+          <div class="vn-modal__box mb-2">
+            <label for="baseSiguiente" class="vn-modal__label vn-modal__text-strong">
+              ¿Cuánto dinero se dejará en caja para el siguiente turno? <span class="vn-modal__text-danger">*</span>
             </label>
             <div class="input-group input-group-sm mb-2" style="max-width:280px;">
               <span class="input-group-text">$</span>
@@ -705,17 +714,17 @@
                      value="{% if turno_activo %}{{ turno_activo.monto_base|floatformat:0|unlocalize }}{% else %}200000{% endif %}">
             </div>
             <div class="d-flex justify-content-between align-items-center small text-muted">
-              <span>Se deja de fondo: <strong class="text-dark" id="resumenBaseSig">$0</strong></span>
-              <span>Se retira de ganancias: <strong class="text-danger" id="resumenRetirar">$0</strong></span>
+              <span>Se deja de fondo: <strong class="vn-modal__text-strong" id="resumenBaseSig">$0</strong></span>
+              <span>Se retira de ganancias: <strong class="vn-modal__text-danger" id="resumenRetirar">$0</strong></span>
             </div>
           </div>
 
         </div>
 
-        <div class="modal-footer p-3 border-top" style="background:#f8fafc; border-radius:0 0 18px 18px;">
-          <button type="button" class="btn btn-sm btn-light border px-3 rounded-pill" data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn btn-sm btn-danger px-4 rounded-pill fw-bold" id="btnConfirmarCierre">
-            <i class="bi bi-lock-fill me-1"></i> Confirmar y cerrar turno
+        <div class="vn-modal__footer">
+          <button type="button" class="mp-btn mp-btn--ghost" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="mp-btn mp-btn--danger-solid" id="btnConfirmarCierre">
+            <i class="bi bi-lock-fill"></i> Confirmar y cerrar turno
           </button>
         </div>
 
@@ -727,755 +736,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
-// Evitar teclas inválidas en las denominaciones
-function preventInvalidDenomKeys(e) {
-  if (e.key === '-' || e.key === 'e' || e.key === 'E' || e.key === '+' || e.key === '.') {
-    e.preventDefault();
-  }
-}
-function handleDenomPaste(e) {
-  const pasteData = (e.clipboardData || window.clipboardData).getData('text');
-  if (/[^0-9]/.test(pasteData)) {
-    e.preventDefault();
-  }
-}
-function obtenerBaseEsperadaCaja() {
-  const modal = document.getElementById('modalConteo');
-  if (!modal) return 0;
-  return Math.max(0, parseInt(modal.dataset.baseEsperada || '0', 10) || 0);
-}
-
-function sanitizeDenomInput(input) {
-  if (input.value && /[^0-9]/.test(input.value)) {
-    input.value = input.value.replace(/[^0-9]/g, '');
-  }
-  if (input.classList.contains('denom-ct')) {
-    const baseEsp = obtenerBaseEsperadaCaja();
-    const limiteMax = baseEsp > 0 ? baseEsp : 5000000;
-    const denomVal = parseInt(input.dataset.valor, 10) || 0;
-    if (denomVal > 0 && input.value !== '') {
-      let otros = 0;
-      document.querySelectorAll('.denom-ct').forEach(d => {
-        if (d !== input) {
-          otros += (parseInt(d.value, 10) || 0) * (parseInt(d.dataset.valor, 10) || 0);
-        }
-      });
-      const restante = Math.max(0, limiteMax - otros);
-      const maxCant = Math.floor(restante / denomVal);
-      const cantActual = parseInt(input.value, 10) || 0;
-      if (cantActual > maxCant) {
-        input.value = maxCant > 0 ? String(maxCant) : '';
-        input.classList.add('border-danger');
-        setTimeout(() => { input.classList.remove('border-danger'); }, 2500);
-        const msg = baseEsp > 0
-          ? `No puedes superar la base dejada en el turno anterior ($${baseEsp.toLocaleString('es-CO')}).`
-          : `La base inicial no puede superar el máximo permitido ($${limiteMax.toLocaleString('es-CO')}).`;
-        mostrarAvisoCaja('conteo', msg);
-      }
-    }
-  }
-}
-
-function mostrarAvisoCaja(tipo, msg) {
-  const box = document.getElementById(tipo === 'conteo' ? 'ctErrorMsg' : 'ciErrorMsg');
-  const txt = document.getElementById(tipo === 'conteo' ? 'ctErrorText' : 'ciErrorText');
-  if (box && txt) {
-    txt.textContent = msg;
-    box.classList.remove('d-none');
-    box.classList.add('d-flex');
-  }
-}
-function ocultarAvisoCaja(tipo) {
-  const box = document.getElementById(tipo === 'conteo' ? 'ctErrorMsg' : 'ciErrorMsg');
-  if (box) {
-    box.classList.remove('d-flex');
-    box.classList.add('d-none');
-  }
-}
-
-// Recalcular Apertura
-function recalcApertura() {
-  const baseEsp = obtenerBaseEsperadaCaja();
-  const limiteMax = baseEsp > 0 ? baseEsp : 5000000;
-  let totalBilletes = 0;
-  let totalMonedas = 0;
-  let total = 0;
-  let hasNegative = false;
-
-  document.querySelectorAll('.denom-ct').forEach(i => {
-    const denom = parseInt(i.dataset.valor, 10) || 0;
-    const card = i.closest('.p-2');
-    if (baseEsp > 0 && denom > baseEsp) {
-      i.value = '';
-      i.disabled = true;
-      i.title = `Supera la base anterior ($${baseEsp.toLocaleString('es-CO')})`;
-      if (card) card.style.opacity = '0.42';
-    } else {
-      i.disabled = false;
-      i.removeAttribute('title');
-      if (card) card.style.opacity = '';
-    }
-
-    const raw = String(i.value || '').trim();
-    if (raw.includes('-') || (raw !== '' && /[^0-9]/.test(raw))) {
-      hasNegative = true;
-      i.classList.add('border-danger');
-    } else {
-      i.classList.remove('border-danger');
-    }
-    const val = parseInt(raw, 10) || 0;
-    const sub = val * denom;
-
-    const subEl = card?.querySelector('.small span');
-    if (subEl) subEl.textContent = '$' + sub.toLocaleString('es-CO');
-
-    if (denom >= 1000 && !denom.toString().endsWith('000') || denom < 2000) {
-      if (denom >= 2000) totalBilletes += sub;
-      else totalMonedas += sub;
-    } else {
-      totalBilletes += sub;
-    }
-    total += sub;
-  });
-
-  const totEl = document.getElementById('totalAperturaCalculado');
-  if (totEl) totEl.textContent = '$' + total.toLocaleString('es-CO');
-
-  const tbBadge = document.getElementById('totalBilletesCt');
-  if (tbBadge) tbBadge.textContent = '$' + totalBilletes.toLocaleString('es-CO');
-  const tmBadge = document.getElementById('totalMonedasCt');
-  if (tmBadge) tmBadge.textContent = '$' + totalMonedas.toLocaleString('es-CO');
-
-  const badgeEstado = document.getElementById('badgeEstadoBaseApertura');
-  const btnConfirmar = document.getElementById('btnConfirmarConteo');
-  if (baseEsp > 0) {
-    const diff = total - baseEsp;
-    if (badgeEstado) {
-      if (diff === 0) {
-        badgeEstado.textContent = '✓ Coincide exactamente';
-        badgeEstado.style.background = '#dcfce7';
-        badgeEstado.style.color = '#15803d';
-        badgeEstado.style.border = '1px solid #86efac';
-        ocultarAvisoCaja('conteo');
-      } else if (diff < 0) {
-        badgeEstado.textContent = 'Faltan $' + Math.abs(diff).toLocaleString('es-CO');
-        badgeEstado.style.background = '#fef3c7';
-        badgeEstado.style.color = '#92400e';
-        badgeEstado.style.border = '1px solid #fcd34d';
-      } else {
-        badgeEstado.textContent = 'Excede por $' + diff.toLocaleString('es-CO');
-        badgeEstado.style.background = '#fee2e2';
-        badgeEstado.style.color = '#b91c1c';
-        badgeEstado.style.border = '1px solid #fca5a5';
-      }
-    }
-    if (btnConfirmar) {
-      btnConfirmar.disabled = (total !== baseEsp);
-    }
-  } else if (btnConfirmar) {
-    btnConfirmar.disabled = (total > limiteMax);
-  }
-
-  if (hasNegative) {
-    mostrarAvisoCaja('conteo', 'No se permiten números negativos ni caracteres inválidos.');
-  }
-}
-
-// Recalcular Cierre
-function recalcCierre() {
-  ocultarAvisoCaja('cierre');
-  let totalBilletes = 0;
-  let totalMonedas = 0;
-  let total = 0;
-  let hasNegative = false;
-
-  document.querySelectorAll('.denom-ci').forEach(i => {
-    const raw = String(i.value || '').trim();
-    if (raw.includes('-') || (raw !== '' && /[^0-9]/.test(raw))) {
-      hasNegative = true;
-      i.classList.add('border-danger');
-    } else {
-      i.classList.remove('border-danger');
-    }
-    const val = parseInt(raw, 10) || 0;
-    const denom = parseInt(i.dataset.valor, 10) || 0;
-    const sub = val * denom;
-
-    const subEl = i.closest('.p-2')?.querySelector('.small span');
-    if (subEl) subEl.textContent = '$' + sub.toLocaleString('es-CO');
-
-    if (denom >= 2000) totalBilletes += sub;
-    else totalMonedas += sub;
-    total += sub;
-  });
-
-  const totEl = document.getElementById('totalCierreCalculado');
-  if (totEl) totEl.textContent = '$' + total.toLocaleString('es-CO');
-
-  const baseInput = document.getElementById('baseSiguiente');
-  const baseValRaw = baseInput ? String(baseInput.value || '').trim() : '';
-  if (baseValRaw.includes('-') || (baseValRaw !== '' && /[^0-9]/.test(baseValRaw))) {
-    hasNegative = true;
-    if (baseInput) baseInput.classList.add('border-danger');
-  } else if (baseInput) {
-    baseInput.classList.remove('border-danger');
-  }
-  const base = Math.max(0, parseInt(baseInput ? baseInput.value : 0, 10) || 0);
-  const resBaseEl = document.getElementById('resumenBaseSig');
-  if (resBaseEl) resBaseEl.textContent = '$' + base.toLocaleString('es-CO');
-
-  const retEl = document.getElementById('resumenRetirar');
-  if (retEl) retEl.textContent = '$' + Math.max(0, total - base).toLocaleString('es-CO');
-
-  const tbBadge = document.getElementById('totalBilletesCi');
-  if (tbBadge) tbBadge.textContent = '$' + totalBilletes.toLocaleString('es-CO');
-  const tmBadge = document.getElementById('totalMonedasCi');
-  if (tmBadge) tmBadge.textContent = '$' + totalMonedas.toLocaleString('es-CO');
-
-  // Cuadre vs Esperado en Caja (Base + Vendido)
-  const espEl = document.getElementById('sistemaEsperadoEnCaja');
-  const esperado = espEl ? (parseFloat(espEl.dataset.esperado) || 0) : 0;
-  const badgeCuadre = document.getElementById('badgeCuadreCaja');
-  if (badgeCuadre) {
-    if (total === 0) {
-      badgeCuadre.textContent = 'Ingresa el conteo';
-      badgeCuadre.style.background = '#f1f5f9';
-      badgeCuadre.style.color = '#475569';
-      badgeCuadre.style.border = '1px solid #cbd5e1';
-    } else {
-      const diff = total - esperado;
-      if (Math.abs(diff) < 0.01) {
-        badgeCuadre.textContent = '✓ Cuadre exacto ($0)';
-        badgeCuadre.style.background = '#dcfce7';
-        badgeCuadre.style.color = '#15803d';
-        badgeCuadre.style.border = '1px solid #86efac';
-      } else if (diff > 0) {
-        badgeCuadre.textContent = '+ $' + diff.toLocaleString('es-CO') + ' (Sobrante)';
-        badgeCuadre.style.background = '#dcfce7';
-        badgeCuadre.style.color = '#15803d';
-        badgeCuadre.style.border = '1px solid #86efac';
-      } else {
-        badgeCuadre.textContent = '- $' + Math.abs(diff).toLocaleString('es-CO') + ' (Faltante)';
-        badgeCuadre.style.background = '#fee2e2';
-        badgeCuadre.style.color = '#b91c1c';
-        badgeCuadre.style.border = '1px solid #fca5a5';
-      }
-    }
-  }
-
-  if (hasNegative) {
-    mostrarAvisoCaja('cierre', 'No se permiten números negativos ni caracteres inválidos en el cierre.');
-  }
-}
-
-function initCaja() {
-  if (window.setupStrictCYSTooltips) {
-    window.setupStrictCYSTooltips();
-  }
-
-  // Buscador y Paginación de turnos en tiempo real (10 por página, centrado)
-  let paginaActualTurnos = 1;
-  const porPaginaTurnos = 10;
-
-  function renderizarPaginacionTurnos(containerEl, paginaActual, totalPaginas, onCambiar) {
-    if (!containerEl) return;
-    containerEl.innerHTML = '';
-
-    const crearBoton = (extraClass, labelHtml, onClick, isDisabled, isActive) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'cys-page-btn' + (extraClass ? ' ' + extraClass : '');
-      btn.innerHTML = labelHtml;
-      if (isDisabled) btn.disabled = true;
-      if (isActive) btn.setAttribute('aria-current', 'page');
-      if (!isDisabled && !isActive && typeof onClick === 'function') {
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          onClick();
-        });
-      }
-      return btn;
-    };
-
-    containerEl.appendChild(crearBoton('first' + (paginaActual <= 1 ? ' disabled' : ''), '&laquo;', () => onCambiar(1), paginaActual <= 1, false));
-    containerEl.appendChild(crearBoton('prev' + (paginaActual <= 1 ? ' disabled' : ''), '&lsaquo;', () => onCambiar(paginaActual - 1), paginaActual <= 1, false));
-
-    let start = Math.max(1, paginaActual - 2);
-    let end = Math.min(totalPaginas, paginaActual + 2);
-    if (start > 1) {
-      containerEl.appendChild(crearBoton('', '1', () => onCambiar(1), false, paginaActual === 1));
-      if (start > 2) containerEl.appendChild(crearBoton('disabled', '&hellip;', null, true, false));
-    }
-    for (let p = start; p <= end; p++) {
-      containerEl.appendChild(crearBoton(p === paginaActual ? 'active' : '', String(p), () => onCambiar(p), false, p === paginaActual));
-    }
-    if (end < totalPaginas) {
-      if (end < totalPaginas - 1) containerEl.appendChild(crearBoton('disabled', '&hellip;', null, true, false));
-      containerEl.appendChild(crearBoton('', String(totalPaginas), () => onCambiar(totalPaginas), false, paginaActual === totalPaginas));
-    }
-
-    containerEl.appendChild(crearBoton('next' + (paginaActual >= totalPaginas ? ' disabled' : ''), '&rsaquo;', () => onCambiar(paginaActual + 1), paginaActual >= totalPaginas, false));
-    containerEl.appendChild(crearBoton('last' + (paginaActual >= totalPaginas ? ' disabled' : ''), '&raquo;', () => onCambiar(totalPaginas), paginaActual >= totalPaginas, false));
-  }
-
-  function actualizarEnlacesExportCaja() {
-    const form = document.getElementById('formFiltrosCaja');
-    const menu = document.getElementById('menuExportarCaja');
-    if (!menu) return;
-    const params = new URLSearchParams();
-    if (form) {
-      const fd = new FormData(form);
-      fd.forEach(function (val, key) {
-        const limpio = String(val || '').trim();
-        if (limpio !== '') params.set(key, limpio);
-      });
-    }
-    const qs = params.toString();
-    menu.querySelectorAll('a[data-base-url]').forEach(function (link) {
-      const base = link.getAttribute('data-base-url') || '';
-      link.href = qs ? (base + '?' + qs) : base;
-    });
-  }
-
-  function aplicarFiltroTurnos(forzarPagina) {
-    if (typeof forzarPagina === 'number') {
-      paginaActualTurnos = forzarPagina;
-    } else {
-      paginaActualTurnos = 1;
-    }
-
-    const busqEl = document.getElementById('buscadorTurnos');
-    const estEl = document.getElementById('filtroEstadoCaja');
-    const fIniEl = document.getElementById('filtroFechaIniCaja');
-    const fFinEl = document.getElementById('filtroFechaFinCaja');
-
-    const q = busqEl ? busqEl.value.toLowerCase().trim() : '';
-    const estadoSel = estEl ? estEl.value.toUpperCase().trim() : '';
-    const fIni = fIniEl ? fIniEl.value : '';
-    const fFin = fFinEl ? fFinEl.value : '';
-
-    const todasFilas = Array.from(document.querySelectorAll('.fila-turno'));
-    const filasCoincidentes = [];
-    let totalVendido = 0;
-
-    todasFilas.forEach(f => {
-      const id = f.dataset.turnoId;
-      const col = document.getElementById('detalleTurnoRow' + id);
-      const rowEstado = (f.dataset.estado || '').toUpperCase();
-      const rowFecha = f.dataset.fechaIni || '';
-      let texto = (f.dataset.search || f.textContent || '').toLowerCase();
-      if (col) texto += ' ' + col.textContent.toLowerCase();
-
-      let match = true;
-      if (q && !texto.includes(q)) match = false;
-      if (estadoSel && rowEstado !== estadoSel) match = false;
-      if (fIni && rowFecha && rowFecha < fIni) match = false;
-      if (fFin && rowFecha && rowFecha > fFin) match = false;
-
-      if (match) {
-        filasCoincidentes.push(f);
-        totalVendido += parseFloat(f.dataset.vendido || '0') || 0;
-      } else {
-        f.style.display = 'none';
-        if (col) {
-          col.classList.remove('show');
-          col.style.display = 'none';
-        }
-      }
-    });
-
-    const totalEl = document.getElementById('totalVendidoCajaFiltrado');
-    if (totalEl) {
-      totalEl.textContent = '$' + Math.round(totalVendido).toLocaleString('es-CO');
-    }
-
-    const total = filasCoincidentes.length;
-    const totalPaginas = Math.ceil(total / porPaginaTurnos) || 1;
-    if (paginaActualTurnos > totalPaginas) paginaActualTurnos = totalPaginas;
-    if (paginaActualTurnos < 1) paginaActualTurnos = 1;
-
-    const startIdx = (paginaActualTurnos - 1) * porPaginaTurnos;
-    const endIdx = startIdx + porPaginaTurnos;
-
-    filasCoincidentes.forEach((f, idx) => {
-      const id = f.dataset.turnoId;
-      const col = document.getElementById('detalleTurnoRow' + id);
-      const visible = idx >= startIdx && idx < endIdx;
-      f.style.display = visible ? '' : 'none';
-      if (col) {
-        if (!visible) {
-          col.classList.remove('show');
-          col.style.display = 'none';
-        } else {
-          col.style.display = '';
-        }
-      }
-    });
-
-    const sinRes = document.getElementById('sinResultadosTurnos');
-    if (sinRes) sinRes.style.display = (total === 0 && todasFilas.length > 0) ? 'block' : 'none';
-
-    const contPag = document.getElementById('contenedorPaginacionTurnos');
-    const infoPag = document.getElementById('infoPaginacionTurnos');
-    const barPag = document.getElementById('paginacionTurnos');
-
-    if (contPag) {
-      if (total === 0) {
-        contPag.style.setProperty('display', 'none', 'important');
-      } else {
-        contPag.style.setProperty('display', 'flex', 'important');
-        const desde = startIdx + 1;
-        const hasta = Math.min(endIdx, total);
-        if (infoPag) {
-          infoPag.textContent = `Mostrando ${desde} a ${hasta} de ${total} turno${total === 1 ? '' : 's'}`;
-        }
-        renderizarPaginacionTurnos(barPag, paginaActualTurnos, totalPaginas, function(nuevaPagina) {
-          aplicarFiltroTurnos(nuevaPagina);
-        });
-      }
-    }
-
-    actualizarEnlacesExportCaja();
-  }
-
-  const busq = document.getElementById('buscadorTurnos');
-  const estSel = document.getElementById('filtroEstadoCaja');
-  const fIniEl = document.getElementById('filtroFechaIniCaja');
-  const fFinEl = document.getElementById('filtroFechaFinCaja');
-
-  function enlazarFechasCaja(origen) {
-    if (!fIniEl || !fFinEl) return;
-    if (fIniEl.value && fFinEl.value && fIniEl.value > fFinEl.value) {
-      if (origen === 'ini') fFinEl.value = fIniEl.value;
-      else fIniEl.value = fFinEl.value;
-    }
-    if (fIniEl.value) fFinEl.min = fIniEl.value;
-    else fFinEl.removeAttribute('min');
-    if (fFinEl.value) fIniEl.max = fFinEl.value;
-    else fIniEl.removeAttribute('max');
-  }
-
-  if (busq && !busq.dataset.cjBound) {
-    busq.dataset.cjBound = '1';
-    busq.addEventListener('input', function() { aplicarFiltroTurnos(1); });
-  }
-  if (estSel && !estSel.dataset.cjBound) {
-    estSel.dataset.cjBound = '1';
-    estSel.addEventListener('change', function() { aplicarFiltroTurnos(1); });
-  }
-  if (fIniEl && !fIniEl.dataset.cjBound) {
-    fIniEl.dataset.cjBound = '1';
-    fIniEl.addEventListener('change', function() { enlazarFechasCaja('ini'); aplicarFiltroTurnos(1); });
-  }
-  if (fFinEl && !fFinEl.dataset.cjBound) {
-    fFinEl.dataset.cjBound = '1';
-    fFinEl.addEventListener('change', function() { enlazarFechasCaja('fin'); aplicarFiltroTurnos(1); });
-  }
-
-  // Menú desplegable "Exportar" en Caja
-  const btnExpCaja = document.getElementById('btnExportarCaja');
-  const menuExpCaja = document.getElementById('menuExportarCaja');
-  if (btnExpCaja && menuExpCaja) {
-    function cerrarMenuExpCaja() {
-      menuExpCaja.classList.remove('show');
-      btnExpCaja.setAttribute('aria-expanded', 'false');
-    }
-    if (!btnExpCaja.dataset.cjExpBound) {
-      btnExpCaja.dataset.cjExpBound = '1';
-      btnExpCaja.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        actualizarEnlacesExportCaja();
-        const abierto = menuExpCaja.classList.toggle('show');
-        btnExpCaja.setAttribute('aria-expanded', abierto ? 'true' : 'false');
-      });
-      menuExpCaja.querySelectorAll('a[data-base-url]').forEach(function (link) {
-        link.addEventListener('click', function () {
-          actualizarEnlacesExportCaja();
-          cerrarMenuExpCaja();
-        });
-      });
-    }
-    if (window._cjExpOutsideClick) {
-      document.removeEventListener('click', window._cjExpOutsideClick);
-    }
-    if (window._cjExpKeydown) {
-      document.removeEventListener('keydown', window._cjExpKeydown);
-    }
-    window._cjExpOutsideClick = function (e) {
-      if (!menuExpCaja.contains(e.target) && !btnExpCaja.contains(e.target)) {
-        cerrarMenuExpCaja();
-      }
-    };
-    window._cjExpKeydown = function (e) {
-      if (e.key === 'Escape') cerrarMenuExpCaja();
-    };
-    document.addEventListener('click', window._cjExpOutsideClick);
-    document.addEventListener('keydown', window._cjExpKeydown);
-  }
-
-  enlazarFechasCaja();
-  aplicarFiltroTurnos(1);
-
-  document.querySelectorAll('.denom-ct').forEach(i => {
-    ['input', 'change', 'keyup'].forEach(evt => i.addEventListener(evt, recalcApertura));
-  });
-
-  document.querySelectorAll('.denom-ci').forEach(i => {
-    ['input', 'change', 'keyup'].forEach(evt => i.addEventListener(evt, recalcCierre));
-  });
-
-  const baseInput = document.getElementById('baseSiguiente');
-  if (baseInput) {
-    ['input', 'change'].forEach(evt => baseInput.addEventListener(evt, recalcCierre));
-  }
-
-  // Confirmar Apertura con Validación Estricta
-  const btnConfirmarConteo = document.getElementById('btnConfirmarConteo');
-  if (btnConfirmarConteo) {
-    btnConfirmarConteo.addEventListener('click', function() {
-      ocultarAvisoCaja('conteo');
-
-      const denoms = {};
-      let monto = 0;
-      let hasError = false;
-      let errorMsg = '';
-
-      document.querySelectorAll('.denom-ct').forEach(d => {
-        const valStr = String(d.value || '').trim();
-        const cant = parseInt(valStr, 10) || 0;
-        const val = parseInt(d.dataset.valor, 10) || 0;
-
-        if (valStr.includes('-') || isNaN(cant) || cant < 0 || /[^0-9]/.test(valStr)) {
-          hasError = true;
-          d.classList.add('border-danger');
-          errorMsg = 'No se permiten números negativos ni datos erróneos en el conteo.';
-        } else {
-          d.classList.remove('border-danger');
-          if (cant > 0) denoms[d.dataset.valor] = cant;
-          monto += cant * val;
-        }
-      });
-
-      if (monto < 0 || isNaN(monto)) {
-        hasError = true;
-        errorMsg = 'El monto calculado no puede ser negativo o erróneo.';
-      }
-
-      const baseEsp = obtenerBaseEsperadaCaja();
-      const limiteMax = baseEsp > 0 ? baseEsp : 5000000;
-      if (!hasError && baseEsp > 0 && monto !== baseEsp) {
-        hasError = true;
-        errorMsg = `Solo puedes abrir la caja con exactamente la base del turno anterior ($${baseEsp.toLocaleString('es-CO')}).`;
-      } else if (!hasError && monto > limiteMax) {
-        hasError = true;
-        errorMsg = `La base inicial no puede superar el máximo permitido ($${limiteMax.toLocaleString('es-CO')}).`;
-      }
-
-      if (hasError) {
-        mostrarAvisoCaja('conteo', errorMsg);
-        return;
-      }
-
-      const obsEl = document.getElementById('ctObservacion');
-      const obs = obsEl ? obsEl.value : '';
-
-      btnConfirmarConteo.disabled = true;
-      btnConfirmarConteo.innerHTML = '<i class="bi bi-hourglass-split me-2"></i> Abriendo turno...';
-
-      fetch("{% url 'apertura_caja' %}", {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRFToken': '{{ csrf_token }}',
-          'X-Requested-With': 'XMLHttpRequest'
-        },
-        body: JSON.stringify({ monto_base: monto, observacion: obs, denominaciones: denoms })
-      })
-      .then(async r => {
-        const text = await r.text();
-        try {
-          return JSON.parse(text);
-        } catch(e) {
-          throw new Error('Respuesta inválida del servidor (' + r.status + '): ' + text.slice(0, 100));
-        }
-      })
-      .then(data => {
-        if (data.ok) {
-          window.location.reload();
-        } else {
-          btnConfirmarConteo.disabled = false;
-          btnConfirmarConteo.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Confirmar e iniciar turno';
-          mostrarAvisoCaja('conteo', data.error || 'Error al registrar apertura.');
-        }
-      })
-      .catch(err => {
-        console.error('Error al guardar apertura:', err);
-        btnConfirmarConteo.disabled = false;
-        btnConfirmarConteo.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Confirmar e iniciar turno';
-        mostrarAvisoCaja('conteo', 'Error al procesar la apertura de caja: ' + err.message);
-      });
-    });
-  }
-
-  // Confirmar Cierre con Validación Estricta
-  const btnConfirmarCierre = document.getElementById('btnConfirmarCierre');
-  if (btnConfirmarCierre) {
-    btnConfirmarCierre.addEventListener('click', function() {
-      ocultarAvisoCaja('cierre');
-
-      let hasError = false;
-      let errorMsg = '';
-      const denoms = {};
-      let totalContado = 0;
-
-      document.querySelectorAll('.denom-ci').forEach(d => {
-        const valStr = String(d.value || '').trim();
-        const cant = parseInt(valStr, 10) || 0;
-        const val  = parseInt(d.dataset.valor, 10) || 0;
-
-        if (valStr.includes('-') || isNaN(cant) || cant < 0 || /[^0-9]/.test(valStr)) {
-          hasError = true;
-          d.classList.add('border-danger');
-          errorMsg = 'No se permiten números negativos ni datos erróneos en el arqueo o cierre.';
-        } else {
-          d.classList.remove('border-danger');
-          if (cant > 0) denoms[d.dataset.valor] = cant;
-          totalContado += cant * val;
-        }
-      });
-
-      const baseInput = document.getElementById('baseSiguiente');
-      const baseStr = baseInput ? String(baseInput.value || '').trim() : '';
-      if (baseStr.includes('-') || (baseStr !== '' && /[^0-9]/.test(baseStr))) {
-        hasError = true;
-        if (baseInput) baseInput.classList.add('border-danger');
-        errorMsg = 'El monto base para el siguiente turno no puede ser negativo ni contener datos erróneos.';
-      } else if (baseInput) {
-        baseInput.classList.remove('border-danger');
-      }
-
-      if (hasError) {
-        mostrarAvisoCaja('cierre', errorMsg);
-        return;
-      }
-
-      const baseVal = parseInt(baseStr || 0, 10) || 0;
-      const totalRetirado = Math.max(0, totalContado - (baseVal || 0));
-
-      btnConfirmarCierre.disabled = true;
-      btnConfirmarCierre.innerHTML = '<i class="bi bi-hourglass-split me-2"></i> Cerrando turno...';
-
-      fetch("{% url 'cierre_caja' %}", {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRFToken': '{{ csrf_token }}',
-          'X-Requested-With': 'XMLHttpRequest'
-        },
-        body: JSON.stringify({
-          total_contado: totalContado,
-          total_retirado: totalRetirado,
-          monto_base_siguiente: baseVal || 0,
-          denominaciones: denoms
-        })
-      })
-      .then(async r => {
-        const text = await r.text();
-        try {
-          return JSON.parse(text);
-        } catch(e) {
-          throw new Error('Respuesta del servidor (' + r.status + '): ' + text.slice(0, 100));
-        }
-      })
-      .then(data => {
-        if (data.ok) {
-          window.location.reload();
-        } else {
-          btnConfirmarCierre.disabled = false;
-          btnConfirmarCierre.innerHTML = '<i class="bi bi-lock-fill me-1"></i> Confirmar y cerrar turno';
-          mostrarAvisoCaja('cierre', data.error || 'Error al registrar el cierre.');
-        }
-      })
-      .catch(err => {
-        console.error('Error al guardar cierre:', err);
-        btnConfirmarCierre.disabled = false;
-        btnConfirmarCierre.innerHTML = '<i class="bi bi-lock-fill me-1"></i> Confirmar y cerrar turno';
-        mostrarAvisoCaja('cierre', 'Error al procesar el cierre de caja: ' + err.message);
-      });
-    });
-  }
-
-  // Limpieza inicial al abrir modales
-  const modalConteo = document.getElementById('modalConteo');
-  if (modalConteo) {
-    modalConteo.addEventListener('shown.bs.modal', function() {
-      ocultarAvisoCaja('conteo');
-      document.querySelectorAll('.denom-ct').forEach(i => {
-        i.value = '';
-        i.classList.remove('border-danger');
-      });
-      const obs = document.getElementById('ctObservacion');
-      if (obs) obs.value = '';
-      recalcApertura();
-    });
-  }
-
-  const modalCierre = document.getElementById('modalCierre');
-  if (modalCierre) {
-    modalCierre.addEventListener('shown.bs.modal', function() {
-      ocultarAvisoCaja('cierre');
-      document.querySelectorAll('.denom-ci').forEach(i => {
-        i.value = '';
-        i.classList.remove('border-danger');
-      });
-      const baseInput = document.getElementById('baseSiguiente');
-      if (baseInput) {
-        baseInput.value = '';
-        baseInput.classList.remove('border-danger');
-      }
-      recalcCierre();
-    });
-  }
-
-  // Forzar apertura de modales
-  document.querySelectorAll('[data-bs-target="#modalConteo"]').forEach(btn => {
-    btn.addEventListener('click', function(e) {
-      e.preventDefault();
-      const mEl = document.getElementById('modalConteo');
-      if (mEl && window.bootstrap) {
-        const m = bootstrap.Modal.getOrCreateInstance(mEl);
-        m.show();
-      }
-    });
-  });
-
-  document.querySelectorAll('[data-bs-target="#modalCierre"]').forEach(btn => {
-    btn.addEventListener('click', function(e) {
-      e.preventDefault();
-      const mEl = document.getElementById('modalCierre');
-      if (mEl && window.bootstrap) {
-        const m = bootstrap.Modal.getOrCreateInstance(mEl);
-        m.show();
-      }
-    });
-  });
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initCaja);
-} else {
-  initCaja();
-}
-if (window._cjHtmxHandler) {
-  document.body.removeEventListener('htmx:afterSettle', window._cjHtmxHandler);
-  document.body.removeEventListener('htmx:load', window._cjHtmxHandler);
-}
-window._cjHtmxHandler = function() {
-  if (document.getElementById('seccionHistorialCaja')) initCaja();
-};
-document.body.addEventListener('htmx:afterSettle', window._cjHtmxHandler);
-document.body.addEventListener('htmx:load', window._cjHtmxHandler);
-</script>
+<script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+<script src="{% static 'js/datatables.min.js' %}"></script>
+<script src="{% static 'js/ventas/caja.js' %}?v=4"></script>
 {% endblock %}
