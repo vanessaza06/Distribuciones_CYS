@@ -12,7 +12,7 @@
   --mp-border: var(--azul-borde, rgba(77, 168, 218, 0.18));
   --mp-divider: rgba(77, 168, 218, 0.12);
   --mp-text: var(--texto, #e8edf2);
-  --mp-muted: var(--texto-muted, #9bb3cf);
+  --mp-muted: #cbd5e1;
   --mp-accent: var(--azul-claro, #4da8da);
   --mp-accent-ink: #04122b;
   --mp-accent-soft: rgba(77, 168, 218, 0.16);
@@ -47,17 +47,18 @@ html[data-cys-tema="claro"] .mp-page {
 /* ── 2. Barra superior: estado de caja + navegación ── */
 .mp-topbar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
   margin-bottom: 1.5rem;
 }
 
 .mp-heading {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.45rem;
+  width: 100%;
+  min-width: 0;
 }
 
 .mp-heading__row {
@@ -73,6 +74,7 @@ html[data-cys-tema="claro"] .mp-page {
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--mp-text);
+  text-transform: uppercase !important;
 }
 
 .mp-meta {
@@ -115,6 +117,7 @@ html[data-cys-tema="claro"] .mp-page {
 .mp-nav {
   display: inline-flex;
   flex-wrap: wrap;
+  flex: 0 0 auto;
   gap: 4px;
   padding: 4px;
   border-radius: 12px;
@@ -130,6 +133,7 @@ html[data-cys-tema="claro"] .mp-page {
   border-radius: 9px;
   font-size: 0.88rem;
   font-weight: 600;
+  white-space: nowrap;
   color: var(--mp-muted);
   text-decoration: none;
   transition: background 0.15s ease, color 0.15s ease;
@@ -152,6 +156,7 @@ html[data-cys-tema="claro"] .mp-page {
   align-items: flex-end;
   justify-content: space-between;
   gap: 0.75rem;
+  min-height: 50px;
   margin-bottom: 1.5rem;
   border-bottom: 1px solid var(--mp-border);
 }
@@ -293,7 +298,7 @@ html[data-cys-tema="claro"] .mp-page {
 /* ── 6. Tarjeta principal: filtros + tabla ── */
 .mp-card {
   margin-bottom: 1.5rem;
-  overflow: hidden;
+  overflow: visible;
   background: var(--mp-surface);
   border: 1px solid var(--mp-border);
   border-radius: 16px;
@@ -306,6 +311,7 @@ html[data-cys-tema="claro"] .mp-page {
   gap: 0.75rem;
   padding: 1rem 1.25rem;
   border-bottom: 1px solid var(--mp-divider);
+  overflow: visible;
 }
 
 .mp-search {
@@ -803,14 +809,27 @@ html[data-cys-tema="claro"] .mp-page .mp-field { color-scheme: light; }
   white-space: nowrap;
 }
 
+/* ════════════════════════════════════════════════════════════════
+   FILTROS PLEGABLES + BARRA DE BÚSQUEDA + EXPORTAR
+   ════════════════════════════════════════════════════════════════ */
 .mp-filters {
   padding: 1rem 1.25rem;
   border-bottom: 1px solid var(--mp-divider);
+  overflow: visible;
+}
+
+.mp-filters__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.75rem;
 }
 
 /* Barra de búsqueda: campo + botón de filtros + lupa */
 .mp-searchbar {
   display: flex;
+  flex: 1 1 280px;
+  min-width: 0;
   align-items: stretch;
   overflow: hidden;
   background: var(--mp-field);
@@ -935,4 +954,210 @@ html[data-cys-tema="claro"] .mp-page .mp-field { color-scheme: light; }
   .mp-adv__grid,
   .mp-adv__grid--2 { grid-template-columns: 1fr; }
   .mp-searchbar__toggle span { display: none; }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   MENÚ DESPLEGABLE "EXPORTAR" (coherente con los 5 temas)
+   ════════════════════════════════════════════════════════════════ */
+.mp-footer-bar {
+  border-bottom-left-radius: 15px;
+  border-bottom-right-radius: 15px;
+}
+
+.mp-export-dropdown {
+  position: relative;
+  display: inline-flex;
+}
+
+.mp-export-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 44px;
+  padding: 0 1.05rem;
+  border-radius: 14px;
+  background: var(--mp-field);
+  border: 1px solid var(--mp-border);
+  color: var(--mp-text);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.mp-export-btn:hover,
+.mp-export-btn[aria-expanded="true"] {
+  background: var(--mp-accent-soft);
+  border-color: var(--mp-accent);
+  color: var(--mp-text);
+}
+
+.mp-export-chevron {
+  font-size: 0.75rem;
+  transition: transform 0.18s ease;
+}
+
+.mp-export-btn[aria-expanded="true"] .mp-export-chevron {
+  transform: rotate(180deg);
+}
+
+.mp-export-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 185px;
+  padding: 0.35rem;
+  border-radius: 12px;
+  background: var(--mp-surface);
+  border: 1px solid var(--mp-border);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
+  z-index: 2500;
+}
+
+.mp-export-menu.show {
+  display: block;
+}
+
+.mp-export-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mp-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.mp-export-item:hover {
+  background: var(--mp-accent-soft);
+  color: var(--mp-text);
+}
+
+.mp-export-item i {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.mp-export-item--word i { color: #3b82f6; }
+.mp-export-item--excel i { color: #22c55e; }
+.mp-export-item--pdf i { color: #ef4444; }
+.mp-export-item--print i { color: var(--mp-accent); }
+
+/* ════════════════════════════════════════════════════════════════
+   TEXTOS PEQUEÑOS / SECUNDARIOS LEGIBLES (Ventas, Ventas del día,
+   Caja y Métodos de pago — gris claro en oscuro, pizarra en claro)
+   ════════════════════════════════════════════════════════════════ */
+:is(.mp-page, .vn-page, .cys-caja-container, .cys-module-container)
+  :is(
+    .text-muted,
+    .text-secondary,
+    .cys-kpi-sub-mini,
+    .cys-kpi-title-mini,
+    .cys-pagination-info,
+    .dt-info,
+    .mp-meta,
+    .mp-kpi__label,
+    .mp-kpi__sub,
+    .mp-footer-bar__label,
+    .mp-empty__text,
+    .cj-detail-stat__label,
+    table td small,
+    table td .small
+  ) {
+  color: #cbd5e1 !important;
+}
+
+/* Mantener contraste oscuro dentro de modales con fondo claro (.cys-modal) */
+.cys-modal :is(.text-muted, .text-secondary, small, .small) {
+  color: #475569 !important;
+}
+
+/* En tema claro, usar gris pizarra con buen contraste sobre fondo blanco */
+html.cys-a11y-modo-claro :is(.mp-page, .vn-page, .cys-caja-container, .cys-module-container)
+  :is(
+    .text-muted,
+    .text-secondary,
+    .cys-kpi-sub-mini,
+    .cys-kpi-title-mini,
+    .cys-pagination-info,
+    .dt-info,
+    .mp-meta,
+    .mp-kpi__label,
+    .mp-kpi__sub,
+    .mp-footer-bar__label,
+    .mp-empty__text,
+    .cj-detail-stat__label,
+    table td small,
+    table td .small
+  ),
+html.cys-modo-claro :is(.mp-page, .vn-page, .cys-caja-container, .cys-module-container)
+  :is(
+    .text-muted,
+    .text-secondary,
+    .cys-kpi-sub-mini,
+    .cys-kpi-title-mini,
+    .cys-pagination-info,
+    .dt-info,
+    .mp-meta,
+    .mp-kpi__label,
+    .mp-kpi__sub,
+    .mp-footer-bar__label,
+    .mp-empty__text,
+    .cj-detail-stat__label,
+    table td small,
+    table td .small
+  ),
+html[data-cys-tema="claro"] :is(.mp-page, .vn-page, .cys-caja-container, .cys-module-container)
+  :is(
+    .text-muted,
+    .text-secondary,
+    .cys-kpi-sub-mini,
+    .cys-kpi-title-mini,
+    .cys-pagination-info,
+    .dt-info,
+    .mp-meta,
+    .mp-kpi__label,
+    .mp-kpi__sub,
+    .mp-footer-bar__label,
+    .mp-empty__text,
+    .cj-detail-stat__label,
+    table td small,
+    table td .small
+  ) {
+  color: #475569 !important;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   ORTOGRAFÍA / TIPOGRAFÍA: SOLO TÍTULOS EN MAYÚSCULA
+   ════════════════════════════════════════════════════════════════ */
+:is(.mp-page, .vn-page, .cys-caja-container, .cys-module-container, .vn-modal)
+  :is(
+    button,
+    a,
+    th,
+    label,
+    .badge,
+    .cys-status-pill,
+    .cys-kpi-title-mini,
+    .cys-kpi-sub-mini,
+    .cys-pending-banner__cta,
+    .cys-denom-section-title,
+    .vn-modal__eyebrow,
+    .vn-card__title,
+    .cj-detail-stat__label,
+    .mp-kpi__label,
+    .mp-footer-bar__label,
+    .prod-label
+  ) {
+  text-transform: none !important;
 }
