@@ -297,20 +297,83 @@ def _fecha_lote(lote):
     return valor.strftime('%d/%m/%Y')
 
 
-def _filas_lotes():
-    """Devuelve las filas (listas) de todos los lotes para exportar."""
+def _filas_lotes(request=None):
+    """Devuelve las filas (listas) de lotes para exportar, respetando filtros opcionales."""
     lotes = (
         Lote.objects
         .select_related('presentacion__producto', 'bodega')
         .order_by('numero_lote')
     )
+
+    q = ''
+    producto = ''
+    estado = ''
+    stock_min = None
+    stock_max = None
+    vence_desde = ''
+    vence_hasta = ''
+
+    if request is not None:
+        q = (request.GET.get('q') or '').strip().lower()
+        producto = (request.GET.get('producto') or '').strip()
+        estado = (request.GET.get('estado') or '').strip().lower()
+        vence_desde = (request.GET.get('vence_desde') or '').strip()
+        vence_hasta = (request.GET.get('vence_hasta') or '').strip()
+        try:
+            raw_min = (request.GET.get('stock_min') or '').strip()
+            if raw_min != '':
+                stock_min = float(raw_min)
+        except ValueError:
+            stock_min = None
+        try:
+            raw_max = (request.GET.get('stock_max') or '').strip()
+            if raw_max != '':
+                stock_max = float(raw_max)
+        except ValueError:
+            stock_max = None
+
     filas = []
     for l in lotes:
+        prod_nombre = l.presentacion.producto.nombre
+        pres_nombre = l.presentacion.nombre
+        bod_nombre = l.bodega.nombre if l.bodega else ''
+
+        if q:
+            haystack = f"{l.numero_lote} {prod_nombre} {pres_nombre} {bod_nombre}".lower()
+            if q not in haystack:
+                continue
+
+        if producto and prod_nombre.lower() != producto.lower():
+            continue
+
+        if estado:
+            if estado == 'vencido' and not l.esta_vencido:
+                continue
+            if estado == 'por_vencer' and not (not l.esta_vencido and l.proximo_a_vencer):
+                continue
+            if estado == 'ok' and (l.esta_vencido or l.proximo_a_vencer):
+                continue
+
+        stock_val = float(l.stock_actual or 0)
+        if stock_min is not None and stock_val < stock_min:
+            continue
+        if stock_max is not None and stock_val > stock_max:
+            continue
+
+        if vence_desde or vence_hasta:
+            if not l.fecha_vencimiento:
+                continue
+            vence_iso = l.fecha_vencimiento.strftime('%Y-%m-%d')
+            if vence_desde and vence_iso < vence_desde:
+                continue
+            if vence_hasta and vence_iso > vence_hasta:
+                continue
+
         filas.append([
             l.numero_lote,
-            l.presentacion.producto.nombre,
-            l.presentacion.nombre,
-            l.bodega.nombre if l.bodega else '',
+            prod_nombre,
+            pres_nombre,
+            bod_nombre,
             _fecha_lote(l),
             l.cantidad_inicial,
             l.stock_actual,
@@ -427,8 +490,8 @@ def _barra_dorada(ancho, alto):
 
 
 # ---------- EXCEL ----------
-def _exportar_excel():
-    filas = _filas_lotes()
+def _exportar_excel(request=None):
+    filas = _filas_lotes(request)
     encabezados = ENCABEZADOS_EXPORT
     n = len(encabezados)
     ultima = get_column_letter(n)
@@ -608,8 +671,8 @@ class _BannerPDF(Flowable):
         c.roundRect(x_txt, 8, 72, 4.5, 2, stroke=0, fill=1)
 
 
-def _exportar_pdf():
-    filas = _filas_lotes()
+def _exportar_pdf(request=None):
+    filas = _filas_lotes(request)
 
     c_navy = colors.HexColor("#" + XL_NAVY)
     c_borde = colors.HexColor("#" + XL_BORDE)
@@ -716,9 +779,52 @@ def _exportar_pdf():
     return response
 
 
+# ---------- WORD (.docx corporativo) ----------
+def _exportar_word(request=None):
+    from app.views.metodo_de_pago.views import _fmt_cop, _render_word_corporativo
+
+    filas_raw = _filas_lotes(request)
+    filas = []
+    for f in filas_raw:
+        filas.append({
+            'celdas': [
+                str(f[0]),
+                str(f[1]),
+                str(f[2]),
+                str(f[3] or '—'),
+                str(f[4] or '—'),
+                str(f[5]),
+                str(f[6]),
+                _fmt_cop(f[7] or 0),
+                _fmt_cop(f[8] or 0),
+                str(f[9]),
+            ],
+            'estado_ok': f[9] == 'Vigente',
+            'col_estado': 9,
+            'col_bold': 1,
+            'cols_izq': (1, 2, 3),
+            'col_num': 8,
+            'cols_num': (5, 6, 7, 8),
+        })
+
+    datos = {
+        'titulo': 'Reporte de Stock por Lote',
+        'hoja': 'Stock por Lote',
+        'prefijo': 'stock_lotes',
+        'encabezados': ENCABEZADOS_EXPORT,
+        'anchos_xl': [14, 34, 24, 20, 16, 14, 14, 16, 16, 16],
+        'anchos_pdf': [62, 130, 96, 84, 72, 54, 54, 74, 78, 76],
+        'anchos_word': [1050, 2200, 1650, 1400, 1200, 950, 950, 1250, 1350, 1200],
+        'filas': filas,
+        'resumen': _texto_pie_lotes(filas_raw),
+        'vacio': 'No hay lotes para mostrar con los filtros seleccionados.',
+    }
+    return _render_word_corporativo(datos)
+
+
 # ---------- IMPRIMIR ----------
-def _exportar_imprimir():
-    filas = _filas_lotes()
+def _exportar_imprimir(request=None):
+    filas = _filas_lotes(request)
 
     encabezados_html = ''.join(f'<th>{escape(e)}</th>' for e in ENCABEZADOS_EXPORT)
 
@@ -778,9 +884,11 @@ def _exportar_imprimir():
 @login_required
 def lote_exportar(request, formato):
     if formato == 'excel':
-        return _exportar_excel()
+        return _exportar_excel(request)
     if formato == 'pdf':
-        return _exportar_pdf()
+        return _exportar_pdf(request)
+    if formato == 'word':
+        return _exportar_word(request)
     if formato == 'imprimir':
-        return _exportar_imprimir()
+        return _exportar_imprimir(request)
     raise Http404('Formato de exportación no válido.')

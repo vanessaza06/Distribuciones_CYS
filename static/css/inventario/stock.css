@@ -1,29 +1,358 @@
 /* ══════════════════════════════════════════
    STOCK POR LOTE — estilos extraídos del inline
    ══════════════════════════════════════════ */
-#buscarLote-grupo .input-group-text,
-#buscarLote,
-#filtroEstado-btn {
-  height: 38px;
-  font-size: .85rem;
-  background-color: color-mix(in srgb, var(--azul-claro) 10%, transparent) !important;
-  border-color: color-mix(in srgb, var(--azul-claro) 35%, transparent) !important;
-  color: color-mix(in srgb, var(--texto) 85%, transparent) !important;
+/* ── Tarjeta, barra de búsqueda/filtros plegables y Exportar (igual a Ventas) ── */
+.st-card {
+  --st-surface: var(--fondo-card, #0a2240);
+  --st-surface-soft: color-mix(in srgb, var(--fondo-card2, #0d2a4d) 78%, var(--fondo, #011936));
+  --st-field: color-mix(in srgb, var(--fondo, #011936) 72%, var(--fondo-card, #0a2240));
+  --st-border: var(--azul-borde, rgba(77, 168, 218, 0.22));
+  --st-divider: color-mix(in srgb, var(--azul-claro, #4da8da) 14%, transparent);
+  --st-text: var(--texto, #e8edf2);
+  --st-muted: color-mix(in srgb, var(--texto, #e8edf2) 72%, transparent);
+  --st-accent: var(--azul-claro, #4da8da);
+  --st-accent-ink: var(--azul-oscuro, #04122b);
+  --st-accent-soft: color-mix(in srgb, var(--azul-claro, #4da8da) 16%, transparent);
+
+  background: var(--st-surface);
+  border: 1px solid var(--st-border);
+  border-radius: 14px;
+  overflow: visible;
 }
 
-#buscarLote {
-  border-radius: 0 8px 8px 0 !important;
+html.cys-modo-claro .st-card,
+html.cys-a11y-modo-claro .st-card,
+html[data-cys-tema="claro"] .st-card {
+  --st-surface: #ffffff;
+  --st-surface-soft: #f8fafc;
+  --st-field: #ffffff;
+  --st-border: #e2e8f0;
+  --st-divider: #e2e8f0;
+  --st-text: #0f172a;
+  --st-muted: #475569;
+  --st-accent: #a82315;
+  --st-accent-ink: #ffffff;
+  --st-accent-soft: rgba(168, 35, 21, 0.1);
 }
 
-#buscarLote::placeholder {
-  color: color-mix(in srgb, var(--texto) 45%, transparent);
+.st-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.05rem 1.25rem;
+  border-bottom: 1px solid var(--st-divider);
 }
 
-#filtroEstado-btn {
-  border-radius: 8px !important;
+.st-filters__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.st-searchbar {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  height: 44px;
+  background: var(--st-field);
+  border: 1px solid var(--st-accent);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: box-shadow 0.15s ease;
+}
+
+.st-searchbar:focus-within {
+  box-shadow: 0 0 0 3px var(--st-accent-soft);
+}
+
+.st-searchbar__field {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0 0.9rem;
+  margin: 0;
+  cursor: text;
+}
+
+.st-searchbar__field > i {
+  font-size: 1rem;
+  color: var(--st-muted);
+  flex-shrink: 0;
+}
+
+.st-searchbar__field input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--st-text) !important;
+  font-size: 0.92rem;
+  padding: 0 !important;
+}
+
+.st-searchbar__field input::placeholder {
+  color: var(--st-muted);
+  opacity: 0.85;
+}
+
+.st-searchbar__toggle {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0 0.85rem;
+  border: 0;
+  border-left: 1px solid var(--st-border);
+  background: transparent;
+  color: var(--st-accent);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.st-searchbar__toggle:hover {
+  background: var(--st-accent-soft);
+}
+
+.st-searchbar__toggle .chev {
+  font-size: 0.72rem;
+  transition: transform 0.2s ease;
+}
+
+.st-searchbar__toggle[aria-expanded="true"] .chev {
+  transform: rotate(180deg);
+}
+
+.st-filtros-contador {
+  background: var(--st-accent);
+  color: var(--st-accent-ink);
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.18rem 0.42rem;
+}
+
+.st-searchbar__go {
+  flex: 0 0 auto;
+  width: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: var(--st-accent);
+  color: var(--st-accent-ink);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.st-searchbar__go:hover {
+  filter: brightness(1.08);
+}
+
+/* Botón Exportar y menú desplegable (idéntico a Ventas) */
+.st-export-dropdown {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.st-export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 44px;
+  padding: 0 1.05rem;
+  border: 1px solid var(--st-border);
+  border-radius: 12px;
+  background: var(--st-field);
+  color: var(--st-text);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.st-export-btn:hover,
+.st-export-dropdown.is-open .st-export-btn {
+  border-color: var(--st-accent);
+  background: var(--st-accent-soft);
+}
+
+.st-export-chevron {
+  font-size: 0.72rem;
+  transition: transform 0.18s ease;
+}
+
+.st-export-dropdown.is-open .st-export-chevron {
+  transform: rotate(180deg);
+}
+
+.st-export-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 195px;
+  padding: 0.4rem;
+  border-radius: 12px;
+  background: var(--st-surface);
+  border: 1px solid var(--st-border);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 1050;
+}
+
+.st-export-dropdown.is-open .st-export-menu {
+  display: flex;
+}
+
+.st-export-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--st-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.st-export-item:hover {
+  background: var(--st-accent-soft);
+  color: var(--st-text);
+}
+
+.st-export-item--word i { color: #3b82f6; }
+.st-export-item--excel i { color: #22c55e; }
+.st-export-item--pdf i { color: #ef4444; }
+.st-export-item--print i { color: var(--st-accent); }
+
+/* Panel de filtros plegable */
+.st-adv {
+  padding: 1rem 1.15rem 0.85rem;
+  border-radius: 12px;
+  background: var(--st-surface-soft);
+  border: 1px solid var(--st-border);
+}
+
+.st-adv__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.8rem 0.9rem;
+  align-items: end;
+}
+
+.st-fbox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.st-fbox label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--st-muted);
+  margin: 0;
+}
+
+.st-field {
+  height: 40px;
+  background-color: var(--st-field) !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: 10px !important;
+  color: var(--st-text) !important;
+  font-size: 0.86rem !important;
+  color-scheme: dark;
+}
+
+html.cys-modo-claro .st-field,
+html.cys-a11y-modo-claro .st-field,
+html[data-cys-tema="claro"] .st-field {
+  color-scheme: light;
+}
+
+.st-field:focus {
+  border-color: var(--st-accent) !important;
+  box-shadow: 0 0 0 3px var(--st-accent-soft) !important;
+}
+
+.st-field option {
+  background: var(--st-surface);
+  color: var(--st-text);
+}
+
+.st-adv__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.st-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 40px;
+  padding: 0 1.1rem;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: filter 0.15s ease, color 0.15s ease;
+}
+
+.st-btn--accent {
+  background: var(--st-accent);
+  color: var(--st-accent-ink);
+}
+
+.st-btn--accent:hover {
+  filter: brightness(1.08);
+  color: var(--st-accent-ink);
+}
+
+.st-btn--link {
+  background: transparent;
+  color: var(--st-muted);
+  padding: 0 0.45rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.st-btn--link:hover {
+  color: var(--st-text);
+}
+
+.st-adv__hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.78rem;
+  color: var(--st-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.st-card .lotes-table-wrap {
+  border: 0;
+  border-radius: 0 0 14px 14px;
 }
 
 /* KPI cards — dorado de marca fijo en las 4 variantes */
@@ -399,7 +728,7 @@
   border-radius: 8px;
   font-size: 0.85rem;
 }
- lotes-filtro-input:focus {
+.lotes-filtro-input:focus {
   background-color: var(--fondo-card);
   color: var(--texto);
   border-color: var(--azul-claro);
