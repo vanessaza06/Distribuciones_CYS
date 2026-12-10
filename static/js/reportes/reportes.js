@@ -1,16 +1,9 @@
 /**
  * REPORTES.JS — Reportes y Análisis
- * DataTables (historial + tablas de modales) con buscador,
- * filtros de fecha del historial, gráficas en tarjetas
+ * DataTables (historial + modales), filtros del historial y gráficas en tarjetas
  */
 
-/* ══════════════════════════════════════════════
-   BUSCADORES DE LAS TABLAS DE MODALES
-   Solo las tablas que NO tienen un buscador en el HTML
-   (data-dt-search) reciben uno creado aquí, con el mismo
-   estilo del buscador del Historial de Ventas.
-   Valor = texto del placeholder.
-══════════════════════════════════════════════ */
+/* Placeholders de las tablas que no tienen buscador en el HTML */
 var CYS_DT_BUSCADORES = {
     'tabla-modal-entradas':       'Buscar producto, orden...',
     'tabla-modal-compras':        'Buscar proveedor, producto...',
@@ -19,7 +12,6 @@ var CYS_DT_BUSCADORES = {
     'tabla-modal-av-top-resumen': 'Buscar producto...'
 };
 
-/* ── Estilo mínimo de la barra del buscador (inyectado una sola vez) ── */
 (function inyectarEstilosBuscador() {
     if (document.getElementById('cys-dt-toolbar-css')) return;
     var st = document.createElement('style');
@@ -28,9 +20,7 @@ var CYS_DT_BUSCADORES = {
     document.head.appendChild(st);
 })();
 
-/* ══════════════════════════════════════════════
-   HELPER: buscador con el estilo del Historial de Ventas
-══════════════════════════════════════════════ */
+/* Buscador con el estilo del Historial de Ventas */
 function cysBuildSearch($, $tabla, table, placeholder) {
     var $bar = $(
         '<div class="cys-hv-filters cys-dt-toolbar">' +
@@ -38,9 +28,7 @@ function cysBuildSearch($, $tabla, table, placeholder) {
         '<div class="cys-hv-search-wrap">' +
         '<i class="bi bi-search cys-hv-search-icon"></i>' +
         '<input type="text" class="cys-hv-search-input">' +
-        '</div>' +
-        '</div>' +
-        '</div>'
+        '</div></div></div>'
     );
 
     var $input = $bar.find('input');
@@ -54,10 +42,7 @@ function cysBuildSearch($, $tabla, table, placeholder) {
     $wrap.before($bar);
 }
 
-/* ══════════════════════════════════════════════
-   HELPER: inicializar un DataTable con pie propio
-   (info + paginación Primero/Anterior/números/Siguiente/Último)
-══════════════════════════════════════════════ */
+/* DataTable con pie propio (info + paginación) */
 function cysInitDataTable($, $tabla, cfg) {
     cfg = cfg || {};
 
@@ -72,17 +57,16 @@ function cysInitDataTable($, $tabla, cfg) {
         info: true,
         lengthChange: false,
         pageLength: pageLength,
-        ordering: true,          // clic en el encabezado = ordenar asc/desc
-        order: [],               // respeta el orden que envía el servidor
+        ordering: true,
+        order: [],
         autoWidth: false,
-        dom: 'rt',               // solo tabla; info y paginación se pintan a mano
+        dom: 'rt',
         language: {
             emptyTable: '<div class="cys-empty-box"><i class="bi ' + icon + '"></i>' + msgVacio + '</div>',
             zeroRecords: '<div class="cys-empty-box"><i class="bi bi-search"></i>No se encontraron resultados.</div>'
         }
     });
 
-    /* ── Contenedores del pie ── */
     var $info = cfg.$info;
     var $pag = cfg.$pag;
 
@@ -127,14 +111,12 @@ function cysInitDataTable($, $tabla, cfg) {
             return;
         }
 
-        var actual = i.page;                     // base 0
+        var actual = i.page;
         var html = '';
 
-        // Primero / Anterior
         html += btn('Primero', 'first', actual === 0);
         html += btn('Anterior', 'prev', actual === 0);
 
-        // Ventana de 5 páginas
         var ini = Math.max(0, Math.min(actual - 2, i.pages - 5));
         var fin = Math.min(i.pages - 1, ini + 4);
 
@@ -150,7 +132,6 @@ function cysInitDataTable($, $tabla, cfg) {
             html += btn(i.pages, i.pages - 1, false, false);
         }
 
-        // Siguiente / Último
         html += btn('Siguiente', 'next', actual === i.pages - 1);
         html += btn('Último', 'last', actual === i.pages - 1);
 
@@ -170,19 +151,22 @@ function cysInitDataTable($, $tabla, cfg) {
     table.on('draw', renderFooter);
     renderFooter();
 
-    /* ── Buscador del HTML (si la tabla tiene data-dt-search / historial) ── */
     var tieneBuscadorExterno = false;
     if (cfg.searchId) {
         var $input = $('#' + cfg.searchId);
         if ($input.length) {
             tieneBuscadorExterno = true;
             $input.on('input', function () {
-                table.search(this.value).draw();
+                // Si se indica una columna, busca solo en ella
+                var destino = cfg.searchColumn !== undefined
+                    ? table.column(cfg.searchColumn)
+                    : table;
+                destino.search(this.value);
+                table.draw();
             });
         }
     }
 
-    /* ── Buscador propio (solo si la tabla no tiene uno en el HTML) ── */
     var idTabla = $tabla.attr('id');
     var placeholder = cfg.buscador || CYS_DT_BUSCADORES[idTabla];
     if (placeholder && !tieneBuscadorExterno) {
@@ -192,10 +176,7 @@ function cysInitDataTable($, $tabla, cfg) {
     return table;
 }
 
-/* ══════════════════════════════════════════════
-   DataTable — Historial de Ventas + tablas de modales
-   (protegido: si jQuery/DataTables no cargan, el resto del script sigue funcionando)
-══════════════════════════════════════════════ */
+/* DataTables: Historial de Ventas + modales */
 (function initDataTables() {
     if (!window.jQuery) {
         console.warn('[reportes.js] jQuery no está cargado; se omiten los DataTables.');
@@ -206,26 +187,27 @@ function cysInitDataTable($, $tabla, cfg) {
 
     $(document).ready(function () {
 
+        var tablaHistorial = null;
+
         if (!$.fn.DataTable) {
             console.warn('[reportes.js] DataTables no está cargado.');
         } else {
 
-            /* ── 1) Historial de Ventas (ya tiene su propia barra de filtros) ── */
             var $tabla = $('#reportes-table');
             if ($tabla.length) {
                 var msgVacio = $tabla.data('empty-msg') || 'No hay ventas registradas aún.';
-                cysInitDataTable($, $tabla, {
+                tablaHistorial = cysInitDataTable($, $tabla, {
                     label: 'ventas',
                     icon: 'bi-bar-chart',
                     emptyMsg: msgVacio,
                     pageLength: 10,
                     searchId: 'buscar-historial',
+                    searchColumn: 2, // columna "Producto"
                     $info: $('#cys-dt-info'),
                     $pag: $('#cys-dt-pagination')
                 });
             }
 
-            /* ── 2) Tablas de los modales (clase .cys-dt) ── */
             $('table.cys-dt').each(function () {
                 var $t = $(this);
                 if ($.fn.DataTable.isDataTable(this)) return;
@@ -240,9 +222,70 @@ function cysInitDataTable($, $tabla, cfg) {
                     searchId: $t.data('dt-search') || null
                 });
             });
+
+            /* Filtros del panel: categoría, estado, stock, precio */
+            $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+                if (settings.nTable.id !== 'reportes-table') return true;
+
+                var tr = settings.aoData[dataIndex] && settings.aoData[dataIndex].nTr;
+                if (!tr) return true;
+
+                var cat    = $('#filtro-categoria').val();
+                var estado = $('#filtro-estado').val();
+                var stockF = $('#filtro-stock').val();
+                var pMin   = parseFloat($('#filtro-precio-min').val());
+                var pMax   = parseFloat($('#filtro-precio-max').val());
+
+                if (cat && (tr.dataset.cat || '') !== cat) return false;
+                if (estado && (tr.dataset.estado || '') !== estado) return false;
+
+                if (stockF) {
+                    var s = parseFloat(tr.dataset.stock) || 0;
+                    var nivel = s === 0 ? 'agotado' : (s <= 10 ? 'bajo' : 'ok');
+                    if (nivel !== stockF) return false;
+                }
+
+                var precio = parseFloat(tr.dataset.precio) || 0;
+                if (!isNaN(pMin) && precio < pMin) return false;
+                if (!isNaN(pMax) && precio > pMax) return false;
+
+                return true;
+            });
+
+            var redibujarHistorial = function () {
+                if (tablaHistorial) tablaHistorial.draw();
+            };
+
+            $('#filtro-categoria, #filtro-estado, #filtro-stock').on('change', redibujarHistorial);
+            $('#filtro-precio-min, #filtro-precio-max').on('input', redibujarHistorial);
+
+            $('#btn-limpiar-filtros').on('click', function () {
+                var hayFechas = $('#filtro-fecha-inicio').val() || $('#filtro-fecha-fin').val();
+
+                $('#filtro-categoria, #filtro-estado, #filtro-stock, #filtro-precio-min, #filtro-precio-max').val('');
+                $('#buscar-historial').val('');
+
+                if (hayFechas) {
+                    // Las fechas se filtran en el servidor: recargar sin parámetros
+                    window.location.href = window.location.pathname;
+                    return;
+                }
+                if (tablaHistorial) {
+                    tablaHistorial.columns().search('');
+                    tablaHistorial.search('').draw();
+                }
+            });
+
+            $('#panelFiltrosHistorial')
+                .on('show.bs.collapse', function () { $('#btn-toggle-filtros').addClass('is-open'); })
+                .on('hide.bs.collapse', function () { $('#btn-toggle-filtros').removeClass('is-open'); });
+
+            if ($('#panelFiltrosHistorial').hasClass('show')) {
+                $('#btn-toggle-filtros').addClass('is-open');
+            }
         }
 
-        /* ── Filtros de fecha (historial, recarga con el servidor) ── */
+        /* Filtros de fecha (recargan desde el servidor) */
         function enlazarFechasReportes(origen) {
             var $fi = $('#filtro-fecha-inicio');
             var $ff = $('#filtro-fecha-fin');
@@ -250,10 +293,7 @@ function cysInitDataTable($, $tabla, cfg) {
             var vf = $ff.val();
 
             if (vi && vf && vi > vf) {
-                if (origen === 'ini') {
-                    $ff.val(vi);
-                    vf = vi;
-                } else if (origen === 'fin') {
+                if (origen === 'fin') {
                     $fi.val(vf);
                     vi = vf;
                 } else {
@@ -273,9 +313,9 @@ function cysInitDataTable($, $tabla, cfg) {
             var fi = $('#filtro-fecha-inicio').val() || '';
             var ff = $('#filtro-fecha-fin').val() || '';
             var p = '&fecha_inicio=' + fi + '&fecha_fin=' + ff;
-            $('#btn-export-excel').attr('href', '?export=excel&tipo=ventas' + p);
-            $('#btn-export-pdf').attr('href', '?export=pdf&tipo=ventas' + p);
-            $('#btn-export-print').attr('href', '?export=pdf&tipo=ventas&print=true' + p);
+            $('#btn-export-excel').attr('href', '?export=excel&seccion=ventas' + p);
+            $('#btn-export-pdf').attr('href', '?export=pdf&seccion=ventas' + p);
+            $('#btn-export-print').attr('href', '?export=imprimir&seccion=ventas' + p);
         }
 
         $('#filtro-fecha-inicio').on('change', function () {
@@ -318,10 +358,7 @@ function aplicarFiltro(origen) {
     window.location.href = window.location.pathname + (qs ? '?' + qs : '');
 }
 
-/* ══════════════════════════════════════════════
-   Reajustar columnas de DataTables visibles
-   (las tablas dentro de modales/pestañas ocultas calculan mal el ancho)
-══════════════════════════════════════════════ */
+/* Reajustar columnas en modales y pestañas */
 function ajustarDataTablesVisibles(contexto) {
     if (!window.jQuery || !window.jQuery.fn.DataTable) return;
     var $ = window.jQuery;
@@ -333,18 +370,16 @@ function ajustarDataTablesVisibles(contexto) {
     });
 }
 
-// Al abrir un modal
 document.addEventListener('shown.bs.modal', function (e) {
     ajustarDataTablesVisibles(e.target);
 });
 
-// Al cambiar de pestaña (Resumen Diario: Entradas / Ventas)
 document.addEventListener('shown.bs.tab', function (e) {
     var modal = e.target.closest ? e.target.closest('.modal') : null;
     ajustarDataTablesVisibles(modal || document);
 });
 
-/* ── Análisis de ventas — sidebar nav ── */
+/* Análisis de ventas: navegación lateral */
 function avSetTab(tab) {
     ['resumen', 'fecha', 'top'].forEach(function (t) {
         var panel = document.getElementById('avPanel-' + t);
@@ -359,15 +394,12 @@ function avSetTab(tab) {
         }
     });
 
-    // Las tablas del panel recién mostrado necesitan recalcular el ancho
     var panelActivo = document.getElementById('avPanel-' + tab);
     if (panelActivo) ajustarDataTablesVisibles(panelActivo);
 }
 
-/* ══════════════════════════════════════════════
-   GRÁFICAS EN TARJETAS
-══════════════════════════════════════════════ */
-var CYS_CHART_PALETTE = ['#A78BFA', '#3ECF8E']; // se reemplaza abajo por el color del tema
+/* Gráficas en tarjetas */
+var CYS_CHART_PALETTE = ['#A78BFA', '#3ECF8E'];
 
 function cysColorAcento() {
     var c = getComputedStyle(document.documentElement)
@@ -375,23 +407,15 @@ function cysColorAcento() {
     return c || '#B3271C';
 }
 
-/**
- * Convierte el texto de una estadística ("$1.234.567", "1,234", "12.5%", "+8")
- * en número. Maneja separadores de miles con punto o coma.
- */
 function parseNumeroStat(raw) {
     var t = String(raw).trim();
     var esPorcentaje = t.indexOf('%') !== -1;
 
-    // Quedarse solo con dígitos, signo menos, punto y coma
     t = t.replace(/[^0-9.,\-]/g, '');
 
     if (esPorcentaje) {
-        // En porcentajes el separador es decimal (12,5% o 12.5%)
         return parseFloat(t.replace(',', '.')) || 0;
     }
-
-    // Valores enteros (floatformat:0): cualquier punto/coma es separador de miles
     return parseFloat(t.replace(/[.,]/g, '')) || 0;
 }
 
@@ -404,7 +428,6 @@ function toggleCardChart(btn) {
 
     var yaEnModoGrafica = card.classList.contains('cys-card--chart-mode');
 
-    // Si Chart.js no está disponible, no cambiamos de modo (evita tarjeta vacía)
     if (!yaEnModoGrafica && typeof Chart === 'undefined') {
         console.error('[reportes.js] Chart.js no está cargado (revisa vendor/chartjs/chart.umd.min.js).');
         return;
@@ -520,13 +543,7 @@ function renderReportCardChart(wrap, card) {
     });
 }
 
-/* ══════════════════════════════════════════════
-   MODALES — mover a <body>
-   Los modales están dentro del contenido de la página; si algún contenedor
-   padre crea su propio contexto de apilamiento (transform, overflow, z-index,
-   scroll-snap...), el modal queda debajo del backdrop y "no abre" o no se
-   puede clicar. Moverlos a <body> lo resuelve.
-══════════════════════════════════════════════ */
+/* Mover modales a <body> para que no queden bajo el backdrop */
 function moverModalesABody() {
     document.querySelectorAll('.modal').forEach(function (el) {
         if (el.parentElement !== document.body) {
@@ -535,9 +552,6 @@ function moverModalesABody() {
     });
 }
 
-/* ══════════════════════════════════════════════
-   INIT UI
-══════════════════════════════════════════════ */
 function abrirModalDeTarjeta(card) {
     var targetSel = card.getAttribute('data-cys-modal-target');
     var modalEl = targetSel ? document.querySelector(targetSel) : null;
@@ -578,7 +592,6 @@ function initReportesUI() {
         card.setAttribute('role', card.getAttribute('role') || 'button');
         card.addEventListener('keydown', function (e) {
             if (e.key !== 'Enter' && e.key !== ' ') return;
-            // Si el foco está en el botón de gráfica, dejar que el botón haga lo suyo
             if (e.target.closest('.cys-report-card__chart-toggle')) return;
             e.preventDefault();
             intentarAbrirModal(e);
