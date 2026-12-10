@@ -50,6 +50,7 @@ MSG_DESCRIPCION_INVALIDA = (
     'La descripción solo puede tener letras, '
     'sin números ni caracteres especiales.'
 )
+MSG_NOMBRE_PEGADO = 'Separa las palabras con un espacio (ej: Aguardiente Lider).'
 
 
 def _limpiar_texto(valor):
@@ -64,6 +65,44 @@ def nombre_marca_valido(nombre):
 def descripcion_valida(descripcion):
     # La descripción es opcional: vacía es válida
     return descripcion == "" or bool(PATRON_TEXTO.match(descripcion))
+
+
+# ---------------------------------------------------------------------------
+# Palabras pegadas: "AguardienteLider" / "AGUARDIENTELIDER" deben escribirse
+# "Aguardiente Lider". Misma regla que el JS:
+#   1) camelCase: minúscula seguida de mayúscula dentro de una palabra.
+#   2) Palabras base conocidas (tipos de licor) pegadas a otra palabra,
+#      aunque todo esté en mayúsculas.
+# Para cubrir más casos, agrega palabras a PALABRAS_BASE.
+# ---------------------------------------------------------------------------
+PALABRAS_BASE = (
+    'aguardiente', 'cerveza', 'tequila', 'ginebra', 'whisky', 'whiskey',
+    'vodka', 'brandy', 'champagne', 'champaña', 'aperitivo', 'espumoso',
+    'mezcal', 'cognac',
+)
+SUFIJOS_PERMITIDOS = ('s', 'es')   # plurales: Aguardientes, Cervezas
+PATRON_CAMEL = re.compile(r'[a-záéíóúüñ][A-ZÁÉÍÓÚÜÑ]')
+PATRON_MC = re.compile(r'^Mc[A-ZÁÉÍÓÚÜÑ]')
+
+
+def nombre_pegado(nombre):
+    """True si el nombre trae palabras unidas sin espacio."""
+    for token in (nombre or "").split():
+        # 1) camelCase (se permite el estilo "McAllister")
+        if not PATRON_MC.match(token) and PATRON_CAMEL.search(token):
+            return True
+
+        # 2) palabra base pegada al inicio o al final de otra palabra
+        t = _normalizar_nombre(token)
+        for base in PALABRAS_BASE:
+            b = _normalizar_nombre(base)
+            if len(t) <= len(b):
+                continue
+            if len(b) >= 5 and t.startswith(b) and t[len(b):] not in SUFIJOS_PERMITIDOS:
+                return True
+            if len(b) >= 7 and t.endswith(b):
+                return True
+    return False
 
 
 # ---------------------------------------------------------------------------
@@ -241,6 +280,8 @@ def crear_marca(request):
             messages.error(request, 'El nombre de la marca es obligatorio.')
         elif not nombre_marca_valido(nombre):
             messages.error(request, MSG_NOMBRE_INVALIDO)
+        elif nombre_pegado(nombre):
+            messages.error(request, MSG_NOMBRE_PEGADO)
         elif not descripcion_valida(descripcion):
             messages.error(request, MSG_DESCRIPCION_INVALIDA)
         elif marca_duplicada(nombre):
@@ -262,6 +303,8 @@ def editar_marca(request, codigo_marca):
             messages.error(request, 'El nombre de la marca es obligatorio.')
         elif not nombre_marca_valido(nombre):
             messages.error(request, MSG_NOMBRE_INVALIDO)
+        elif nombre_pegado(nombre):
+            messages.error(request, MSG_NOMBRE_PEGADO)
         elif not descripcion_valida(descripcion):
             messages.error(request, MSG_DESCRIPCION_INVALIDA)
         elif marca_duplicada(nombre, excluir_codigo=marca.codigo_marca):

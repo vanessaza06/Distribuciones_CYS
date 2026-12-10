@@ -17,6 +17,7 @@
   const opt = { signal: ctrl.signal };
   let resizeObs = null;
   let temaObs = null;
+  let filtroProductos = null; // función registrada en $.fn.dataTable.ext.search
 
   /* ---------- Tema claro/oscuro (según el color de fondo real) ---------- */
   // Luminosidad (0 a 1) del primer ancestro con fondo no transparente
@@ -85,6 +86,11 @@
     ctrl.abort();
     if (resizeObs) resizeObs.disconnect();
     if (temaObs) temaObs.disconnect();
+    if (filtroProductos && window.jQuery && jQuery.fn.dataTable) {
+      const lista = jQuery.fn.dataTable.ext.search;
+      const pos = lista.indexOf(filtroProductos);
+      if (pos !== -1) lista.splice(pos, 1);
+    }
     document.body.style.overflow = "";
   };
 
@@ -148,6 +154,31 @@
   const INV_CODIGO = /[^A-Za-z0-9]/g;
   const OK_CODIGO = /^[A-Za-z0-9]+$/;
 
+  // Palabras pegadas: "AguilaRubia" (minúscula seguida de mayúscula)
+  // o una sola palabra demasiado larga (debe coincidir con MAX_LARGO_PALABRA del servidor)
+  const PEGADO_MAYUS = /[a-záéíóúüñ][A-ZÁÉÍÓÚÜÑ]/;
+  const MAX_LARGO_PALABRA = 10;
+  // Palabras largas legítimas (minúsculas y sin tildes). Agrega aquí las que necesites.
+  const PALABRAS_LARGAS_OK = [
+    "electrodomesticos", "refrigeradores", "aguardientes", "desodorantes",
+    "detergentes", "desinfectantes", "mantequillas", "chocolatinas",
+    "herramientas", "alimenticios", "limpiadores", "energizantes",
+    "hidratantes", "refrescantes", "destilados", "enlatados", "congelados",
+    "embutidos", "panificados", "perfumeria", "cosmeticos"
+  ];
+  const MSG_PEGADO = "Separa las palabras con un espacio.";
+
+  function sinTildes(s) {
+    return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+
+  function nombrePegado(v) {
+    if (PEGADO_MAYUS.test(v)) return true;
+    return v.split(" ").some(function (w) {
+      return w.length > MAX_LARGO_PALABRA && PALABRAS_LARGAS_OK.indexOf(sinTildes(w)) === -1;
+    });
+  }
+
   function mostrarError(input, msg) {
     const cont = input.closest(".cys-field");
     let err = cont.querySelector(".cys-error");
@@ -166,6 +197,7 @@
       const v = fNombre.value.replace(/\s+/g, " ").trim();
       if (!v) { mostrarError(fNombre, "El nombre es obligatorio."); return false; }
       if (!OK_NOMBRE.test(v)) { mostrarError(fNombre, "Solo letras y espacios."); return false; }
+      if (nombrePegado(v)) { mostrarError(fNombre, MSG_PEGADO); return false; }
       mostrarError(fNombre, ""); fNombre.value = v; return true;
     }
     function okCodigo() {
@@ -178,7 +210,10 @@
 
     fNombre.addEventListener("input", function () {
       const limpio = fNombre.value.replace(INV_NOMBRE, "");
-      mostrarError(fNombre, limpio !== fNombre.value ? "Solo se permiten letras y espacios." : "");
+      let msg = "";
+      if (limpio !== fNombre.value) msg = "Solo se permiten letras y espacios.";
+      else if (nombrePegado(limpio.replace(/\s+/g, " ").trim())) msg = MSG_PEGADO;
+      mostrarError(fNombre, msg);
       fNombre.value = limpio;
     }, opt);
 
@@ -266,6 +301,8 @@
         pagingType: "full_numbers",
         searching: true,
         info: true,
+        lengthChange: false, // sin el selector "Mostrar N registros"
+        dom: "rt<'cys-dt-pie d-flex flex-column align-items-center justify-content-center gap-2 mt-3'ip>", // sin buscador ni selector; info y paginación centradas
         autoWidth: false,
         ordering: true,
         order: [[1, "asc"]],
@@ -282,16 +319,38 @@
         }
       });
 
-      // Filtros rápidos de estado (Todas, Activas, Inactivas)
-      $$(".cys-filtro-estado-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          $$(".cys-filtro-estado-btn").forEach(function (b) { b.classList.remove("active"); });
-          btn.classList.add("active");
-          const estado = btn.dataset.estado || "";
-          dtCat.column(4).search(estado ? "^" + estado + "$" : "", true, false).draw();
-          ajustarColumnas();
-        }, opt);
-      });
+      /* ---------- Buscador + panel de filtros ---------- */
+      const inBuscar = $("#cysBuscar");
+      const btnFiltros = $("#cysFiltrosBtn");
+      const panelFiltros = $("#cysFiltrosPanel");
+      const selEstado = $("#cysFiltroEstado");
+
+      function actualizarBotonFiltros() {
+        // El botón queda resaltado si hay algún filtro aplicado
+        btnFiltros.classList.toggle("is-activo", !!selEstado.value);
+      }
+
+      function aplicarFiltros() {
+        const estado = selEstado.value;
+        dtCat.column(4).search(estado ? "^" + estado + "$" : "", true, false);
+        dtCat.search(inBuscar.value).draw();
+        actualizarBotonFiltros();
+        ajustarColumnas();
+      }
+
+      inBuscar.addEventListener("input", aplicarFiltros, opt);
+      selEstado.addEventListener("change", aplicarFiltros, opt);
+
+      btnFiltros.addEventListener("click", function () {
+        const abierto = panelFiltros.classList.toggle("is-open");
+        btnFiltros.setAttribute("aria-expanded", abierto ? "true" : "false");
+      }, opt);
+
+      $("#cysLimpiarFiltros").addEventListener("click", function () {
+        selEstado.value = "";
+        inBuscar.value = "";
+        aplicarFiltros();
+      }, opt);
 
       /* ===== Ajuste al ancho disponible (barra lateral abierta/cerrada) ===== */
       const panel = $("#seccionListaCategorias");

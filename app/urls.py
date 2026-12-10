@@ -34,6 +34,10 @@ urlpatterns = [
     path("metodos-pago/crear/", mp_views.crear_metodo_pago, name="crear_metodo_pago"),
     path("metodos-pago/editar/<int:pk>/", mp_views.editar_metodo_pago, name="editar_metodo_pago"),
     path("metodos-pago/eliminar/<int:pk>/", mp_views.eliminar_metodo_pago, name="eliminar_metodo_pago"),
+    path("metodos-pago/exportar/excel/", mp_views.exportar_metodos_pago_excel, name="exportar_metodos_pago_excel"),
+    path("metodos-pago/exportar/pdf/", mp_views.exportar_metodos_pago_pdf, name="exportar_metodos_pago_pdf"),
+    path("metodos-pago/exportar/word/", mp_views.exportar_metodos_pago_word, name="exportar_metodos_pago_word"),
+    path("metodos-pago/exportar/imprimir/", mp_views.exportar_metodos_pago_imprimir, name="exportar_metodos_pago_imprimir"),
 
     # VENTAS
     path("ventas/", ventas_views.ventas, name="ventas"),
@@ -73,6 +77,10 @@ urlpatterns = [
     path("ventas/caja/apertura/", ventas_views.apertura_caja, name="apertura_caja"),
     path("ventas/caja/cierre/", ventas_views.cierre_caja, name="cierre_caja"),
     path("ventas/caja/conteo/", ventas_views.registrar_conteo, name="registrar_conteo"),
+    path("ventas/caja/exportar/excel/", ventas_views.exportar_caja_excel, name="exportar_caja_excel"),
+    path("ventas/caja/exportar/pdf/", ventas_views.exportar_caja_pdf, name="exportar_caja_pdf"),
+    path("ventas/caja/exportar/word/", ventas_views.exportar_caja_word, name="exportar_caja_word"),
+    path("ventas/caja/exportar/imprimir/", ventas_views.exportar_caja_imprimir, name="exportar_caja_imprimir"),
 
     # CATEGORIAS
     path("categorias/", cat_views.categorias_lista, name="categorias_lista"),
