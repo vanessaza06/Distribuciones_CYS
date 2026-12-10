@@ -7,32 +7,34 @@
 <link rel="stylesheet" href="{% static 'css/producto/producto.css' %}?v=6" />
 <link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=8" />
 <style>
-  /* ===== Buscador + panel de filtros ===== */
+  /* ===== Buscador + panel de filtros =====
+     El color sale de --cys-acento (lo pone categorias.js según el tema activo).
+     El segundo valor (#9B1C1C) es solo respaldo. */
   .cys-toolbar { display: flex; gap: .6rem; align-items: stretch; margin-top: 1rem; }
   .cys-buscador { flex: 1; display: flex; align-items: stretch; min-width: 0; }
   .cys-buscador__ico {
     display: flex; align-items: center; padding: 0 .9rem;
-    background: #9B1C1C; color: #fff; border-radius: .6rem 0 0 .6rem;
+    background: var(--cys-acento, #9B1C1C); color: #fff; border-radius: .6rem 0 0 .6rem;
   }
   .cys-buscador input {
     flex: 1; min-width: 0; padding: .6rem .8rem;
-    border: 1px solid rgba(155, 28, 28, .35); border-left: 0;
+    border: 1px solid color-mix(in srgb, var(--cys-acento, #9B1C1C) 35%, transparent); border-left: 0;
     border-radius: 0 .6rem .6rem 0; background: transparent; color: inherit; outline: none;
   }
-  .cys-buscador input:focus { border-color: #9B1C1C; }
+  .cys-buscador input:focus { border-color: var(--cys-acento, #9B1C1C); }
   .cys-btn-filtros {
     display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap;
     padding: .5rem 1.1rem; border-radius: 999px; cursor: pointer;
-    border: 1px solid rgba(155, 28, 28, .35); background: transparent; color: inherit;
+    border: 1px solid color-mix(in srgb, var(--cys-acento, #9B1C1C) 35%, transparent); background: transparent; color: inherit;
   }
-  .cys-btn-filtros.is-activo { border-color: #9B1C1C; font-weight: 600; }
+  .cys-btn-filtros.is-activo { border-color: var(--cys-acento, #9B1C1C); font-weight: 600; }
   .cys-filtros-chev { transition: transform .2s; font-size: .75rem; }
   .cys-btn-filtros[aria-expanded="true"] .cys-filtros-chev { transform: rotate(180deg); }
 
   .cys-filtros-panel {
     display: none; grid-template-columns: repeat(3, 1fr); gap: .9rem 1.2rem;
     margin-top: .75rem; padding: 1rem;
-    border: 1px solid rgba(155, 28, 28, .25); border-radius: .8rem;
+    border: 1px solid color-mix(in srgb, var(--cys-acento, #9B1C1C) 25%, transparent); border-radius: .8rem;
     background: rgba(127, 127, 127, .06);
   }
   .cys-filtros-panel.is-open { display: grid; }
@@ -40,9 +42,9 @@
   .cys-btn-limpiar {
     align-self: end; display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
     padding: .55rem 1rem; border-radius: 999px; cursor: pointer;
-    border: 1px solid rgba(155, 28, 28, .35); background: transparent; color: #9B1C1C;
+    border: 1px solid color-mix(in srgb, var(--cys-acento, #9B1C1C) 35%, transparent); background: transparent; color: var(--cys-acento, #9B1C1C);
   }
-  .cys-btn-limpiar:hover { background: rgba(155, 28, 28, .08); }
+  .cys-btn-limpiar:hover { background: color-mix(in srgb, var(--cys-acento, #9B1C1C) 8%, transparent); }
   /* ===== Pie de la tabla centrado (info + paginación) ===== */
   .cys-dt-pie { text-align: center; width: 100%; }
   .cys-dt-pie .dataTables_info,
@@ -53,6 +55,49 @@
   }
   .cys-dt-pie .pagination,
   .cys-dt-pie .dt-paging nav { justify-content: center; flex-wrap: wrap; }
+
+  /* ===== Pie de la tabla CENTRADO: "Mostrando X a Y" arriba y paginación debajo =====
+     Cubre DataTables 1.x, la integración Bootstrap 5 (.row/.col) y DataTables 2.x (.dt-layout-*). */
+  #tablaCategorias_wrapper .row,
+  #tablaCategorias_wrapper .dt-layout-row {
+    display: flex !important; flex-direction: column !important;
+    align-items: center !important; justify-content: center !important;
+    margin-left: 0 !important; margin-right: 0 !important; gap: .6rem;
+  }
+  #tablaCategorias_wrapper .row > [class*="col-"],
+  #tablaCategorias_wrapper .dt-layout-cell {
+    flex: 0 0 auto !important; width: 100% !important; max-width: 100% !important;
+    display: flex !important; justify-content: center !important;
+    padding-left: 0 !important; padding-right: 0 !important; margin: 0 !important;
+  }
+  #tablaCategorias_wrapper .dataTables_info,
+  #tablaCategorias_wrapper .dataTables_paginate,
+  #tablaCategorias_wrapper .dt-info,
+  #tablaCategorias_wrapper .dt-paging {
+    float: none !important; width: 100% !important; margin: .6rem 0 0 !important; padding: 0 !important;
+    text-align: center !important; display: flex !important; justify-content: center !important;
+  }
+  #tablaCategorias_wrapper .dataTables_paginate ul.pagination,
+  #tablaCategorias_wrapper .dt-paging nav {
+    justify-content: center !important; flex-wrap: wrap; margin: 0 !important;
+  }
+
+  /* ===== Select de filtros: la lista desplegable usa los colores del tema =====
+     --cys-sel-bg / --cys-sel-fg / --cys-esquema los pone categorias.js según el tema activo. */
+  .cys-filtros-panel select { color-scheme: var(--cys-esquema, normal); }
+  .cys-filtros-panel select option,
+  .cys-filtros-panel select optgroup {
+    background-color: var(--cys-sel-bg, #fff);
+    color: var(--cys-sel-fg, #000);
+  }
+
+  /* ===== Oculta "Mostrar N registros" y "Buscar categoría:" de DataTables ===== */
+  #tablaCategorias_wrapper .dataTables_length,
+  #tablaCategorias_wrapper .dataTables_filter,
+  #tablaCategorias_wrapper .dt-length,
+  #tablaCategorias_wrapper .dt-search {
+    display: none !important;
+  }
 
   @media (max-width: 768px) {
     .cys-filtros-panel { grid-template-columns: 1fr; }
@@ -293,6 +338,6 @@
 
 <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
 <script src="{% static 'js/datatables.min.js' %}"></script>
-<script src="{% static 'js/categorias/categorias.js' %}?v=12"></script>
+<script src="{% static 'js/categorias/categorias.js' %}?v=14"></script>
 
 {% endblock %}

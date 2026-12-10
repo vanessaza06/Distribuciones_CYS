@@ -17,7 +17,6 @@
   const opt = { signal: ctrl.signal };
   let resizeObs = null;
   let temaObs = null;
-  let filtroProductos = null; // función registrada en $.fn.dataTable.ext.search
 
   /* ---------- Tema claro/oscuro (según el color de fondo real) ---------- */
   // Luminosidad (0 a 1) del primer ancestro con fondo no transparente
@@ -52,13 +51,44 @@
     return "dark";
   }
 
+  // Copia el color de acento del tema (el del título "Categorías")
+  // a la variable --cys-acento, que usa la barra de búsqueda.
+  function sincronizarAcento() {
+    const ref = $(".cys-cat-panel__title i") || $(".cys-cat-panel__title");
+    if (!ref) return;
+    page.style.setProperty("--cys-acento", getComputedStyle(ref).color);
+  }
+
+  // Fondo real (primer ancestro no transparente) como texto "rgb(...)"
+  function fondoOpaco() {
+    let el = $("#seccionListaCategorias") || page;
+    while (el) {
+      const bg = getComputedStyle(el).backgroundColor;
+      const m = bg.match(/[\d.]+/g);
+      if (m && (m.length < 4 || parseFloat(m[3]) > 0.5)) {
+        return "rgb(" + m[0] + ", " + m[1] + ", " + m[2] + ")";
+      }
+      el = el.parentElement;
+    }
+    return "#ffffff";
+  }
+
+  // Copia fondo y texto del tema a las variables que usa la lista del select
+  function sincronizarSelect(modo) {
+    page.style.setProperty("--cys-sel-bg", fondoOpaco());
+    page.style.setProperty("--cys-sel-fg", getComputedStyle(page).color);
+    page.style.setProperty("--cys-esquema", modo === "light" ? "light" : "dark");
+  }
+
   function aplicarTema() {
     const modo = modoTema();
+    sincronizarSelect(modo);
     const objetivos = [page].concat($$(".cys-menu-acciones"));
     objetivos.forEach(function (el) {
       el.classList.toggle("cys-acc-light", modo === "light");
       el.classList.toggle("cys-acc-hc", modo === "hc");
     });
+    sincronizarAcento();
   }
 
   temaObs = new MutationObserver(function () {
@@ -86,11 +116,6 @@
     ctrl.abort();
     if (resizeObs) resizeObs.disconnect();
     if (temaObs) temaObs.disconnect();
-    if (filtroProductos && window.jQuery && jQuery.fn.dataTable) {
-      const lista = jQuery.fn.dataTable.ext.search;
-      const pos = lista.indexOf(filtroProductos);
-      if (pos !== -1) lista.splice(pos, 1);
-    }
     document.body.style.overflow = "";
   };
 
@@ -148,35 +173,32 @@
     }, opt);
   });
 
+  /* ---------- Botón Filtros: abre/cierra el panel ---------- */
+  const filtrosBtn = $("#cysFiltrosBtn");
+  const filtrosPanel = $("#cysFiltrosPanel");
+
+  if (filtrosBtn && filtrosPanel) {
+    filtrosBtn.addEventListener("click", function () {
+      const abierto = filtrosPanel.classList.toggle("is-open");
+      filtrosBtn.setAttribute("aria-expanded", abierto ? "true" : "false");
+    }, opt);
+  }
+
   /* ---------- Validación ---------- */
   const INV_NOMBRE = /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g;
   const OK_NOMBRE = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$/;
+  const PEGADA_MAYUS = /[a-záéíóúüñ][A-ZÁÉÍÓÚÜÑ]/;
   const INV_CODIGO = /[^A-Za-z0-9]/g;
   const OK_CODIGO = /^[A-Za-z0-9]+$/;
 
-  // Palabras pegadas: "AguilaRubia" (minúscula seguida de mayúscula)
-  // o una sola palabra demasiado larga (debe coincidir con MAX_LARGO_PALABRA del servidor)
-  const PEGADO_MAYUS = /[a-záéíóúüñ][A-ZÁÉÍÓÚÜÑ]/;
-  const MAX_LARGO_PALABRA = 10;
-  // Palabras largas legítimas (minúsculas y sin tildes). Agrega aquí las que necesites.
-  const PALABRAS_LARGAS_OK = [
-    "electrodomesticos", "refrigeradores", "aguardientes", "desodorantes",
-    "detergentes", "desinfectantes", "mantequillas", "chocolatinas",
-    "herramientas", "alimenticios", "limpiadores", "energizantes",
-    "hidratantes", "refrescantes", "destilados", "enlatados", "congelados",
-    "embutidos", "panificados", "perfumeria", "cosmeticos"
-  ];
-  const MSG_PEGADO = "Separa las palabras con un espacio.";
-
-  function sinTildes(s) {
-    return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  }
-
-  function nombrePegado(v) {
-    if (PEGADO_MAYUS.test(v)) return true;
-    return v.split(" ").some(function (w) {
-      return w.length > MAX_LARGO_PALABRA && PALABRAS_LARGAS_OK.indexOf(sinTildes(w)) === -1;
-    });
+  // Separa palabras pegadas por mayúscula (CervezaPoker → Cerveza Poker),
+  // quita espacios dobles/iniciales y pone mayúscula inicial a cada palabra.
+  function formatearNombre(v) {
+    return v
+      .replace(/([a-záéíóúüñ])([A-ZÁÉÍÓÚÜÑ])/g, "$1 $2")
+      .replace(/ {2,}/g, " ")
+      .replace(/^ +/, "")
+      .replace(/(^|\s)([a-záéíóúüñ])/g, function (m, a, b) { return a + b.toUpperCase(); });
   }
 
   function mostrarError(input, msg) {
@@ -194,10 +216,13 @@
 
   function activarValidacion(form, fNombre, fCodigo) {
     function okNombre() {
-      const v = fNombre.value.replace(/\s+/g, " ").trim();
+      const v = formatearNombre(fNombre.value.replace(/\s+/g, " ").trim());
       if (!v) { mostrarError(fNombre, "El nombre es obligatorio."); return false; }
       if (!OK_NOMBRE.test(v)) { mostrarError(fNombre, "Solo letras y espacios."); return false; }
-      if (nombrePegado(v)) { mostrarError(fNombre, MSG_PEGADO); return false; }
+      if (PEGADA_MAYUS.test(v)) {
+        mostrarError(fNombre, "Separa las palabras con un espacio (ej: Cerveza Rubia).");
+        return false;
+      }
       mostrarError(fNombre, ""); fNombre.value = v; return true;
     }
     function okCodigo() {
@@ -209,12 +234,18 @@
     }
 
     fNombre.addEventListener("input", function () {
-      const limpio = fNombre.value.replace(INV_NOMBRE, "");
-      let msg = "";
-      if (limpio !== fNombre.value) msg = "Solo se permiten letras y espacios.";
-      else if (nombrePegado(limpio.replace(/\s+/g, " ").trim())) msg = MSG_PEGADO;
-      mostrarError(fNombre, msg);
-      fNombre.value = limpio;
+      const original = fNombre.value;
+      const limpio = original.replace(INV_NOMBRE, "");
+      const formateado = formatearNombre(limpio);
+      const pos = fNombre.selectionStart;
+
+      mostrarError(fNombre, limpio !== original ? "Solo se permiten letras y espacios." : "");
+
+      if (formateado !== original) {
+        fNombre.value = formateado;
+        const nueva = Math.max(0, Math.min(formateado.length, pos + (formateado.length - original.length)));
+        try { fNombre.setSelectionRange(nueva, nueva); } catch (err) { /* ignorar */ }
+      }
     }, opt);
 
     fCodigo.addEventListener("input", function () {
@@ -301,8 +332,6 @@
         pagingType: "full_numbers",
         searching: true,
         info: true,
-        lengthChange: false, // sin el selector "Mostrar N registros"
-        dom: "rt<'cys-dt-pie d-flex flex-column align-items-center justify-content-center gap-2 mt-3'ip>", // sin buscador ni selector; info y paginación centradas
         autoWidth: false,
         ordering: true,
         order: [[1, "asc"]],
@@ -319,38 +348,46 @@
         }
       });
 
-      /* ---------- Buscador + panel de filtros ---------- */
+      /* ===== Buscador + filtros (barra nueva) ===== */
       const inBuscar = $("#cysBuscar");
-      const btnFiltros = $("#cysFiltrosBtn");
-      const panelFiltros = $("#cysFiltrosPanel");
       const selEstado = $("#cysFiltroEstado");
+      const btnLimpiar = $("#cysLimpiarFiltros");
 
-      function actualizarBotonFiltros() {
-        // El botón queda resaltado si hay algún filtro aplicado
-        btnFiltros.classList.toggle("is-activo", !!selEstado.value);
+      // Marca el botón "Filtros" cuando hay un filtro aplicado
+      function marcarBotonFiltros() {
+        if (!filtrosBtn) return;
+        filtrosBtn.classList.toggle("is-activo", !!(selEstado && selEstado.value));
       }
 
-      function aplicarFiltros() {
-        const estado = selEstado.value;
-        dtCat.column(4).search(estado ? "^" + estado + "$" : "", true, false);
-        dtCat.search(inBuscar.value).draw();
-        actualizarBotonFiltros();
+      // Aplica el estado elegido (columna 4) sobre el DataTable
+      function aplicarFiltroEstado() {
+        const estado = selEstado ? selEstado.value : "";
+        dtCat.column(4).search(estado ? "^" + estado + "$" : "", true, false).draw();
+        marcarBotonFiltros();
         ajustarColumnas();
       }
 
-      inBuscar.addEventListener("input", aplicarFiltros, opt);
-      selEstado.addEventListener("change", aplicarFiltros, opt);
+      if (inBuscar) {
+        inBuscar.addEventListener("input", function () {
+          dtCat.search(inBuscar.value).draw();
+        }, opt);
+      }
 
-      btnFiltros.addEventListener("click", function () {
-        const abierto = panelFiltros.classList.toggle("is-open");
-        btnFiltros.setAttribute("aria-expanded", abierto ? "true" : "false");
-      }, opt);
+      if (selEstado) {
+        selEstado.addEventListener("change", aplicarFiltroEstado, opt);
+      }
 
-      $("#cysLimpiarFiltros").addEventListener("click", function () {
-        selEstado.value = "";
-        inBuscar.value = "";
-        aplicarFiltros();
-      }, opt);
+      if (btnLimpiar) {
+        btnLimpiar.addEventListener("click", function () {
+          if (inBuscar) inBuscar.value = "";
+          if (selEstado) selEstado.value = "";
+          dtCat.search("");
+          dtCat.column(4).search("");
+          dtCat.draw();
+          marcarBotonFiltros();
+          ajustarColumnas();
+        }, opt);
+      }
 
       /* ===== Ajuste al ancho disponible (barra lateral abierta/cerrada) ===== */
       const panel = $("#seccionListaCategorias");
