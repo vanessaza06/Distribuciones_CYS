@@ -150,3 +150,11 @@ if (enlaceReenviar) {
     sessionStorage.removeItem('cys_otp_expira');
   });
 }
+
+// ── Limpiar timer al solicitar un código nuevo desde el formulario de correo ──
+const formRecOtp = document.getElementById('secRecOtp');
+if (formRecOtp) {
+  formRecOtp.addEventListener('submit', () => {
+    sessionStorage.removeItem('cys_otp_expira');
+  });
+}
