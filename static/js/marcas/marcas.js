@@ -22,12 +22,8 @@
 
   /* ---------------- Palabras pegadas ----------------
      "AguardienteLider" o "AGUARDIENTELIDER" deben escribirse
-     "Aguardiente Lider". Dos reglas:
-       1) camelCase: una minúscula seguida de una mayúscula dentro
-          de una palabra (AguardienteLider).
-       2) Palabras base conocidas (tipos de licor) pegadas a otra
-          palabra, aunque todo esté en mayúsculas.
-     Para cubrir más casos, agrega palabras a PALABRAS_BASE. */
+     "Aguardiente Lider". Para cubrir más casos, agrega palabras
+     a PALABRAS_BASE. */
 
   var PALABRAS_BASE = [
     "aguardiente", "cerveza", "tequila", "ginebra", "whisky", "whiskey",
@@ -93,11 +89,21 @@
       .replace(/[áéíóúü]/g, function (c) { return mapa[c]; });
   }
 
+  // ¿Estoy editando y el nombre sigue igual al original?
+  function nombreSinCambio(nombre) {
+    var form = $id("cysMarcaForm");
+    if (!form || !form.dataset.editId) return false;
+    return normalizar(nombre) === normalizar(form.dataset.nombreOriginal || "");
+  }
+
   function validarDuplicado(nombre) {
     var form = $id("cysMarcaForm");
     var editId = form && form.dataset.editId ? String(form.dataset.editId) : "";
     var buscado = normalizar(nombre);
     if (!buscado) return false;
+
+    // EDITANDO: si el nombre no cambió respecto al original, no es duplicado.
+    if (nombreSinCambio(nombre)) return false;
 
     for (var i = 0; i < MARCAS_EXISTENTES.length; i++) {
       var m = MARCAS_EXISTENTES[i];
@@ -139,7 +145,8 @@
       mostrarErrorNombre("El nombre solo puede tener letras y espacios. Sin números ni símbolos.");
       return false;
     }
-    if (nombrePegado(valor)) {
+    // Al editar sin cambiar el nombre no se exige "palabras separadas"
+    if (!nombreSinCambio(valor) && nombrePegado(valor)) {
       mostrarErrorNombre(MSG_PEGADO);
       return false;
     }
@@ -220,6 +227,7 @@
     $id("cysModalSubtitle").textContent = "Registra una nueva marca de productos";
     form.reset();
     form.dataset.editId = "";            // creando: no hay marca que ignorar
+    form.dataset.nombreOriginal = "";
     if (page && page.dataset.urlCrear) form.action = page.dataset.urlCrear;
     setEstado(true);
     actualizarContador();
@@ -240,7 +248,8 @@
     $id("cysModalSubtitle").textContent = "Actualiza los datos de la marca";
     $id("fieldNombre").value = btn.dataset.nombre || "";
     $id("fieldDescripcion").value = btn.dataset.descripcion || "";
-    form.dataset.editId = btn.dataset.id || "";   // editando: ignorar esta marca en el chequeo
+    form.dataset.editId = btn.dataset.id || "";                 // editando: ignorar esta marca
+    form.dataset.nombreOriginal = btn.dataset.nombre || "";     // si el nombre no cambia, no es duplicado
     setEstado(btn.dataset.estado === "activo");
     actualizarContador();
     resetBotonGuardar();
@@ -530,6 +539,8 @@
       if (limpio !== t.value) {
         t.value = limpio;
         mostrarErrorNombre("Solo se permiten letras y espacios.");
+      } else if (nombreSinCambio(limpio)) {
+        mostrarErrorNombre("");
       } else if (nombrePegado(limpio)) {
         mostrarErrorNombre(MSG_PEGADO);
       } else if (validarDuplicado(limpio)) {

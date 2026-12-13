@@ -7,6 +7,17 @@
 <link rel="stylesheet" href="{% static 'css/marcas/marcas.css' %}?v=20" />
 {% endblock %}
 {% block content %}
+{{ marcas_existentes|json_script:"cysMarcasExistentes" }}
+
+{% if messages %}
+<div id="cysMessages" style="position:fixed;top:24px;right:24px;z-index:99999;display:flex;flex-direction:column;gap:10px;max-width:440px;">
+  {% for message in messages %}
+  <div class="cys-alert {% if message.tags == 'success' %}cys-alert--success{% elif message.tags == 'error' %}cys-alert--error{% elif message.tags == 'warning' %}cys-alert--warning{% else %}cys-alert--info{% endif %}" role="alert" style="margin:0;box-shadow:0 10px 30px rgba(0,0,0,.25);background:var(--cys-surface);">
+    {{ message }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
 
 <div
   class="container-fluid p-0 cys-marcas-page"
@@ -177,7 +188,7 @@
           </div>
         </div>
 
-        <!-- Limpiar filtros (ahora es una celda más de la cuadrícula) -->
+        <!-- Limpiar filtros -->
         <div class="cys-filtro-item cys-filtro-item--accion">
           <a class="cys-btn cys-btn--limpiar" href="{% url 'lista_marcas' %}">
             <i class="bi bi-x-circle"></i> Limpiar filtros
@@ -477,7 +488,7 @@
 {% endblock %}
 {% block extra_js %}
 <script
-  src="{% static 'js/marcas/marcas.js' %}?v=14"
+  src="{% static 'js/marcas/marcas.js' %}?v=16"
   onerror="
     var s = document.createElement('script');
     s.src = this.src.replace('/js/marcas/', '/js/marca/');
@@ -497,6 +508,19 @@
       "Revisa que el archivo esté en static/js/marcas/marcas.js (o static/js/marca/marcas.js).";
     page.insertBefore(aviso, page.firstChild);
   });
+</script>
+
+<!-- Avisos: se ocultan solos a los 5 segundos -->
+<script>
+  (function () {
+    var cont = document.getElementById("cysMessages");
+    if (!cont) return;
+    setTimeout(function () {
+      cont.style.transition = "opacity .4s";
+      cont.style.opacity = "0";
+      setTimeout(function () { cont.remove(); }, 450);
+    }, 5000);
+  })();
 </script>
 
 <!-- Menú de acciones (tres puntos) -->
@@ -562,7 +586,8 @@
     });
   })();
 </script>
-<!-- Validación: el nombre debe tener al menos dos palabras (crear y editar) -->
+
+<!-- Validación: el nombre debe tener al menos dos palabras (solo si es nuevo o cambió) -->
 <script>
   (function () {
     var MSG = "El nombre debe tener al menos dos palabras separadas por un espacio.";
@@ -607,9 +632,19 @@
       return v.trim().split(/\s+/).filter(Boolean).length >= 2;
     }
 
+    function limpio(v) {
+      return String(v || "").replace(/\s+/g, " ").trim().toLowerCase();
+    }
+
+    // ¿Estoy editando y el nombre sigue igual al original?
+    function nombreSinCambio() {
+      return !!form.dataset.editId && limpio(input.value) === limpio(form.dataset.nombreOriginal);
+    }
+
     // Captura: corre antes que marcas.js y frena el envío si es inválido
     form.addEventListener("submit", function (e) {
       var v = input.value;
+      if (nombreSinCambio()) return;   // no se exige al editar sin cambiar el nombre
       if (v.trim() !== "" && !dosPalabras(v)) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -618,7 +653,7 @@
     }, true);
 
     input.addEventListener("input", function () {
-      if (dosPalabras(input.value)) cerrarAviso();
+      if (dosPalabras(input.value) || nombreSinCambio()) cerrarAviso();
     });
   })();
 </script>
