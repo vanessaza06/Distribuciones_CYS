@@ -309,25 +309,47 @@ def editar_marca(request, codigo_marca):
         nombre = _limpiar_texto(request.POST.get('nombre'))
         descripcion = _limpiar_texto(request.POST.get('descripcion'))
 
+        estado = request.POST.get('estado', marca.estado)
+        if estado not in ('activo', 'inactivo'):
+            estado = marca.estado
+
+        # ¿El nombre sigue siendo el mismo (ignorando mayúsculas, tildes y espacios)?
+        nombre_igual = _normalizar_nombre(nombre) == _normalizar_nombre(marca.nombre)
+
         if not nombre:
             messages.error(request, 'El nombre de la marca es obligatorio.')
         elif not nombre_marca_valido(nombre):
             messages.error(request, MSG_NOMBRE_INVALIDO)
-        elif not nombre_dos_palabras(nombre):
+        elif not nombre_igual and not nombre_dos_palabras(nombre):
             messages.error(request, MSG_NOMBRE_DOS_PALABRAS)
-        elif nombre_pegado(nombre):
+        elif not nombre_igual and nombre_pegado(nombre):
             messages.error(request, MSG_NOMBRE_PEGADO)
         elif not descripcion_valida(descripcion):
             messages.error(request, MSG_DESCRIPCION_INVALIDA)
-        elif marca_duplicada(nombre, excluir_codigo=marca.codigo_marca):
+        elif not nombre_igual and marca_duplicada(nombre, excluir_codigo=marca.codigo_marca):
+            # Solo se revisa duplicado si el nombre CAMBIÓ
             messages.error(request, msg_marca_duplicada(nombre))
         else:
-            marca.nombre = nombre
-            marca.descripcion = descripcion
-            estado = request.POST.get('estado', marca.estado)
-            marca.estado = estado if estado in ('activo', 'inactivo') else marca.estado
-            marca.save()
-            messages.success(request, f'La marca "{marca.nombre}" se actualizó correctamente.')
+            # Qué se editó realmente
+            cambios = []
+            if nombre != marca.nombre:
+                cambios.append(f'nombre (antes: "{marca.nombre}")')
+            if descripcion != (marca.descripcion or ""):
+                cambios.append('descripción')
+            if estado != marca.estado:
+                cambios.append('estado (ahora: ' + ('Activa' if estado == 'activo' else 'Inactiva') + ')')
+
+            if not cambios:
+                messages.info(request, f'La marca "{marca.nombre}" no tuvo cambios.')
+            else:
+                marca.nombre = nombre
+                marca.descripcion = descripcion
+                marca.estado = estado
+                marca.save()
+                messages.success(
+                    request,
+                    f'Se editó la marca "{marca.nombre}": ' + ', '.join(cambios) + '.'
+                )
 
     return redirect('lista_marcas')
 
