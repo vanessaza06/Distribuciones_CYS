@@ -27,6 +27,7 @@ function init() {
 
   const pasos = [
     initGlobales,
+    initPasoCompra,
     initNuevaCompra,
     initModalPago,
     initBusquedaProveedores,
@@ -66,6 +67,67 @@ function init() {
       });
     }
   });
+}
+
+// ── Tarjeta "Pasos de la compra" (Minimizar / Expandir / Ya lo sé) ──
+function initPasoCompra() {
+  const card = byId('cmpPasoCard');
+  const compacto = byId('cmpPasoCompacto');
+  const cuerpo = byId('cmpPasoCuerpo');
+  const btnToggle = byId('cmpPasoToggle');
+  const btnOcultar = byId('cmpPasoOcultar');
+  const btnMostrar = byId('cmpPasoMostrar');
+  const chipMin = byId('cmpPasoChipMin');
+  if (!card || !cuerpo || !btnToggle) return;
+
+  const KEY_MIN = 'cys_compras_paso_min';
+  const KEY_HIDE = 'cys_compras_paso_oculto';
+
+  function aplicarEstadoMinimizado(min) {
+    btnToggle.textContent = min ? 'Expandir' : 'Minimizar';
+    btnToggle.setAttribute('aria-expanded', min ? 'false' : 'true');
+    if (chipMin) chipMin.classList.toggle('d-none', !min);
+  }
+
+  function aplicarEstadoOculto(oculto) {
+    card.classList.toggle('d-none', oculto);
+    if (compacto) compacto.classList.toggle('d-none', !oculto);
+  }
+
+  try {
+    if (localStorage.getItem(KEY_HIDE) === '1') {
+      aplicarEstadoOculto(true);
+    } else if (localStorage.getItem(KEY_MIN) === '1') {
+      cuerpo.classList.remove('show');
+      aplicarEstadoMinimizado(true);
+    }
+  } catch (e) {}
+
+  cuerpo.addEventListener('hidden.bs.collapse', function (e) {
+    if (e.target !== cuerpo) return;
+    aplicarEstadoMinimizado(true);
+    try { localStorage.setItem(KEY_MIN, '1'); } catch (err) {}
+  });
+
+  cuerpo.addEventListener('shown.bs.collapse', function (e) {
+    if (e.target !== cuerpo) return;
+    aplicarEstadoMinimizado(false);
+    try { localStorage.setItem(KEY_MIN, '0'); } catch (err) {}
+  });
+
+  if (btnOcultar) {
+    btnOcultar.onclick = function () {
+      aplicarEstadoOculto(true);
+      try { localStorage.setItem(KEY_HIDE, '1'); } catch (err) {}
+    };
+  }
+
+  if (btnMostrar) {
+    btnMostrar.onclick = function () {
+      aplicarEstadoOculto(false);
+      try { localStorage.setItem(KEY_HIDE, '0'); } catch (err) {}
+    };
+  }
 }
 
 // Listeners de document/window: se registran UNA sola vez aunque htmx recargue el script
@@ -347,6 +409,11 @@ function initTabla() {
   const tabla = byId('tablaHistorialCompras');
   if (!tabla || !window.jQuery || !jQuery.fn.DataTable) return;
   if (jQuery.fn.DataTable.isDataTable(tabla)) jQuery(tabla).DataTable().destroy();
+  const wrapperPrev = tabla.closest('.dt-container');
+  if (wrapperPrev && wrapperPrev.parentNode) {
+    wrapperPrev.parentNode.insertBefore(tabla, wrapperPrev);
+    wrapperPrev.remove();
+  }
   const dt = jQuery(tabla).DataTable({
     responsive: true,
     paging: true,
@@ -1062,35 +1129,65 @@ function initModalPago() {
   });
 }
 
-// ── Búsqueda de proveedores en el directorio ───────────────────
+// ── Búsqueda de proveedores en el directorio (modal) ───────────
 function initBusquedaProveedores() {
   const input = byId('buscarProveedor');
-  const tabla = byId('tablaSeleccionProveedor');
-  if (!input || !tabla || !window.jQuery || !jQuery.fn.DataTable) return;
-  if (jQuery.fn.DataTable.isDataTable(tabla)) jQuery(tabla).DataTable().destroy();
-  const dt = jQuery(tabla).DataTable({
-    responsive: true,
-    paging: true,
-    pageLength: 5,
-    lengthChange: false,
-    searching: true,
-    info: true,
-    ordering: true,
-    order: [[0, 'asc']],
-    columnDefs: [{ orderable: false, targets: [5] }],
-    language: {
-      info: 'Mostrando _START_ a _END_ de _TOTAL_ proveedores',
-      infoEmpty: 'Mostrando 0 a 0 de 0 proveedores',
-      infoFiltered: '(filtrado de _MAX_)',
-      emptyTable: 'No hay proveedores registrados.',
-      zeroRecords: 'No se encontraron proveedores',
-      paginate: { first: '«', previous: '‹', next: '›', last: '»' }
-    },
-    layout: { topStart: null, topEnd: null, bottomStart: 'info', bottomEnd: 'paging' }
-  });
-  input.addEventListener('input', function () {
-    dt.search(this.value.trim()).draw();
-  });
+  const lista = byId('listaProveedoresModal');
+  const btnLimpiar = byId('limpiarBuscarProveedor');
+  const sinRes = byId('sinResultados');
+  const contador = byId('contadorProveedoresModal');
+  const modal = byId('modalProveedores');
+  if (!input || !lista) return;
+
+  const items = Array.from(lista.querySelectorAll('.cmp-prov-modal__item'));
+  const total = items.length;
+
+  function filtrar() {
+    const q = normTextoCmp(input.value);
+    if (btnLimpiar) btnLimpiar.classList.toggle('d-none', !q);
+
+    let visibles = 0;
+    items.forEach((item) => {
+      const hay = !q || normTextoCmp(item.dataset.search || item.textContent).indexOf(q) !== -1;
+      item.classList.toggle('d-none', !hay);
+      if (hay) visibles += 1;
+    });
+
+    if (sinRes) sinRes.classList.toggle('d-none', visibles > 0 || total === 0);
+    if (contador) {
+      if (!q) {
+        contador.textContent = `Mostrando ${total} proveedor${total === 1 ? '' : 'es'}`;
+      } else {
+        contador.textContent = `Mostrando ${visibles} de ${total} proveedor${total === 1 ? '' : 'es'}`;
+      }
+    }
+  }
+
+  input.oninput = filtrar;
+  input.onkeydown = function (e) {
+    if (e.key === 'Escape' && input.value) {
+      e.stopPropagation();
+      input.value = '';
+      filtrar();
+    }
+  };
+
+  if (btnLimpiar) {
+    btnLimpiar.onclick = function () {
+      input.value = '';
+      filtrar();
+      input.focus();
+    };
+  }
+
+  if (modal && !modal.dataset.provFocusBound) {
+    modal.dataset.provFocusBound = 'true';
+    modal.addEventListener('shown.bs.modal', () => {
+      input.focus();
+    });
+  }
+
+  filtrar();
 }
 
 // ── Accesibilidad: Enter/Espacio activan elementos role="button" ─

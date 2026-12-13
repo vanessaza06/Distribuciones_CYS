@@ -431,9 +431,16 @@ function normTextoProv(txt) {
 }
 
 function initProveedoresPage() {
-  if (!document.getElementById('tablaProveedores') && !document.getElementById('prov-bp-container')) {
+  const contTabla = document.getElementById('tablaProveedores');
+  const contBp = document.getElementById('prov-bp-container');
+  const raiz = contTabla || contBp;
+  if (!raiz) {
     return;
   }
+  if (raiz.dataset.provInit === '1') {
+    return;
+  }
+  raiz.dataset.provInit = '1';
 
   initFormularioNuevoProveedor();
 
@@ -454,6 +461,11 @@ function initProveedoresPage() {
     try {
       if ($.fn.DataTable.isDataTable('#tablaProveedores')) {
         $('#tablaProveedores').DataTable().destroy();
+      }
+      var wrapperPrev = contTabla && contTabla.closest('.dt-container');
+      if (wrapperPrev && wrapperPrev.parentNode) {
+        wrapperPrev.parentNode.insertBefore(contTabla, wrapperPrev);
+        wrapperPrev.remove();
       }
 
       // Sin `buttons`: la exportación la hace el servidor. Declarar excelHtml5/pdfHtml5

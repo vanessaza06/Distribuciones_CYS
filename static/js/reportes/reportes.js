@@ -3,6 +3,68 @@
  * DataTables (historial + modales), filtros del historial y gráficas en tarjetas
  */
 
+/* ══════════════════════════════════════════════════════════
+   Mantener la posición al filtrar (sin saltos ni movimiento)
+══════════════════════════════════════════════════════════ */
+var CYS_POS_KEY = 'cys-reportes-pos';
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+/* Busca el contenedor que realmente hace scroll (o null si es la ventana) */
+function cysScroller(el) {
+    while (el && el !== document.body) {
+        var oy = getComputedStyle(el).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight) return el;
+        el = el.parentElement;
+    }
+    return null;
+}
+
+function cysGuardarPosicion() {
+    var sec = document.getElementById('historial-ventas');
+    if (!sec) return;
+    try {
+        sessionStorage.setItem(CYS_POS_KEY, String(sec.getBoundingClientRect().top));
+    } catch (err) { /* sessionStorage no disponible */ }
+}
+
+function cysRestaurarPosicion() {
+    var guardado = null;
+    try { guardado = sessionStorage.getItem(CYS_POS_KEY); } catch (err) {}
+    var sec = document.getElementById('historial-ventas');
+    if (guardado === null || !sec) return;
+
+    var delta = sec.getBoundingClientRect().top - parseFloat(guardado);
+    var sc = cysScroller(sec);
+    if (sc) sc.scrollTop += delta;
+    else window.scrollBy(0, delta);
+}
+
+(function () {
+    // Sin animaciones ni "snap" mientras se restaura
+    var st = document.createElement('style');
+    st.textContent = 'html,body,.cys-snap-section{scroll-behavior:auto !important;}';
+    document.head.appendChild(st);
+
+    function restaurar() { cysRestaurarPosicion(); }
+    document.addEventListener('DOMContentLoaded', restaurar);
+    window.addEventListener('load', function () {
+        restaurar();
+        // DataTables cambia alturas después; reajusta y limpia
+        setTimeout(function () {
+            restaurar();
+            try { sessionStorage.removeItem(CYS_POS_KEY); } catch (err) {}
+        }, 150);
+    });
+
+    // Botones Filtrar / Limpiar
+    document.addEventListener('submit', function (e) {
+        if (e.target.closest && e.target.closest('#historial-ventas')) cysGuardarPosicion();
+    });
+    document.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('.js-limpiar-historial')) cysGuardarPosicion();
+    });
+})();
+
 /* Placeholders de las tablas que no tienen buscador en el HTML */
 var CYS_DT_BUSCADORES = {
     'tabla-modal-entradas':       'Buscar producto, orden...',
@@ -42,6 +104,21 @@ function cysBuildSearch($, $tabla, table, placeholder) {
     $wrap.before($bar);
 }
 
+/* Elimina filas "vacías" o incompletas (p. ej. una fila con colspan) que
+   rompen DataTables con: "Requested unknown parameter '1' for row 0".
+   El mensaje de "sin datos" lo muestra DataTables con language.emptyTable. */
+function cysLimpiarFilasInvalidas($tabla) {
+    var columnas = $tabla.find('thead tr:first').children('th, td').length;
+
+    $tabla.find('tbody tr').each(function () {
+        var $celdas = $(this).children('td, th');
+        var tieneColspan = $celdas.filter('[colspan]').length > 0;
+        if (tieneColspan || (columnas && $celdas.length < columnas)) {
+            $(this).remove();
+        }
+    });
+}
+
 /* DataTable con pie propio (info + paginación) */
 function cysInitDataTable($, $tabla, cfg) {
     cfg = cfg || {};
@@ -50,6 +127,8 @@ function cysInitDataTable($, $tabla, cfg) {
     var icon = cfg.icon || 'bi-inbox';
     var msgVacio = cfg.emptyMsg || 'No hay datos registrados.';
     var pageLength = parseInt(cfg.pageLength, 10) || 10;
+
+    cysLimpiarFilasInvalidas($tabla);
 
     var table = $tabla.DataTable({
         paging: true,
@@ -193,6 +272,9 @@ function cysInitDataTable($, $tabla, cfg) {
             console.warn('[reportes.js] DataTables no está cargado.');
         } else {
 
+            /* Los errores de DataTables van a la consola, no a una alerta del navegador */
+            $.fn.dataTable.ext.errMode = 'none';
+
             var $tabla = $('#reportes-table');
             if ($tabla.length) {
                 var msgVacio = $tabla.data('empty-msg') || 'No hay ventas registradas aún.';
@@ -267,6 +349,7 @@ function cysInitDataTable($, $tabla, cfg) {
 
                 if (hayFechas) {
                     // Las fechas se filtran en el servidor: recargar sin parámetros
+                    cysGuardarPosicion();
                     window.location.href = window.location.pathname;
                     return;
                 }
@@ -286,22 +369,13 @@ function cysInitDataTable($, $tabla, cfg) {
         }
 
         /* Filtros de fecha (recargan desde el servidor) */
-        function enlazarFechasReportes(origen) {
+        function enlazarFechasReportes() {
             var $fi = $('#filtro-fecha-inicio');
             var $ff = $('#filtro-fecha-fin');
             var vi = $fi.val();
             var vf = $ff.val();
 
-            if (vi && vf && vi > vf) {
-                if (origen === 'fin') {
-                    $fi.val(vf);
-                    vi = vf;
-                } else {
-                    $ff.val(vi);
-                    vf = vi;
-                }
-            }
-
+            // Solo limita el calendario; NUNCA cambia la fecha que escribiste
             if (vi) $ff.attr('min', vi);
             else $ff.removeAttr('min');
 
@@ -318,22 +392,45 @@ function cysInitDataTable($, $tabla, cfg) {
             $('#btn-export-print').attr('href', '?export=imprimir&seccion=ventas' + p);
         }
 
-        $('#filtro-fecha-inicio').on('change', function () {
-            enlazarFechasReportes('ini');
-            syncExportLinks();
-            aplicarFiltro('ini');
-        });
+        /* Espera a que termines de escribir/elegir y solo filtra con fechas completas */
+        var cysTimerFechas = null;
+        function fechaCompleta(v) {
+            return !v || (/^\d{4}-\d{2}-\d{2}$/.test(v) && parseInt(v.slice(0, 4), 10) >= 1900);
+        }
 
-        $('#filtro-fecha-fin').on('change', function () {
-            enlazarFechasReportes('fin');
-            syncExportLinks();
-            aplicarFiltro('fin');
-        });
+        function alCambiarFecha(origen) {
+            clearTimeout(cysTimerFechas);
+            cysTimerFechas = setTimeout(function () {
+                var vi = $('#filtro-fecha-inicio').val();
+                var vf = $('#filtro-fecha-fin').val();
+                if (!fechaCompleta(vi) || !fechaCompleta(vf)) return;
+                enlazarFechasReportes();
+                syncExportLinks();
+                aplicarFiltro(origen);
+            }, 450);
+        }
+
+        $('#filtro-fecha-inicio').on('change', function () { alCambiarFecha('ini'); });
+        $('#filtro-fecha-fin').on('change', function () { alCambiarFecha('fin'); });
 
         enlazarFechasReportes();
         syncExportLinks();
     });
 })();
+
+/* ══════════════════════════════════════════════════════════
+   FILTRO POR FECHAS SIN RECARGAR LA PÁGINA
+   Pide los datos al servidor por detrás (fetch) y reemplaza solo
+   las filas de las tablas. La pantalla no se mueve.
+══════════════════════════════════════════════════════════ */
+var CYS_TABLAS_FILTRADAS = [
+    'reportes-table',
+    'tabla-modal-av-recientes',
+    'tabla-modal-av-ventas',
+    'tabla-modal-av-top-resumen',
+    'tabla-modal-av-top'
+];
+var cysFiltroReq = 0;
 
 function aplicarFiltro(origen) {
     var elFi = document.getElementById('filtro-fecha-inicio');
@@ -341,22 +438,167 @@ function aplicarFiltro(origen) {
     var fi = elFi ? elFi.value : '';
     var ff = elFf ? elFf.value : '';
 
-    if (fi && ff && fi > ff) {
-        if (origen === 'fin') {
-            fi = ff;
-            if (elFi) elFi.value = ff;
-        } else {
-            ff = fi;
-            if (elFf) elFf.value = fi;
-        }
-    }
+    // Rango invertido: no se modifica ninguna fecha, simplemente no se filtra
+    if (fi && ff && fi > ff) return;
 
     var params = new URLSearchParams();
     if (fi) params.set('fecha_inicio', fi);
     if (ff) params.set('fecha_fin', ff);
     var qs = params.toString();
-    window.location.href = window.location.pathname + (qs ? '?' + qs : '');
+    var url = window.location.pathname + (qs ? '?' + qs : '');
+
+    // Enlaces de exportación del historial al día
+    var p = '&fecha_inicio=' + fi + '&fecha_fin=' + ff;
+    var bx = document.getElementById('btn-export-excel');
+    var bp = document.getElementById('btn-export-pdf');
+    var bi = document.getElementById('btn-export-print');
+    if (bx) bx.setAttribute('href', '?export=excel&seccion=ventas' + p);
+    if (bp) bp.setAttribute('href', '?export=pdf&seccion=ventas' + p);
+    if (bi) bi.setAttribute('href', '?export=imprimir&seccion=ventas' + p);
+
+    cysCargarVentas(url);
 }
+
+function cysCargarVentas(url) {
+    var $ = window.jQuery;
+    if (!$ || !$.fn.DataTable || !window.fetch || !window.DOMParser) {
+        cysGuardarPosicion();
+        window.location.href = url;
+        return;
+    }
+
+    var miReq = ++cysFiltroReq;
+    var sec = document.getElementById('historial-ventas');
+    var sc = cysScroller(sec);
+    var yWin = window.pageYOffset;
+    var yBox = sc ? sc.scrollTop : 0;
+
+    fetch(url, {
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+    })
+    .then(function (html) {
+        if (miReq !== cysFiltroReq) return; // llegó una respuesta más nueva
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+
+        // 1) Filas de las tablas (historial + modal Análisis de ventas)
+        CYS_TABLAS_FILTRADAS.forEach(function (id) {
+            var nuevo = doc.getElementById(id);
+            var actual = document.getElementById(id);
+            if (!nuevo || !actual || !$.fn.DataTable.isDataTable(actual)) return;
+
+            var dt = $(actual).DataTable();
+
+            if (id === 'reportes-table') {
+                var msg = nuevo.getAttribute('data-empty-msg') || 'No hay ventas registradas aún.';
+                dt.settings()[0].oLanguage.sEmptyTable =
+                    '<div class="cys-empty-box"><i class="bi bi-bar-chart"></i>' + msg + '</div>';
+            }
+
+            var filas = $(nuevo).find('tbody tr').toArray().map(function (tr) {
+                return document.importNode(tr, true);
+            });
+            dt.clear();
+            if (filas.length) dt.rows.add($(filas));
+            dt.draw();
+        });
+
+        // 2) Aviso de "Filtros activos"
+        $('#historial-ventas .cys-busqueda-activa').remove();
+        var avisoNuevo = doc.querySelector('#historial-ventas .cys-busqueda-activa');
+        if (avisoNuevo) {
+            $('#historial-ventas form.mp-filters').after(document.importNode(avisoNuevo, true));
+        }
+
+        // 3) Botones Filtrar / Limpiar
+        var accNuevo = doc.querySelector('#historial-ventas .mp-adv__actions');
+        var accActual = document.querySelector('#historial-ventas .mp-adv__actions');
+        if (accNuevo && accActual) accActual.innerHTML = accNuevo.innerHTML;
+
+        // 4) Números del modal y de la tarjeta Análisis de ventas
+        var kN = doc.querySelectorAll('.cys-av-kpi-card__val');
+        var kA = document.querySelectorAll('.cys-av-kpi-card__val');
+        kA.forEach(function (el, i) { if (kN[i]) el.textContent = kN[i].textContent; });
+
+        var sN = doc.querySelectorAll('.cys-card--analisis .cys-report-card__stat-num');
+        var sA = document.querySelectorAll('.cys-card--analisis .cys-report-card__stat-num');
+        sA.forEach(function (el, i) { if (sN[i]) el.textContent = sN[i].textContent; });
+
+        // 5) Enlaces Excel/PDF del modal Análisis de ventas
+        var eN = doc.querySelectorAll('#modalAnalisisVentas .cys-export-btn');
+        var eA = document.querySelectorAll('#modalAnalisisVentas .cys-export-btn');
+        eA.forEach(function (el, i) {
+            if (eN[i]) el.setAttribute('href', eN[i].getAttribute('href'));
+        });
+
+        // 6) Actualizar la URL sin recargar
+        if (window.history && history.replaceState) history.replaceState(null, '', url);
+
+        // 7) Dejar el scroll exactamente donde estaba
+        window.scrollTo(0, yWin);
+        if (sc) sc.scrollTop = yBox;
+    })
+    .catch(function (err) {
+        console.error('[reportes.js] Falló el filtro sin recarga, recargando:', err);
+        cysGuardarPosicion();
+        window.location.href = url;
+    });
+}
+
+/* Interceptar "Filtrar" y "Limpiar" ANTES que htmx/el navegador */
+document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f || !f.closest || !f.closest('#historial-ventas')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    aplicarFiltro();
+}, true);
+
+document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('.js-limpiar-historial') : null;
+    if (!a) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    var fi = document.getElementById('filtro-fecha-inicio');
+    var ff = document.getElementById('filtro-fecha-fin');
+    if (fi) { fi.value = ''; fi.removeAttribute('max'); }
+    if (ff) { ff.value = ''; ff.removeAttribute('min'); }
+    aplicarFiltro();
+}, true);
+
+/* ══════════════════════════════════════════════════════════
+   Mantener las fechas seleccionadas en los campos "Desde" / "Hasta"
+══════════════════════════════════════════════════════════ */
+function cysFijarFecha(el, valor) {
+    if (!el) return;
+    el.value = valor || '';
+    // También como atributo: así sobrevive al historial de htmx / copias del DOM
+    if (valor) el.setAttribute('value', valor);
+    else el.removeAttribute('value');
+}
+
+function cysSyncFechasDesdeURL() {
+    var params = new URLSearchParams(window.location.search);
+    cysFijarFecha(document.getElementById('filtro-fecha-inicio'), params.get('fecha_inicio'));
+    cysFijarFecha(document.getElementById('filtro-fecha-fin'), params.get('fecha_fin'));
+}
+
+// Cada vez que eliges una fecha, queda guardada en el campo
+document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (!el || (el.id !== 'filtro-fecha-inicio' && el.id !== 'filtro-fecha-fin')) return;
+    cysFijarFecha(el, el.value);
+}, true);
+
+// Al volver a la página (atrás/adelante, htmx, caché) se restauran desde la URL
+window.addEventListener('pageshow', function (e) { if (e.persisted) cysSyncFechasDesdeURL(); });
+document.addEventListener('htmx:historyRestore', cysSyncFechasDesdeURL);
+document.addEventListener('DOMContentLoaded', cysSyncFechasDesdeURL);
 
 /* Reajustar columnas en modales y pestañas */
 function ajustarDataTablesVisibles(contexto) {
