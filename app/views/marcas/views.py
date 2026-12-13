@@ -360,11 +360,14 @@ def cambiar_estado_marca(request, codigo_marca):
     if request.method == 'POST':
         if marca.estado == 'activo':
             marca.estado = 'inactivo'
-            messages.success(request, f'La marca "{marca.nombre}" se desactivó correctamente.')
+            marca.save()
+            # error = aviso en rojo
+            messages.error(request, f'La marca "{marca.nombre}" se desactivó correctamente.')
         else:
             marca.estado = 'activo'
+            marca.save()
+            # success = aviso en verde
             messages.success(request, f'La marca "{marca.nombre}" se activó correctamente.')
-        marca.save()
 
     return redirect('lista_marcas')
 

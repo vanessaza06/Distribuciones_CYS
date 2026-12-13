@@ -7,7 +7,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
 from django.utils.html import escape
@@ -32,30 +32,30 @@ from app.models import Categoria
 
 # ============================================================
 # VALIDACIÓN
-# Nombre: solo letras (con tildes/ñ) y espacios, con al menos dos palabras
-#         separadas por espacio, sin palabras pegadas.
+# Nombre: solo letras (con tildes/ñ) y espacios; puede ser una sola palabra
+#         (ej: "Tequila"), pero sin palabras pegadas (ej: "Cervezarubia").
 # Código: letras y números, con al menos un número; sin espacios ni símbolos.
 # No se permiten nombres ni códigos repetidos (ni siquiera en categorías inactivas).
+#
+# Los mensajes se muestran en pantalla como avisos (toast): el JS envía los
+# formularios con fetch y esta vista responde JSON (ver _responder).
 # ============================================================
 PATRON_NOMBRE = re.compile(r'^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$')
 PATRON_CODIGO = re.compile(r'^[A-Z0-9]+$')
 TIENE_NUMERO = re.compile(r'[0-9]')
 MAYUSCULA_EN_MEDIO = re.compile(r'[a-záéíóúüñ][A-ZÁÉÍÓÚÜÑ]')
 
-MSG_OBLIGATORIOS = '⚠️ Nombre y código son obligatorios.'
+MSG_OBLIGATORIOS = 'Nombre y código son obligatorios.'
 MSG_NOMBRE_INVALIDO = (
-    '⚠️ El nombre solo puede tener letras y espacios, '
+    'El nombre solo puede tener letras y espacios, '
     'sin números ni caracteres especiales.'
 )
 MSG_CODIGO_INVALIDO = (
-    '⚠️ El código solo puede tener letras y números, '
+    'El código solo puede tener letras y números, '
     'sin espacios ni símbolos.'
 )
-MSG_CODIGO_SIN_NUMERO = '⚠️ El código debe llevar al menos un número.'
-MSG_NOMBRE_UNA_PALABRA = (
-    '⚠️ El nombre debe tener al menos dos palabras separadas por un espacio '
-    
-)
+MSG_CODIGO_SIN_NUMERO = 'El código debe llevar al menos un número.'
+MSG_SIN_CAMBIOS = 'No hiciste ningún cambio en la categoría.'
 
 # Palabras base para detectar nombres pegados (ej: "Cervezarubia").
 # Agrega aquí las que uses seguido; también se usan los nombres ya creados.
@@ -144,69 +144,69 @@ def _buscar_duplicados(nombre, codigo, excluir_pk=None):
     return dup_nombre, dup_codigo
 
 
-def _validar_categoria(request, nombre, codigo, excluir_pk=None):
-    """Valida formato y duplicados. Muestra UN solo mensaje de error y devuelve True si todo está bien."""
+def _validar_categoria(nombre, codigo, excluir_pk=None):
+    """Valida formato y duplicados. Devuelve el texto del error, o None si todo está bien."""
     if not nombre or not codigo:
-        messages.error(request, MSG_OBLIGATORIOS)
-        return False
+        return MSG_OBLIGATORIOS
 
     if not _nombre_valido(nombre):
-        messages.error(request, MSG_NOMBRE_INVALIDO)
-        return False
-
-    if " " not in nombre:
-        messages.error(request, MSG_NOMBRE_UNA_PALABRA)
-        return False
+        return MSG_NOMBRE_INVALIDO
 
     pegada = _detectar_pegadas(nombre)
     if pegada:
-        messages.error(
-            request,
-            f'⚠️ "{pegada[0]}" parece tener palabras pegadas. '
+        return (
+            f'"{pegada[0]}" parece tener palabras pegadas. '
             f'Sepáralas con un espacio, por ejemplo: "{pegada[1]}".'
         )
-        return False
 
     if not _codigo_valido(codigo):
-        messages.error(request, MSG_CODIGO_INVALIDO)
-        return False
+        return MSG_CODIGO_INVALIDO
 
     if not _codigo_tiene_numero(codigo):
-        messages.error(request, MSG_CODIGO_SIN_NUMERO)
-        return False
+        return MSG_CODIGO_SIN_NUMERO
 
     dup_nombre, dup_codigo = _buscar_duplicados(nombre, codigo, excluir_pk)
-
-    if not dup_nombre and not dup_codigo:
-        return True
 
     if dup_nombre and dup_codigo:
         if dup_nombre.pk == dup_codigo.pk:
             # Nombre y código pertenecen a la misma categoría
-            msg = (
-                f'⚠️ Ya existe la categoría "{dup_nombre.nombre}" '
+            return (
+                f'Ya existe la categoría "{dup_nombre.nombre}" '
                 f'con el código "{dup_nombre.codigo}"{_aviso_inactiva(dup_nombre)}.'
             )
-        else:
-            # Nombre y código pertenecen a categorías distintas
-            msg = (
-                f'⚠️ El nombre "{dup_nombre.nombre}" ya existe{_aviso_inactiva(dup_nombre)} '
-                f'y el código "{dup_codigo.codigo}" lo usa la categoría '
-                f'"{dup_codigo.nombre}"{_aviso_inactiva(dup_codigo)}.'
-            )
-    elif dup_nombre:
-        msg = (
-            f'⚠️ Ya existe una categoría llamada '
-            f'"{dup_nombre.nombre}"{_aviso_inactiva(dup_nombre)}.'
-        )
-    else:
-        msg = (
-            f'⚠️ El código "{dup_codigo.codigo}" ya lo usa la categoría '
+        # Nombre y código pertenecen a categorías distintas
+        return (
+            f'El nombre "{dup_nombre.nombre}" ya existe{_aviso_inactiva(dup_nombre)} '
+            f'y el código "{dup_codigo.codigo}" lo usa la categoría '
             f'"{dup_codigo.nombre}"{_aviso_inactiva(dup_codigo)}.'
         )
 
-    messages.error(request, msg)
-    return False
+    if dup_nombre:
+        return (
+            f'Ya existe una categoría llamada '
+            f'"{dup_nombre.nombre}"{_aviso_inactiva(dup_nombre)}.'
+        )
+
+    if dup_codigo:
+        return (
+            f'El código "{dup_codigo.codigo}" ya lo usa la categoría '
+            f'"{dup_codigo.nombre}"{_aviso_inactiva(dup_codigo)}.'
+        )
+
+    return None
+
+
+def _es_ajax(request):
+    return request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+
+
+def _responder(request, tipo, mensaje, recargar=False):
+    """Si la petición viene del JS (fetch) responde JSON para mostrar el aviso al instante.
+    Si es un envío normal, usa el sistema de mensajes de Django y redirige."""
+    if _es_ajax(request):
+        return JsonResponse({'tipo': tipo, 'mensaje': mensaje, 'recargar': recargar})
+    getattr(messages, tipo)(request, mensaje)
+    return redirect('categorias_lista')
 
 
 @login_required
@@ -227,44 +227,52 @@ def categorias_lista(request):
 
 @login_required
 def categoria_crear(request):
-    if request.method == 'POST':
-        nombre = _limpiar_nombre(request.POST.get('nombre'))
-        codigo = (request.POST.get('codigo') or '').strip().upper()
-        descripcion = (request.POST.get('descripcion') or '').strip()
+    if request.method != 'POST':
+        return redirect('categorias_lista')
 
-        if not _validar_categoria(request, nombre, codigo):
-            return redirect('categorias_lista')
+    nombre = _limpiar_nombre(request.POST.get('nombre'))
+    codigo = (request.POST.get('codigo') or '').strip().upper()
+    descripcion = (request.POST.get('descripcion') or '').strip()
 
-        Categoria.objects.create(
-            nombre=nombre,
-            codigo=codigo,
-            descripcion=descripcion,
-        )
-        messages.success(request, f'✅ Categoría "{nombre}" creada con éxito.')
+    error = _validar_categoria(nombre, codigo)
+    if error:
+        return _responder(request, 'error', error)
 
-    return redirect('categorias_lista')
+    Categoria.objects.create(
+        nombre=nombre,
+        codigo=codigo,
+        descripcion=descripcion,
+    )
+    return _responder(request, 'success', f'Categoría "{nombre}" creada con éxito.', recargar=True)
 
 
 @login_required
 def categoria_editar(request, pk):
     categoria = get_object_or_404(Categoria, pk=pk)
 
-    if request.method == 'POST':
-        nombre = _limpiar_nombre(request.POST.get('nombre'))
-        codigo = (request.POST.get('codigo') or '').strip().upper()
-        descripcion = (request.POST.get('descripcion') or '').strip()
+    if request.method != 'POST':
+        return redirect('categorias_lista')
 
-        if not _validar_categoria(request, nombre, codigo, excluir_pk=pk):
-            return redirect('categorias_lista')
+    nombre = _limpiar_nombre(request.POST.get('nombre'))
+    codigo = (request.POST.get('codigo') or '').strip().upper()
+    descripcion = (request.POST.get('descripcion') or '').strip()
 
-        categoria.nombre = nombre
-        categoria.codigo = codigo
-        categoria.descripcion = descripcion
-        categoria.save()
+    # Si no cambió nada, se avisa y no se guarda
+    if (categoria.nombre == nombre
+            and (categoria.codigo or '').upper() == codigo
+            and (categoria.descripcion or '') == descripcion):
+        return _responder(request, 'warning', MSG_SIN_CAMBIOS)
 
-        messages.success(request, f'✅ Categoría "{nombre}" actualizada correctamente.')
+    error = _validar_categoria(nombre, codigo, excluir_pk=pk)
+    if error:
+        return _responder(request, 'error', error)
 
-    return redirect('categorias_lista')
+    categoria.nombre = nombre
+    categoria.codigo = codigo
+    categoria.descripcion = descripcion
+    categoria.save()
+
+    return _responder(request, 'success', f'Se editó correctamente la categoría "{nombre}".', recargar=True)
 
 
 @login_required
@@ -272,19 +280,17 @@ def categoria_toggle_activo(request, pk):
     """Las categorías no se eliminan: solo se activan o desactivan."""
     categoria = get_object_or_404(Categoria, pk=pk)
 
-    if request.method == 'POST':
-        categoria.activo = not categoria.activo
-        categoria.save(update_fields=['activo'])
+    if request.method != 'POST':
+        return redirect('categorias_lista')
 
-        if categoria.activo:
-            messages.success(request, f'✅ Categoría "{categoria.nombre}" activada.')
-        else:
-            messages.warning(
-                request,
-                f'⚠️ Categoría "{categoria.nombre}" desactivada. No se elimina para conservar el histórico de productos.'
-            )
+    # El formulario dice qué hacer: así un doble envío no revierte el cambio
+    categoria.activo = request.POST.get('accion') == 'activar'
+    categoria.save(update_fields=['activo'])
 
-    return redirect('categorias_lista')
+    if categoria.activo:
+        return _responder(request, 'success', f'Categoría "{categoria.nombre}" activada.', recargar=True)
+
+    return _responder(request, 'error', f'La categoría "{categoria.nombre}" fue desactivada.', recargar=True)
 
 
 # ============================================================
