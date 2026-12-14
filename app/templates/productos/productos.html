@@ -6,46 +6,46 @@
 {% block nav_productos %}active{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/producto/producto.css' %}">
-<link rel="stylesheet" href="{% static 'css/datatables.css' %}">
+  <link rel="stylesheet" href="{% static 'css/producto/producto.css' %}">
+  <link rel="stylesheet" href="{% static 'css/datatables.css' %}">
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid p-0">
-<!-- ═══════ HEADER: EXPORTAR + NUEVO PRODUCTO ═══════ -->
-<div class="d-flex justify-content-end align-items-center mb-4 flex-wrap gap-2">
+  <div class="container-fluid p-0">
+    <!-- ═══════ HEADER: EXPORTAR + NUEVO PRODUCTO ═══════ -->
+    <div class="d-flex justify-content-end align-items-center mb-4 flex-wrap gap-2">
 
-  <!-- MENÚ EXPORTAR (descarga en segundo plano, sin pantalla de carga) -->
-  <div class="dropdown exp-wrap">
-    <button class="btn exp-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-      <i class="bi bi-box-arrow-up"></i><span>Exportar</span><i class="bi bi-chevron-down exp-chevron"></i>
-    </button>
-    <ul class="dropdown-menu dropdown-menu-end exp-menu">
-      <li>
-        <button type="button" class="dropdown-item js-exportar" data-formato="excel"
-                data-url="{% url 'producto_exportar' 'excel' %}" id="exportar-excel">
-          <i class="bi bi-file-earmark-excel exp-ico-excel"></i>Excel
+      <!-- MENÚ EXPORTAR (descarga en segundo plano, sin pantalla de carga) -->
+      <div class="dropdown exp-wrap">
+        <button class="btn exp-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="bi bi-box-arrow-up"></i><span>Exportar</span><i class="bi bi-chevron-down exp-chevron"></i>
         </button>
-      </li>
-      <li>
-        <button type="button" class="dropdown-item js-exportar" data-formato="pdf"
-                data-url="{% url 'producto_exportar' 'pdf' %}" id="exportar-pdf">
+        <ul class="dropdown-menu dropdown-menu-end exp-menu">
+          <li>
+            <button type="button" class="dropdown-item js-exportar" data-formato="excel"
+            data-url="{% url 'producto_exportar' 'excel' %}" id="exportar-excel">
+            <i class="bi bi-file-earmark-excel exp-ico-excel"></i>Excel
+          </button>
+        </li>
+        <li>
+          <button type="button" class="dropdown-item js-exportar" data-formato="pdf"
+          data-url="{% url 'producto_exportar' 'pdf' %}" id="exportar-pdf">
           <i class="bi bi-file-earmark-pdf exp-ico-pdf"></i>PDF
         </button>
       </li>
       <li>
         <button type="button" class="dropdown-item js-exportar" data-formato="imprimir"
-                data-url="{% url 'producto_exportar' 'imprimir' %}" id="exportar-imprimir">
-          <i class="bi bi-printer exp-ico-print"></i>Imprimir
-        </button>
-      </li>
-    </ul>
-  </div>
+        data-url="{% url 'producto_exportar' 'imprimir' %}" id="exportar-imprimir">
+        <i class="bi bi-printer exp-ico-print"></i>Imprimir
+      </button>
+    </li>
+  </ul>
+</div>
 
-  <button type="button" class="btn prod-btn-primary prod-btn-nuevo px-4 py-2 d-flex align-items-center gap-2"
-          data-bs-toggle="modal" data-bs-target="#modalCrearProducto">
-    <i class="bi bi-plus-lg"></i> Nuevo Producto
-  </button>
+<button type="button" class="btn prod-btn-primary prod-btn-nuevo px-4 py-2 d-flex align-items-center gap-2"
+data-bs-toggle="modal" data-bs-target="#modalCrearProducto">
+<i class="bi bi-plus-lg"></i> Nuevo Producto
+</button>
 </div>
 
 <!-- ═══════ ESTADÍSTICAS COMPACTAS — VAN PRIMERO ═══════ -->
@@ -87,83 +87,83 @@
   <!-- CUADRO CATEGORÍAS -->
   <div class="col-md-3">
     <div class="card h-100 prod-card prod-card-categorias shadow-sm">
-            <div class="card-header prod-card-header px-4 py-3 d-flex justify-content-between align-items-center">
-  <span class="fw-semibold fs-6">
-    <i class="bi bi-tags-fill me-2 prod-icon-blue"></i>Categorías
-  </span>
-  <a href="{% url 'categorias_lista' %}" class="btn btn-sm rounded-circle d-flex align-items-center justify-content-center prod-cat-btn-add"
-     title="Ir a gestión de categorías">
-    <i class="bi bi-plus-lg"></i>
-  </a>
-</div>
-      <div class="card-body px-4 pt-0 pb-4">
-        <p class="text-uppercase prod-label mb-3 prod-cat-subtitle">Selecciona una categoria</p>
-
-        <button class="btn w-100 text-start d-flex justify-content-between align-items-center px-3 py-2 mb-2 prod-cat-chip prod-cat-chip-style"
-                data-cat-pk="todos"
-                data-cat-nombre="Todos los productos"
-                onclick="filtrarCategoria(this)">
-          <span class="text-truncate me-2 prod-cat-truncate-bold">Todos</span>
-          <span class="badge rounded-pill flex-shrink-0 prod-cat-badge">{{ productos|length }}</span>
-        </button>
-
-        {% for cat in resumen_categorias %}
-        <button class="btn w-100 text-start d-flex justify-content-between align-items-center px-3 py-2 mb-2 prod-cat-chip prod-cat-chip-style"
-                data-cat-pk="{{ cat.pk }}"
-                data-cat-nombre="{{ cat.nombre }}"
-                onclick="filtrarCategoria(this)">
-          <span class="text-truncate me-2 prod-cat-truncate">{{ cat.nombre }}</span>
-          <span class="badge rounded-pill flex-shrink-0 prod-cat-badge">{{ cat.total }}</span>
-        </button>
-        {% empty %}
-        <p class="prod-label small px-1 mb-0">Sin categorías registradas.</p>
-        {% endfor %}
-      </div>
-    </div>
-  </div>
-
-  <!-- CUADRO TABLA -->
-  <div class="col-md-9">
-    <div class="card h-100 prod-card prod-card-tabla shadow-sm">
-      <div class="card-header prod-card-header d-flex justify-content-between align-items-center px-4 py-3">
+      <div class="card-header prod-card-header px-4 py-3 d-flex justify-content-between align-items-center">
         <span class="fw-semibold fs-6">
-          <i class="bi bi-box-seam me-2 prod-icon-green"></i>
-          <span id="cat-titulo">Productos por categoría</span>
+          <i class="bi bi-tags-fill me-2 prod-icon-blue"></i>Categorías
         </span>
-        <a href="{% url 'detalle_producto_lista' %}" class="btn btn-sm prod-btn-outline prod-btn-gestion px-3"
-          title="Ir a detalles de productos">
-          <i class="bi bi-arrow-right-circle me-1"></i> Detalles de productos
-        </a>
-      </div>
-      <div class="card-body p-0 prod-card-body-rel">
+        <a href="{% url 'categorias_lista' %}" class="btn btn-sm rounded-circle d-flex align-items-center justify-content-center prod-cat-btn-add"
+        title="Ir a gestión de categorías">
+        <i class="bi bi-plus-lg"></i>
+      </a>
+    </div>
+    <div class="card-body px-4 pt-0 pb-4">
+      <p class="text-uppercase prod-label mb-3 prod-cat-subtitle">Selecciona una categoria</p>
 
-        <!-- Estado vacío -->
-       <div id="cat-empty-state"
-     class="d-flex flex-column align-items-center justify-content-center py-5 prod-empty-state cat-panel cat-panel-visible">
-          <i class="bi bi-hand-index-thumb fs-1 mb-3 prod-icon-hand"></i>
-          <span class="small prod-label">Selecciona una categoría para ver sus productos</span>
-        </div>
+      <button class="btn w-100 text-start d-flex justify-content-between align-items-center px-3 py-2 mb-2 prod-cat-chip prod-cat-chip-style"
+      data-cat-pk="todos"
+      data-cat-nombre="Todos los productos"
+      onclick="filtrarCategoria(this)">
+      <span class="text-truncate me-2 prod-cat-truncate-bold">Todos</span>
+      <span class="badge rounded-pill flex-shrink-0 prod-cat-badge">{{ productos|length }}</span>
+    </button>
 
-        <!-- Tabla -->
-        <div id="cat-tabla-wrap" class="prod-tabla-wrap cat-panel cat-panel-oculto">
-          <div class="table-responsive">
-            <table class="table align-middle mb-0" id="tablaProductosCat">
-  <thead>
-    <tr class="prod-thead-row">
-      <th class="px-4 py-3 fw-normal prod-label text-center">#</th>
-      <th class="py-3 fw-normal prod-label text-center">Nombre</th>
-      <th class="py-3 fw-normal prod-label text-center">Código</th>
-      <th class="py-3 fw-normal prod-label text-center">Presentaciones</th>
-    </tr>
-  </thead>
-  <tbody id="cat-tbody" class="prod-tbody-font"></tbody>
-</table>
-          </div>
-        </div>
+    {% for cat in resumen_categorias %}
+      <button class="btn w-100 text-start d-flex justify-content-between align-items-center px-3 py-2 mb-2 prod-cat-chip prod-cat-chip-style"
+      data-cat-pk="{{ cat.pk }}"
+      data-cat-nombre="{{ cat.nombre }}"
+      onclick="filtrarCategoria(this)">
+      <span class="text-truncate me-2 prod-cat-truncate">{{ cat.nombre }}</span>
+      <span class="badge rounded-pill flex-shrink-0 prod-cat-badge">{{ cat.total }}</span>
+    </button>
+  {% empty %}
+    <p class="prod-label small px-1 mb-0">Sin categorías registradas.</p>
+  {% endfor %}
+</div>
+</div>
+</div>
 
-      </div>
+<!-- CUADRO TABLA -->
+<div class="col-md-9">
+  <div class="card h-100 prod-card prod-card-tabla shadow-sm">
+    <div class="card-header prod-card-header d-flex justify-content-between align-items-center px-4 py-3">
+      <span class="fw-semibold fs-6">
+        <i class="bi bi-box-seam me-2 prod-icon-green"></i>
+        <span id="cat-titulo">Productos por categoría</span>
+      </span>
+      <a href="{% url 'detalle_producto_lista' %}" class="btn btn-sm prod-btn-outline prod-btn-gestion px-3"
+      title="Ir a detalles de productos">
+      <i class="bi bi-arrow-right-circle me-1"></i> Detalles de productos
+    </a>
+  </div>
+  <div class="card-body p-0 prod-card-body-rel">
+
+    <!-- Estado vacío -->
+    <div id="cat-empty-state"
+    class="d-flex flex-column align-items-center justify-content-center py-5 prod-empty-state cat-panel cat-panel-visible">
+    <i class="bi bi-hand-index-thumb fs-1 mb-3 prod-icon-hand"></i>
+    <span class="small prod-label">Selecciona una categoría para ver sus productos</span>
+  </div>
+
+  <!-- Tabla -->
+  <div id="cat-tabla-wrap" class="prod-tabla-wrap cat-panel cat-panel-oculto">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0" id="tablaProductosCat">
+        <thead>
+          <tr class="prod-thead-row">
+            <th class="px-4 py-3 fw-normal prod-label text-center">#</th>
+            <th class="py-3 fw-normal prod-label text-center">Nombre</th>
+            <th class="py-3 fw-normal prod-label text-center">Código</th>
+            <th class="py-3 fw-normal prod-label text-center">Presentaciones</th>
+          </tr>
+        </thead>
+        <tbody id="cat-tbody" class="prod-tbody-font"></tbody>
+      </table>
     </div>
   </div>
+
+</div>
+</div>
+</div>
 
 </div>
 
@@ -179,11 +179,11 @@
         <div id="crear-feedback" class="mb-3 d-none"></div>
 
         {% if not categorias %}
-        <div class="alert alert-warning py-2 mb-3">
-          <i class="bi bi-exclamation-triangle me-1"></i>
-          Todavía no tienes categorías registradas.
-          <a href="{% url 'categorias_lista' %}" class="alert-link">Crea una primero</a> para poder asignarla al producto.
-        </div>
+          <div class="alert alert-warning py-2 mb-3">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            Todavía no tienes categorías registradas.
+            <a href="{% url 'categorias_lista' %}" class="alert-link">Crea una primero</a> para poder asignarla al producto.
+          </div>
         {% endif %}
 
         <form id="form-nuevo-producto-modal">
@@ -192,67 +192,67 @@
             <div class="col-md-12">
               <label class="form-label prod-label">Nombre <span class="text-danger">*</span></label>
               <input type="text" name="nombre" id="crear-nombre" class="form-control prod-input"
-                     placeholder="Ej: Cerveza Club Colombia">
+              placeholder="Ej: Cerveza Club Colombia">
             </div>
-              <div class="col-md-12">
+            <div class="col-md-12">
               <label class="form-label prod-label">Categoría <span class="text-danger">*</span></label>
               <div class="dropdown w-100">
                 <button class="btn dropdown-toggle w-100 text-start prod-input prod-categoria-select-btn" type="button"
-                    id="crear-categoria-btn" data-bs-toggle="dropdown"
-                    {% if not categorias %}disabled{% endif %}>
-                  <span id="crear-categoria-label">
-                    {% if categorias %}— Seleccionar —{% else %}No hay categorías disponibles{% endif %}
-                  </span>
-                </button>
-                <ul class="dropdown-menu prod-dropdown-menu prod-dropdown-menu-scroll w-100">
-                  {% for main_cat in categorias %}
-                    <li><h6 class="dropdown-header">{{ main_cat.nombre }}</h6></li>
-                    <li>
-                      <a class="dropdown-item crear-cat-item prod-dropdown-item-color" href="#" data-value="{{ main_cat.pk }}">
-                        {{ main_cat.nombre }} (Principal)
-                      </a>
-                    </li>
-                    {% for sub_cat in main_cat.subcategorias.all %}
+                id="crear-categoria-btn" data-bs-toggle="dropdown"
+                {% if not categorias %}disabled{% endif %}>
+                <span id="crear-categoria-label">
+                  {% if categorias %}— Seleccionar —{% else %}No hay categorías disponibles{% endif %}
+                </span>
+              </button>
+              <ul class="dropdown-menu prod-dropdown-menu prod-dropdown-menu-scroll w-100">
+                {% for main_cat in categorias %}
+                  <li><h6 class="dropdown-header">{{ main_cat.nombre }}</h6></li>
+                  <li>
+                    <a class="dropdown-item crear-cat-item prod-dropdown-item-color" href="#" data-value="{{ main_cat.pk }}">
+                      {{ main_cat.nombre }} (Principal)
+                    </a>
+                  </li>
+                  {% for sub_cat in main_cat.subcategorias.all %}
                     <li>
                       <a class="dropdown-item crear-cat-item prod-dropdown-subitem-color" href="#" data-value="{{ sub_cat.pk }}">
                         └ {{ sub_cat.nombre }}
                       </a>
                     </li>
-                    {% endfor %}
-                  {% empty %}
-                    <li><span class="dropdown-item disabled">No hay categorías registradas.</span></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li>
-                      <a class="dropdown-item" href="{% url 'categorias_lista' %}">
-                        <i class="bi bi-plus-circle me-1"></i> Crear una categoría
-                      </a>
-                    </li>
                   {% endfor %}
-                </ul>
-              </div>
-              <input type="hidden" name="categoria" id="crear-categoria" required>
+                {% empty %}
+                  <li><span class="dropdown-item disabled">No hay categorías registradas.</span></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li>
+                    <a class="dropdown-item" href="{% url 'categorias_lista' %}">
+                      <i class="bi bi-plus-circle me-1"></i> Crear una categoría
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
             </div>
-             <div class="col-12">
-              <label class="form-label prod-label">Descripción (opcional)</label>
-              <textarea name="descripcion" id="crear-descripcion" class="form-control prod-input"
-                        rows="2" placeholder="Descripción breve…"></textarea>
-            </div>
-            <div class="col-md-12">
-              <label class="form-label prod-label">Fecha de vencimiento <span class="text-danger">*</span></label>
-              <input type="date" name="fecha_vencimiento" id="crear-fecha-venc" class="form-control prod-input">
-            </div>
+            <input type="hidden" name="categoria" id="crear-categoria" required>
           </div>
-        </form>
+          <div class="col-12">
+            <label class="form-label prod-label">Descripción (opcional)</label>
+            <textarea name="descripcion" id="crear-descripcion" class="form-control prod-input"
+            rows="2" placeholder="Descripción breve…"></textarea>
+        </div>
+        <div class="col-md-12">
+          <label class="form-label prod-label">Fecha de vencimiento <span class="text-danger">*</span></label>
+          <input type="date" name="fecha_vencimiento" id="crear-fecha-venc" class="form-control prod-input">
+        </div>
       </div>
-      <div class="modal-footer prod-modal-footer justify-content-between">
-        <button type="button" class="btn prod-btn-outline" data-bs-dismiss="modal">Cancelar</button>
-        <button type="button" class="btn prod-btn-primary" id="btn-crear-solo"
-                onclick="enviarCrearProducto()" {% if not categorias %}disabled{% endif %}>
-          <i class="bi bi-check-lg me-1"></i> Guardar Producto
-        </button>
-      </div>
-    </div>
+    </form>
   </div>
+  <div class="modal-footer prod-modal-footer justify-content-between">
+    <button type="button" class="btn prod-btn-outline" data-bs-dismiss="modal">Cancelar</button>
+    <button type="button" class="btn prod-btn-primary" id="btn-crear-solo"
+    onclick="enviarCrearProducto()" {% if not categorias %}disabled{% endif %}>
+    <i class="bi bi-check-lg me-1"></i> Guardar Producto
+  </button>
+</div>
+</div>
+</div>
 </div>
 
 <!-- ═══════ MODAL: PRODUCTOS POR CATEGORÍA ═══════ -->
@@ -296,40 +296,40 @@
 
 {% block extra_js %}
 
-<div id="productos-config"
-     data-gestion-url="{% url 'detalle_producto_lista' %}"
-     data-crear-url="{% url 'crear_producto' %}"
-     data-csrf-token="{{ csrf_token }}"
-     data-next-path="{{ request.path }}"
-     data-productos='[
-       {% for producto in productos %}
-       {% with detalle=producto.detalles.first %}
-       {
-         "pk": {{ producto.pk }},
-         "nombre": "{{ producto.nombre|escapejs }}",
-         "codigo": "{{ detalle.codigo_barras|default:''|escapejs }}",
-         "categoria_pk": {{ producto.categoria.pk|default:"null" }},
-         "categoria_subcategoria_pk": {% if producto.categoria.subcategoria %}{{ producto.categoria.subcategoria.pk }}{% else %}null{% endif %},
-         "categoria_nombre": "{{ producto.categoria.nombre|default:''|escapejs }}",
-         "stock_total": {{ producto.stock_total }},
-         "stock_critico": {% if producto.stock_critico %}true{% else %}false{% endif %},
-         "descripcion": "{{ producto.descripcion|default:''|escapejs }}",
-         "presentaciones": [
-           {% for pres in producto.presentaciones.all %}
-           {
-             "id": {{ pres.pk }},
-             "nombre": "{{ pres.nombre|escapejs }}",
-             "cantidad": {{ pres.cantidad }},
-             "precio_venta": "{{ pres.precio_venta }}",
-             "stock_actual": {{ pres.stock_real|default:0 }}
-           }{% if not forloop.last %},{% endif %}
-           {% endfor %}
-         ]
-       }{% if not forloop.last %},{% endif %}
-       {% endwith %}
-       {% endfor %}
-     ]'
-     class="d-none"></div>
+  <div id="productos-config"
+  data-gestion-url="{% url 'detalle_producto_lista' %}"
+  data-crear-url="{% url 'crear_producto' %}"
+  data-csrf-token="{{ csrf_token }}"
+  data-next-path="{{ request.path }}"
+  data-productos='[
+  {% for producto in productos %}
+    {% with detalle=producto.detalles.first %}
+      {
+      "pk": {{ producto.pk }},
+      "nombre": "{{ producto.nombre|escapejs }}",
+      "codigo": "{{ detalle.codigo_barras|default:''|escapejs }}",
+      "categoria_pk": {{ producto.categoria.pk|default:"null" }},
+      "categoria_subcategoria_pk": {% if producto.categoria.subcategoria %}{{ producto.categoria.subcategoria.pk }}{% else %}null{% endif %},
+      "categoria_nombre": "{{ producto.categoria.nombre|default:''|escapejs }}",
+      "stock_total": {{ producto.stock_total }},
+      "stock_critico": {% if producto.stock_critico %}true{% else %}false{% endif %},
+      "descripcion": "{{ producto.descripcion|default:''|escapejs }}",
+      "presentaciones": [
+      {% for pres in producto.presentaciones.all %}
+        {
+        "id": {{ pres.pk }},
+        "nombre": "{{ pres.nombre|escapejs }}",
+        "cantidad": {{ pres.cantidad }},
+        "precio_venta": "{{ pres.precio_venta }}",
+        "stock_actual": {{ pres.stock_real|default:0 }}
+        }{% if not forloop.last %},{% endif %}
+      {% endfor %}
+      ]
+      }{% if not forloop.last %},{% endif %}
+    {% endwith %}
+  {% endfor %}
+  ]'
+  class="d-none"></div>
 
 <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
 <script src="{% static 'js/datatables.min.js' %}"></script>

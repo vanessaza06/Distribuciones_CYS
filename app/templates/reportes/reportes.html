@@ -7,61 +7,61 @@
 {% block nav_reportes %}active{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/reportes/reportes.css' %}">
-<link rel="stylesheet" href="{% static 'css/venta/metodos_pago.css' %}?v=9">
-<link rel="stylesheet" href="{% static 'css/datatables.css' %}">
+  <link rel="stylesheet" href="{% static 'css/reportes/reportes.css' %}">
+  <link rel="stylesheet" href="{% static 'css/venta/metodos_pago.css' %}?v=9">
+  <link rel="stylesheet" href="{% static 'css/datatables.css' %}">
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid p-0">
-  <div class="cys-snap-section">
+  <div class="container-fluid p-0">
+    <div class="cys-snap-section">
 
-  <!-- ══════════════════════════════════════
-       TARJETAS DE REPORTES
-  ══════════════════════════════════════ -->
-  <div class="row gx-3 gy-3 mb-4">
+      <!-- ══════════════════════════════════════
+      TARJETAS DE REPORTES
+      ══════════════════════════════════════ -->
+      <div class="row gx-3 gy-3 mb-4">
 
-    <!-- Tarjeta Inventario -->
-    <div class="col-12 col-md-6 col-xl-4">
-      <div class="cys-card cys-card--interactive cys-card--inv h-100"
-           data-cys-modal-target="#modalInventario">
-        <button type="button" class="cys-report-card__chart-toggle" title="Ver gráfica">
-          <i class="bi bi-bar-chart-line"></i>
-        </button>
-        <div class="cys-report-card-layout">
-          <div class="cys-report-card-icon cys-report-card-icon--large cys-report-card-icon--inv">
-            <i class="bi bi-box-seam"></i>
-          </div>
-          <div class="flex-grow-1">
-            <div class="cys-report-card__title">Inventario</div>
-            <div class="cys-report-card__desc">Stock, niveles y productos agotados</div>
-            <div class="cys-report-card__stats-grid">
-              <div class="cys-report-card__stat-item">
-                <span class="cys-report-card__stat-num text-success">{{ total_en_stock }}</span>
-                <span class="cys-report-card__stat-label">Stock</span>
-              </div>
-              <div class="cys-report-card__stat-item">
-                <span class="cys-report-card__stat-num text-warning">{{ total_stock_bajo }}</span>
-                <span class="cys-report-card__stat-label">Bajo</span>
-              </div>
-              <div class="cys-report-card__stat-item">
-                <span class="cys-report-card__stat-num text-danger">{{ total_agotados }}</span>
-                <span class="cys-report-card__stat-label">Agotado</span>
-              </div>
+        <!-- Tarjeta Inventario -->
+        <div class="col-12 col-md-6 col-xl-4">
+          <div class="cys-card cys-card--interactive cys-card--inv h-100"
+          data-cys-modal-target="#modalInventario">
+          <button type="button" class="cys-report-card__chart-toggle" title="Ver gráfica">
+            <i class="bi bi-bar-chart-line"></i>
+          </button>
+          <div class="cys-report-card-layout">
+            <div class="cys-report-card-icon cys-report-card-icon--large cys-report-card-icon--inv">
+              <i class="bi bi-box-seam"></i>
             </div>
-            <span class="cys-report-card__link-text--inv">Ver reporte →</span>
+            <div class="flex-grow-1">
+              <div class="cys-report-card__title">Inventario</div>
+              <div class="cys-report-card__desc">Stock, niveles y productos agotados</div>
+              <div class="cys-report-card__stats-grid">
+                <div class="cys-report-card__stat-item">
+                  <span class="cys-report-card__stat-num text-success">{{ total_en_stock }}</span>
+                  <span class="cys-report-card__stat-label">Stock</span>
+                </div>
+                <div class="cys-report-card__stat-item">
+                  <span class="cys-report-card__stat-num text-warning">{{ total_stock_bajo }}</span>
+                  <span class="cys-report-card__stat-label">Bajo</span>
+                </div>
+                <div class="cys-report-card__stat-item">
+                  <span class="cys-report-card__stat-num text-danger">{{ total_agotados }}</span>
+                  <span class="cys-report-card__stat-label">Agotado</span>
+                </div>
+              </div>
+              <span class="cys-report-card__link-text--inv">Ver reporte →</span>
+            </div>
           </div>
-        </div>
-        <div class="cys-report-card__chart-wrap d-none">
-          <canvas></canvas>
+          <div class="cys-report-card__chart-wrap d-none">
+            <canvas></canvas>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Tarjeta Proveedores -->
-    <div class="col-12 col-md-6 col-xl-4">
-      <div class="cys-card cys-card--interactive cys-card--prov h-100"
-           data-cys-modal-target="#modalProveedores">
+      <!-- Tarjeta Proveedores -->
+      <div class="col-12 col-md-6 col-xl-4">
+        <div class="cys-card cys-card--interactive cys-card--prov h-100"
+        data-cys-modal-target="#modalProveedores">
         <button type="button" class="cys-report-card__chart-toggle" title="Ver gráfica">
           <i class="bi bi-bar-chart-line"></i>
         </button>
@@ -94,301 +94,301 @@
     <!-- Tarjeta Compras -->
     <div class="col-12 col-md-6 col-xl-4">
       <div class="cys-card cys-card--interactive cys-card--compras h-100"
-           data-cys-modal-target="#modalCompras">
-        <button type="button" class="cys-report-card__chart-toggle" title="Ver gráfica">
-          <i class="bi bi-bar-chart-line"></i>
-        </button>
-        <div class="cys-report-card-layout">
-          <div class="cys-report-card-icon cys-report-card-icon--large cys-report-card-icon--compras">
-            <i class="bi bi-cart3"></i>
-          </div>
-          <div class="flex-grow-1">
-            <div class="cys-report-card__title">Compras</div>
-            <div class="cys-report-card__desc">Control de compras y abastecimiento</div>
-            <div class="cys-report-card__stats-grid">
-              <div class="cys-report-card__stat-item">
-                <span class="cys-report-card__stat-num text-success">${{ total_compras|floatformat:0|default:"0" }}</span>
-                <span class="cys-report-card__stat-label">Valor</span>
-              </div>
-              <div class="cys-report-card__stat-item">
-                <span class="cys-report-card__stat-num text-info">{{ total_ordenes|default:"0" }}</span>
-                <span class="cys-report-card__stat-label">Órdenes</span>
-              </div>
-              <div class="cys-report-card__stat-item">
-                <span class="cys-report-card__stat-num text-primary">{{ proveedores|length }}</span>
-                <span class="cys-report-card__stat-label">Proveedores</span>
-              </div>
-            </div>
-            <span class="cys-report-card__link-text--compras">Ver reporte →</span>
-          </div>
+      data-cys-modal-target="#modalCompras">
+      <button type="button" class="cys-report-card__chart-toggle" title="Ver gráfica">
+        <i class="bi bi-bar-chart-line"></i>
+      </button>
+      <div class="cys-report-card-layout">
+        <div class="cys-report-card-icon cys-report-card-icon--large cys-report-card-icon--compras">
+          <i class="bi bi-cart3"></i>
         </div>
-        <div class="cys-report-card__chart-wrap d-none">
-          <canvas></canvas>
+        <div class="flex-grow-1">
+          <div class="cys-report-card__title">Compras</div>
+          <div class="cys-report-card__desc">Control de compras y abastecimiento</div>
+          <div class="cys-report-card__stats-grid">
+            <div class="cys-report-card__stat-item">
+              <span class="cys-report-card__stat-num text-success">${{ total_compras|floatformat:0|default:"0" }}</span>
+              <span class="cys-report-card__stat-label">Valor</span>
+            </div>
+            <div class="cys-report-card__stat-item">
+              <span class="cys-report-card__stat-num text-info">{{ total_ordenes|default:"0" }}</span>
+              <span class="cys-report-card__stat-label">Órdenes</span>
+            </div>
+            <div class="cys-report-card__stat-item">
+              <span class="cys-report-card__stat-num text-primary">{{ proveedores|length }}</span>
+              <span class="cys-report-card__stat-label">Proveedores</span>
+            </div>
+          </div>
+          <span class="cys-report-card__link-text--compras">Ver reporte →</span>
         </div>
       </div>
-    </div>
-
-    <!-- Tarjeta Resumen diario -->
-    <div class="col-12 col-md-6 col-xl-4">
-      <div class="cys-card cys-card--interactive cys-card--diario h-100"
-           data-cys-modal-target="#modalResumenDiario">
-        <button type="button" class="cys-report-card__chart-toggle" title="Ver gráfica">
-          <i class="bi bi-bar-chart-line"></i>
-        </button>
-        <div class="cys-report-card-layout">
-          <div class="cys-report-card-icon cys-report-card-icon--large cys-report-card-icon--diario">
-            <i class="bi bi-calendar-day"></i>
-          </div>
-          <div class="flex-grow-1">
-            <div class="cys-report-card__title">Resumen diario</div>
-            <div class="cys-report-card__desc">Ingresos, ventas y entradas de hoy</div>
-            <div class="cys-report-card__stats-grid">
-              <div class="cys-report-card__stat-item">
-                <span class="cys-report-card__stat-num text-success">${{ ingresos_hoy|floatformat:0 }}</span>
-                <span class="cys-report-card__stat-label">Ingresos</span>
-              </div>
-              <div class="cys-report-card__stat-item">
-                <span class="cys-report-card__stat-num text-info">{{ ventas_hoy|length }}</span>
-                <span class="cys-report-card__stat-label">Ventas</span>
-              </div>
-              <div class="cys-report-card__stat-item">
-                <span class="cys-report-card__stat-num text-warning">+{{ total_entradas_hoy }}</span>
-                <span class="cys-report-card__stat-label">Entradas</span>
-              </div>
-            </div>
-            <span class="cys-report-card__link-text--diario">Ver reporte →</span>
-          </div>
-        </div>
-        <div class="cys-report-card__chart-wrap d-none">
-          <canvas></canvas>
-        </div>
+      <div class="cys-report-card__chart-wrap d-none">
+        <canvas></canvas>
       </div>
     </div>
-
-    <!-- Tarjeta Análisis de ventas -->
-    <div class="col-12 col-md-6 col-xl-4">
-      <div class="cys-card cys-card--interactive cys-card--analisis h-100"
-           data-cys-modal-target="#modalAnalisisVentas">
-        <button type="button" class="cys-report-card__chart-toggle" title="Ver gráfica">
-          <i class="bi bi-bar-chart-line"></i>
-        </button>
-        <div class="cys-report-card-layout">
-          <div class="cys-report-card-icon cys-report-card-icon--large cys-report-card-icon--analisis">
-            <i class="bi bi-graph-up-arrow"></i>
-          </div>
-          <div class="flex-grow-1">
-            <div class="cys-report-card__title">Análisis de ventas</div>
-            <div class="cys-report-card__desc">Resumen de ventas y top productos</div>
-            <div class="cys-report-card__stats-grid">
-              <div class="cys-report-card__stat-item">
-                <span class="cys-report-card__stat-num text-success">${{ total_ventas|floatformat:0 }}</span>
-                <span class="cys-report-card__stat-label">Ventas</span>
-              </div>
-              <div class="cys-report-card__stat-item">
-                <span class="cys-report-card__stat-num text-info">{{ total_productos }}</span>
-                <span class="cys-report-card__stat-label">Uds</span>
-              </div>
-              <div class="cys-report-card__stat-item">
-                <span class="cys-report-card__stat-num text-primary">{{ total_clientes }}</span>
-                <span class="cys-report-card__stat-label">Clientes</span>
-              </div>
-            </div>
-            <span class="cys-report-card__link-text--analisis">Ver reporte →</span>
-          </div>
-        </div>
-        <div class="cys-report-card__chart-wrap d-none">
-          <canvas></canvas>
-        </div>
-      </div>
-    </div>
-
-    <!-- Tarjeta Devoluciones -->
-    <div class="col-12 col-md-6 col-xl-4">
-      <div class="cys-card cys-card--interactive cys-card--devoluciones h-100"
-           data-cys-modal-target="#modalDevoluciones">
-        <button type="button" class="cys-report-card__chart-toggle" title="Ver gráfica">
-          <i class="bi bi-bar-chart-line"></i>
-        </button>
-        <div class="cys-report-card-layout">
-          <div class="cys-report-card-icon cys-report-card-icon--large cys-report-card-icon--devoluciones">
-            <i class="bi bi-arrow-counterclockwise"></i>
-          </div>
-          <div class="flex-grow-1">
-            <div class="cys-report-card__title">Devoluciones</div>
-            <div class="cys-report-card__desc">Control de devoluciones y reembolsos</div>
-            <div class="cys-report-card__stats-grid">
-              <div class="cys-report-card__stat-item">
-                <span class="cys-report-card__stat-num text-warning">${{ total_devoluciones|floatformat:0|default:"0" }}</span>
-                <span class="cys-report-card__stat-label">Valor</span>
-              </div>
-              <div class="cys-report-card__stat-item">
-                <span class="cys-report-card__stat-num text-danger">{{ cantidad_devoluciones|default:"0" }}</span>
-                <span class="cys-report-card__stat-label">Cantidad</span>
-              </div>
-              <div class="cys-report-card__stat-item">
-                <span class="cys-report-card__stat-num text-info">{{ tasa_devolucion|default:"0%" }}</span>
-                <span class="cys-report-card__stat-label">Tasa</span>
-              </div>
-            </div>
-            <span class="cys-report-card__link-text--devoluciones">Ver reporte →</span>
-          </div>
-        </div>
-        <div class="cys-report-card__chart-wrap d-none">
-          <canvas></canvas>
-        </div>
-      </div>
-    </div>
-
   </div>
-  </div><!-- /cys-snap-section (tarjetas) -->
 
-  <div class="cys-snap-section">
-    <!-- ══════════════════════════════════════
-         HISTORIAL DE VENTAS
-    ══════════════════════════════════════ -->
-    <section class="cys-card mb-4" id="historial-ventas">
-      <div class="cys-card__title">
-        <i class="bi bi-graph-up cys-card__title-icon"></i>Historial de ventas
+  <!-- Tarjeta Resumen diario -->
+  <div class="col-12 col-md-6 col-xl-4">
+    <div class="cys-card cys-card--interactive cys-card--diario h-100"
+    data-cys-modal-target="#modalResumenDiario">
+    <button type="button" class="cys-report-card__chart-toggle" title="Ver gráfica">
+      <i class="bi bi-bar-chart-line"></i>
+    </button>
+    <div class="cys-report-card-layout">
+      <div class="cys-report-card-icon cys-report-card-icon--large cys-report-card-icon--diario">
+        <i class="bi bi-calendar-day"></i>
       </div>
-
-      <!-- Barra de filtros (mismo estilo que Métodos de pago) -->
-      <!-- SIN #historial-ventas en el action: el navegador ya no salta a la sección; reportes.js restaura la posición -->
-      <form method="GET" action="{% url 'reportes' %}" class="mp-filters" hx-boost="false">
-
-        <div class="mp-filters__top">
-          <div class="mp-searchbar">
-            <label class="mp-searchbar__field">
-              <i class="bi bi-search"></i>
-              <input type="text" id="buscar-historial"
-                     placeholder="Buscar producto, cliente..." autocomplete="off">
-            </label>
-            <button type="button" class="mp-searchbar__toggle"
-                    data-bs-toggle="collapse" data-bs-target="#mpFiltrosHistorial"
-                    aria-expanded="{% if fecha_inicio or fecha_fin %}true{% else %}false{% endif %}"
-                    aria-controls="mpFiltrosHistorial" title="Mostrar u ocultar filtros">
-              <i class="bi bi-funnel"></i><i class="bi bi-chevron-down chev"></i>
-            </button>
+      <div class="flex-grow-1">
+        <div class="cys-report-card__title">Resumen diario</div>
+        <div class="cys-report-card__desc">Ingresos, ventas y entradas de hoy</div>
+        <div class="cys-report-card__stats-grid">
+          <div class="cys-report-card__stat-item">
+            <span class="cys-report-card__stat-num text-success">${{ ingresos_hoy|floatformat:0 }}</span>
+            <span class="cys-report-card__stat-label">Ingresos</span>
           </div>
-
-          <!-- ═══ MENÚ EXPORTAR (corregido: íconos sin clases de color; el CSS los controla) ═══ -->
-          <div class="mp-export-dropdown dropdown" hx-boost="false">
-            <button type="button" class="mp-export-btn dropdown-toggle" id="dropdownExportar"
-                    data-bs-toggle="dropdown" aria-expanded="false">
-              <i class="bi bi-box-arrow-up"></i>
-              <span>Exportar</span>
-              <i class="bi bi-chevron-down mp-export-chevron"></i>
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownExportar">
-              <li>
-                <a id="btn-export-excel"
-                   href="?export=excel&seccion=ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
-                   class="dropdown-item" download="historial_ventas.xlsx" hx-boost="false">
-                  <i class="bi bi-file-earmark-excel"></i>Excel 
-                </a>
-              </li>
-              <li>
-                <a id="btn-export-pdf"
-                   href="?export=pdf&seccion=ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
-                   class="dropdown-item" download="historial_ventas.pdf" hx-boost="false">
-                  <i class="bi bi-file-earmark-pdf"></i>PDF
-                </a>
-              </li>
-              <li>
-                <a id="btn-export-print"
-                   href="?export=imprimir&seccion=ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
-                   class="dropdown-item" target="_blank" hx-boost="false">
-                  <i class="bi bi-printer"></i>Imprimir
-                </a>
-              </li>
-            </ul>
+          <div class="cys-report-card__stat-item">
+            <span class="cys-report-card__stat-num text-info">{{ ventas_hoy|length }}</span>
+            <span class="cys-report-card__stat-label">Ventas</span>
+          </div>
+          <div class="cys-report-card__stat-item">
+            <span class="cys-report-card__stat-num text-warning">+{{ total_entradas_hoy }}</span>
+            <span class="cys-report-card__stat-label">Entradas</span>
           </div>
         </div>
+        <span class="cys-report-card__link-text--diario">Ver reporte →</span>
+      </div>
+    </div>
+    <div class="cys-report-card__chart-wrap d-none">
+      <canvas></canvas>
+    </div>
+  </div>
+</div>
 
-        <div class="collapse {% if fecha_inicio or fecha_fin %}show{% endif %}" id="mpFiltrosHistorial">
-          <div class="mp-adv">
-            <div class="mp-adv__grid mp-adv__grid--2">
-              <div class="mp-fbox">
-                <label for="filtro-fecha-inicio">Desde</label>
-                <input type="date" id="filtro-fecha-inicio" name="fecha_inicio"
-                       value="{{ fecha_inicio }}" class="form-control mp-field" title="Desde">
-              </div>
+<!-- Tarjeta Análisis de ventas -->
+<div class="col-12 col-md-6 col-xl-4">
+  <div class="cys-card cys-card--interactive cys-card--analisis h-100"
+  data-cys-modal-target="#modalAnalisisVentas">
+  <button type="button" class="cys-report-card__chart-toggle" title="Ver gráfica">
+    <i class="bi bi-bar-chart-line"></i>
+  </button>
+  <div class="cys-report-card-layout">
+    <div class="cys-report-card-icon cys-report-card-icon--large cys-report-card-icon--analisis">
+      <i class="bi bi-graph-up-arrow"></i>
+    </div>
+    <div class="flex-grow-1">
+      <div class="cys-report-card__title">Análisis de ventas</div>
+      <div class="cys-report-card__desc">Resumen de ventas y top productos</div>
+      <div class="cys-report-card__stats-grid">
+        <div class="cys-report-card__stat-item">
+          <span class="cys-report-card__stat-num text-success">${{ total_ventas|floatformat:0 }}</span>
+          <span class="cys-report-card__stat-label">Ventas</span>
+        </div>
+        <div class="cys-report-card__stat-item">
+          <span class="cys-report-card__stat-num text-info">{{ total_productos }}</span>
+          <span class="cys-report-card__stat-label">Uds</span>
+        </div>
+        <div class="cys-report-card__stat-item">
+          <span class="cys-report-card__stat-num text-primary">{{ total_clientes }}</span>
+          <span class="cys-report-card__stat-label">Clientes</span>
+        </div>
+      </div>
+      <span class="cys-report-card__link-text--analisis">Ver reporte →</span>
+    </div>
+  </div>
+  <div class="cys-report-card__chart-wrap d-none">
+    <canvas></canvas>
+  </div>
+</div>
+</div>
 
-              <div class="mp-fbox">
-                <label for="filtro-fecha-fin">Hasta</label>
-                <input type="date" id="filtro-fecha-fin" name="fecha_fin"
-                       value="{{ fecha_fin }}" class="form-control mp-field" title="Hasta">
-              </div>
+<!-- Tarjeta Devoluciones -->
+<div class="col-12 col-md-6 col-xl-4">
+  <div class="cys-card cys-card--interactive cys-card--devoluciones h-100"
+  data-cys-modal-target="#modalDevoluciones">
+  <button type="button" class="cys-report-card__chart-toggle" title="Ver gráfica">
+    <i class="bi bi-bar-chart-line"></i>
+  </button>
+  <div class="cys-report-card-layout">
+    <div class="cys-report-card-icon cys-report-card-icon--large cys-report-card-icon--devoluciones">
+      <i class="bi bi-arrow-counterclockwise"></i>
+    </div>
+    <div class="flex-grow-1">
+      <div class="cys-report-card__title">Devoluciones</div>
+      <div class="cys-report-card__desc">Control de devoluciones y reembolsos</div>
+      <div class="cys-report-card__stats-grid">
+        <div class="cys-report-card__stat-item">
+          <span class="cys-report-card__stat-num text-warning">${{ total_devoluciones|floatformat:0|default:"0" }}</span>
+          <span class="cys-report-card__stat-label">Valor</span>
+        </div>
+        <div class="cys-report-card__stat-item">
+          <span class="cys-report-card__stat-num text-danger">{{ cantidad_devoluciones|default:"0" }}</span>
+          <span class="cys-report-card__stat-label">Cantidad</span>
+        </div>
+        <div class="cys-report-card__stat-item">
+          <span class="cys-report-card__stat-num text-info">{{ tasa_devolucion|default:"0%" }}</span>
+          <span class="cys-report-card__stat-label">Tasa</span>
+        </div>
+      </div>
+      <span class="cys-report-card__link-text--devoluciones">Ver reporte →</span>
+    </div>
+  </div>
+  <div class="cys-report-card__chart-wrap d-none">
+    <canvas></canvas>
+  </div>
+</div>
+</div>
 
-              <div class="mp-adv__actions">
-                <button type="submit" class="mp-btn mp-btn--accent">
-                  <i class="bi bi-funnel"></i> Filtrar
-                </button>
-                {% if fecha_inicio or fecha_fin %}
-                <a href="{% url 'reportes' %}" class="mp-btn js-limpiar-historial">
-                  <i class="bi bi-x-lg"></i> Limpiar
-                </a>
-                {% endif %}
-              </div>
-            </div><!-- /mp-adv__grid -->
-          </div><!-- /mp-adv -->
-        </div><!-- /collapse -->
-      </form>
+</div>
+</div><!-- /cys-snap-section (tarjetas) -->
 
-      {% if fecha_inicio or fecha_fin %}
-      <div class="cys-busqueda-activa mb-2">
-        <i class="bi bi-funnel"></i>
-        <span>Filtros activos:</span>
-        <strong>{{ fecha_inicio|default:"…" }} → {{ fecha_fin|default:"…" }}</strong>
-        <span class="cys-busqueda-activa__count">
-          — {{ ventas_count }} resultado{{ ventas_count|pluralize:",s" }}
-        </span>
-        <a href="{% url 'reportes' %}" class="cys-busqueda-activa__clear js-limpiar-historial">
-          <i class="bi bi-x-lg"></i> Limpiar
+<div class="cys-snap-section">
+  <!-- ══════════════════════════════════════
+  HISTORIAL DE VENTAS
+  ══════════════════════════════════════ -->
+  <section class="cys-card mb-4" id="historial-ventas">
+    <div class="cys-card__title">
+      <i class="bi bi-graph-up cys-card__title-icon"></i>Historial de ventas
+    </div>
+
+    <!-- Barra de filtros (mismo estilo que Métodos de pago) -->
+    <!-- SIN #historial-ventas en el action: el navegador ya no salta a la sección; reportes.js restaura la posición -->
+    <form method="GET" action="{% url 'reportes' %}" class="mp-filters" hx-boost="false">
+
+      <div class="mp-filters__top">
+        <div class="mp-searchbar">
+          <label class="mp-searchbar__field">
+            <i class="bi bi-search"></i>
+            <input type="text" id="buscar-historial"
+            placeholder="Buscar producto, cliente..." autocomplete="off">
+          </label>
+          <button type="button" class="mp-searchbar__toggle"
+          data-bs-toggle="collapse" data-bs-target="#mpFiltrosHistorial"
+          aria-expanded="{% if fecha_inicio or fecha_fin %}true{% else %}false{% endif %}"
+          aria-controls="mpFiltrosHistorial" title="Mostrar u ocultar filtros">
+          <i class="bi bi-funnel"></i><i class="bi bi-chevron-down chev"></i>
+        </button>
+      </div>
+
+      <!-- ═══ MENÚ EXPORTAR (corregido: íconos sin clases de color; el CSS los controla) ═══ -->
+      <div class="mp-export-dropdown dropdown" hx-boost="false">
+        <button type="button" class="mp-export-btn dropdown-toggle" id="dropdownExportar"
+        data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-box-arrow-up"></i>
+        <span>Exportar</span>
+        <i class="bi bi-chevron-down mp-export-chevron"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownExportar">
+        <li>
+          <a id="btn-export-excel"
+          href="?export=excel&seccion=ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
+          class="dropdown-item" download="historial_ventas.xlsx" hx-boost="false">
+          <i class="bi bi-file-earmark-excel"></i>Excel
         </a>
-      </div>
-      {% endif %}
+      </li>
+      <li>
+        <a id="btn-export-pdf"
+        href="?export=pdf&seccion=ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
+        class="dropdown-item" download="historial_ventas.pdf" hx-boost="false">
+        <i class="bi bi-file-earmark-pdf"></i>PDF
+      </a>
+    </li>
+    <li>
+      <a id="btn-export-print"
+      href="?export=imprimir&seccion=ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
+      class="dropdown-item" target="_blank" hx-boost="false">
+      <i class="bi bi-printer"></i>Imprimir
+    </a>
+  </li>
+</ul>
+</div>
+</div>
 
-      <div class="table-responsive mt-3">
-        <table id="reportes-table" class="cys-inv-table table w-100"
-               data-empty-msg="{% if fecha_inicio or fecha_fin %}No se encontraron ventas con los filtros aplicados.{% else %}No hay ventas registradas aún.{% endif %}">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Cliente</th>
-              <th>Producto</th>
-              <th>Cantidad</th>
-              <th>Precio uni.</th>
-              <th>Total</th>
-              <th>Fecha</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for venta in ventas %}
-              {% for det in venta.detalles.all %}
-              <tr class="cys-tr">
-                <td class="cys-td cys-td--muted" data-label="#">{{ forloop.parentloop.counter }}</td>
-                <td class="cys-td cys-td--bold" data-label="Cliente">{{ venta.cliente }}</td>
-                <td class="cys-td" data-label="Producto">{% if det.producto %}{{ det.producto.nombre }}{% elif det.presentacion %}{{ det.presentacion.producto.nombre }}{% else %}—{% endif %}</td>
-                <td class="cys-td" data-label="Cantidad" data-order="{{ det.cantidad|unlocalize }}">{{ det.cantidad }}</td>
-                <td class="cys-td" data-label="Precio uni." data-order="{{ det.precio_unitario|unlocalize }}">${{ det.precio_unitario|floatformat:0 }}</td>
-                <td class="cys-td cys-td--bold" data-label="Total" data-order="{{ det.subtotal|unlocalize }}">${{ det.subtotal|floatformat:0 }}</td>
-                <td class="cys-td" data-label="Fecha" data-order="{{ venta.fecha|date:'Y-m-d H:i:s' }}">{{ venta.fecha|date:"Y-m-d" }}</td>
-              </tr>
-              {% endfor %}
-            {% endfor %}
-            {# SIN fila "empty": DataTables muestra el mensaje con language.emptyTable #}
-          </tbody>
-        </table>
+<div class="collapse {% if fecha_inicio or fecha_fin %}show{% endif %}" id="mpFiltrosHistorial">
+  <div class="mp-adv">
+    <div class="mp-adv__grid mp-adv__grid--2">
+      <div class="mp-fbox">
+        <label for="filtro-fecha-inicio">Desde</label>
+        <input type="date" id="filtro-fecha-inicio" name="fecha_inicio"
+        value="{{ fecha_inicio }}" class="form-control mp-field" title="Desde">
       </div>
 
-      <!-- Pie de tabla (lo llena reportes.js) -->
-      <div class="cys-hv-table-footer">
-        <span class="cys-hv-showing-info" id="cys-dt-info"></span>
-        <div class="cys-hv-pagination-wrap" id="cys-dt-pagination"></div>
+      <div class="mp-fbox">
+        <label for="filtro-fecha-fin">Hasta</label>
+        <input type="date" id="filtro-fecha-fin" name="fecha_fin"
+        value="{{ fecha_fin }}" class="form-control mp-field" title="Hasta">
       </div>
 
-    </section>
-  </div><!-- /cys-snap-section (historial de ventas) -->
+      <div class="mp-adv__actions">
+        <button type="submit" class="mp-btn mp-btn--accent">
+          <i class="bi bi-funnel"></i> Filtrar
+        </button>
+        {% if fecha_inicio or fecha_fin %}
+          <a href="{% url 'reportes' %}" class="mp-btn js-limpiar-historial">
+            <i class="bi bi-x-lg"></i> Limpiar
+          </a>
+        {% endif %}
+      </div>
+    </div><!-- /mp-adv__grid -->
+  </div><!-- /mp-adv -->
+</div><!-- /collapse -->
+</form>
+
+{% if fecha_inicio or fecha_fin %}
+  <div class="cys-busqueda-activa mb-2">
+    <i class="bi bi-funnel"></i>
+    <span>Filtros activos:</span>
+    <strong>{{ fecha_inicio|default:"…" }} → {{ fecha_fin|default:"…" }}</strong>
+    <span class="cys-busqueda-activa__count">
+      — {{ ventas_count }} resultado{{ ventas_count|pluralize:",s" }}
+    </span>
+    <a href="{% url 'reportes' %}" class="cys-busqueda-activa__clear js-limpiar-historial">
+      <i class="bi bi-x-lg"></i> Limpiar
+    </a>
+  </div>
+{% endif %}
+
+<div class="table-responsive mt-3">
+  <table id="reportes-table" class="cys-inv-table table w-100"
+  data-empty-msg="{% if fecha_inicio or fecha_fin %}No se encontraron ventas con los filtros aplicados.{% else %}No hay ventas registradas aún.{% endif %}">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Cliente</th>
+      <th>Producto</th>
+      <th>Cantidad</th>
+      <th>Precio uni.</th>
+      <th>Total</th>
+      <th>Fecha</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for venta in ventas %}
+      {% for det in venta.detalles.all %}
+        <tr class="cys-tr">
+          <td class="cys-td cys-td--muted" data-label="#">{{ forloop.parentloop.counter }}</td>
+          <td class="cys-td cys-td--bold" data-label="Cliente">{{ venta.cliente }}</td>
+          <td class="cys-td" data-label="Producto">{% if det.producto %}{{ det.producto.nombre }}{% elif det.presentacion %}{{ det.presentacion.producto.nombre }}{% else %}—{% endif %}</td>
+          <td class="cys-td" data-label="Cantidad" data-order="{{ det.cantidad|unlocalize }}">{{ det.cantidad }}</td>
+          <td class="cys-td" data-label="Precio uni." data-order="{{ det.precio_unitario|unlocalize }}">${{ det.precio_unitario|floatformat:0 }}</td>
+          <td class="cys-td cys-td--bold" data-label="Total" data-order="{{ det.subtotal|unlocalize }}">${{ det.subtotal|floatformat:0 }}</td>
+          <td class="cys-td" data-label="Fecha" data-order="{{ venta.fecha|date:'Y-m-d H:i:s' }}">{{ venta.fecha|date:"Y-m-d" }}</td>
+        </tr>
+      {% endfor %}
+    {% endfor %}
+    {# SIN fila "empty": DataTables muestra el mensaje con language.emptyTable #}
+  </tbody>
+</table>
+</div>
+
+<!-- Pie de tabla (lo llena reportes.js) -->
+<div class="cys-hv-table-footer">
+  <span class="cys-hv-showing-info" id="cys-dt-info"></span>
+  <div class="cys-hv-pagination-wrap" id="cys-dt-pagination"></div>
+</div>
+
+</section>
+</div><!-- /cys-snap-section (historial de ventas) -->
 
 
 <!-- Modal de confirmación (reemplaza confirm() nativo) -->
@@ -411,7 +411,7 @@
 </div>
 
 <!-- ═══════════════════════════════════════════
-     MODAL — INVENTARIO
+MODAL — INVENTARIO
 ═══════════════════════════════════════════ -->
 <div class="modal" id="modalInventario" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-scrollable modal-xl">
@@ -489,28 +489,28 @@
             <div class="cys-hv-search-wrap">
               <i class="bi bi-search cys-hv-search-icon"></i>
               <input type="text" id="buscar-inventario" class="cys-hv-search-input"
-                     placeholder="Buscar producto...">
+              placeholder="Buscar producto...">
             </div>
           </div>
         </div>
 
         <div class="table-responsive cys-modal-table-wrap">
           <table class="cys-inv-table cys-dt" id="tabla-modal-stock"
-                 data-dt-search="buscar-inventario"
-                 data-dt-label="productos"
-                 data-dt-page="10"
-                 data-dt-empty="No hay productos registrados."
-                 data-dt-icon="bi-box-seam">
-            <thead>
-              <tr>
-                <th class="cys-col-num">#</th>
-                <th class="cys-col-producto">Producto</th>
-                <th class="cys-col-stock">Stock</th>
-                <th class="cys-col-estado">Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for p in productos %}
+          data-dt-search="buscar-inventario"
+          data-dt-label="productos"
+          data-dt-page="10"
+          data-dt-empty="No hay productos registrados."
+          data-dt-icon="bi-box-seam">
+          <thead>
+            <tr>
+              <th class="cys-col-num">#</th>
+              <th class="cys-col-producto">Producto</th>
+              <th class="cys-col-stock">Stock</th>
+              <th class="cys-col-estado">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in productos %}
               <tr class="cys-tr inv-row">
                 <td class="cys-td cys-td--muted" data-label="#">{{ forloop.counter }}</td>
                 <td data-label="Producto" class="cys-td cys-td--bold cys-col-producto">
@@ -535,72 +535,72 @@
                   {% endif %}
                 </td>
               </tr>
-              {% endfor %}
-              {# SIN fila "empty": DataTables muestra el mensaje con data-dt-empty #}
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Entradas (el buscador lo crea reportes.js con el mismo estilo) -->
-        <div class="cys-inv-section-header cys-modal-subsection-header">
-          <div class="cys-inv-section-title">
-            <span class="cys-inv-section-dot cys-inv-section-dot--entradas"></span>
-            Entradas de productos
-          </div>
-        </div>
-        <div class="table-responsive cys-modal-table-wrap--noTop cys-modal-table-wrap--bottom">
-          <table class="cys-inv-table cys-dt" id="tabla-modal-entradas"
-                 data-dt-label="entradas"
-                 data-dt-page="10"
-                 data-dt-empty="No hay entradas registradas."
-                 data-dt-icon="bi-inbox">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Producto</th>
-                <th>Cantidad</th>
-                <th>N° orden/factura</th>
-                <th>Motivo</th>
-                <th>Fecha venc.</th>
-                <th>Fecha</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for e in entradas %}
-              <tr class="cys-tr">
-                <td class="cys-td cys-td--muted" data-label="#">{{ forloop.counter }}</td>
-                <td data-label="Producto" class="cys-td cys-td--bold">{% if e.producto %}{{ e.producto.nombre }}{% else %}—{% endif %}</td>
-                <td class="cys-qty cys-qty--ok" data-label="Cantidad" data-order="{{ e.cantidad|unlocalize }}">+{{ e.cantidad }}</td>
-                <td class="cys-td cys-td--muted" data-label="N° orden/factura">{{ e.compra.codigo_compra }}</td>
-                <td class="cys-td cys-td--muted" data-label="Motivo">Compra recibida</td>
-                <td class="cys-td" data-label="Fecha venc.">{% if e.producto %}{{ e.producto.fecha_vencimiento|date:"d/m/Y"|default:"—" }}{% else %}—{% endif %}</td>
-                <td class="cys-td" data-label="Fecha" data-order="{{ e.compra.fecha|date:'Y-m-d H:i:s' }}">{{ e.compra.fecha|date:"d/m/Y H:i" }}</td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-
-      </div><!-- /modal-body -->
-
-      <!-- FOOTER: Excel + PDF a la izquierda, Cerrar a la derecha -->
-      <div class="modal-footer cys-modal__footer">
-        <div class="cys-export-group" hx-boost="false">
-          <a href="?export=excel&seccion=inventario"
-             class="cys-export-btn cys-export-btn--excel"
-             hx-boost="false">
-            <i class="bi bi-file-earmark-excel"></i>
-          </a>
-          <a href="?export=pdf&seccion=inventario"
-             class="cys-export-btn cys-export-btn--pdf"
-             hx-boost="false">
-            <i class="bi bi-file-earmark-pdf"></i>
-          </a>
-        </div>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+            {% endfor %}
+            {# SIN fila "empty": DataTables muestra el mensaje con data-dt-empty #}
+          </tbody>
+        </table>
       </div>
+
+      <!-- Entradas (el buscador lo crea reportes.js con el mismo estilo) -->
+      <div class="cys-inv-section-header cys-modal-subsection-header">
+        <div class="cys-inv-section-title">
+          <span class="cys-inv-section-dot cys-inv-section-dot--entradas"></span>
+          Entradas de productos
+        </div>
+      </div>
+      <div class="table-responsive cys-modal-table-wrap--noTop cys-modal-table-wrap--bottom">
+        <table class="cys-inv-table cys-dt" id="tabla-modal-entradas"
+        data-dt-label="entradas"
+        data-dt-page="10"
+        data-dt-empty="No hay entradas registradas."
+        data-dt-icon="bi-inbox">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>N° orden/factura</th>
+            <th>Motivo</th>
+            <th>Fecha venc.</th>
+            <th>Fecha</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in entradas %}
+            <tr class="cys-tr">
+              <td class="cys-td cys-td--muted" data-label="#">{{ forloop.counter }}</td>
+              <td data-label="Producto" class="cys-td cys-td--bold">{% if e.producto %}{{ e.producto.nombre }}{% else %}—{% endif %}</td>
+              <td class="cys-qty cys-qty--ok" data-label="Cantidad" data-order="{{ e.cantidad|unlocalize }}">+{{ e.cantidad }}</td>
+              <td class="cys-td cys-td--muted" data-label="N° orden/factura">{{ e.compra.codigo_compra }}</td>
+              <td class="cys-td cys-td--muted" data-label="Motivo">Compra recibida</td>
+              <td class="cys-td" data-label="Fecha venc.">{% if e.producto %}{{ e.producto.fecha_vencimiento|date:"d/m/Y"|default:"—" }}{% else %}—{% endif %}</td>
+              <td class="cys-td" data-label="Fecha" data-order="{{ e.compra.fecha|date:'Y-m-d H:i:s' }}">{{ e.compra.fecha|date:"d/m/Y H:i" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
-  </div>
+
+  </div><!-- /modal-body -->
+
+  <!-- FOOTER: Excel + PDF a la izquierda, Cerrar a la derecha -->
+  <div class="modal-footer cys-modal__footer">
+    <div class="cys-export-group" hx-boost="false">
+      <a href="?export=excel&seccion=inventario"
+      class="cys-export-btn cys-export-btn--excel"
+      hx-boost="false">
+      <i class="bi bi-file-earmark-excel"></i>
+    </a>
+    <a href="?export=pdf&seccion=inventario"
+    class="cys-export-btn cys-export-btn--pdf"
+    hx-boost="false">
+    <i class="bi bi-file-earmark-pdf"></i>
+  </a>
+</div>
+<button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+</div>
+</div>
+</div>
 </div>
 
 <form id="form-eliminar" method="POST" class="d-none">
@@ -608,7 +608,7 @@
 </form>
 
 <!-- ═══════════════════════════════════════════
-     MODAL — PROVEEDORES
+MODAL — PROVEEDORES
 ═══════════════════════════════════════════ -->
 <div class="modal" id="modalProveedores" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-xl modal-dialog-scrollable">
@@ -665,29 +665,29 @@
               <div class="cys-hv-search-wrap">
                 <i class="bi bi-search cys-hv-search-icon"></i>
                 <input type="text" id="buscar-proveedores" class="cys-hv-search-input"
-                       placeholder="Buscar proveedor...">
+                placeholder="Buscar proveedor...">
               </div>
             </div>
           </div>
 
           <div class="table-responsive">
             <table class="cys-inv-table cys-table--noTopMargin cys-dt" id="tabla-modal-proveedores"
-                   data-dt-search="buscar-proveedores"
-                   data-dt-label="proveedores"
-                   data-dt-page="5"
-                   data-dt-empty="No hay proveedores registrados."
-                   data-dt-icon="bi-truck">
-              <thead>
-                <tr>
-                  <th class="cys-col-num">#</th>
-                  <th>Proveedor</th>
-                  <th>Tipo</th>
-                  <th>Teléfono</th>
-                  <th>Correo</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for prov in proveedores %}
+            data-dt-search="buscar-proveedores"
+            data-dt-label="proveedores"
+            data-dt-page="5"
+            data-dt-empty="No hay proveedores registrados."
+            data-dt-icon="bi-truck">
+            <thead>
+              <tr>
+                <th class="cys-col-num">#</th>
+                <th>Proveedor</th>
+                <th>Tipo</th>
+                <th>Teléfono</th>
+                <th>Correo</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for prov in proveedores %}
                 <tr class="cys-tr prov-row">
                   <td class="cys-td cys-td--muted" data-label="#">{{ forloop.counter }}</td>
                   <td class="cys-prov-name-text" data-label="Nombre">
@@ -703,38 +703,38 @@
                     {{ prov.correo }}
                   </td>
                 </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
+              {% endfor %}
+            </tbody>
+          </table>
         </div>
-
-      </div>
-
-      <!-- FOOTER: Excel + PDF a la izquierda, Cerrar a la derecha -->
-      <div class="modal-footer cys-modal__footer">
-        <div class="cys-export-group" hx-boost="false">
-          <a href="?export=excel&seccion=proveedores"
-             class="cys-export-btn cys-export-btn--excel"
-             hx-boost="false">
-            <i class="bi bi-file-earmark-excel"></i>
-          </a>
-          <a href="?export=pdf&seccion=proveedores"
-             class="cys-export-btn cys-export-btn--pdf"
-             hx-boost="false">
-            <i class="bi bi-file-earmark-pdf"></i>
-          </a>
-        </div>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
       </div>
 
     </div>
+
+    <!-- FOOTER: Excel + PDF a la izquierda, Cerrar a la derecha -->
+    <div class="modal-footer cys-modal__footer">
+      <div class="cys-export-group" hx-boost="false">
+        <a href="?export=excel&seccion=proveedores"
+        class="cys-export-btn cys-export-btn--excel"
+        hx-boost="false">
+        <i class="bi bi-file-earmark-excel"></i>
+      </a>
+      <a href="?export=pdf&seccion=proveedores"
+      class="cys-export-btn cys-export-btn--pdf"
+      hx-boost="false">
+      <i class="bi bi-file-earmark-pdf"></i>
+    </a>
   </div>
+  <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+</div>
+
+</div>
+</div>
 </div>
 
 
 <!-- ═══════════════════════════════════════════
-     MODAL — COMPRAS
+MODAL — COMPRAS
 ═══════════════════════════════════════════ -->
 <div class="modal" id="modalCompras" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-xl modal-dialog-scrollable">
@@ -781,57 +781,57 @@
         <!-- El buscador lo crea reportes.js con el mismo estilo del historial -->
         <div class="table-responsive cys-modal-table-wrap--padded">
           <table class="cys-inv-table cys-dt" id="tabla-modal-compras"
-                 data-dt-label="compras"
-                 data-dt-page="10"
-                 data-dt-empty="No hay compras registradas."
-                 data-dt-icon="bi-cart3">
-            <thead>
-              <tr>
-                <th>#</th><th>Proveedor</th><th>Producto</th><th>Cantidad</th><th>Valor</th><th>Fecha</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for compra in compras %}
-                {% for detalle in compra.detalles.all %}
-              <tr class="cys-tr">
-                <td class="cys-td cys-td--muted" data-label="#">{{ forloop.parentloop.counter }}</td>
-                <td data-label="Proveedor"><span class="cys-tag">{{ compra.proveedor }}</span></td>
-                <td class="cys-td" data-label="Producto">{% if detalle.producto %}{{ detalle.producto.nombre }}{% else %}—{% endif %}</td>
-                <td class="cys-td" data-label="Cantidad" data-order="{{ detalle.cantidad|unlocalize }}">{{ detalle.cantidad }}</td>
-                <td class="cys-qty cys-qty--ok" data-label="Valor" data-order="{{ detalle.subtotal_compra|unlocalize }}">${{ detalle.subtotal_compra|floatformat:0 }}</td>
-                <td class="cys-td" data-label="Fecha" data-order="{{ compra.fecha|date:'Y-m-d H:i:s' }}">{{ compra.fecha|date:"d/m/Y" }}</td>
-              </tr>
-                {% endfor %}
+          data-dt-label="compras"
+          data-dt-page="10"
+          data-dt-empty="No hay compras registradas."
+          data-dt-icon="bi-cart3">
+          <thead>
+            <tr>
+              <th>#</th><th>Proveedor</th><th>Producto</th><th>Cantidad</th><th>Valor</th><th>Fecha</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for compra in compras %}
+              {% for detalle in compra.detalles.all %}
+                <tr class="cys-tr">
+                  <td class="cys-td cys-td--muted" data-label="#">{{ forloop.parentloop.counter }}</td>
+                  <td data-label="Proveedor"><span class="cys-tag">{{ compra.proveedor }}</span></td>
+                  <td class="cys-td" data-label="Producto">{% if detalle.producto %}{{ detalle.producto.nombre }}{% else %}—{% endif %}</td>
+                  <td class="cys-td" data-label="Cantidad" data-order="{{ detalle.cantidad|unlocalize }}">{{ detalle.cantidad }}</td>
+                  <td class="cys-qty cys-qty--ok" data-label="Valor" data-order="{{ detalle.subtotal_compra|unlocalize }}">${{ detalle.subtotal_compra|floatformat:0 }}</td>
+                  <td class="cys-td" data-label="Fecha" data-order="{{ compra.fecha|date:'Y-m-d H:i:s' }}">{{ compra.fecha|date:"d/m/Y" }}</td>
+                </tr>
               {% endfor %}
-            </tbody>
-          </table>
-        </div>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
-
-      <!-- FOOTER: Excel + PDF a la izquierda, Cerrar a la derecha -->
-      <div class="modal-footer cys-modal__footer">
-        <div class="cys-export-group" hx-boost="false">
-          <a href="?export=excel&seccion=compras"
-             class="cys-export-btn cys-export-btn--excel"
-             hx-boost="false">
-            <i class="bi bi-file-earmark-excel"></i>
-          </a>
-          <a href="?export=pdf&seccion=compras"
-             class="cys-export-btn cys-export-btn--pdf"
-             hx-boost="false">
-            <i class="bi bi-file-earmark-pdf"></i>
-          </a>
-        </div>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
-      </div>
-
     </div>
+
+    <!-- FOOTER: Excel + PDF a la izquierda, Cerrar a la derecha -->
+    <div class="modal-footer cys-modal__footer">
+      <div class="cys-export-group" hx-boost="false">
+        <a href="?export=excel&seccion=compras"
+        class="cys-export-btn cys-export-btn--excel"
+        hx-boost="false">
+        <i class="bi bi-file-earmark-excel"></i>
+      </a>
+      <a href="?export=pdf&seccion=compras"
+      class="cys-export-btn cys-export-btn--pdf"
+      hx-boost="false">
+      <i class="bi bi-file-earmark-pdf"></i>
+    </a>
   </div>
+  <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+</div>
+
+</div>
+</div>
 </div>
 
 
 <!-- ═══════════════════════════════════════════
-     MODAL — RESUMEN DIARIO
+MODAL — RESUMEN DIARIO
 ═══════════════════════════════════════════ -->
 <div class="modal" id="modalResumenDiario" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-xl modal-dialog-scrollable">
@@ -902,172 +902,172 @@
             <ul class="nav nav-tabs cys-rd-tabs" role="tablist">
               <li class="nav-item" role="presentation">
                 <button class="nav-link active" id="tab-entradas" data-bs-toggle="tab"
-                        data-bs-target="#rdPanelEntradas" type="button" role="tab">Entradas</button>
-              </li>
-              <li class="nav-item" role="presentation">
-                <button class="nav-link" id="tab-ventas" data-bs-toggle="tab"
-                        data-bs-target="#rdPanelVentas" type="button" role="tab">Ventas</button>
-              </li>
-            </ul>
+                data-bs-target="#rdPanelEntradas" type="button" role="tab">Entradas</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="tab-ventas" data-bs-toggle="tab"
+              data-bs-target="#rdPanelVentas" type="button" role="tab">Ventas</button>
+          </li>
+        </ul>
 
-            <div class="tab-content cys-rd-tab-content">
+        <div class="tab-content cys-rd-tab-content">
 
-              <!-- Tab Entradas -->
-              <div class="tab-pane show active" id="rdPanelEntradas" role="tabpanel">
-                <div class="cys-av-table-card__header">
-                  <span class="cys-av-table-card__dot cys-av-table-card__dot--amarillo"></span>
-                  <span class="cys-av-table-card__title">Entradas de hoy</span>
+          <!-- Tab Entradas -->
+          <div class="tab-pane show active" id="rdPanelEntradas" role="tabpanel">
+            <div class="cys-av-table-card__header">
+              <span class="cys-av-table-card__dot cys-av-table-card__dot--amarillo"></span>
+              <span class="cys-av-table-card__title">Entradas de hoy</span>
+            </div>
+            <div class="cys-hv-filters">
+              <div class="cys-hv-date-group">
+                <div class="cys-hv-search-wrap">
+                  <i class="bi bi-search cys-hv-search-icon"></i>
+                  <input type="text" id="buscar-rd-entradas" class="cys-hv-search-input"
+                  placeholder="Buscar producto...">
                 </div>
-                <div class="cys-hv-filters">
-                  <div class="cys-hv-date-group">
-                    <div class="cys-hv-search-wrap">
-                      <i class="bi bi-search cys-hv-search-icon"></i>
-                      <input type="text" id="buscar-rd-entradas" class="cys-hv-search-input"
-                             placeholder="Buscar producto...">
-                    </div>
-                  </div>
-                </div>
-                <div class="table-responsive cys-rd-table-wrap">
-                  <table class="cys-inv-table cys-dt" id="tabla-modal-rd-entradas"
-                         data-dt-search="buscar-rd-entradas"
-                         data-dt-label="entradas"
-                         data-dt-page="5"
-                         data-dt-empty="No hay entradas hoy."
-                         data-dt-icon="bi-inbox">
-                    <thead>
-                      <tr>
-                        <th>#</th>
-                        <th>Producto</th>
-                        <th>Cantidad</th>
-                        <th>N° orden/factura</th>
-                        <th>Motivo</th>
-                        <th>Fecha venc.</th>
-                        <th>Fecha</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {% for e in entradas_hoy %}
-                      <tr class="cys-tr rd-entrada-row">
-                        <td class="cys-td cys-td--muted" data-label="#">{{ forloop.counter }}</td>
-                        <td data-label="Producto" class="cys-td cys-td--bold">{% if e.producto %}{{ e.producto.nombre }}{% else %}—{% endif %}</td>
-                        <td class="cys-qty cys-qty--ok" data-label="Cantidad" data-order="{{ e.cantidad|unlocalize }}">+{{ e.cantidad }}</td>
-                        <td class="cys-td cys-td--muted" data-label="N° orden/factura">{{ e.compra.codigo_compra }}</td>
-                        <td class="cys-td cys-td--muted" data-label="Motivo">Compra recibida</td>
-                        <td class="cys-td" data-label="Fecha venc.">{% if e.producto %}{{ e.producto.fecha_vencimiento|date:"d/m/Y"|default:"—" }}{% else %}—{% endif %}</td>
-                        <td class="cys-td" data-label="Fecha" data-order="{{ e.compra.fecha|date:'Y-m-d H:i:s' }}">{{ e.compra.fecha|date:"d/m/Y" }}</td>
-                      </tr>
-                      {% endfor %}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <!-- Tab Ventas -->
-              <div class="tab-pane" id="rdPanelVentas" role="tabpanel">
-                <div class="cys-av-table-card__header">
-                  <span class="cys-av-table-card__dot cys-av-table-card__dot--azul"></span>
-                  <span class="cys-av-table-card__title">Ventas de hoy</span>
-                </div>
-                <div class="cys-hv-filters">
-                  <div class="cys-hv-date-group">
-                    <div class="cys-hv-search-wrap">
-                      <i class="bi bi-search cys-hv-search-icon"></i>
-                      <input type="text" id="buscar-rd-ventas" class="cys-hv-search-input"
-                             placeholder="Buscar producto, cliente...">
-                    </div>
-                  </div>
-                </div>
-                <div class="table-responsive cys-rd-table-wrap">
-                  <table class="cys-inv-table cys-dt" id="tabla-modal-rd-ventas"
-                         data-dt-search="buscar-rd-ventas"
-                         data-dt-label="ventas"
-                         data-dt-page="5"
-                         data-dt-empty="No hay ventas hoy."
-                         data-dt-icon="bi-inbox">
-                    <thead>
-                      <tr>
-                        <th>#</th><th>Cliente</th><th>Producto</th>
-                        <th>Cantidad</th><th>Total</th><th>Fecha</th><th>Hora</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {% for v in ventas_hoy %}
-                        {% for det in v.detalles.all %}
-                        <tr class="cys-tr rd-venta-row">
-                          <td class="cys-td cys-td--muted" data-label="#">{{ forloop.parentloop.counter }}</td>
-                          <td data-label="Cliente"><strong>{{ v.cliente }}</strong></td>
-                          <td class="cys-td" data-label="Producto">{% if det.producto %}{{ det.producto.nombre }}{% elif det.presentacion %}{{ det.presentacion.producto.nombre }}{% else %}—{% endif %}</td>
-                          <td class="cys-td" data-label="Cantidad" data-order="{{ det.cantidad|unlocalize }}">{{ det.cantidad }}</td>
-                          <td class="cys-qty cys-qty--ok" data-label="Total" data-order="{{ det.subtotal|unlocalize }}">${{ det.subtotal|floatformat:0 }}</td>
-                          <td class="cys-td" data-label="Fecha" data-order="{{ v.fecha|date:'Y-m-d H:i:s' }}">{{ v.fecha|date:"d/m/Y" }}</td>
-                          <td class="cys-td" data-label="Hora" data-order="{{ v.fecha|date:'H:i:s' }}">{{ v.fecha|date:"H:i" }}</td>
-                        </tr>
-                        {% endfor %}
-                      {% endfor %}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-            </div><!-- /tab-content -->
-
-            <!-- Top productos del día (el buscador lo crea reportes.js) -->
-            <div class="cys-rd-top-wrap {% if not top_productos_hoy %}d-none{% endif %}" id="rd-top-wrap">
-              <div class="cys-rd-top-header">
-                <span class="cys-rd-top-header__dot"></span>
-                <span class="cys-rd-top-header__label">Top productos del día</span>
-              </div>
-              <div class="table-responsive">
-                <table class="cys-inv-table cys-dt" id="tabla-modal-rd-top"
-                       data-dt-label="productos"
-                       data-dt-page="5"
-                       data-dt-empty="Sin datos."
-                       data-dt-icon="bi-bar-chart">
-                  <thead>
-                    <tr><th>#</th><th>Producto</th><th>Unidades vendidas</th><th>Total generado</th></tr>
-                  </thead>
-                  <tbody>
-                    {% for nombre, datos in top_productos_hoy %}
-                    <tr class="cys-tr">
-                      <td class="cys-td cys-td--muted" data-label="#">{{ forloop.counter }}</td>
-                      <td data-label="Producto"><strong>{{ nombre }}</strong></td>
-                      <td class="cys-td" data-label="Unidades" data-order="{{ datos.cantidad|unlocalize }}">{{ datos.cantidad }}</td>
-                      <td class="cys-td cys-td--green" data-label="Total" data-order="{{ datos.subtotal|unlocalize }}">${{ datos.subtotal|floatformat:0 }}</td>
-                    </tr>
-                    {% endfor %}
-                  </tbody>
-                </table>
               </div>
             </div>
-
-          </div><!-- /col derecha -->
-        </div><!-- /grid -->
-      </div><!-- /modal-body -->
-
-      <!-- FOOTER: Excel + PDF a la izquierda, Cerrar a la derecha -->
-      <div class="modal-footer cys-modal__footer">
-        <div class="cys-export-group" hx-boost="false">
-          <a href="?export=excel&seccion=resumen_diario"
-             class="cys-export-btn cys-export-btn--excel"
-             hx-boost="false">
-            <i class="bi bi-file-earmark-excel"></i>
-          </a>
-          <a href="?export=pdf&seccion=resumen_diario"
-             class="cys-export-btn cys-export-btn--pdf"
-             hx-boost="false">
-            <i class="bi bi-file-earmark-pdf"></i>
-          </a>
+            <div class="table-responsive cys-rd-table-wrap">
+              <table class="cys-inv-table cys-dt" id="tabla-modal-rd-entradas"
+              data-dt-search="buscar-rd-entradas"
+              data-dt-label="entradas"
+              data-dt-page="5"
+              data-dt-empty="No hay entradas hoy."
+              data-dt-icon="bi-inbox">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Producto</th>
+                  <th>Cantidad</th>
+                  <th>N° orden/factura</th>
+                  <th>Motivo</th>
+                  <th>Fecha venc.</th>
+                  <th>Fecha</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for e in entradas_hoy %}
+                  <tr class="cys-tr rd-entrada-row">
+                    <td class="cys-td cys-td--muted" data-label="#">{{ forloop.counter }}</td>
+                    <td data-label="Producto" class="cys-td cys-td--bold">{% if e.producto %}{{ e.producto.nombre }}{% else %}—{% endif %}</td>
+                    <td class="cys-qty cys-qty--ok" data-label="Cantidad" data-order="{{ e.cantidad|unlocalize }}">+{{ e.cantidad }}</td>
+                    <td class="cys-td cys-td--muted" data-label="N° orden/factura">{{ e.compra.codigo_compra }}</td>
+                    <td class="cys-td cys-td--muted" data-label="Motivo">Compra recibida</td>
+                    <td class="cys-td" data-label="Fecha venc.">{% if e.producto %}{{ e.producto.fecha_vencimiento|date:"d/m/Y"|default:"—" }}{% else %}—{% endif %}</td>
+                    <td class="cys-td" data-label="Fecha" data-order="{{ e.compra.fecha|date:'Y-m-d H:i:s' }}">{{ e.compra.fecha|date:"d/m/Y" }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
         </div>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+
+        <!-- Tab Ventas -->
+        <div class="tab-pane" id="rdPanelVentas" role="tabpanel">
+          <div class="cys-av-table-card__header">
+            <span class="cys-av-table-card__dot cys-av-table-card__dot--azul"></span>
+            <span class="cys-av-table-card__title">Ventas de hoy</span>
+          </div>
+          <div class="cys-hv-filters">
+            <div class="cys-hv-date-group">
+              <div class="cys-hv-search-wrap">
+                <i class="bi bi-search cys-hv-search-icon"></i>
+                <input type="text" id="buscar-rd-ventas" class="cys-hv-search-input"
+                placeholder="Buscar producto, cliente...">
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive cys-rd-table-wrap">
+            <table class="cys-inv-table cys-dt" id="tabla-modal-rd-ventas"
+            data-dt-search="buscar-rd-ventas"
+            data-dt-label="ventas"
+            data-dt-page="5"
+            data-dt-empty="No hay ventas hoy."
+            data-dt-icon="bi-inbox">
+            <thead>
+              <tr>
+                <th>#</th><th>Cliente</th><th>Producto</th>
+                <th>Cantidad</th><th>Total</th><th>Fecha</th><th>Hora</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for v in ventas_hoy %}
+                {% for det in v.detalles.all %}
+                  <tr class="cys-tr rd-venta-row">
+                    <td class="cys-td cys-td--muted" data-label="#">{{ forloop.parentloop.counter }}</td>
+                    <td data-label="Cliente"><strong>{{ v.cliente }}</strong></td>
+                    <td class="cys-td" data-label="Producto">{% if det.producto %}{{ det.producto.nombre }}{% elif det.presentacion %}{{ det.presentacion.producto.nombre }}{% else %}—{% endif %}</td>
+                    <td class="cys-td" data-label="Cantidad" data-order="{{ det.cantidad|unlocalize }}">{{ det.cantidad }}</td>
+                    <td class="cys-qty cys-qty--ok" data-label="Total" data-order="{{ det.subtotal|unlocalize }}">${{ det.subtotal|floatformat:0 }}</td>
+                    <td class="cys-td" data-label="Fecha" data-order="{{ v.fecha|date:'Y-m-d H:i:s' }}">{{ v.fecha|date:"d/m/Y" }}</td>
+                    <td class="cys-td" data-label="Hora" data-order="{{ v.fecha|date:'H:i:s' }}">{{ v.fecha|date:"H:i" }}</td>
+                  </tr>
+                {% endfor %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
       </div>
 
+    </div><!-- /tab-content -->
+
+    <!-- Top productos del día (el buscador lo crea reportes.js) -->
+    <div class="cys-rd-top-wrap {% if not top_productos_hoy %}d-none{% endif %}" id="rd-top-wrap">
+      <div class="cys-rd-top-header">
+        <span class="cys-rd-top-header__dot"></span>
+        <span class="cys-rd-top-header__label">Top productos del día</span>
+      </div>
+      <div class="table-responsive">
+        <table class="cys-inv-table cys-dt" id="tabla-modal-rd-top"
+        data-dt-label="productos"
+        data-dt-page="5"
+        data-dt-empty="Sin datos."
+        data-dt-icon="bi-bar-chart">
+        <thead>
+          <tr><th>#</th><th>Producto</th><th>Unidades vendidas</th><th>Total generado</th></tr>
+        </thead>
+        <tbody>
+          {% for nombre, datos in top_productos_hoy %}
+            <tr class="cys-tr">
+              <td class="cys-td cys-td--muted" data-label="#">{{ forloop.counter }}</td>
+              <td data-label="Producto"><strong>{{ nombre }}</strong></td>
+              <td class="cys-td" data-label="Unidades" data-order="{{ datos.cantidad|unlocalize }}">{{ datos.cantidad }}</td>
+              <td class="cys-td cys-td--green" data-label="Total" data-order="{{ datos.subtotal|unlocalize }}">${{ datos.subtotal|floatformat:0 }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
   </div>
+
+</div><!-- /col derecha -->
+</div><!-- /grid -->
+</div><!-- /modal-body -->
+
+<!-- FOOTER: Excel + PDF a la izquierda, Cerrar a la derecha -->
+<div class="modal-footer cys-modal__footer">
+  <div class="cys-export-group" hx-boost="false">
+    <a href="?export=excel&seccion=resumen_diario"
+    class="cys-export-btn cys-export-btn--excel"
+    hx-boost="false">
+    <i class="bi bi-file-earmark-excel"></i>
+  </a>
+  <a href="?export=pdf&seccion=resumen_diario"
+  class="cys-export-btn cys-export-btn--pdf"
+  hx-boost="false">
+  <i class="bi bi-file-earmark-pdf"></i>
+</a>
+</div>
+<button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+</div>
+
+</div>
+</div>
 </div>
 
 
 <!-- ═══════════════════════════════════════════
-     MODAL — ANÁLISIS DE VENTAS
+MODAL — ANÁLISIS DE VENTAS
 ═══════════════════════════════════════════ -->
 <div class="modal" id="modalAnalisisVentas" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-xl modal-dialog-scrollable">
@@ -1095,243 +1095,243 @@
           <div class="cys-av-sidebar">
 
             <button class="cys-av-nav-btn active" id="avNav-resumen"
-                    onclick="avSetTab('resumen')">
-              <div class="cys-av-nav-btn__icon">
-                <i class="bi bi-graph-up-arrow"></i>
-              </div>
-              <span>Resumen</span>
-            </button>
+            onclick="avSetTab('resumen')">
+            <div class="cys-av-nav-btn__icon">
+              <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <span>Resumen</span>
+          </button>
 
-            <button class="cys-av-nav-btn" id="avNav-fecha"
-                    onclick="avSetTab('fecha')">
-              <div class="cys-av-nav-btn__icon">
-                <i class="bi bi-calendar3"></i>
-              </div>
-              <span>Por fecha</span>
-            </button>
-
-            <button class="cys-av-nav-btn" id="avNav-top"
-                    onclick="avSetTab('top')">
-              <div class="cys-av-nav-btn__icon">
-                <i class="bi bi-star"></i>
-              </div>
-              <span>Top productos</span>
-            </button>
-
+          <button class="cys-av-nav-btn" id="avNav-fecha"
+          onclick="avSetTab('fecha')">
+          <div class="cys-av-nav-btn__icon">
+            <i class="bi bi-calendar3"></i>
           </div>
+          <span>Por fecha</span>
+        </button>
 
-          <!-- Contenido principal -->
-          <div class="cys-av-content">
-
-            <!-- Panel: Resumen -->
-            <div id="avPanel-resumen" class="av-panel">
-              <!-- KPI cards -->
-              <div class="cys-av-kpi-grid">
-
-                <div class="cys-av-kpi-card cys-av-kpi-card--verde">
-                  <div class="cys-av-kpi-card__icon">
-                    <i class="bi bi-graph-up"></i>
-                  </div>
-                  <div class="cys-av-kpi-card__label">Ventas totales</div>
-                  <div class="cys-av-kpi-card__val">${{ total_ventas|floatformat:0 }}</div>
-                </div>
-
-                <div class="cys-av-kpi-card cys-av-kpi-card--azul">
-                  <div class="cys-av-kpi-card__icon">
-                    <i class="bi bi-bag-check"></i>
-                  </div>
-                  <div class="cys-av-kpi-card__label">Uds. vendidas</div>
-                  <div class="cys-av-kpi-card__val">{{ total_productos }}</div>
-                </div>
-
-                <div class="cys-av-kpi-card cys-av-kpi-card--amarillo">
-                  <div class="cys-av-kpi-card__icon">
-                    <i class="bi bi-people"></i>
-                  </div>
-                  <div class="cys-av-kpi-card__label">Clientes</div>
-                  <div class="cys-av-kpi-card__val">{{ total_clientes }}</div>
-                </div>
-
-              </div>
-
-              <!-- Ventas recientes (resumen) — solo las 10 ventas más recientes.
-                   La lista completa está en la pestaña "Por fecha". -->
-              <div class="cys-av-table-card">
-                <div class="cys-av-table-card__header">
-                  <span class="cys-av-table-card__dot cys-av-table-card__dot--morado"></span>
-                  <span class="cys-av-table-card__title">Ventas recientes</span>
-                </div>
-                <!-- El buscador lo crea reportes.js con el mismo estilo del historial -->
-                <div class="table-responsive">
-                  <table class="cys-inv-table cys-dt" id="tabla-modal-av-recientes"
-                         data-dt-label="ventas"
-                         data-dt-page="5"
-                         data-dt-empty="Sin ventas registradas."
-                         data-dt-icon="bi-bar-chart">
-                    <thead>
-                      <tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Cantidad</th><th>Total</th></tr>
-                    </thead>
-                    <tbody>
-                      {% for venta in ventas|slice:":10" %}
-                        {% for det in venta.detalles.all %}
-                        <tr class="cys-tr">
-                          <td class="cys-td" data-label="Fecha" data-order="{{ venta.fecha|date:'Y-m-d H:i:s' }}">{{ venta.fecha|date:"d/m/Y" }}</td>
-                          <td class="cys-td cys-td--bold" data-label="Cliente">{{ venta.cliente }}</td>
-                          <td class="cys-td" data-label="Producto">{% if det.producto %}{{ det.producto.nombre }}{% elif det.presentacion %}{{ det.presentacion.producto.nombre }}{% else %}—{% endif %}</td>
-                          <td class="cys-td" data-label="Cantidad" data-order="{{ det.cantidad|unlocalize }}">{{ det.cantidad }}</td>
-                          <td class="cys-qty cys-qty--ok" data-label="Total" data-order="{{ det.subtotal|unlocalize }}">${{ det.subtotal|floatformat:0 }}</td>
-                        </tr>
-                        {% endfor %}
-                      {% endfor %}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <!-- Top productos (resumen) -->
-              <div class="cys-av-table-card cys-av-table-card--last">
-                <div class="cys-av-table-card__header">
-                  <i class="bi bi-star-fill cys-av-table-card__star"></i>
-                  <span class="cys-av-table-card__title">Top productos del día más vendidos</span>
-                </div>
-                <!-- El buscador lo crea reportes.js con el mismo estilo del historial -->
-                <div class="table-responsive">
-                  <table class="cys-inv-table cys-dt" id="tabla-modal-av-top-resumen"
-                         data-dt-label="productos"
-                         data-dt-page="5"
-                         data-dt-empty="Sin datos."
-                         data-dt-icon="bi-bar-chart">
-                    <thead>
-                      <tr><th>#</th><th>Producto</th><th>Unidades vendidas</th><th>Total generado</th></tr>
-                    </thead>
-                    <tbody>
-                      {% for nombre, datos in top_productos %}
-                      <tr class="cys-tr">
-                        <td class="cys-td cys-td--muted" data-label="#">{{ forloop.counter }}</td>
-                        <td data-label="Producto"><strong>{{ nombre }}</strong></td>
-                        <td class="cys-qty cys-qty--ok" data-label="Unidades" data-order="{{ datos.cantidad|unlocalize }}">{{ datos.cantidad }}</td>
-                        <td class="cys-td cys-td--green" data-label="Total" data-order="{{ datos.subtotal|unlocalize }}">${{ datos.subtotal|floatformat:0 }}</td>
-                      </tr>
-                      {% endfor %}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div><!-- /avPanel-resumen -->
-
-            <!-- Panel: Por fecha -->
-            <div id="avPanel-fecha" class="av-panel cys-av-panel--hidden">
-              <div class="cys-av-table-card">
-                <div class="cys-av-table-card__header">
-                  <span class="cys-av-table-card__dot cys-av-table-card__dot--azul"></span>
-                  <span class="cys-av-table-card__title">Ventas por fecha</span>
-                </div>
-                <div class="cys-hv-filters">
-                  <div class="cys-hv-date-group">
-                    <div class="cys-hv-search-wrap">
-                      <i class="bi bi-search cys-hv-search-icon"></i>
-                      <input type="text" id="buscar-av-fecha" class="cys-hv-search-input"
-                             placeholder="Buscar producto, cliente...">
-                    </div>
-                  </div>
-                </div>
-                <div class="table-responsive">
-                  <table class="cys-inv-table cys-dt" id="tabla-modal-av-ventas"
-                         data-dt-search="buscar-av-fecha"
-                         data-dt-label="ventas"
-                         data-dt-page="10"
-                         data-dt-empty="Sin ventas registradas."
-                         data-dt-icon="bi-bar-chart">
-                    <thead>
-                      <tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Cantidad</th><th>Total</th></tr>
-                    </thead>
-                    <tbody>
-                      {% for venta in ventas %}
-                        {% for det in venta.detalles.all %}
-                        <tr class="cys-tr av-fecha-row">
-                          <td class="cys-td" data-label="Fecha" data-order="{{ venta.fecha|date:'Y-m-d H:i:s' }}">{{ venta.fecha|date:"d/m/Y" }}</td>
-                          <td class="cys-td cys-td--bold" data-label="Cliente">{{ venta.cliente }}</td>
-                          <td class="cys-td" data-label="Producto">{% if det.producto %}{{ det.producto.nombre }}{% elif det.presentacion %}{{ det.presentacion.producto.nombre }}{% else %}—{% endif %}</td>
-                          <td class="cys-td" data-label="Cantidad" data-order="{{ det.cantidad|unlocalize }}">{{ det.cantidad }}</td>
-                          <td class="cys-qty cys-qty--ok" data-label="Total" data-order="{{ det.subtotal|unlocalize }}">${{ det.subtotal|floatformat:0 }}</td>
-                        </tr>
-                        {% endfor %}
-                      {% endfor %}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div><!-- /avPanel-fecha -->
-
-            <!-- Panel: Top productos -->
-            <div id="avPanel-top" class="av-panel cys-av-panel--hidden">
-              <div class="cys-av-table-card">
-                <div class="cys-av-table-card__header">
-                  <i class="bi bi-star-fill cys-av-table-card__star"></i>
-                  <span class="cys-av-table-card__title">Top productos más vendidos</span>
-                </div>
-                <div class="cys-hv-filters">
-                  <div class="cys-hv-date-group">
-                    <div class="cys-hv-search-wrap">
-                      <i class="bi bi-search cys-hv-search-icon"></i>
-                      <input type="text" id="buscar-av-top" class="cys-hv-search-input"
-                             placeholder="Buscar producto...">
-                    </div>
-                  </div>
-                </div>
-                <div class="table-responsive">
-                  <table class="cys-inv-table cys-dt" id="tabla-modal-av-top"
-                         data-dt-search="buscar-av-top"
-                         data-dt-label="productos"
-                         data-dt-page="10"
-                         data-dt-empty="Sin datos de productos."
-                         data-dt-icon="bi-bar-chart">
-                    <thead>
-                      <tr><th>#</th><th>Producto</th><th>Unidades vendidas</th><th>Total generado</th></tr>
-                    </thead>
-                    <tbody>
-                      {% for nombre, datos in top_productos %}
-                      <tr class="cys-tr av-top-row">
-                        <td class="cys-td cys-td--muted" data-label="#">{{ forloop.counter }}</td>
-                        <td data-label="Producto"><strong>{{ nombre }}</strong></td>
-                        <td class="cys-qty cys-qty--ok" data-label="Unidades" data-order="{{ datos.cantidad|unlocalize }}">{{ datos.cantidad }}</td>
-                        <td class="cys-td cys-td--green" data-label="Total" data-order="{{ datos.subtotal|unlocalize }}">${{ datos.subtotal|floatformat:0 }}</td>
-                      </tr>
-                      {% endfor %}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div><!-- /avPanel-top -->
-
-          </div><!-- /contenido -->
-        </div><!-- /grid -->
-      </div><!-- /modal-body -->
-
-      <!-- FOOTER: Excel + PDF a la izquierda (respetan el filtro de fechas), Cerrar a la derecha -->
-      <div class="modal-footer cys-modal__footer">
-        <div class="cys-export-group" hx-boost="false">
-          <a href="?export=excel&seccion=analisis_ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
-             class="cys-export-btn cys-export-btn--excel"
-             hx-boost="false">
-            <i class="bi bi-file-earmark-excel"></i>
-          </a>
-          <a href="?export=pdf&seccion=analisis_ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
-             class="cys-export-btn cys-export-btn--pdf"
-             hx-boost="false">
-            <i class="bi bi-file-earmark-pdf"></i>
-          </a>
+        <button class="cys-av-nav-btn" id="avNav-top"
+        onclick="avSetTab('top')">
+        <div class="cys-av-nav-btn__icon">
+          <i class="bi bi-star"></i>
         </div>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
-      </div>
+        <span>Top productos</span>
+      </button>
 
     </div>
+
+    <!-- Contenido principal -->
+    <div class="cys-av-content">
+
+      <!-- Panel: Resumen -->
+      <div id="avPanel-resumen" class="av-panel">
+        <!-- KPI cards -->
+        <div class="cys-av-kpi-grid">
+
+          <div class="cys-av-kpi-card cys-av-kpi-card--verde">
+            <div class="cys-av-kpi-card__icon">
+              <i class="bi bi-graph-up"></i>
+            </div>
+            <div class="cys-av-kpi-card__label">Ventas totales</div>
+            <div class="cys-av-kpi-card__val">${{ total_ventas|floatformat:0 }}</div>
+          </div>
+
+          <div class="cys-av-kpi-card cys-av-kpi-card--azul">
+            <div class="cys-av-kpi-card__icon">
+              <i class="bi bi-bag-check"></i>
+            </div>
+            <div class="cys-av-kpi-card__label">Uds. vendidas</div>
+            <div class="cys-av-kpi-card__val">{{ total_productos }}</div>
+          </div>
+
+          <div class="cys-av-kpi-card cys-av-kpi-card--amarillo">
+            <div class="cys-av-kpi-card__icon">
+              <i class="bi bi-people"></i>
+            </div>
+            <div class="cys-av-kpi-card__label">Clientes</div>
+            <div class="cys-av-kpi-card__val">{{ total_clientes }}</div>
+          </div>
+
+        </div>
+
+        <!-- Ventas recientes (resumen) — solo las 10 ventas más recientes.
+        La lista completa está en la pestaña "Por fecha". -->
+        <div class="cys-av-table-card">
+          <div class="cys-av-table-card__header">
+            <span class="cys-av-table-card__dot cys-av-table-card__dot--morado"></span>
+            <span class="cys-av-table-card__title">Ventas recientes</span>
+          </div>
+          <!-- El buscador lo crea reportes.js con el mismo estilo del historial -->
+          <div class="table-responsive">
+            <table class="cys-inv-table cys-dt" id="tabla-modal-av-recientes"
+            data-dt-label="ventas"
+            data-dt-page="5"
+            data-dt-empty="Sin ventas registradas."
+            data-dt-icon="bi-bar-chart">
+            <thead>
+              <tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Cantidad</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              {% for venta in ventas|slice:":10" %}
+                {% for det in venta.detalles.all %}
+                  <tr class="cys-tr">
+                    <td class="cys-td" data-label="Fecha" data-order="{{ venta.fecha|date:'Y-m-d H:i:s' }}">{{ venta.fecha|date:"d/m/Y" }}</td>
+                    <td class="cys-td cys-td--bold" data-label="Cliente">{{ venta.cliente }}</td>
+                    <td class="cys-td" data-label="Producto">{% if det.producto %}{{ det.producto.nombre }}{% elif det.presentacion %}{{ det.presentacion.producto.nombre }}{% else %}—{% endif %}</td>
+                    <td class="cys-td" data-label="Cantidad" data-order="{{ det.cantidad|unlocalize }}">{{ det.cantidad }}</td>
+                    <td class="cys-qty cys-qty--ok" data-label="Total" data-order="{{ det.subtotal|unlocalize }}">${{ det.subtotal|floatformat:0 }}</td>
+                  </tr>
+                {% endfor %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Top productos (resumen) -->
+      <div class="cys-av-table-card cys-av-table-card--last">
+        <div class="cys-av-table-card__header">
+          <i class="bi bi-star-fill cys-av-table-card__star"></i>
+          <span class="cys-av-table-card__title">Top productos del día más vendidos</span>
+        </div>
+        <!-- El buscador lo crea reportes.js con el mismo estilo del historial -->
+        <div class="table-responsive">
+          <table class="cys-inv-table cys-dt" id="tabla-modal-av-top-resumen"
+          data-dt-label="productos"
+          data-dt-page="5"
+          data-dt-empty="Sin datos."
+          data-dt-icon="bi-bar-chart">
+          <thead>
+            <tr><th>#</th><th>Producto</th><th>Unidades vendidas</th><th>Total generado</th></tr>
+          </thead>
+          <tbody>
+            {% for nombre, datos in top_productos %}
+              <tr class="cys-tr">
+                <td class="cys-td cys-td--muted" data-label="#">{{ forloop.counter }}</td>
+                <td data-label="Producto"><strong>{{ nombre }}</strong></td>
+                <td class="cys-qty cys-qty--ok" data-label="Unidades" data-order="{{ datos.cantidad|unlocalize }}">{{ datos.cantidad }}</td>
+                <td class="cys-td cys-td--green" data-label="Total" data-order="{{ datos.subtotal|unlocalize }}">${{ datos.subtotal|floatformat:0 }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div><!-- /avPanel-resumen -->
+
+  <!-- Panel: Por fecha -->
+  <div id="avPanel-fecha" class="av-panel cys-av-panel--hidden">
+    <div class="cys-av-table-card">
+      <div class="cys-av-table-card__header">
+        <span class="cys-av-table-card__dot cys-av-table-card__dot--azul"></span>
+        <span class="cys-av-table-card__title">Ventas por fecha</span>
+      </div>
+      <div class="cys-hv-filters">
+        <div class="cys-hv-date-group">
+          <div class="cys-hv-search-wrap">
+            <i class="bi bi-search cys-hv-search-icon"></i>
+            <input type="text" id="buscar-av-fecha" class="cys-hv-search-input"
+            placeholder="Buscar producto, cliente...">
+          </div>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="cys-inv-table cys-dt" id="tabla-modal-av-ventas"
+        data-dt-search="buscar-av-fecha"
+        data-dt-label="ventas"
+        data-dt-page="10"
+        data-dt-empty="Sin ventas registradas."
+        data-dt-icon="bi-bar-chart">
+        <thead>
+          <tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Cantidad</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+          {% for venta in ventas %}
+            {% for det in venta.detalles.all %}
+              <tr class="cys-tr av-fecha-row">
+                <td class="cys-td" data-label="Fecha" data-order="{{ venta.fecha|date:'Y-m-d H:i:s' }}">{{ venta.fecha|date:"d/m/Y" }}</td>
+                <td class="cys-td cys-td--bold" data-label="Cliente">{{ venta.cliente }}</td>
+                <td class="cys-td" data-label="Producto">{% if det.producto %}{{ det.producto.nombre }}{% elif det.presentacion %}{{ det.presentacion.producto.nombre }}{% else %}—{% endif %}</td>
+                <td class="cys-td" data-label="Cantidad" data-order="{{ det.cantidad|unlocalize }}">{{ det.cantidad }}</td>
+                <td class="cys-qty cys-qty--ok" data-label="Total" data-order="{{ det.subtotal|unlocalize }}">${{ det.subtotal|floatformat:0 }}</td>
+              </tr>
+            {% endfor %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
+</div><!-- /avPanel-fecha -->
+
+<!-- Panel: Top productos -->
+<div id="avPanel-top" class="av-panel cys-av-panel--hidden">
+  <div class="cys-av-table-card">
+    <div class="cys-av-table-card__header">
+      <i class="bi bi-star-fill cys-av-table-card__star"></i>
+      <span class="cys-av-table-card__title">Top productos más vendidos</span>
+    </div>
+    <div class="cys-hv-filters">
+      <div class="cys-hv-date-group">
+        <div class="cys-hv-search-wrap">
+          <i class="bi bi-search cys-hv-search-icon"></i>
+          <input type="text" id="buscar-av-top" class="cys-hv-search-input"
+          placeholder="Buscar producto...">
+        </div>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="cys-inv-table cys-dt" id="tabla-modal-av-top"
+      data-dt-search="buscar-av-top"
+      data-dt-label="productos"
+      data-dt-page="10"
+      data-dt-empty="Sin datos de productos."
+      data-dt-icon="bi-bar-chart">
+      <thead>
+        <tr><th>#</th><th>Producto</th><th>Unidades vendidas</th><th>Total generado</th></tr>
+      </thead>
+      <tbody>
+        {% for nombre, datos in top_productos %}
+          <tr class="cys-tr av-top-row">
+            <td class="cys-td cys-td--muted" data-label="#">{{ forloop.counter }}</td>
+            <td data-label="Producto"><strong>{{ nombre }}</strong></td>
+            <td class="cys-qty cys-qty--ok" data-label="Unidades" data-order="{{ datos.cantidad|unlocalize }}">{{ datos.cantidad }}</td>
+            <td class="cys-td cys-td--green" data-label="Total" data-order="{{ datos.subtotal|unlocalize }}">${{ datos.subtotal|floatformat:0 }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</div><!-- /avPanel-top -->
+
+</div><!-- /contenido -->
+</div><!-- /grid -->
+</div><!-- /modal-body -->
+
+<!-- FOOTER: Excel + PDF a la izquierda (respetan el filtro de fechas), Cerrar a la derecha -->
+<div class="modal-footer cys-modal__footer">
+  <div class="cys-export-group" hx-boost="false">
+    <a href="?export=excel&seccion=analisis_ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
+    class="cys-export-btn cys-export-btn--excel"
+    hx-boost="false">
+    <i class="bi bi-file-earmark-excel"></i>
+  </a>
+  <a href="?export=pdf&seccion=analisis_ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
+  class="cys-export-btn cys-export-btn--pdf"
+  hx-boost="false">
+  <i class="bi bi-file-earmark-pdf"></i>
+</a>
+</div>
+<button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+</div>
+
+</div>
+</div>
 </div>
 
 
 <!-- ═══════════════════════════════════════════
-     MODAL — DEVOLUCIONES
+MODAL — DEVOLUCIONES
 ═══════════════════════════════════════════ -->
 <div class="modal" id="modalDevoluciones" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-xl modal-dialog-scrollable">
@@ -1408,30 +1408,30 @@
             <div class="cys-hv-search-wrap">
               <i class="bi bi-search cys-hv-search-icon"></i>
               <input type="text" id="buscar-devoluciones" class="cys-hv-search-input"
-                     placeholder="Buscar devolución...">
+              placeholder="Buscar devolución...">
             </div>
           </div>
         </div>
 
         <div class="table-responsive cys-modal-table-wrap--bottom">
           <table class="cys-inv-table cys-dt" id="tabla-modal-devoluciones"
-                 data-dt-search="buscar-devoluciones"
-                 data-dt-label="devoluciones"
-                 data-dt-page="10"
-                 data-dt-empty="No hay devoluciones registradas."
-                 data-dt-icon="bi-arrow-counterclockwise">
-            <thead>
-              <tr>
-                <th>Fecha</th>
-                <th>Cliente</th>
-                <th>Producto</th>
-                <th>Motivo</th>
-                <th>Valor</th>
-                <th>Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for dev in devoluciones %}
+          data-dt-search="buscar-devoluciones"
+          data-dt-label="devoluciones"
+          data-dt-page="10"
+          data-dt-empty="No hay devoluciones registradas."
+          data-dt-icon="bi-arrow-counterclockwise">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Cliente</th>
+              <th>Producto</th>
+              <th>Motivo</th>
+              <th>Valor</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for dev in devoluciones %}
               <tr class="cys-tr dev-row">
                 <td class="cys-td" data-label="Fecha" data-order="{{ dev.fecha|date:'Y-m-d H:i:s' }}">{{ dev.fecha|date:"d/m/Y" }}</td>
                 <td class="cys-td cys-td--bold" data-label="Cliente">{{ dev.cliente }}</td>
@@ -1448,32 +1448,32 @@
                   {% endif %}
                 </td>
               </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-
-      </div><!-- /modal-body -->
-
-      <!-- FOOTER: Excel + PDF a la izquierda, Cerrar a la derecha -->
-      <div class="modal-footer cys-modal__footer">
-        <div class="cys-export-group" hx-boost="false">
-          <a href="?export=excel&seccion=devoluciones"
-             class="cys-export-btn cys-export-btn--excel"
-             hx-boost="false">
-            <i class="bi bi-file-earmark-excel"></i>
-          </a>
-          <a href="?export=pdf&seccion=devoluciones"
-             class="cys-export-btn cys-export-btn--pdf"
-             hx-boost="false">
-            <i class="bi bi-file-earmark-pdf"></i>
-          </a>
-        </div>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
 
-    </div>
+    </div><!-- /modal-body -->
+
+    <!-- FOOTER: Excel + PDF a la izquierda, Cerrar a la derecha -->
+    <div class="modal-footer cys-modal__footer">
+      <div class="cys-export-group" hx-boost="false">
+        <a href="?export=excel&seccion=devoluciones"
+        class="cys-export-btn cys-export-btn--excel"
+        hx-boost="false">
+        <i class="bi bi-file-earmark-excel"></i>
+      </a>
+      <a href="?export=pdf&seccion=devoluciones"
+      class="cys-export-btn cys-export-btn--pdf"
+      hx-boost="false">
+      <i class="bi bi-file-earmark-pdf"></i>
+    </a>
   </div>
+  <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+</div>
+
+</div>
+</div>
 </div>
 
 </div><!-- /container-fluid -->
@@ -1481,21 +1481,21 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
-<script src="{% static 'js/datatables.min.js' %}"></script>
+  <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+  <script src="{% static 'js/datatables.min.js' %}"></script>
 
-<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
-<script src="{% static 'js/reportes/reportes.js' %}"></script>
+  <script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
+  <script src="{% static 'js/reportes/reportes.js' %}"></script>
 
-<script>
-  /* Pre-crear las instancias de los modales al cargar la página,
-     así el primer clic no tiene que inicializar nada.
-     (reportes.js ya movió los modales a <body> antes de este punto) */
-  document.addEventListener('DOMContentLoaded', function () {
+  <script>
+    /* Pre-crear las instancias de los modales al cargar la página,
+    así el primer clic no tiene que inicializar nada.
+    (reportes.js ya movió los modales a <body> antes de este punto) */
+    document.addEventListener('DOMContentLoaded', function () {
     if (!window.bootstrap) return;
     document.querySelectorAll('.modal').forEach(function (el) {
-      bootstrap.Modal.getOrCreateInstance(el);
+    bootstrap.Modal.getOrCreateInstance(el);
     });
-  });
-</script>
+    });
+  </script>
 {% endblock %}

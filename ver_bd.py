@@ -1,4 +1,4 @@
-﻿import pymysql
+import pymysql
 from django.conf import settings
 
 db = settings.DATABASES["default"]

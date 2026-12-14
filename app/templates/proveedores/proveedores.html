@@ -5,92 +5,92 @@
 {% block nav_proveedores %}active{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/cuerpo/fonts.css' %}" />
-<link rel="stylesheet" href="{% static 'css/reportes/reportes.css' %}">
-<link rel="stylesheet" href="{% static 'css/producto/producto.css' %}">
-<link rel="stylesheet" href="{% static 'css/proveedores/proveedores.css' %}?v=20261209e">
-<link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=20261203c">
-<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
-<script>
-  // Variables globales para los gráficos (datos del servidor)
-  window.gastosLabels = {{ gastos_labels_json|safe }};
-  window.gastosData = {{ gastos_data_json|safe }};
-  window.gastosPorcentajes = {{ gastos_porcentajes_json|safe }};
-</script>
+  <link rel="stylesheet" href="{% static 'css/cuerpo/fonts.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/reportes/reportes.css' %}">
+  <link rel="stylesheet" href="{% static 'css/producto/producto.css' %}">
+  <link rel="stylesheet" href="{% static 'css/proveedores/proveedores.css' %}?v=20261209e">
+  <link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=20261203c">
+  <script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
+  <script>
+    // Variables globales para los gráficos (datos del servidor)
+    window.gastosLabels = {{ gastos_labels_json|safe }};
+    window.gastosData = {{ gastos_data_json|safe }};
+    window.gastosPorcentajes = {{ gastos_porcentajes_json|safe }};
+  </script>
 {% endblock %}
 
 {% block content %}
-<!-- Contenedor para notificaciones Toast -->
-<div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer" style="z-index: 9999;"></div>
+  <!-- Contenedor para notificaciones Toast -->
+  <div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer" style="z-index: 9999;"></div>
 
-<div class="container-fluid p-0">
-  <div class="cys-snap-section px-3 py-4">
+  <div class="container-fluid p-0">
+    <div class="cys-snap-section px-3 py-4">
 
 
-  <!-- MÉTRICAS RESUMEN -->
-  <div class="kpi-cards-grid mb-4">
-    <!-- Total -->
-    <div class="kpi-card kpi-card-cyan">
-      <div class="kpi-card-top">
-        <div class="kpi-icon-box cyan"><i class="bi bi-building"></i></div>
-        <span class="kpi-badge cyan">Total</span>
+      <!-- MÉTRICAS RESUMEN -->
+      <div class="kpi-cards-grid mb-4">
+        <!-- Total -->
+        <div class="kpi-card kpi-card-cyan">
+          <div class="kpi-card-top">
+            <div class="kpi-icon-box cyan"><i class="bi bi-building"></i></div>
+            <span class="kpi-badge cyan">Total</span>
+          </div>
+          <div class="kpi-value cyan">{{ total_proveedores }}</div>
+          <p class="kpi-title">Proveedores</p>
+          <p class="kpi-sub">Registrados en el sistema</p>
+        </div>
+
+        <!-- Activos -->
+        <div class="kpi-card kpi-card-green">
+          <div class="kpi-card-top">
+            <div class="kpi-icon-box green"><i class="bi bi-check-circle"></i></div>
+            <span class="kpi-badge green">Activos</span>
+          </div>
+          <div class="kpi-value green">{{ proveedores_activos }}</div>
+          <p class="kpi-title">Proveedores activos</p>
+          <p class="kpi-sub">{{ porcentaje_activos }}% del total</p>
+        </div>
+
+        <!-- Inactivos -->
+        <div class="kpi-card kpi-card-yellow">
+          <div class="kpi-card-top">
+            <div class="kpi-icon-box yellow"><i class="bi bi-pause-circle"></i></div>
+            <span class="kpi-badge yellow">Inactivos</span>
+          </div>
+          <div class="kpi-value yellow">{{ proveedores_inactivos }}</div>
+          <p class="kpi-title">Proveedores inactivos</p>
+          <p class="kpi-sub">Desactivados temporalmente</p>
+        </div>
+
+        <!-- Sancionados -->
+        <div class="kpi-card kpi-card-orange">
+          <div class="kpi-card-top">
+            <div class="kpi-icon-box orange"><i class="bi bi-exclamation-circle"></i></div>
+            <span class="kpi-badge orange">Sancionados</span>
+          </div>
+          <div class="kpi-value orange">{{ proveedores_sancionados }}</div>
+          <p class="kpi-title">Proveedores sancionados</p>
+          <p class="kpi-sub">Bajo sanciones activas</p>
+        </div>
       </div>
-      <div class="kpi-value cyan">{{ total_proveedores }}</div>
-      <p class="kpi-title">Proveedores</p>
-      <p class="kpi-sub">Registrados en el sistema</p>
-    </div>
 
-    <!-- Activos -->
-    <div class="kpi-card kpi-card-green">
-      <div class="kpi-card-top">
-        <div class="kpi-icon-box green"><i class="bi bi-check-circle"></i></div>
-        <span class="kpi-badge green">Activos</span>
-      </div>
-      <div class="kpi-value green">{{ proveedores_activos }}</div>
-      <p class="kpi-title">Proveedores activos</p>
-      <p class="kpi-sub">{{ porcentaje_activos }}% del total</p>
-    </div>
+      <!-- BUSCADOR Y FILTROS (MISMO DISEÑO QUE DEVOLUCIONES / COMPRAS) -->
+      <div class="prov-bp-card mb-4" id="prov-bp-container">
+        <div class="input-group position-relative">
+          <input type="text" class="form-control prov-bp-input" id="buscar-proveedores"
+          autocomplete="off" placeholder="Buscar proveedor por nombre, NIT o contacto…">
 
-    <!-- Inactivos -->
-    <div class="kpi-card kpi-card-yellow">
-      <div class="kpi-card-top">
-        <div class="kpi-icon-box yellow"><i class="bi bi-pause-circle"></i></div>
-        <span class="kpi-badge yellow">Inactivos</span>
-      </div>
-      <div class="kpi-value yellow">{{ proveedores_inactivos }}</div>
-      <p class="kpi-title">Proveedores inactivos</p>
-      <p class="kpi-sub">Desactivados temporalmente</p>
-    </div>
+          <!-- Botón que despliega/oculta los filtros -->
+          <button class="btn prov-bp-btn-outline prov-bp-btn-filtro" type="button" id="prov-btn-filtro"
+          data-bs-toggle="collapse" data-bs-target="#prov-filtros"
+          aria-expanded="false" aria-controls="prov-filtros"
+          title="Filtrar proveedores">
+          <i class="bi bi-funnel"></i>
+          <i class="bi bi-chevron-down prov-bp-filtro-chevron ms-1"></i>
+        </button>
 
-    <!-- Sancionados -->
-    <div class="kpi-card kpi-card-orange">
-      <div class="kpi-card-top">
-        <div class="kpi-icon-box orange"><i class="bi bi-exclamation-circle"></i></div>
-        <span class="kpi-badge orange">Sancionados</span>
-      </div>
-      <div class="kpi-value orange">{{ proveedores_sancionados }}</div>
-      <p class="kpi-title">Proveedores sancionados</p>
-      <p class="kpi-sub">Bajo sanciones activas</p>
-    </div>
-  </div>
-
-  <!-- BUSCADOR Y FILTROS (MISMO DISEÑO QUE DEVOLUCIONES / COMPRAS) -->
-  <div class="prov-bp-card mb-4" id="prov-bp-container">
-    <div class="input-group position-relative">
-      <input type="text" class="form-control prov-bp-input" id="buscar-proveedores"
-             autocomplete="off" placeholder="Buscar proveedor por nombre, NIT o contacto…">
-
-      <!-- Botón que despliega/oculta los filtros -->
-      <button class="btn prov-bp-btn-outline prov-bp-btn-filtro" type="button" id="prov-btn-filtro"
-              data-bs-toggle="collapse" data-bs-target="#prov-filtros"
-              aria-expanded="false" aria-controls="prov-filtros"
-              title="Filtrar proveedores">
-        <i class="bi bi-funnel"></i>
-        <i class="bi bi-chevron-down prov-bp-filtro-chevron ms-1"></i>
-      </button>
-
-      <button class="btn prov-bp-btn-primary" type="button" id="prov-btn-buscar"
-              title="Buscar proveedores">
+        <button class="btn prov-bp-btn-primary" type="button" id="prov-btn-buscar"
+        title="Buscar proveedores">
         <i class="bi bi-search"></i>
       </button>
     </div>
@@ -102,7 +102,7 @@
           <div class="col-md-4">
             <label class="form-label prov-bp-label" for="prov-f-nit">NIT</label>
             <input type="text" id="prov-f-nit" class="form-control prov-bp-field"
-                   placeholder="Filtrar por NIT…">
+            placeholder="Filtrar por NIT…">
           </div>
           <div class="col-md-3">
             <label class="form-label prov-bp-label" for="prov-f-tipo">Tipo</label>
@@ -195,26 +195,26 @@
         </thead>
         <tbody id="cuerpoTabla">
           {% for p in proveedores %}
-          <tr class="cys-tr fila-proveedor" data-empresa="{{ p.nombre_empresa|lower }}" data-nit="{{ p.nit|default:'' }}" data-estado="{{ p.estado }}" data-tipo="{{ p.tipo_proveedor }}">
-            <td class="cys-td cys-td--muted" data-label="#">{{ forloop.counter }}</td>
-            <td class="cys-td cys-td--bold" data-label="Empresa">
-              {{ p.nombre_empresa }}
-              {% if p.email %}<br><span class="text-sm text-muted fw-400">{{ p.email }}</span>{% endif %}
-            </td>
-            <td class="cys-td" data-label="NIT">
-              <span class="fw-bold text-monospace">{{ p.nit|default:"—" }}</span>
-            </td>
-            <td class="cys-td" data-label="Teléfono">
-              {{ p.telefono|default:"—" }}<br>
-              <span class="text-sm text-muted">{{ p.get_tipo_proveedor_display }}</span>
-            </td>
-            <td class="cys-td" data-label="Tipo">
-              <span class="cys-tag cys-tag--prov">
-                {{ p.get_tipo_proveedor_display }}
-              </span>
-            </td>
-            <td class="cys-td" data-label="Estado">
-              <span class="cys-badge
+            <tr class="cys-tr fila-proveedor" data-empresa="{{ p.nombre_empresa|lower }}" data-nit="{{ p.nit|default:'' }}" data-estado="{{ p.estado }}" data-tipo="{{ p.tipo_proveedor }}">
+              <td class="cys-td cys-td--muted" data-label="#">{{ forloop.counter }}</td>
+              <td class="cys-td cys-td--bold" data-label="Empresa">
+                {{ p.nombre_empresa }}
+                {% if p.email %}<br><span class="text-sm text-muted fw-400">{{ p.email }}</span>{% endif %}
+              </td>
+              <td class="cys-td" data-label="NIT">
+                <span class="fw-bold text-monospace">{{ p.nit|default:"—" }}</span>
+              </td>
+              <td class="cys-td" data-label="Teléfono">
+                {{ p.telefono|default:"—" }}<br>
+                <span class="text-sm text-muted">{{ p.get_tipo_proveedor_display }}</span>
+              </td>
+              <td class="cys-td" data-label="Tipo">
+                <span class="cys-tag cys-tag--prov">
+                  {{ p.get_tipo_proveedor_display }}
+                </span>
+              </td>
+              <td class="cys-td" data-label="Estado">
+                <span class="cys-badge
                 {% if p.estado == 'activo' %}cys-badge--verde
                 {% elif p.estado == 'inactivo' %}cys-badge--amarillo
                 {% else %}cys-badge--rojo{% endif %}">
@@ -240,31 +240,31 @@
                     <i class="bi bi-pencil"></i> Editar
                   </a>
                   {% if p.estado == 'activo' %}
-                  <div class="dd-sep"></div>
-                  <button type="button" class="dd-item btn-desactivar" data-provider-id="{{ p.id }}" data-provider-name="{{ p.nombre_empresa }}">
-                    <i class="bi bi-pause-circle"></i> Desactivar
-                  </button>
+                    <div class="dd-sep"></div>
+                    <button type="button" class="dd-item btn-desactivar" data-provider-id="{{ p.id }}" data-provider-name="{{ p.nombre_empresa }}">
+                      <i class="bi bi-pause-circle"></i> Desactivar
+                    </button>
                   {% elif p.estado == 'inactivo' %}
-                  <div class="dd-sep"></div>
-                  <button type="button" class="dd-item btn-reactivar" data-provider-id="{{ p.id }}" data-provider-name="{{ p.nombre_empresa }}">
-                    <i class="bi bi-play-circle"></i> Activar
-                  </button>
+                    <div class="dd-sep"></div>
+                    <button type="button" class="dd-item btn-reactivar" data-provider-id="{{ p.id }}" data-provider-name="{{ p.nombre_empresa }}">
+                      <i class="bi bi-play-circle"></i> Activar
+                    </button>
                   {% endif %}
                   <div class="dd-sep"></div>
                   {% if p.estado != 'sancionado' %}
-                  <button type="button" class="dd-item danger btn-sancionar" data-provider-id="{{ p.id }}" data-provider-name="{{ p.nombre_empresa }}">
-                    <i class="bi bi-exclamation-triangle"></i> Sancionar
-                  </button>
+                    <button type="button" class="dd-item danger btn-sancionar" data-provider-id="{{ p.id }}" data-provider-name="{{ p.nombre_empresa }}">
+                      <i class="bi bi-exclamation-triangle"></i> Sancionar
+                    </button>
                   {% else %}
-                  <button type="button" class="dd-item btn-levantar-sancion" data-provider-id="{{ p.id }}" data-provider-name="{{ p.nombre_empresa }}">
-                    <i class="bi bi-info-circle"></i> Levantar sanción
-                  </button>
+                    <button type="button" class="dd-item btn-levantar-sancion" data-provider-id="{{ p.id }}" data-provider-name="{{ p.nombre_empresa }}">
+                      <i class="bi bi-info-circle"></i> Levantar sanción
+                    </button>
                   {% endif %}
                 </div>
               </div>
             </td>
           </tr>
-          {% empty %}
+        {% empty %}
           <tr>
             <td colspan="9" class="cys-td--empty border-0">
               <div class="cys-empty-box">
@@ -273,22 +273,22 @@
               </div>
             </td>
           </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- GRÁFICA: GASTOS POR PROVEEDOR -->
-  <section class="cys-card mb-4 mt-4">
-    <div class="cys-card__title">
-      <i class="bi bi-pie-chart-fill cys-card__title-icon"></i>Gastos por Proveedor
-    </div>
-    <div class="p-4">
-      <canvas id="chartGastosProveedor" height="250"></canvas>
-    </div>
-  </section>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
+</section>
+
+<!-- GRÁFICA: GASTOS POR PROVEEDOR -->
+<section class="cys-card mb-4 mt-4">
+  <div class="cys-card__title">
+    <i class="bi bi-pie-chart-fill cys-card__title-icon"></i>Gastos por Proveedor
+  </div>
+  <div class="p-4">
+    <canvas id="chartGastosProveedor" height="250"></canvas>
+  </div>
+</section>
+</div>
 
 
 <!-- MODAL NUEVO PROVEEDOR -->
@@ -459,26 +459,26 @@
           <div class="mb-3">
             <label for="motivoSancion" class="form-label prod-label">Observaciones <span class="text-danger">*</span></label>
             <textarea
-              id="motivoSancion"
-              name="observacion"
-              class="form-control prod-input"
-              rows="4"
-              placeholder="Describe el motivo de la sanción..."
-              required></textarea>
-            <div class="prod-label mt-2">Sé específico sobre el motivo de la sanción</div>
-          </div>
-        </form>
-      </div>
-      <div class="modal-footer prod-modal-footer border-0 justify-content-between">
-        <button type="button" class="btn prod-btn-outline" data-bs-dismiss="modal">
-          <i class="bi bi-x-circle me-1"></i>Cancelar
-        </button>
-        <button type="submit" form="formSancionar" class="btn btn-danger fw-bold">
-          <i class="bi bi-exclamation-triangle me-1"></i>Sancionar
-        </button>
-      </div>
+            id="motivoSancion"
+            name="observacion"
+            class="form-control prod-input"
+            rows="4"
+            placeholder="Describe el motivo de la sanción..."
+            required></textarea>
+          <div class="prod-label mt-2">Sé específico sobre el motivo de la sanción</div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer prod-modal-footer border-0 justify-content-between">
+      <button type="button" class="btn prod-btn-outline" data-bs-dismiss="modal">
+        <i class="bi bi-x-circle me-1"></i>Cancelar
+      </button>
+      <button type="submit" form="formSancionar" class="btn btn-danger fw-bold">
+        <i class="bi bi-exclamation-triangle me-1"></i>Sancionar
+      </button>
     </div>
   </div>
+</div>
 </div>
 
 <!-- MODAL VER SANCIÓN (Mejorado) -->
@@ -522,8 +522,8 @@
 
 {% endblock %}
 {% block extra_js %}
-<script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
-<script src="{% static 'js/datatables.js' %}"></script>
-<script src="{% static 'js/proveedores/proveedores.js' %}?v=20261210a"></script>
-<script src="{% static 'js/proveedores/proveedores_export.js' %}?v=20261126a"></script>
+  <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+  <script src="{% static 'js/datatables.js' %}"></script>
+  <script src="{% static 'js/proveedores/proveedores.js' %}?v=20261210a"></script>
+  <script src="{% static 'js/proveedores/proveedores_export.js' %}?v=20261126a"></script>
 {% endblock %}

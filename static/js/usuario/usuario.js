@@ -1,19 +1,19 @@
 // ── TEMA: aplica el color guardado en Configuración (esta página no carga base.js) ──
 (function () {
-  var T = {
-    oscuro: {'--fondo':'#011936','--fondo-card':'#0a2240','--fondo-card2':'#0d2a4d','--texto':'#e2e8f0','--texto-muted':'#7a9bbf','--azul-claro':'#4DA8DA','--azul-oscuro':'#05244a','--azul-medio':'#0F3B6C','--verde':'#2ecc71','--rojo':'#c0392b'},
-    claro: {'--fondo':'#f0f4f8','--fondo-card':'#ffffff','--fondo-card2':'#e8eef5','--texto':'#1a2a3a','--texto-muted':'#4a6a8a','--azul-claro':'#B22A1A','--azul-oscuro':'#ddeaf5','--azul-medio':'#cfe0f0','--verde':'#1a8a4a','--rojo':'#B22A1A'},
-    'alto-contraste': {'--fondo':'#000000','--fondo-card':'#0a0a0a','--fondo-card2':'#111111','--texto':'#ffffff','--texto-muted':'#cccccc','--azul-claro':'#00cfff','--azul-oscuro':'#001a22','--azul-medio':'#00262f','--verde':'#00ff88','--rojo':'#ff4444'},
-    basecys: {'--fondo':'#241008','--fondo-card':'#34160D','--fondo-card2':'#421B10','--texto':'#F2DFB8','--texto-muted':'#C9A876','--azul-claro':'#D9A441','--azul-oscuro':'#1A0A06','--azul-medio':'#4A2216','--verde':'#8AB86F','--rojo':'#B0392E'},
-    sepia: {'--fondo':'#1a0f05','--fondo-card':'#2c1f0e','--fondo-card2':'#3d2b14','--texto':'#f5e6c8','--texto-muted':'#a08060','--azul-claro':'#d4a060','--azul-oscuro':'#150c04','--azul-medio':'#4a3418','--verde':'#7ab870','--rojo':'#c05030'}
-  };
-  try {
-    var cfg  = JSON.parse(localStorage.getItem('cys_config') || '{}');
-    var vars = T[cfg.tema];
-    if (!vars) return;
-    var r = document.documentElement;
-    for (var k in vars) r.style.setProperty(k, vars[k]);
-  } catch (e) {}
+    var T = {
+      oscuro: {'--fondo':'#011936','--fondo-card':'#0a2240','--fondo-card2':'#0d2a4d','--texto':'#e2e8f0','--texto-muted':'#7a9bbf','--azul-claro':'#4DA8DA','--azul-oscuro':'#05244a','--azul-medio':'#0F3B6C','--verde':'#2ecc71','--rojo':'#c0392b'},
+      claro: {'--fondo':'#f0f4f8','--fondo-card':'#ffffff','--fondo-card2':'#e8eef5','--texto':'#1a2a3a','--texto-muted':'#4a6a8a','--azul-claro':'#B22A1A','--azul-oscuro':'#ddeaf5','--azul-medio':'#cfe0f0','--verde':'#1a8a4a','--rojo':'#B22A1A'},
+      'alto-contraste': {'--fondo':'#000000','--fondo-card':'#0a0a0a','--fondo-card2':'#111111','--texto':'#ffffff','--texto-muted':'#cccccc','--azul-claro':'#00cfff','--azul-oscuro':'#001a22','--azul-medio':'#00262f','--verde':'#00ff88','--rojo':'#ff4444'},
+      basecys: {'--fondo':'#241008','--fondo-card':'#34160D','--fondo-card2':'#421B10','--texto':'#F2DFB8','--texto-muted':'#C9A876','--azul-claro':'#D9A441','--azul-oscuro':'#1A0A06','--azul-medio':'#4A2216','--verde':'#8AB86F','--rojo':'#B0392E'},
+      sepia: {'--fondo':'#1a0f05','--fondo-card':'#2c1f0e','--fondo-card2':'#3d2b14','--texto':'#f5e6c8','--texto-muted':'#a08060','--azul-claro':'#d4a060','--azul-oscuro':'#150c04','--azul-medio':'#4a3418','--verde':'#7ab870','--rojo':'#c05030'}
+    };
+    try {
+      var cfg  = JSON.parse(localStorage.getItem('cys_config') || '{}');
+      var vars = T[cfg.tema];
+      if (!vars) return;
+      var r = document.documentElement;
+      for (var k in vars) r.style.setProperty(k, vars[k]);
+    } catch (e) {}
 })();
 
 // ── Sacudir tarjeta si hay errores ──
@@ -29,8 +29,8 @@ if (overlayDenegado) {
   const btnCerrar = document.getElementById('btnCerrarDenegado');
   if (btnCerrar) {
     btnCerrar.addEventListener('click', () => {
-      overlayDenegado.style.opacity = '0';
-      setTimeout(() => overlayDenegado.remove(), 200);
+        overlayDenegado.style.opacity = '0';
+        setTimeout(() => overlayDenegado.remove(), 200);
     });
   }
 }
@@ -40,22 +40,22 @@ const overlayConcedido = document.getElementById('overlayConcedido');
 if (overlayConcedido) {
   const destino = overlayConcedido.dataset.redirect || '/';
   setTimeout(() => {
-    window.location.href = destino;
-  }, 1600);
+      window.location.href = destino;
+    }, 1600);
 }
 
 // ── Toggle password login ──
 const btnToggleLogin = document.getElementById('btnToggleLogin');
 if (btnToggleLogin) {
   btnToggleLogin.addEventListener('click', function () {
-    const field = document.getElementById('loginPass');
-    const icon  = this.querySelector('i');
-    if (field && icon) {
-      const isPass = field.type === 'password';
-      field.type = isPass ? 'text' : 'password';
-      icon.classList.toggle('bi-eye',      !isPass);
-      icon.classList.toggle('bi-eye-slash', isPass);
-    }
+      const field = document.getElementById('loginPass');
+      const icon  = this.querySelector('i');
+      if (field && icon) {
+        const isPass = field.type === 'password';
+        field.type = isPass ? 'text' : 'password';
+        icon.classList.toggle('bi-eye',      !isPass);
+        icon.classList.toggle('bi-eye-slash', isPass);
+      }
   });
 }
 
@@ -63,21 +63,21 @@ if (btnToggleLogin) {
 const loginUser = document.getElementById('loginUser');
 if (loginUser) {
   loginUser.addEventListener('input', function () {
-    const val  = this.value.trim();
-    const hint = document.getElementById('loginHint');
-    if (!hint) return;
-    if (!val) { hint.style.display = 'none'; hint.innerHTML = ''; return; }
-    const soloNumeros = /^\d+$/.test(val);
-    if (soloNumeros) {
-      hint.className = 'cys-login-hint cys-login-hint--doc';
-      hint.innerHTML = `<i class="bi bi-card-text"></i>
+      const val  = this.value.trim();
+      const hint = document.getElementById('loginHint');
+      if (!hint) return;
+      if (!val) { hint.style.display = 'none'; hint.innerHTML = ''; return; }
+      const soloNumeros = /^\d+$/.test(val);
+      if (soloNumeros) {
+        hint.className = 'cys-login-hint cys-login-hint--doc';
+        hint.innerHTML = `<i class="bi bi-card-text"></i>
         <span>Estás ingresando tu <strong>número de documento</strong>.</span>`;
-    } else {
-      hint.className = 'cys-login-hint cys-login-hint--user';
-      hint.innerHTML = `<i class="bi bi-person-badge"></i>
+      } else {
+        hint.className = 'cys-login-hint cys-login-hint--user';
+        hint.innerHTML = `<i class="bi bi-person-badge"></i>
         <span>Estás ingresando tu <strong>nombre de usuario personalizado</strong>.</span>`;
-    }
-    hint.style.display = 'flex';
+      }
+      hint.style.display = 'flex';
   });
 }
 
@@ -85,7 +85,7 @@ if (loginUser) {
 const inputOtp = document.getElementById('inputOtp');
 if (inputOtp) {
   inputOtp.addEventListener('input', function () {
-    this.value = this.value.replace(/\D/g, '').slice(0, 6);
+      this.value = this.value.replace(/\D/g, '').slice(0, 6);
   });
 }
 
@@ -147,7 +147,7 @@ if (spanTimer) {
 const enlaceReenviar = document.getElementById('enlaceReenviar');
 if (enlaceReenviar) {
   enlaceReenviar.addEventListener('click', () => {
-    sessionStorage.removeItem('cys_otp_expira');
+      sessionStorage.removeItem('cys_otp_expira');
   });
 }
 
@@ -155,6 +155,6 @@ if (enlaceReenviar) {
 const formRecOtp = document.getElementById('secRecOtp');
 if (formRecOtp) {
   formRecOtp.addEventListener('submit', () => {
-    sessionStorage.removeItem('cys_otp_expira');
+      sessionStorage.removeItem('cys_otp_expira');
   });
 }

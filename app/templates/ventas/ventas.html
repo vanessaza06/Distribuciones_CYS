@@ -2,29 +2,29 @@
 {% load static %}
 {% load l10n %}
 {% load humanize %}
- 
+
 {% block title %}Ventas — CYS Ltda{% endblock %}
 {% block page_title %}Punto de venta{% endblock %}
- 
+
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/venta/ventas.css' %}?v=6">
-<link rel="stylesheet" href="{% static 'css/venta/ventas_inline.css' %}?v=6">
-<link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=2">
-{# Mismo sistema visual "A · Limpio y ordenado" que Métodos de pago #}
-<link rel="stylesheet" href="{% static 'css/venta/metodos_pago.css' %}?v=9">
-<link rel="stylesheet" href="{% static 'css/venta/ventas_design.css' %}?v=18">
+  <link rel="stylesheet" href="{% static 'css/venta/ventas.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'css/venta/ventas_inline.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=2">
+  {# Mismo sistema visual "A · Limpio y ordenado" que Métodos de pago #}
+  <link rel="stylesheet" href="{% static 'css/venta/metodos_pago.css' %}?v=9">
+  <link rel="stylesheet" href="{% static 'css/venta/ventas_design.css' %}?v=18">
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid p-0 mp-page vn-page"
-     id="ventasPageRoot"
-     data-caja-abierta="{% if caja_abierta %}true{% else %}false{% endif %}"
-     data-url-export-word="{% url 'exportar_ventas_word' %}"
-     data-url-export-excel="{% url 'exportar_ventas_excel' %}"
-     data-url-export-pdf="{% url 'exportar_ventas_pdf' %}"
-     data-url-apertura-caja="{% url 'apertura_caja' %}"
-     data-url-cierre-caja="{% url 'cierre_caja' %}"
-     data-csrf="{{ csrf_token }}">
+  <div class="container-fluid p-0 mp-page vn-page"
+  id="ventasPageRoot"
+  data-caja-abierta="{% if caja_abierta %}true{% else %}false{% endif %}"
+  data-url-export-word="{% url 'exportar_ventas_word' %}"
+  data-url-export-excel="{% url 'exportar_ventas_excel' %}"
+  data-url-export-pdf="{% url 'exportar_ventas_pdf' %}"
+  data-url-apertura-caja="{% url 'apertura_caja' %}"
+  data-url-cierre-caja="{% url 'cierre_caja' %}"
+  data-csrf="{{ csrf_token }}">
 
   <!-- ── ENCABEZADO: título + estado de caja + navegación (igual a Métodos de pago) ── -->
   <div class="mp-topbar">
@@ -65,584 +65,584 @@
       <span class="mp-nav__sep" aria-hidden="true"></span>
       {% if not caja_abierta %}
         <button type="button" class="mp-nav__link mp-nav__link--green"
-                data-bs-toggle="modal"
-                data-bs-target="#modalConteo"
-                title="Abrir caja">
-          <i class="bi bi-unlock"></i> Abrir caja
-        </button>
-      {% endif %}
-      {% if caja_abierta %}
-        <button type="button" class="mp-nav__link mp-nav__link--danger"
-                data-bs-toggle="modal"
-                data-bs-target="#modalCierre"
-                title="Cerrar caja">
-          <i class="bi bi-lock"></i> Cerrar caja
-        </button>
-      {% endif %}
-    </nav>
-  </div>
- 
-  <!-- ── PUNTO DE VENTA (POS) ── -->
-  <div class="row g-4 align-items-stretch mb-4">
- 
-    <!-- ── COLUMNA PRODUCTOS ── -->
-    <div class="col-lg-7 d-flex flex-column">
-      <div class="mp-card vn-card flex-grow-1 mb-0" style="min-height:620px;">
-        <!-- Header columna -->
-        <div class="vn-card__header">
-          <h2 class="vn-card__title">
-            <i class="bi bi-grid-3x3-gap"></i> Catálogo de productos
-          </h2>
-          {% if caja_abierta %}
+        data-bs-toggle="modal"
+        data-bs-target="#modalConteo"
+        title="Abrir caja">
+        <i class="bi bi-unlock"></i> Abrir caja
+      </button>
+    {% endif %}
+    {% if caja_abierta %}
+      <button type="button" class="mp-nav__link mp-nav__link--danger"
+      data-bs-toggle="modal"
+      data-bs-target="#modalCierre"
+      title="Cerrar caja">
+      <i class="bi bi-lock"></i> Cerrar caja
+    </button>
+  {% endif %}
+</nav>
+</div>
+
+<!-- ── PUNTO DE VENTA (POS) ── -->
+<div class="row g-4 align-items-stretch mb-4">
+
+  <!-- ── COLUMNA PRODUCTOS ── -->
+  <div class="col-lg-7 d-flex flex-column">
+    <div class="mp-card vn-card flex-grow-1 mb-0" style="min-height:620px;">
+      <!-- Header columna -->
+      <div class="vn-card__header">
+        <h2 class="vn-card__title">
+          <i class="bi bi-grid-3x3-gap"></i> Catálogo de productos
+        </h2>
+        {% if caja_abierta %}
           <span class="vn-card__hint">Haz clic para agregar al carrito</span>
-          {% else %}
+        {% else %}
           <span class="vn-card__hint vn-card__hint--locked"><i class="bi bi-lock-fill me-1"></i>Bloqueado hasta abrir caja</span>
-          {% endif %}
-        </div>
+        {% endif %}
+      </div>
 
-        <div class="vn-card__body d-flex flex-column flex-grow-1">
-          <!-- Buscador con icono de lupa -->
-          <label class="mp-search mb-4" style="flex: 0 0 auto;">
-            <i class="bi bi-search"></i>
-            <input type="text" id="buscadorProducto"
-                   placeholder="Buscar producto por nombre..." autocomplete="off">
-            <button type="button" id="btnLimpiarBusqueda" class="vn-search-clear" style="display:none;" title="Limpiar búsqueda">
-              <i class="bi bi-x-circle-fill"></i>
-            </button>
-          </label>
+      <div class="vn-card__body d-flex flex-column flex-grow-1">
+        <!-- Buscador con icono de lupa -->
+        <label class="mp-search mb-4" style="flex: 0 0 auto;">
+          <i class="bi bi-search"></i>
+          <input type="text" id="buscadorProducto"
+          placeholder="Buscar producto por nombre..." autocomplete="off">
+          <button type="button" id="btnLimpiarBusqueda" class="vn-search-clear" style="display:none;" title="Limpiar búsqueda">
+            <i class="bi bi-x-circle-fill"></i>
+          </button>
+        </label>
 
-          <!-- Vista categorías -->
-          <div id="vistaCategorias">
-            <div class="row g-3">
-              {% for cat in categorias %}
+        <!-- Vista categorías -->
+        <div id="vistaCategorias">
+          <div class="row g-3">
+            {% for cat in categorias %}
               <div class="col-6 col-sm-4 col-lg-3">
                 <div class="cys-cat-card-item"
-                     data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Ver categoría"
-                     data-cat-id="{{ cat.pk }}" data-cat-nombre="{{ cat.nombre }}">
-                  <div class="cys-cat-icon-circle">
-                    <i class="bi bi-tag-fill"></i>
-                  </div>
-                  <div class="cys-cat-card-name">{{ cat.nombre }}</div>
-                  <div class="vn-cat-card-count">
-                    {{ cat.productos.count }} producto{% if cat.productos.count != 1 %}s{% endif %}
-                  </div>
+                data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Ver categoría"
+                data-cat-id="{{ cat.pk }}" data-cat-nombre="{{ cat.nombre }}">
+                <div class="cys-cat-icon-circle">
+                  <i class="bi bi-tag-fill"></i>
+                </div>
+                <div class="cys-cat-card-name">{{ cat.nombre }}</div>
+                <div class="vn-cat-card-count">
+                  {{ cat.productos.count }} producto{% if cat.productos.count != 1 %}s{% endif %}
                 </div>
               </div>
-              {% empty %}
-              <div class="col-12">
-                <div class="mp-empty">
-                  <span class="mp-empty__icon"><i class="bi bi-tag"></i></span>
-                  <span class="mp-empty__title">No hay categorías registradas.</span>
-                  <span class="mp-empty__text">Crea categorías y productos para empezar a vender.</span>
-                </div>
-              </div>
-              {% endfor %}
             </div>
-          </div>
-
-          <!-- Vista productos -->
-          <div id="vistaProductos" style="display:none;">
-            <div class="cys-breadcrumb-bar mb-3">
-              <div class="d-flex align-items-center gap-2 flex-wrap">
-                <button class="btn btn-sm cys-btn-back" id="btnVolverCats" type="button">
-                  <i class="bi bi-arrow-left"></i> Categorías
-                </button>
-                <i class="bi bi-chevron-right cys-breadcrumb-sep"></i>
-                <span class="cys-breadcrumb-chip">
-                  <i class="bi bi-tag-fill"></i>
-                  <span id="catTitulo">Categoría</span>
-                </span>
+          {% empty %}
+            <div class="col-12">
+              <div class="mp-empty">
+                <span class="mp-empty__icon"><i class="bi bi-tag"></i></span>
+                <span class="mp-empty__title">No hay categorías registradas.</span>
+                <span class="mp-empty__text">Crea categorías y productos para empezar a vender.</span>
               </div>
-              <span class="badge cys-count-badge" id="catProdCount">0 productos</span>
             </div>
-            <div class="row g-3" id="productoLista"></div>
-          </div>
-
-          <!-- Vista presentaciones -->
-          <div id="vistaPresentaciones" style="display:none;">
-            <div class="cys-breadcrumb-bar mb-3">
-              <div class="d-flex align-items-center gap-2 flex-wrap">
-                <button class="btn btn-sm cys-btn-back" id="btnVolverProds" type="button">
-                  <i class="bi bi-arrow-left"></i> Productos
-                </button>
-                <i class="bi bi-chevron-right cys-breadcrumb-sep"></i>
-                <span class="cys-breadcrumb-chip" id="presBreadcrumbCat">
-                  <i class="bi bi-tag-fill"></i>
-                  <span id="presCatTitulo">Categoría</span>
-                </span>
-                <i class="bi bi-chevron-right cys-breadcrumb-sep"></i>
-                <span class="cys-breadcrumb-chip cys-breadcrumb-chip--active">
-                  <i class="bi bi-box-seam"></i>
-                  <span id="presTitulo">Producto</span>
-                </span>
-              </div>
-              <span class="vn-card__hint d-none d-sm-inline">
-                <i class="bi bi-info-circle me-1"></i>Selecciona la presentación a vender
-              </span>
-            </div>
-            <div class="d-flex flex-column gap-2" id="presentacionLista"></div>
-          </div>
+          {% endfor %}
         </div>
       </div>
-    </div>
 
-    <!-- ── COLUMNA CARRITO ── -->
-    <div class="col-lg-5 d-flex flex-column">
-      <div class="mp-card vn-card flex-grow-1 mb-0">
-
-        <!-- Header carrito -->
-        <div class="vn-card__header">
-          <h2 class="vn-card__title">
-            <i class="bi bi-cart3"></i> Orden de venta
-          </h2>
-          <span class="vn-count-pill" id="badgeCountItems">0 ítems</span>
+      <!-- Vista productos -->
+      <div id="vistaProductos" style="display:none;">
+        <div class="cys-breadcrumb-bar mb-3">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <button class="btn btn-sm cys-btn-back" id="btnVolverCats" type="button">
+              <i class="bi bi-arrow-left"></i> Categorías
+            </button>
+            <i class="bi bi-chevron-right cys-breadcrumb-sep"></i>
+            <span class="cys-breadcrumb-chip">
+              <i class="bi bi-tag-fill"></i>
+              <span id="catTitulo">Categoría</span>
+            </span>
+          </div>
+          <span class="badge cys-count-badge" id="catProdCount">0 productos</span>
         </div>
+        <div class="row g-3" id="productoLista"></div>
+      </div>
 
-        <div class="vn-card__body">
-          <form method="POST" action="{% url 'nueva_venta' %}" id="formVenta">
-            {% csrf_token %}
-
-            {% if not caja_abierta %}
-            <div class="vn-locked-banner">
-              <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-lock-fill fs-5"></i>
-                <div>
-                  <div class="vn-locked-banner__title">Caja bloqueada</div>
-                  <div class="vn-locked-banner__sub">Debes abrir caja antes de agregar productos o registrar una venta.</div>
-                </div>
-              </div>
-              <button type="button" class="mp-btn mp-btn--accent mp-btn--sm"
-                      data-bs-toggle="modal" data-bs-target="#modalConteo">
-                <i class="bi bi-unlock"></i> Abrir caja
-              </button>
-            </div>
-            {% endif %}
-
-            <!-- Cliente -->
-            <div class="mb-3 position-relative">
-              <label for="inputClienteNombre" class="vn-field-label">Cliente</label>
-              <div class="vn-client-input">
-                <i class="bi bi-person-fill"></i>
-                <input type="text" name="cliente_nombre" id="inputClienteNombre"
-                       placeholder="Nombre del cliente (opcional)"
-                       {% if not caja_abierta %}disabled{% endif %}
-                       autocomplete="off">
-              </div>
-              <input type="hidden" name="cliente_id" id="inputClienteId">
-              <div id="sugerenciasClientes" class="list-group vn-suggestions" style="display:none;">
-                {% for cliente in clientes %}
-                <button type="button" class="list-group-item list-group-item-action"
-                        data-id="{{ cliente.id }}" data-nombre="{{ cliente.nombre }}">
-                  <i class="bi bi-person me-2" style="color:var(--mp-accent);"></i>{{ cliente.nombre }}
-                </button>
-                {% endfor %}
-              </div>
-            </div>
-
-            <!-- Carrito vacío -->
-            <div id="carritoVacio" class="vn-cart-empty">
-              <div class="mp-empty" style="padding: 0.75rem 0;">
-                <span class="mp-empty__icon"><i class="bi bi-cart3"></i></span>
-                <span class="mp-empty__title">Carrito de venta vacío</span>
-                <span class="mp-empty__text">Selecciona un producto del catálogo para agregar</span>
-              </div>
-            </div>
-
-            <!-- Items carrito -->
-            <div id="carritoItems" style="display:none;" class="mb-3">
-              <div id="listaCarrito" class="d-flex flex-column gap-2" style="max-height:260px; overflow-y:auto; padding-right:4px;"></div>
-            </div>
-
-            <div id="camposOcultos"></div>
-
-            <!-- Descuento -->
-            <div id="seccionDescuento" style="display:none;" class="mb-3">
-              <div class="vn-subpanel d-flex justify-content-between align-items-center gap-2">
-                <div class="d-flex flex-column">
-                  <span style="font-weight:700; color:var(--mp-text); font-size:.84rem;">
-                    <i class="bi bi-percent me-1" style="color:var(--mp-accent);"></i> Descuento aplicado
-                  </span>
-                  <span style="font-size:0.74rem; color:var(--mp-muted);">Tope máximo permitido: 5%</span>
-                </div>
-                <div class="d-flex align-items-center gap-1">
-                  <input type="number" id="inputDescuento" name="descuento_porcentaje"
-                         value="0" min="0" max="5" step="0.5" class="form-control text-center"
-                         style="width:76px;">
-                  <span style="color:var(--mp-muted); font-weight:700;">%</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Total General Display -->
-            <div id="totalGeneral" style="display:none;" class="vn-total-box mb-3">
-              <div class="d-flex justify-content-between align-items-center">
-                <span class="vn-total-box__label">Total a cobrar</span>
-                <span id="totalMonto" class="vn-total-box__amount">$0</span>
-              </div>
-            </div>
-
-            <!-- Métodos de pago y Calculadora de Vueltos -->
-            <div id="seccionPagos" style="display:none;" class="cys-payment-panel mb-3">
-              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                <span style="font-weight:700; color:var(--mp-text); font-size:.85rem;">
-                  <i class="bi bi-wallet2 me-1" style="color:var(--mp-accent);"></i> Formas de pago
-                </span>
-                <div class="d-flex gap-1">
-                  <button type="button" id="btnPagoPendiente" class="btn btn-sm py-1 px-2 cys-btn-pago-pendiente"
-                          title="Dejar como saldo pendiente / fiado (requiere justificar el motivo)">
-                    <i class="bi bi-clock-history me-1"></i>Pago pendiente
-                  </button>
-                  <button type="button" id="btnPagoExacto" class="btn btn-sm py-1 px-2 cys-btn-pago-exacto"
-                          title="Rellenar total en efectivo automáticamente">
-                    <i class="bi bi-cash-stack me-1"></i>Pago exacto
-                  </button>
-                </div>
-              </div>
-              <div class="row g-2 mb-2">
-                <div class="col-6">
-                  <label class="vn-field-label" style="font-size:.74rem;">Efectivo ($)</label>
-                  <input type="number" name="pago_efectivo" id="inputPagoEfectivo" value="0" min="0" max="50000000" class="form-control pago-input">
-                </div>
-                <div class="col-6">
-                  <label class="vn-field-label" style="font-size:.74rem;">Tarjeta ($)</label>
-                  <input type="number" name="pago_tarjeta" value="0" min="0" max="50000000" class="form-control pago-input">
-                </div>
-                <div class="col-4">
-                  <label class="vn-field-label" style="font-size:.74rem;">Transfer ($)</label>
-                  <input type="number" name="pago_transferencia" value="0" min="0" max="50000000" class="form-control pago-input">
-                </div>
-                <div class="col-4">
-                  <label class="vn-field-label" style="font-size:.74rem;">Nequi ($)</label>
-                  <input type="number" name="pago_nequi" value="0" min="0" max="50000000" class="form-control pago-input">
-                </div>
-                <div class="col-4">
-                  <label class="vn-field-label" style="font-size:.74rem;">Daviplata ($)</label>
-                  <input type="number" name="pago_daviplata" value="0" min="0" max="50000000" class="form-control pago-input">
-                </div>
-              </div>
-              
-              <div class="d-flex justify-content-between align-items-center pt-2 mt-2" style="border-top:1px solid var(--mp-divider);">
-                <span style="font-size:.82rem; font-weight:600; color:var(--mp-muted);">Total ingresado</span>
-                <span id="totalPagado" class="cys-monto-pendiente" style="font-size:1.2rem; font-weight:800;">$0</span>
-              </div>
-
-              <!-- Indicador Dinámico de Cambio/Vueltos -->
-              <div id="indicadorCambio" class="cys-change-indicator cys-change-indicator--pending mt-2" style="display:none;">
-                <span id="labelCambio" style="font-weight:700; font-size:.82rem;">Faltante</span>
-                <span id="montoCambio" style="font-size:1.2rem; font-weight:800;">$0</span>
-              </div>
-
-              <!-- Motivo Requerido cuando el Cliente Queda Debiendo -->
-              <div id="seccionObservacionPago" class="cys-debt-box mt-3 p-3" style="display:none;">
-                <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-1">
-                  <label for="inputObservacionPago" style="font-size:.78rem; font-weight:700; margin:0; color:var(--vn-warning);">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Motivo de pago pendiente <span class="text-danger">*</span>
-                  </label>
-                  <span class="badge cys-debt-badge">
-                    Queda debiendo: <strong id="textoSaldoPendiente">$0</strong>
-                  </span>
-                </div>
-                <textarea name="observacion_pago" id="inputObservacionPago" class="form-control" rows="2"
-                          placeholder="Indica el motivo por el cual queda saldo pendiente (ej. Cliente fía hasta el viernes, pagará el resto por transferencia, etc.)..."></textarea>
-                <div class="small mt-2 d-flex align-items-center gap-1" style="color:var(--mp-muted); font-size:0.75rem;">
-                  <i class="bi bi-info-circle-fill"></i>
-                  <span>Esta venta se guardará y quedará registrada con saldo pendiente para el arqueo y cierre de caja.</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="d-flex gap-2">
-              <button type="submit" class="mp-btn mp-btn--accent flex-fill" id="btnRegistrar" disabled
-                      data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cobrar venta">
-                <i class="bi bi-check-circle-fill"></i> Registrar venta
-              </button>
-              <button type="button" class="mp-btn mp-btn--danger" id="btnCancelarVenta"
-                      {% if not caja_abierta %}disabled{% endif %}
-                      data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cancelar venta">
-                <i class="bi bi-trash"></i>
-              </button>
-            </div>
-          </form>
+      <!-- Vista presentaciones -->
+      <div id="vistaPresentaciones" style="display:none;">
+        <div class="cys-breadcrumb-bar mb-3">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <button class="btn btn-sm cys-btn-back" id="btnVolverProds" type="button">
+              <i class="bi bi-arrow-left"></i> Productos
+            </button>
+            <i class="bi bi-chevron-right cys-breadcrumb-sep"></i>
+            <span class="cys-breadcrumb-chip" id="presBreadcrumbCat">
+              <i class="bi bi-tag-fill"></i>
+              <span id="presCatTitulo">Categoría</span>
+            </span>
+            <i class="bi bi-chevron-right cys-breadcrumb-sep"></i>
+            <span class="cys-breadcrumb-chip cys-breadcrumb-chip--active">
+              <i class="bi bi-box-seam"></i>
+              <span id="presTitulo">Producto</span>
+            </span>
+          </div>
+          <span class="vn-card__hint d-none d-sm-inline">
+            <i class="bi bi-info-circle me-1"></i>Selecciona la presentación a vender
+          </span>
         </div>
+        <div class="d-flex flex-column gap-2" id="presentacionLista"></div>
       </div>
     </div>
   </div>
+</div>
 
-  <!-- ══════════════════════════════════════
-       HISTORIAL DE VENTAS (Mismo diseño de tabla que Métodos de pago)
-  ══════════════════════════════════════ -->
-  <section class="mp-card vn-card" id="seccionHistorial">
-    <form method="GET" action="{% url 'ventas' %}" id="formFiltroHistorial" hx-boost="false" class="mp-filters">
-      <!-- Buscador grande + botón de filtros plegables + lupa + Exportar (igual a Métodos de pago) -->
-      <div class="mp-filters__top">
-        <div class="mp-searchbar">
-          <label class="mp-searchbar__field">
-            <i class="bi bi-search"></i>
-            <input type="text" name="q" id="buscadorHistorial" value="{{ q }}"
-                   placeholder="Buscar cliente o # venta..." autocomplete="off">
-          </label>
-          <button type="button" class="mp-searchbar__toggle" data-bs-toggle="collapse" data-bs-target="#mpFiltrosVentasHist"
-                  aria-expanded="{% if selected_caja or selected_metodo or fecha_inicio or fecha_fin %}true{% else %}false{% endif %}"
-                  aria-controls="mpFiltrosVentasHist" title="Mostrar u ocultar filtros">
-            <i class="bi bi-funnel"></i><i class="bi bi-chevron-down chev"></i>
+<!-- ── COLUMNA CARRITO ── -->
+<div class="col-lg-5 d-flex flex-column">
+  <div class="mp-card vn-card flex-grow-1 mb-0">
+
+    <!-- Header carrito -->
+    <div class="vn-card__header">
+      <h2 class="vn-card__title">
+        <i class="bi bi-cart3"></i> Orden de venta
+      </h2>
+      <span class="vn-count-pill" id="badgeCountItems">0 ítems</span>
+    </div>
+
+    <div class="vn-card__body">
+      <form method="POST" action="{% url 'nueva_venta' %}" id="formVenta">
+        {% csrf_token %}
+
+        {% if not caja_abierta %}
+          <div class="vn-locked-banner">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-lock-fill fs-5"></i>
+              <div>
+                <div class="vn-locked-banner__title">Caja bloqueada</div>
+                <div class="vn-locked-banner__sub">Debes abrir caja antes de agregar productos o registrar una venta.</div>
+              </div>
+            </div>
+            <button type="button" class="mp-btn mp-btn--accent mp-btn--sm"
+            data-bs-toggle="modal" data-bs-target="#modalConteo">
+            <i class="bi bi-unlock"></i> Abrir caja
           </button>
-          <button type="submit" class="mp-searchbar__go" title="Aplicar filtros"><i class="bi bi-search"></i></button>
         </div>
+      {% endif %}
 
-        <!-- Botón único "Exportar" con menú desplegable -->
-        <div class="cys-export-dropdown mp-export-dropdown" id="exportDropdown" hx-boost="false">
-          <button type="button" class="cys-export-btn mp-export-btn" id="btnExportar"
-                  aria-haspopup="true" aria-expanded="false">
-            <i class="bi bi-box-arrow-up"></i>
-            <span>Exportar</span>
-            <i class="bi bi-chevron-down cys-export-chevron mp-export-chevron"></i>
+      <!-- Cliente -->
+      <div class="mb-3 position-relative">
+        <label for="inputClienteNombre" class="vn-field-label">Cliente</label>
+        <div class="vn-client-input">
+          <i class="bi bi-person-fill"></i>
+          <input type="text" name="cliente_nombre" id="inputClienteNombre"
+          placeholder="Nombre del cliente (opcional)"
+          {% if not caja_abierta %}disabled{% endif %}
+          autocomplete="off">
+        </div>
+        <input type="hidden" name="cliente_id" id="inputClienteId">
+        <div id="sugerenciasClientes" class="list-group vn-suggestions" style="display:none;">
+          {% for cliente in clientes %}
+            <button type="button" class="list-group-item list-group-item-action"
+            data-id="{{ cliente.id }}" data-nombre="{{ cliente.nombre }}">
+            <i class="bi bi-person me-2" style="color:var(--mp-accent);"></i>{{ cliente.nombre }}
           </button>
-
-          <div class="cys-export-menu mp-export-menu" id="menuExportar" role="menu" hx-boost="false">
-            <a href="{% url 'exportar_ventas_word' %}" id="btnExportWordHistorial"
-               class="cys-export-item mp-export-item mp-export-item--word cys-export-item--word" role="menuitem"
-               hx-boost="false" download>
-              <i class="bi bi-file-earmark-word"></i> Word (.docx)
-            </a>
-            <a href="{% url 'exportar_ventas_excel' %}" id="btnExportExcelHistorial"
-               class="cys-export-item mp-export-item mp-export-item--excel cys-export-item--excel" role="menuitem"
-               hx-boost="false" download>
-              <i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)
-            </a>
-            <a href="{% url 'exportar_ventas_pdf' %}" id="btnExportPdfHistorial"
-               class="cys-export-item mp-export-item mp-export-item--pdf cys-export-item--pdf" role="menuitem"
-               hx-boost="false" download target="_blank">
-              <i class="bi bi-file-earmark-pdf"></i> PDF
-            </a>
-            <button type="button" id="btnImprimirHistorial"
-                    class="cys-export-item mp-export-item mp-export-item--print cys-export-item--print" role="menuitem">
-              <i class="bi bi-printer"></i> Imprimir
-            </button>
-          </div>
-        </div>
+        {% endfor %}
       </div>
+    </div>
 
-      <!-- Panel de filtros plegable -->
-      <div class="collapse {% if selected_caja or selected_metodo or fecha_inicio or fecha_fin %}show{% endif %}" id="mpFiltrosVentasHist">
-        <div class="mp-adv">
-          <div class="mp-adv__grid">
-            <div class="mp-fbox">
-              <label for="filtroCajaHistorial">Turno de caja</label>
-              <select name="caja_id" id="filtroCajaHistorial" class="form-select mp-field" aria-label="Turno de caja">
-                <option value="">Todos los turnos</option>
-                {% for c in cajas_disponibles %}
-                  <option value="{{ c.id }}" {% if selected_caja == c.id|stringformat:"s" %}selected{% endif %}>
-                    {{ c.label }}
-                  </option>
-                {% endfor %}
-              </select>
-            </div>
-
-            <div class="mp-fbox">
-              <label for="filtroMetodoHistorial">Método de pago</label>
-              <select name="metodo" id="filtroMetodoHistorial" class="form-select mp-field" aria-label="Método de pago">
-                <option value="">Todos los métodos</option>
-                <option value="efectivo" {% if selected_metodo == 'efectivo' %}selected{% endif %}>Efectivo</option>
-                <option value="nequi" {% if selected_metodo == 'nequi' %}selected{% endif %}>Nequi</option>
-                <option value="daviplata" {% if selected_metodo == 'daviplata' %}selected{% endif %}>Daviplata</option>
-                <option value="tarjeta" {% if selected_metodo == 'tarjeta' %}selected{% endif %}>Tarjeta</option>
-                <option value="transferencia" {% if selected_metodo == 'transferencia' %}selected{% endif %}>Transferencia</option>
-                <option value="pendiente" {% if selected_metodo == 'pendiente' %}selected{% endif %}>Con saldo pendiente</option>
-              </select>
-            </div>
-
-            <div class="mp-fbox">
-              <label for="filtroDesde">Desde</label>
-              <input type="date" name="fecha_inicio" id="filtroDesde" value="{{ fecha_inicio }}"
-                     class="form-control mp-field" title="Desde" aria-label="Fecha desde">
-            </div>
-
-            <div class="mp-fbox">
-              <label for="filtroHasta">Hasta</label>
-              <input type="date" name="fecha_fin" id="filtroHasta" value="{{ fecha_fin }}"
-                     class="form-control mp-field" title="Hasta" aria-label="Fecha hasta">
-            </div>
-
-            <div class="mp-adv__actions">
-              <button type="submit" class="mp-btn mp-btn--accent">
-                <i class="bi bi-funnel"></i> Filtrar
-              </button>
-              <a href="{% url 'ventas' %}" id="btnLimpiarFiltro" class="mp-btn mp-btn--link">Limpiar</a>
-            </div>
-          </div>
-
-          <p class="mp-adv__hint"><i class="bi bi-info-circle"></i> Estos filtros se aplican al historial de ventas de abajo.</p>
-        </div>
+    <!-- Carrito vacío -->
+    <div id="carritoVacio" class="vn-cart-empty">
+      <div class="mp-empty" style="padding: 0.75rem 0;">
+        <span class="mp-empty__icon"><i class="bi bi-cart3"></i></span>
+        <span class="mp-empty__title">Carrito de venta vacío</span>
+        <span class="mp-empty__text">Selecciona un producto del catálogo para agregar</span>
       </div>
-    </form>
+    </div>
 
-    {% if ventas_pendientes_count > 0 %}
-    <div class="px-3 pt-3 pb-1">
-      <div class="cys-pending-banner">
-        <div class="d-flex align-items-center gap-3">
-          <span class="cys-pending-banner__icon">
-            <i class="bi bi-exclamation-triangle-fill"></i>
+    <!-- Items carrito -->
+    <div id="carritoItems" style="display:none;" class="mb-3">
+      <div id="listaCarrito" class="d-flex flex-column gap-2" style="max-height:260px; overflow-y:auto; padding-right:4px;"></div>
+    </div>
+
+    <div id="camposOcultos"></div>
+
+    <!-- Descuento -->
+    <div id="seccionDescuento" style="display:none;" class="mb-3">
+      <div class="vn-subpanel d-flex justify-content-between align-items-center gap-2">
+        <div class="d-flex flex-column">
+          <span style="font-weight:700; color:var(--mp-text); font-size:.84rem;">
+            <i class="bi bi-percent me-1" style="color:var(--mp-accent);"></i> Descuento aplicado
           </span>
-          <div>
-            <div class="cys-pending-banner__title">
-              ¡Atención! Hay {{ ventas_pendientes_count }} venta{{ ventas_pendientes_count|pluralize }} con saldo pendiente
-            </div>
-            <div class="cys-pending-banner__sub">
-              Total pendiente de cobro:
-              <span class="cys-pending-banner__amount">${{ total_pendiente_dia|floatformat:0|intcomma }}</span>
-            </div>
+          <span style="font-size:0.74rem; color:var(--mp-muted);">Tope máximo permitido: 5%</span>
+        </div>
+        <div class="d-flex align-items-center gap-1">
+          <input type="number" id="inputDescuento" name="descuento_porcentaje"
+          value="0" min="0" max="5" step="0.5" class="form-control text-center"
+          style="width:76px;">
+          <span style="color:var(--mp-muted); font-weight:700;">%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total General Display -->
+    <div id="totalGeneral" style="display:none;" class="vn-total-box mb-3">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="vn-total-box__label">Total a cobrar</span>
+        <span id="totalMonto" class="vn-total-box__amount">$0</span>
+      </div>
+    </div>
+
+    <!-- Métodos de pago y Calculadora de Vueltos -->
+    <div id="seccionPagos" style="display:none;" class="cys-payment-panel mb-3">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <span style="font-weight:700; color:var(--mp-text); font-size:.85rem;">
+          <i class="bi bi-wallet2 me-1" style="color:var(--mp-accent);"></i> Formas de pago
+        </span>
+        <div class="d-flex gap-1">
+          <button type="button" id="btnPagoPendiente" class="btn btn-sm py-1 px-2 cys-btn-pago-pendiente"
+          title="Dejar como saldo pendiente / fiado (requiere justificar el motivo)">
+          <i class="bi bi-clock-history me-1"></i>Pago pendiente
+        </button>
+        <button type="button" id="btnPagoExacto" class="btn btn-sm py-1 px-2 cys-btn-pago-exacto"
+        title="Rellenar total en efectivo automáticamente">
+        <i class="bi bi-cash-stack me-1"></i>Pago exacto
+      </button>
+    </div>
+  </div>
+  <div class="row g-2 mb-2">
+    <div class="col-6">
+      <label class="vn-field-label" style="font-size:.74rem;">Efectivo ($)</label>
+      <input type="number" name="pago_efectivo" id="inputPagoEfectivo" value="0" min="0" max="50000000" class="form-control pago-input">
+    </div>
+    <div class="col-6">
+      <label class="vn-field-label" style="font-size:.74rem;">Tarjeta ($)</label>
+      <input type="number" name="pago_tarjeta" value="0" min="0" max="50000000" class="form-control pago-input">
+    </div>
+    <div class="col-4">
+      <label class="vn-field-label" style="font-size:.74rem;">Transfer ($)</label>
+      <input type="number" name="pago_transferencia" value="0" min="0" max="50000000" class="form-control pago-input">
+    </div>
+    <div class="col-4">
+      <label class="vn-field-label" style="font-size:.74rem;">Nequi ($)</label>
+      <input type="number" name="pago_nequi" value="0" min="0" max="50000000" class="form-control pago-input">
+    </div>
+    <div class="col-4">
+      <label class="vn-field-label" style="font-size:.74rem;">Daviplata ($)</label>
+      <input type="number" name="pago_daviplata" value="0" min="0" max="50000000" class="form-control pago-input">
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center pt-2 mt-2" style="border-top:1px solid var(--mp-divider);">
+    <span style="font-size:.82rem; font-weight:600; color:var(--mp-muted);">Total ingresado</span>
+    <span id="totalPagado" class="cys-monto-pendiente" style="font-size:1.2rem; font-weight:800;">$0</span>
+  </div>
+
+  <!-- Indicador Dinámico de Cambio/Vueltos -->
+  <div id="indicadorCambio" class="cys-change-indicator cys-change-indicator--pending mt-2" style="display:none;">
+    <span id="labelCambio" style="font-weight:700; font-size:.82rem;">Faltante</span>
+    <span id="montoCambio" style="font-size:1.2rem; font-weight:800;">$0</span>
+  </div>
+
+  <!-- Motivo Requerido cuando el Cliente Queda Debiendo -->
+  <div id="seccionObservacionPago" class="cys-debt-box mt-3 p-3" style="display:none;">
+    <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-1">
+      <label for="inputObservacionPago" style="font-size:.78rem; font-weight:700; margin:0; color:var(--vn-warning);">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i> Motivo de pago pendiente <span class="text-danger">*</span>
+      </label>
+      <span class="badge cys-debt-badge">
+        Queda debiendo: <strong id="textoSaldoPendiente">$0</strong>
+      </span>
+    </div>
+    <textarea name="observacion_pago" id="inputObservacionPago" class="form-control" rows="2"
+    placeholder="Indica el motivo por el cual queda saldo pendiente (ej. Cliente fía hasta el viernes, pagará el resto por transferencia, etc.)..."></textarea>
+  <div class="small mt-2 d-flex align-items-center gap-1" style="color:var(--mp-muted); font-size:0.75rem;">
+    <i class="bi bi-info-circle-fill"></i>
+    <span>Esta venta se guardará y quedará registrada con saldo pendiente para el arqueo y cierre de caja.</span>
+  </div>
+</div>
+</div>
+
+<div class="d-flex gap-2">
+  <button type="submit" class="mp-btn mp-btn--accent flex-fill" id="btnRegistrar" disabled
+  data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cobrar venta">
+  <i class="bi bi-check-circle-fill"></i> Registrar venta
+</button>
+<button type="button" class="mp-btn mp-btn--danger" id="btnCancelarVenta"
+{% if not caja_abierta %}disabled{% endif %}
+data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cancelar venta">
+<i class="bi bi-trash"></i>
+</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════
+HISTORIAL DE VENTAS (Mismo diseño de tabla que Métodos de pago)
+══════════════════════════════════════ -->
+<section class="mp-card vn-card" id="seccionHistorial">
+  <form method="GET" action="{% url 'ventas' %}" id="formFiltroHistorial" hx-boost="false" class="mp-filters">
+    <!-- Buscador grande + botón de filtros plegables + lupa + Exportar (igual a Métodos de pago) -->
+    <div class="mp-filters__top">
+      <div class="mp-searchbar">
+        <label class="mp-searchbar__field">
+          <i class="bi bi-search"></i>
+          <input type="text" name="q" id="buscadorHistorial" value="{{ q }}"
+          placeholder="Buscar cliente o # venta..." autocomplete="off">
+        </label>
+        <button type="button" class="mp-searchbar__toggle" data-bs-toggle="collapse" data-bs-target="#mpFiltrosVentasHist"
+        aria-expanded="{% if selected_caja or selected_metodo or fecha_inicio or fecha_fin %}true{% else %}false{% endif %}"
+        aria-controls="mpFiltrosVentasHist" title="Mostrar u ocultar filtros">
+        <i class="bi bi-funnel"></i><i class="bi bi-chevron-down chev"></i>
+      </button>
+      <button type="submit" class="mp-searchbar__go" title="Aplicar filtros"><i class="bi bi-search"></i></button>
+    </div>
+
+    <!-- Botón único "Exportar" con menú desplegable -->
+    <div class="cys-export-dropdown mp-export-dropdown" id="exportDropdown" hx-boost="false">
+      <button type="button" class="cys-export-btn mp-export-btn" id="btnExportar"
+      aria-haspopup="true" aria-expanded="false">
+      <i class="bi bi-box-arrow-up"></i>
+      <span>Exportar</span>
+      <i class="bi bi-chevron-down cys-export-chevron mp-export-chevron"></i>
+    </button>
+
+    <div class="cys-export-menu mp-export-menu" id="menuExportar" role="menu" hx-boost="false">
+      <a href="{% url 'exportar_ventas_word' %}" id="btnExportWordHistorial"
+      class="cys-export-item mp-export-item mp-export-item--word cys-export-item--word" role="menuitem"
+      hx-boost="false" download>
+      <i class="bi bi-file-earmark-word"></i> Word (.docx)
+    </a>
+    <a href="{% url 'exportar_ventas_excel' %}" id="btnExportExcelHistorial"
+    class="cys-export-item mp-export-item mp-export-item--excel cys-export-item--excel" role="menuitem"
+    hx-boost="false" download>
+    <i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)
+  </a>
+  <a href="{% url 'exportar_ventas_pdf' %}" id="btnExportPdfHistorial"
+  class="cys-export-item mp-export-item mp-export-item--pdf cys-export-item--pdf" role="menuitem"
+  hx-boost="false" download target="_blank">
+  <i class="bi bi-file-earmark-pdf"></i> PDF
+</a>
+<button type="button" id="btnImprimirHistorial"
+class="cys-export-item mp-export-item mp-export-item--print cys-export-item--print" role="menuitem">
+<i class="bi bi-printer"></i> Imprimir
+</button>
+</div>
+</div>
+</div>
+
+<!-- Panel de filtros plegable -->
+<div class="collapse {% if selected_caja or selected_metodo or fecha_inicio or fecha_fin %}show{% endif %}" id="mpFiltrosVentasHist">
+  <div class="mp-adv">
+    <div class="mp-adv__grid">
+      <div class="mp-fbox">
+        <label for="filtroCajaHistorial">Turno de caja</label>
+        <select name="caja_id" id="filtroCajaHistorial" class="form-select mp-field" aria-label="Turno de caja">
+          <option value="">Todos los turnos</option>
+          {% for c in cajas_disponibles %}
+            <option value="{{ c.id }}" {% if selected_caja == c.id|stringformat:"s" %}selected{% endif %}>
+              {{ c.label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="mp-fbox">
+        <label for="filtroMetodoHistorial">Método de pago</label>
+        <select name="metodo" id="filtroMetodoHistorial" class="form-select mp-field" aria-label="Método de pago">
+          <option value="">Todos los métodos</option>
+          <option value="efectivo" {% if selected_metodo == 'efectivo' %}selected{% endif %}>Efectivo</option>
+          <option value="nequi" {% if selected_metodo == 'nequi' %}selected{% endif %}>Nequi</option>
+          <option value="daviplata" {% if selected_metodo == 'daviplata' %}selected{% endif %}>Daviplata</option>
+          <option value="tarjeta" {% if selected_metodo == 'tarjeta' %}selected{% endif %}>Tarjeta</option>
+          <option value="transferencia" {% if selected_metodo == 'transferencia' %}selected{% endif %}>Transferencia</option>
+          <option value="pendiente" {% if selected_metodo == 'pendiente' %}selected{% endif %}>Con saldo pendiente</option>
+        </select>
+      </div>
+
+      <div class="mp-fbox">
+        <label for="filtroDesde">Desde</label>
+        <input type="date" name="fecha_inicio" id="filtroDesde" value="{{ fecha_inicio }}"
+        class="form-control mp-field" title="Desde" aria-label="Fecha desde">
+      </div>
+
+      <div class="mp-fbox">
+        <label for="filtroHasta">Hasta</label>
+        <input type="date" name="fecha_fin" id="filtroHasta" value="{{ fecha_fin }}"
+        class="form-control mp-field" title="Hasta" aria-label="Fecha hasta">
+      </div>
+
+      <div class="mp-adv__actions">
+        <button type="submit" class="mp-btn mp-btn--accent">
+          <i class="bi bi-funnel"></i> Filtrar
+        </button>
+        <a href="{% url 'ventas' %}" id="btnLimpiarFiltro" class="mp-btn mp-btn--link">Limpiar</a>
+      </div>
+    </div>
+
+    <p class="mp-adv__hint"><i class="bi bi-info-circle"></i> Estos filtros se aplican al historial de ventas de abajo.</p>
+  </div>
+</div>
+</form>
+
+{% if ventas_pendientes_count > 0 %}
+  <div class="px-3 pt-3 pb-1">
+    <div class="cys-pending-banner">
+      <div class="d-flex align-items-center gap-3">
+        <span class="cys-pending-banner__icon">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+        </span>
+        <div>
+          <div class="cys-pending-banner__title">
+            ¡Atención! Hay {{ ventas_pendientes_count }} venta{{ ventas_pendientes_count|pluralize }} con saldo pendiente
+          </div>
+          <div class="cys-pending-banner__sub">
+            Total pendiente de cobro:
+            <span class="cys-pending-banner__amount">${{ total_pendiente_dia|floatformat:0|intcomma }}</span>
           </div>
         </div>
-        <a href="{% url 'ventas' %}?metodo=pendiente" class="cys-pending-banner__cta" hx-boost="false">
-          <i class="bi bi-funnel-fill"></i> Ver pendientes
-        </a>
       </div>
+      <a href="{% url 'ventas' %}?metodo=pendiente" class="cys-pending-banner__cta" hx-boost="false">
+        <i class="bi bi-funnel-fill"></i> Ver pendientes
+      </a>
     </div>
-    {% endif %}
+  </div>
+{% endif %}
 
-    <div class="table-responsive px-3 pt-1 pb-2">
-      <table class="cys-inv-table table mb-0 align-middle mp-table w-100" id="tablaHistorial"
-             data-empty-icon="bi-clock-history"
-             data-empty-title="No hay ventas registradas para los filtros seleccionados."
-             data-empty-text="Prueba con otro turno, método o rango de fechas.">
-        <thead>
-          <tr>
-            <th class="text-center" style="width: 90px;"># venta</th>
-            <th>Fecha</th>
-            <th>Cliente</th>
-            <th class="text-center">Turno</th>
-            <th>Método de pago</th>
-            <th class="text-center">Estado</th>
-            <th class="text-end">Total</th>
-            <th class="text-center" style="width: 96px;">Acciones</th>
-          </tr>
-        </thead>
-        <tbody id="tablaHistorialBody">
-          {% for venta in ventas %}
-            <tr class="fila-venta {% if venta.saldo_pendiente > 0 %}cys-tr-pendiente{% endif %}"
-                data-fecha="{{ venta.fecha|date:'Y-m-d' }}"
-                data-venta-id="{{ venta.pk }}"
-                data-caja="{{ venta.caja_id|default:'' }}"
-                data-metodo="{{ venta.metodos_keys }}"
-                data-monto="{{ venta.monto_total_display|unlocalize }}"
-                data-tiene-deuda="{% if venta.saldo_pendiente > 0 %}1{% else %}0{% endif %}"
-                data-search="{{ venta.pk }} {{ venta.cliente_nombre|default:'Consumidor final' }} {{ venta.productos_texto }} {{ venta.observacion|default:'' }} {{ venta.metodos_keys }}">
-              <td class="text-center fw-bold" data-label="# Venta" data-order="{{ venta.pk|unlocalize }}">#{{ venta.pk }}</td>
+<div class="table-responsive px-3 pt-1 pb-2">
+  <table class="cys-inv-table table mb-0 align-middle mp-table w-100" id="tablaHistorial"
+  data-empty-icon="bi-clock-history"
+  data-empty-title="No hay ventas registradas para los filtros seleccionados."
+  data-empty-text="Prueba con otro turno, método o rango de fechas.">
+  <thead>
+    <tr>
+      <th class="text-center" style="width: 90px;"># venta</th>
+      <th>Fecha</th>
+      <th>Cliente</th>
+      <th class="text-center">Turno</th>
+      <th>Método de pago</th>
+      <th class="text-center">Estado</th>
+      <th class="text-end">Total</th>
+      <th class="text-center" style="width: 96px;">Acciones</th>
+    </tr>
+  </thead>
+  <tbody id="tablaHistorialBody">
+    {% for venta in ventas %}
+      <tr class="fila-venta {% if venta.saldo_pendiente > 0 %}cys-tr-pendiente{% endif %}"
+      data-fecha="{{ venta.fecha|date:'Y-m-d' }}"
+      data-venta-id="{{ venta.pk }}"
+      data-caja="{{ venta.caja_id|default:'' }}"
+      data-metodo="{{ venta.metodos_keys }}"
+      data-monto="{{ venta.monto_total_display|unlocalize }}"
+      data-tiene-deuda="{% if venta.saldo_pendiente > 0 %}1{% else %}0{% endif %}"
+      data-search="{{ venta.pk }} {{ venta.cliente_nombre|default:'Consumidor final' }} {{ venta.productos_texto }} {{ venta.observacion|default:'' }} {{ venta.metodos_keys }}">
+      <td class="text-center fw-bold" data-label="# Venta" data-order="{{ venta.pk|unlocalize }}">#{{ venta.pk }}</td>
 
-              <td style="white-space: nowrap;" data-label="Fecha" data-order="{{ venta.fecha|date:'Y-m-d H:i:s' }}">
-                <span>{{ venta.fecha|date:"d/m/Y" }}</span>
-                <small class="text-muted ms-1">{{ venta.fecha|date:"h:i A" }}</small>
-              </td>
+      <td style="white-space: nowrap;" data-label="Fecha" data-order="{{ venta.fecha|date:'Y-m-d H:i:s' }}">
+        <span>{{ venta.fecha|date:"d/m/Y" }}</span>
+        <small class="text-muted ms-1">{{ venta.fecha|date:"h:i A" }}</small>
+      </td>
 
-              <td data-label="Cliente">
-                <span class="fw-semibold" {% if venta.productos_texto %}title="{{ venta.productos_texto }}"{% endif %}>
-                  {{ venta.cliente_nombre|default:"Consumidor final" }}
-                </span>
-                {% if venta.observacion and venta.saldo_pendiente > 0 %}
-                  <div class="mt-1">
-                    <span class="cys-debt-obs" title="{{ venta.observacion }}">
-                      <i class="bi bi-chat-left-text me-1"></i>{{ venta.observacion }}
-                    </span>
-                  </div>
-                {% endif %}
-              </td>
+      <td data-label="Cliente">
+        <span class="fw-semibold" {% if venta.productos_texto %}title="{{ venta.productos_texto }}"{% endif %}>
+          {{ venta.cliente_nombre|default:"Consumidor final" }}
+        </span>
+        {% if venta.observacion and venta.saldo_pendiente > 0 %}
+          <div class="mt-1">
+            <span class="cys-debt-obs" title="{{ venta.observacion }}">
+              <i class="bi bi-chat-left-text me-1"></i>{{ venta.observacion }}
+            </span>
+          </div>
+        {% endif %}
+      </td>
 
-              <td class="text-center" data-label="Turno">
-                {% if venta.caja_id %}
-                  <a href="{% url 'caja' %}#collapseTurno{{ venta.caja_id }}" class="mp-turno-link" title="Ver en caja">
-                    Turno #{{ venta.caja_id }}
-                  </a>
-                {% else %}
-                  <span class="text-muted small">—</span>
-                {% endif %}
-              </td>
+      <td class="text-center" data-label="Turno">
+        {% if venta.caja_id %}
+          <a href="{% url 'caja' %}#collapseTurno{{ venta.caja_id }}" class="mp-turno-link" title="Ver en caja">
+            Turno #{{ venta.caja_id }}
+          </a>
+        {% else %}
+          <span class="text-muted small">—</span>
+        {% endif %}
+      </td>
 
-              <td data-label="Método de pago">
-                <div class="d-flex flex-wrap align-items-center gap-1">
-                  {% for badge in venta.desglose_badges %}
-                    <span class="mp-method-chip" style="background:{{ badge.bg }}; color:{{ badge.color }}; border:1px solid {{ badge.color }}35;">
-                      <i class="bi {{ badge.icon }}"></i>
-                      {{ badge.tipo }}{% if venta.desglose_badges|length > 1 %}: ${{ badge.monto|floatformat:0|intcomma }}{% endif %}
-                    </span>
-                  {% empty %}
-                    <span class="mp-method-chip mp-method-chip--default">
-                      {{ venta.metodo_pago|capfirst|default:"Efectivo" }}
-                    </span>
-                  {% endfor %}
-                </div>
-              </td>
-
-              <td class="text-center" data-label="Estado">
-                {% if venta.saldo_pendiente > 0 %}
-                  <span class="mp-badge mp-badge--debe">Debe ${{ venta.saldo_pendiente|floatformat:0|intcomma }}</span>
-                {% else %}
-                  <span class="mp-badge mp-badge--ok">Pagado</span>
-                {% endif %}
-              </td>
-
-              <td class="text-end mp-money" data-label="Total" data-order="{{ venta.monto_total_display|unlocalize }}">${{ venta.monto_total_display|floatformat:0|intcomma }}</td>
-
-              <td data-label="Acciones" class="text-center align-middle">
-                <div class="dd-wrap">
-                  <button type="button" class="dd-btn">
-                    <i class="bi bi-three-dots" title="Más opciones"></i>
-                  </button>
-                  <div class="dd-menu">
-                    {% if venta.saldo_pendiente > 0 %}
-                      {% if caja_abierta %}
-                      <a href="#" class="dd-item btn-abrir-cobro"
-                         data-bs-toggle="modal"
-                         data-bs-target="#modalCobrarSaldo"
-                         data-venta-id="{{ venta.pk }}"
-                         data-cliente="{{ venta.cliente_nombre|default:'Consumidor final' }}"
-                         data-total="{{ venta.monto_total_display|unlocalize }}"
-                         data-cobrado="{{ venta.total_cobrado|floatformat:0|unlocalize }}"
-                         data-deuda="{{ venta.saldo_pendiente|floatformat:0|unlocalize }}"
-                         data-obs="{{ venta.observacion|default:'' }}">
-                        <i class="bi bi-pencil-square"></i> Cobrar saldo
-                      </a>
-                      {% else %}
-                      <a href="#" class="dd-item btn-cobro-bloqueado" style="color:var(--mp-muted); cursor:not-allowed;">
-                        <i class="bi bi-lock-fill"></i> Cobrar saldo (Caja cerrada)
-                      </a>
-                      {% endif %}
-                      <div class="dd-sep"></div>
-                    {% endif %}
-
-                    {% if caja_abierta %}
-                    <a href="#" class="dd-item danger btn-abrir-eliminar"
-                       data-bs-toggle="modal"
-                       data-bs-target="#modalEliminarVenta"
-                       data-venta-id="{{ venta.pk }}"
-                       data-cliente="{{ venta.cliente_nombre|default:'Consumidor final' }}"
-                       data-total="{{ venta.monto_total_display|unlocalize }}"
-                       data-fecha="{{ venta.fecha|date:'d/m/Y h:i A' }}">
-                      <i class="bi bi-trash"></i> Eliminar
-                    </a>
-                    {% else %}
-                    <a href="#" class="dd-item btn-eliminar-bloqueada" style="color:var(--mp-muted); cursor:not-allowed;">
-                      <i class="bi bi-lock-fill"></i> Eliminar (Caja cerrada)
-                    </a>
-                    {% endif %}
-                  </div>
-                </div>
-              </td>
-            </tr>
+      <td data-label="Método de pago">
+        <div class="d-flex flex-wrap align-items-center gap-1">
+          {% for badge in venta.desglose_badges %}
+            <span class="mp-method-chip" style="background:{{ badge.bg }}; color:{{ badge.color }}; border:1px solid {{ badge.color }}35;">
+              <i class="bi {{ badge.icon }}"></i>
+              {{ badge.tipo }}{% if venta.desglose_badges|length > 1 %}: ${{ badge.monto|floatformat:0|intcomma }}{% endif %}
+            </span>
+          {% empty %}
+            <span class="mp-method-chip mp-method-chip--default">
+              {{ venta.metodo_pago|capfirst|default:"Efectivo" }}
+            </span>
           {% endfor %}
-        </tbody>
-      </table>
-    </div>
+        </div>
+      </td>
 
-    <!-- Barra inferior: total filtrado (idéntica a Métodos de pago) -->
-    <div class="mp-footer-bar">
-      <span class="mp-footer-bar__label">Total de las ventas filtradas</span>
-      <div class="d-flex align-items-center gap-2">
-        <span class="small text-muted fw-semibold">Total:</span>
-        <span class="mp-footer-bar__total" id="totalVentasFiltradas">${{ total_ventas_filtradas|floatformat:0|intcomma }}</span>
+      <td class="text-center" data-label="Estado">
+        {% if venta.saldo_pendiente > 0 %}
+          <span class="mp-badge mp-badge--debe">Debe ${{ venta.saldo_pendiente|floatformat:0|intcomma }}</span>
+        {% else %}
+          <span class="mp-badge mp-badge--ok">Pagado</span>
+        {% endif %}
+      </td>
+
+      <td class="text-end mp-money" data-label="Total" data-order="{{ venta.monto_total_display|unlocalize }}">${{ venta.monto_total_display|floatformat:0|intcomma }}</td>
+
+      <td data-label="Acciones" class="text-center align-middle">
+        <div class="dd-wrap">
+          <button type="button" class="dd-btn">
+            <i class="bi bi-three-dots" title="Más opciones"></i>
+          </button>
+          <div class="dd-menu">
+            {% if venta.saldo_pendiente > 0 %}
+              {% if caja_abierta %}
+                <a href="#" class="dd-item btn-abrir-cobro"
+                data-bs-toggle="modal"
+                data-bs-target="#modalCobrarSaldo"
+                data-venta-id="{{ venta.pk }}"
+                data-cliente="{{ venta.cliente_nombre|default:'Consumidor final' }}"
+                data-total="{{ venta.monto_total_display|unlocalize }}"
+                data-cobrado="{{ venta.total_cobrado|floatformat:0|unlocalize }}"
+                data-deuda="{{ venta.saldo_pendiente|floatformat:0|unlocalize }}"
+                data-obs="{{ venta.observacion|default:'' }}">
+                <i class="bi bi-pencil-square"></i> Cobrar saldo
+              </a>
+            {% else %}
+              <a href="#" class="dd-item btn-cobro-bloqueado" style="color:var(--mp-muted); cursor:not-allowed;">
+                <i class="bi bi-lock-fill"></i> Cobrar saldo (Caja cerrada)
+              </a>
+            {% endif %}
+            <div class="dd-sep"></div>
+          {% endif %}
+
+          {% if caja_abierta %}
+            <a href="#" class="dd-item danger btn-abrir-eliminar"
+            data-bs-toggle="modal"
+            data-bs-target="#modalEliminarVenta"
+            data-venta-id="{{ venta.pk }}"
+            data-cliente="{{ venta.cliente_nombre|default:'Consumidor final' }}"
+            data-total="{{ venta.monto_total_display|unlocalize }}"
+            data-fecha="{{ venta.fecha|date:'d/m/Y h:i A' }}">
+            <i class="bi bi-trash"></i> Eliminar
+          </a>
+        {% else %}
+          <a href="#" class="dd-item btn-eliminar-bloqueada" style="color:var(--mp-muted); cursor:not-allowed;">
+            <i class="bi bi-lock-fill"></i> Eliminar (Caja cerrada)
+          </a>
+        {% endif %}
       </div>
     </div>
+  </td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
 
-  </section>
+<!-- Barra inferior: total filtrado (idéntica a Métodos de pago) -->
+<div class="mp-footer-bar">
+  <span class="mp-footer-bar__label">Total de las ventas filtradas</span>
+  <div class="d-flex align-items-center gap-2">
+    <span class="small text-muted fw-semibold">Total:</span>
+    <span class="mp-footer-bar__total" id="totalVentasFiltradas">${{ total_ventas_filtradas|floatformat:0|intcomma }}</span>
+  </div>
+</div>
+
+</section>
 </div>
 
 
@@ -650,7 +650,7 @@
 <div class="modal fade vn-modal" id="modalCobrarSaldo" tabindex="-1" aria-labelledby="modalCobrarSaldoLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      
+
       <div class="vn-modal__header">
         <div class="d-flex align-items-center gap-3">
           <div class="vn-modal__icon vn-modal__icon--warning">
@@ -670,7 +670,7 @@
         {% csrf_token %}
         <input type="hidden" name="venta_id" id="cobroHiddenVentaId" value="">
         <div class="modal-body p-3 p-md-4">
-          
+
           <!-- Resumen de la venta -->
           <div class="vn-modal__box mb-3">
             <div class="vn-modal__row">
@@ -702,56 +702,56 @@
                 Monto a cobrar ($) <span class="text-danger">*</span>
               </label>
               <button type="button" id="btnPagarTodo" class="btn btn-sm py-0 px-2"
-                      style="background:var(--vn-m-accent-soft); border:1px solid color-mix(in srgb, var(--vn-m-accent) 35%, transparent); color:var(--vn-m-accent); font-size:0.74rem; font-weight:700; border-radius:7px;">
-                Pagar totalidad
-              </button>
-            </div>
-            <input type="number" name="monto_pago" id="inputMontoCobro" min="1" step="1" required
-                   class="form-control fw-bold"
-                   style="font-size:1.1rem; color:var(--vn-m-warning) !important;">
+              style="background:var(--vn-m-accent-soft); border:1px solid color-mix(in srgb, var(--vn-m-accent) 35%, transparent); color:var(--vn-m-accent); font-size:0.74rem; font-weight:700; border-radius:7px;">
+              Pagar totalidad
+            </button>
           </div>
-
-          <!-- Método de pago recibido -->
-          <div class="mb-3">
-            <label for="selectMetodoCobro" class="vn-modal__label">
-              Forma de pago recibida <span class="text-danger">*</span>
-            </label>
-            <select name="metodo_pago" id="selectMetodoCobro" class="form-select" required>
-              <option value="efectivo" selected>Efectivo (Suma al dinero físico de caja)</option>
-              <option value="transferencia">Transferencia bancaria</option>
-              <option value="nequi">Nequi</option>
-              <option value="daviplata">Daviplata</option>
-              <option value="tarjeta">Tarjeta débito/crédito</option>
-            </select>
-            <div class="small mt-1" style="font-size:0.75rem; color:var(--vn-m-muted);">
-              <i class="bi bi-info-circle me-1" style="color:var(--vn-m-accent);"></i>
-              Si seleccionas <strong>Efectivo</strong>, el monto se sumará al efectivo físico del turno activo para el arqueo y cierre.
-            </div>
-          </div>
-
-          <!-- Nota adicional -->
-          <div class="mb-1">
-            <label for="inputNotaCobro" class="vn-modal__label">
-              Nota u observación (opcional)
-            </label>
-            <input type="text" name="observacion_cobro" id="inputNotaCobro" class="form-control"
-                   placeholder="Ej: Cancelado en punto de venta por Don Pedro...">
-          </div>
-
+          <input type="number" name="monto_pago" id="inputMontoCobro" min="1" step="1" required
+          class="form-control fw-bold"
+          style="font-size:1.1rem; color:var(--vn-m-warning) !important;">
         </div>
 
-        <div class="vn-modal__footer">
-          <button type="button" class="mp-btn mp-btn--ghost" data-bs-dismiss="modal">
-            Cancelar
-          </button>
-          <button type="submit" class="mp-btn mp-btn--accent" id="btnConfirmarCobro">
-            <i class="bi bi-check-circle-fill"></i> Registrar pago y marcar como pagada
-          </button>
+        <!-- Método de pago recibido -->
+        <div class="mb-3">
+          <label for="selectMetodoCobro" class="vn-modal__label">
+            Forma de pago recibida <span class="text-danger">*</span>
+          </label>
+          <select name="metodo_pago" id="selectMetodoCobro" class="form-select" required>
+            <option value="efectivo" selected>Efectivo (Suma al dinero físico de caja)</option>
+            <option value="transferencia">Transferencia bancaria</option>
+            <option value="nequi">Nequi</option>
+            <option value="daviplata">Daviplata</option>
+            <option value="tarjeta">Tarjeta débito/crédito</option>
+          </select>
+          <div class="small mt-1" style="font-size:0.75rem; color:var(--vn-m-muted);">
+            <i class="bi bi-info-circle me-1" style="color:var(--vn-m-accent);"></i>
+            Si seleccionas <strong>Efectivo</strong>, el monto se sumará al efectivo físico del turno activo para el arqueo y cierre.
+          </div>
         </div>
-      </form>
 
-    </div>
+        <!-- Nota adicional -->
+        <div class="mb-1">
+          <label for="inputNotaCobro" class="vn-modal__label">
+            Nota u observación (opcional)
+          </label>
+          <input type="text" name="observacion_cobro" id="inputNotaCobro" class="form-control"
+          placeholder="Ej: Cancelado en punto de venta por Don Pedro...">
+        </div>
+
+      </div>
+
+      <div class="vn-modal__footer">
+        <button type="button" class="mp-btn mp-btn--ghost" data-bs-dismiss="modal">
+          Cancelar
+        </button>
+        <button type="submit" class="mp-btn mp-btn--accent" id="btnConfirmarCobro">
+          <i class="bi bi-check-circle-fill"></i> Registrar pago y marcar como pagada
+        </button>
+      </div>
+    </form>
+
   </div>
+</div>
 </div>
 
 
@@ -759,7 +759,7 @@
 <div class="modal fade vn-modal" id="modalEliminarVenta" tabindex="-1" aria-labelledby="modalEliminarVentaLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      
+
       <div class="vn-modal__header">
         <div class="d-flex align-items-center gap-3">
           <div class="vn-modal__icon vn-modal__icon--danger">
@@ -816,57 +816,57 @@
               <span class="badge" style="background:var(--vn-m-danger-soft); color:var(--vn-m-danger); font-size:0.68rem; font-weight:700;">Obligatorio</span>
             </label>
             <textarea name="motivo_eliminacion" id="motivoEliminarVenta" rows="3" required
-                      class="form-control"
-                      placeholder="Escribe la razón detallada del por qué se va a eliminar esta venta (ej. Error en cobro, cliente desistió, duplicada)..."
-                      style="resize:vertical;"></textarea>
-            <div class="form-text" style="font-size:0.74rem; color:var(--vn-m-muted); margin-top:4px;">
-              Este motivo quedará auditado en el sistema para control de caja e inventario.
-            </div>
+            class="form-control"
+            placeholder="Escribe la razón detallada del por qué se va a eliminar esta venta (ej. Error en cobro, cliente desistió, duplicada)..."
+            style="resize:vertical;"></textarea>
+          <div class="form-text" style="font-size:0.74rem; color:var(--vn-m-muted); margin-top:4px;">
+            Este motivo quedará auditado en el sistema para control de caja e inventario.
           </div>
         </div>
+      </div>
 
-        <div class="vn-modal__footer">
-          <button type="button" class="mp-btn mp-btn--ghost" data-bs-dismiss="modal">
-            <i class="bi bi-x-circle"></i> Cancelar
-          </button>
-          <button type="submit" class="mp-btn mp-btn--danger-solid">
-            <i class="bi bi-trash-fill"></i> Sí, eliminar venta
-          </button>
-        </div>
-      </form>
+      <div class="vn-modal__footer">
+        <button type="button" class="mp-btn mp-btn--ghost" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle"></i> Cancelar
+        </button>
+        <button type="submit" class="mp-btn mp-btn--danger-solid">
+          <i class="bi bi-trash-fill"></i> Sí, eliminar venta
+        </button>
+      </div>
+    </form>
 
-    </div>
   </div>
+</div>
 </div>
 
 <!-- ══ MODAL APERTURA DE CAJA ══ -->
 <div class="modal fade vn-modal" id="modalConteo" tabindex="-1"
-     data-base-esperada="{{ base_dejada_anterior|default:0|floatformat:0|unlocalize }}">
-  <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content">
-      
-      <!-- Modal Header -->
-      <div class="vn-modal__header">
-        <div class="d-flex align-items-center gap-3">
-          <div class="vn-modal__icon vn-modal__icon--green">
-            <i class="bi bi-unlock-fill"></i>
-          </div>
-          <div>
-            <div class="vn-modal__eyebrow">Apertura de turno</div>
-            <h5 class="vn-modal__title">Conteo de caja inicial</h5>
-          </div>
+data-base-esperada="{{ base_dejada_anterior|default:0|floatformat:0|unlocalize }}">
+<div class="modal-dialog modal-dialog-centered modal-lg">
+  <div class="modal-content">
+
+    <!-- Modal Header -->
+    <div class="vn-modal__header">
+      <div class="d-flex align-items-center gap-3">
+        <div class="vn-modal__icon vn-modal__icon--green">
+          <i class="bi bi-unlock-fill"></i>
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        <div>
+          <div class="vn-modal__eyebrow">Apertura de turno</div>
+          <h5 class="vn-modal__title">Conteo de caja inicial</h5>
+        </div>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+    </div>
+
+    <div class="modal-body p-4" style="max-height: calc(100vh - 160px); overflow-y: auto;">
+      <!-- Alerta visual in-modal -->
+      <div id="conteoAvisoError" class="vn-modal__box vn-modal__box--danger py-2 px-3 small mb-3 d-none align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <span id="conteoAvisoErrorText">No se permiten números negativos ni datos erróneos en el conteo.</span>
       </div>
 
-      <div class="modal-body p-4" style="max-height: calc(100vh - 160px); overflow-y: auto;">
-        <!-- Alerta visual in-modal -->
-        <div id="conteoAvisoError" class="vn-modal__box vn-modal__box--danger py-2 px-3 small mb-3 d-none align-items-center gap-2">
-          <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-          <span id="conteoAvisoErrorText">No se permiten números negativos ni datos erróneos en el conteo.</span>
-        </div>
-
-        {% if base_dejada_anterior and base_dejada_anterior > 0 %}
+      {% if base_dejada_anterior and base_dejada_anterior > 0 %}
         <div class="vn-modal__box vn-modal__box--green mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2" id="bannerBaseAnteriorApertura">
           <div>
             <div style="font-size:.82rem; font-weight:700; color:var(--vn-m-text);">
@@ -879,104 +879,104 @@
             </div>
           </div>
           <span class="badge rounded-pill px-3 py-2 fw-bold" id="badgeEstadoBaseApertura"
-                style="background:var(--vn-m-warning-soft); color:var(--vn-m-warning); border:1px solid color-mix(in srgb, var(--vn-m-warning) 40%, transparent); font-size:.76rem;">
-            Faltan ${{ base_dejada_anterior|floatformat:0|intcomma }}
-          </span>
-        </div>
-        {% endif %}
-
-        <p style="font-size:.85rem; color:var(--vn-m-muted); margin-bottom:1.25rem;">
-          <i class="bi bi-info-circle me-1" style="color:var(--vn-m-accent);"></i>
-          Ingresa la cantidad física de billetes y monedas con los que inicias la caja registradora.
-        </p>
-
-        <!-- Seccion Billetes -->
-        <div class="cys-denom-section-title">
-          <span><i class="bi bi-cash-stack me-1" style="color:var(--vn-m-green);"></i> Billetes</span>
-          <span class="badge" style="background:var(--vn-m-green-soft); color:var(--vn-m-green); border:1px solid color-mix(in srgb, var(--vn-m-green) 35%, transparent);" id="totalBilletesCt">$0</span>
-        </div>
-        <div class="row g-2 mb-4">
-          {% for valor in billetes_denom %}
-          <div class="col-6 col-sm-4 col-md-3">
-            <div class="cys-denom-card cys-denom-card--billete">
-              <div class="cys-denom-header d-flex align-items-center justify-content-between mb-1">
-                <span class="cys-denom-badge text-success small" title="Billete"><i class="bi bi-cash-stack"></i></span>
-                <span class="cys-denom-val">${{ valor|floatformat:0 }}</span>
-              </div>
-              <div class="mb-1">
-                <input type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="0"
-                       class="form-control denom-ct cys-clean-denom-input"
-                       data-valor="{{ valor|stringformat:'d' }}">
-              </div>
-              <div class="cys-denom-subtotal text-end">Sub: <span class="fw-bold">$0</span></div>
-            </div>
-          </div>
-          {% endfor %}
-        </div>
-
-        <!-- Seccion Monedas -->
-        <div class="cys-denom-section-title">
-          <span><i class="bi bi-coin me-1" style="color:var(--vn-m-warning);"></i> Monedas</span>
-          <span class="badge" style="background:var(--vn-m-warning-soft); color:var(--vn-m-warning); border:1px solid color-mix(in srgb, var(--vn-m-warning) 35%, transparent);" id="totalMonedasCt">$0</span>
-        </div>
-        <div class="row g-2 mb-4">
-          {% for valor in monedas_denom %}
-          <div class="col-6 col-sm-4 col-md-3">
-            <div class="cys-denom-card cys-denom-card--moneda">
-              <div class="cys-denom-header d-flex align-items-center justify-content-between mb-1">
-                <span class="cys-denom-badge text-warning small" title="Moneda"><i class="bi bi-coin"></i></span>
-                <span class="cys-denom-val">${{ valor }}</span>
-              </div>
-              <div class="mb-1">
-                <input type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="0"
-                       class="form-control denom-ct cys-clean-denom-input"
-                       data-valor="{{ valor|stringformat:'d' }}">
-              </div>
-              <div class="cys-denom-subtotal text-end">Sub: <span class="fw-bold">$0</span></div>
-            </div>
-          </div>
-          {% endfor %}
-        </div>
-
-        <!-- Box Resumen / Entrada Manual de Base -->
-        <div class="vn-modal__box vn-modal__box--green mb-4">
-          <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
-            <div>
-              <div style="font-size:.82rem; color:var(--vn-m-text); font-weight:700;">Base inicial total ($)</div>
-              <div style="font-size:.76rem; color:var(--vn-m-muted);">Monto acumulado o ingresado manualmente</div>
-            </div>
-            <div class="d-flex align-items-center gap-2">
-              <input type="number" min="0"
-                     max="{% if base_dejada_anterior and base_dejada_anterior > 0 %}{{ base_dejada_anterior|floatformat:0|unlocalize }}{% else %}5000000{% endif %}"
-                     id="inputMontoBaseManual" class="form-control text-end fw-bold fs-4" placeholder="0" style="max-width:200px; color:var(--vn-m-green) !important;">
-            </div>
-          </div>
-          <div class="mt-2 text-end" style="font-size:1.15rem; font-weight:800; color:var(--vn-m-green);" id="totalConteo">$0</div>
-        </div>
-
-        <!-- Observaciones -->
-        <div class="mb-4">
-          <label for="ctObservacion" class="vn-modal__label">
-            <i class="bi bi-chat-left-text me-1"></i> Observaciones de apertura (opcional)
-          </label>
-          <input type="text" class="form-control" id="ctObservacion" placeholder="Ej: Base en billetes pequeños para cambio...">
-        </div>
-
-        <button class="mp-btn mp-btn--accent w-100" id="btnConfirmarConteo" type="button" style="height:46px; font-size:0.95rem;">
-          <i class="bi bi-check-circle-fill"></i> Confirmar conteo e iniciar turno
-        </button>
+          style="background:var(--vn-m-warning-soft); color:var(--vn-m-warning); border:1px solid color-mix(in srgb, var(--vn-m-warning) 40%, transparent); font-size:.76rem;">
+          Faltan ${{ base_dejada_anterior|floatformat:0|intcomma }}
+        </span>
       </div>
+    {% endif %}
 
+    <p style="font-size:.85rem; color:var(--vn-m-muted); margin-bottom:1.25rem;">
+      <i class="bi bi-info-circle me-1" style="color:var(--vn-m-accent);"></i>
+      Ingresa la cantidad física de billetes y monedas con los que inicias la caja registradora.
+    </p>
+
+    <!-- Seccion Billetes -->
+    <div class="cys-denom-section-title">
+      <span><i class="bi bi-cash-stack me-1" style="color:var(--vn-m-green);"></i> Billetes</span>
+      <span class="badge" style="background:var(--vn-m-green-soft); color:var(--vn-m-green); border:1px solid color-mix(in srgb, var(--vn-m-green) 35%, transparent);" id="totalBilletesCt">$0</span>
     </div>
+    <div class="row g-2 mb-4">
+      {% for valor in billetes_denom %}
+        <div class="col-6 col-sm-4 col-md-3">
+          <div class="cys-denom-card cys-denom-card--billete">
+            <div class="cys-denom-header d-flex align-items-center justify-content-between mb-1">
+              <span class="cys-denom-badge text-success small" title="Billete"><i class="bi bi-cash-stack"></i></span>
+              <span class="cys-denom-val">${{ valor|floatformat:0 }}</span>
+            </div>
+            <div class="mb-1">
+              <input type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="0"
+              class="form-control denom-ct cys-clean-denom-input"
+              data-valor="{{ valor|stringformat:'d' }}">
+            </div>
+            <div class="cys-denom-subtotal text-end">Sub: <span class="fw-bold">$0</span></div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Seccion Monedas -->
+    <div class="cys-denom-section-title">
+      <span><i class="bi bi-coin me-1" style="color:var(--vn-m-warning);"></i> Monedas</span>
+      <span class="badge" style="background:var(--vn-m-warning-soft); color:var(--vn-m-warning); border:1px solid color-mix(in srgb, var(--vn-m-warning) 35%, transparent);" id="totalMonedasCt">$0</span>
+    </div>
+    <div class="row g-2 mb-4">
+      {% for valor in monedas_denom %}
+        <div class="col-6 col-sm-4 col-md-3">
+          <div class="cys-denom-card cys-denom-card--moneda">
+            <div class="cys-denom-header d-flex align-items-center justify-content-between mb-1">
+              <span class="cys-denom-badge text-warning small" title="Moneda"><i class="bi bi-coin"></i></span>
+              <span class="cys-denom-val">${{ valor }}</span>
+            </div>
+            <div class="mb-1">
+              <input type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="0"
+              class="form-control denom-ct cys-clean-denom-input"
+              data-valor="{{ valor|stringformat:'d' }}">
+            </div>
+            <div class="cys-denom-subtotal text-end">Sub: <span class="fw-bold">$0</span></div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Box Resumen / Entrada Manual de Base -->
+    <div class="vn-modal__box vn-modal__box--green mb-4">
+      <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+        <div>
+          <div style="font-size:.82rem; color:var(--vn-m-text); font-weight:700;">Base inicial total ($)</div>
+          <div style="font-size:.76rem; color:var(--vn-m-muted);">Monto acumulado o ingresado manualmente</div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <input type="number" min="0"
+          max="{% if base_dejada_anterior and base_dejada_anterior > 0 %}{{ base_dejada_anterior|floatformat:0|unlocalize }}{% else %}5000000{% endif %}"
+          id="inputMontoBaseManual" class="form-control text-end fw-bold fs-4" placeholder="0" style="max-width:200px; color:var(--vn-m-green) !important;">
+        </div>
+      </div>
+      <div class="mt-2 text-end" style="font-size:1.15rem; font-weight:800; color:var(--vn-m-green);" id="totalConteo">$0</div>
+    </div>
+
+    <!-- Observaciones -->
+    <div class="mb-4">
+      <label for="ctObservacion" class="vn-modal__label">
+        <i class="bi bi-chat-left-text me-1"></i> Observaciones de apertura (opcional)
+      </label>
+      <input type="text" class="form-control" id="ctObservacion" placeholder="Ej: Base en billetes pequeños para cambio...">
+    </div>
+
+    <button class="mp-btn mp-btn--accent w-100" id="btnConfirmarConteo" type="button" style="height:46px; font-size:0.95rem;">
+      <i class="bi bi-check-circle-fill"></i> Confirmar conteo e iniciar turno
+    </button>
   </div>
+
 </div>
- 
- 
+</div>
+</div>
+
+
 <!-- ══ MODAL CIERRE DE CAJA ══ -->
 <div class="modal fade vn-modal" id="modalCierre" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered modal-lg">
     <div class="modal-content">
-      
+
       <!-- Modal Header -->
       <div class="vn-modal__header">
         <div class="d-flex align-items-center gap-3">
@@ -1010,20 +1010,20 @@
         </div>
         <div class="row g-2 mb-4">
           {% for valor in billetes_denom %}
-          <div class="col-6 col-sm-4 col-md-3">
-            <div class="cys-denom-card cys-denom-card--billete">
-              <div class="cys-denom-header d-flex align-items-center justify-content-between mb-1">
-                <span class="cys-denom-badge text-success small" title="Billete"><i class="bi bi-cash-stack"></i></span>
-                <span class="cys-denom-val">${{ valor|floatformat:0 }}</span>
+            <div class="col-6 col-sm-4 col-md-3">
+              <div class="cys-denom-card cys-denom-card--billete">
+                <div class="cys-denom-header d-flex align-items-center justify-content-between mb-1">
+                  <span class="cys-denom-badge text-success small" title="Billete"><i class="bi bi-cash-stack"></i></span>
+                  <span class="cys-denom-val">${{ valor|floatformat:0 }}</span>
+                </div>
+                <div class="mb-1">
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="0"
+                  class="form-control denom-ci cys-clean-denom-input"
+                  data-valor="{{ valor|stringformat:'d' }}">
+                </div>
+                <div class="cys-denom-subtotal text-end">Sub: <span class="fw-bold">$0</span></div>
               </div>
-              <div class="mb-1">
-                <input type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="0"
-                       class="form-control denom-ci cys-clean-denom-input"
-                       data-valor="{{ valor|stringformat:'d' }}">
-              </div>
-              <div class="cys-denom-subtotal text-end">Sub: <span class="fw-bold">$0</span></div>
             </div>
-          </div>
           {% endfor %}
         </div>
 
@@ -1034,20 +1034,20 @@
         </div>
         <div class="row g-2 mb-4">
           {% for valor in monedas_denom %}
-          <div class="col-6 col-sm-4 col-md-3">
-            <div class="cys-denom-card cys-denom-card--moneda">
-              <div class="cys-denom-header d-flex align-items-center justify-content-between mb-1">
-                <span class="cys-denom-badge text-warning small" title="Moneda"><i class="bi bi-coin"></i></span>
-                <span class="cys-denom-val">${{ valor }}</span>
+            <div class="col-6 col-sm-4 col-md-3">
+              <div class="cys-denom-card cys-denom-card--moneda">
+                <div class="cys-denom-header d-flex align-items-center justify-content-between mb-1">
+                  <span class="cys-denom-badge text-warning small" title="Moneda"><i class="bi bi-coin"></i></span>
+                  <span class="cys-denom-val">${{ valor }}</span>
+                </div>
+                <div class="mb-1">
+                  <input type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="0"
+                  class="form-control denom-ci cys-clean-denom-input"
+                  data-valor="{{ valor|stringformat:'d' }}">
+                </div>
+                <div class="cys-denom-subtotal text-end">Sub: <span class="fw-bold">$0</span></div>
               </div>
-              <div class="mb-1">
-                <input type="text" inputmode="numeric" pattern="[0-9]*" value="" placeholder="0"
-                       class="form-control denom-ci cys-clean-denom-input"
-                       data-valor="{{ valor|stringformat:'d' }}">
-              </div>
-              <div class="cys-denom-subtotal text-end">Sub: <span class="fw-bold">$0</span></div>
             </div>
-          </div>
           {% endfor %}
         </div>
 
@@ -1065,24 +1065,24 @@
             <i class="bi bi-pie-chart-fill me-1"></i> Resumen de balance del cierre
           </div>
           {% if caja_abierta %}
-          <div class="vn-modal__row">
-            <span style="color:var(--vn-m-muted);">Base de apertura</span>
-            <span style="font-weight:700;">${{ caja_abierta.monto_base|floatformat:0|intcomma }}</span>
-          </div>
+            <div class="vn-modal__row">
+              <span style="color:var(--vn-m-muted);">Base de apertura</span>
+              <span style="font-weight:700;">${{ caja_abierta.monto_base|floatformat:0|intcomma }}</span>
+            </div>
           {% endif %}
           <div class="vn-modal__row">
             <span style="color:var(--vn-m-muted);">Ventas brutas del día</span>
             <span style="font-weight:700; color:var(--vn-m-green);">${{ total_dia|floatformat:0|intcomma }}</span>
           </div>
           {% if total_pendiente_dia > 0 %}
-          <div class="vn-modal__row">
-            <span style="color:var(--vn-m-warning); font-weight:700;"><i class="bi bi-exclamation-circle-fill me-1"></i>Pagos pendientes (deudas)</span>
-            <span style="font-weight:800; color:var(--vn-m-warning);">-${{ total_pendiente_dia|floatformat:0|intcomma }}</span>
-          </div>
-          <div class="vn-modal__row">
-            <span style="color:var(--vn-m-muted); font-weight:600;">Total efectivamente cobrado</span>
-            <span style="font-weight:800; color:var(--vn-m-accent);">${{ total_cobrado_dia|floatformat:0|intcomma }}</span>
-          </div>
+            <div class="vn-modal__row">
+              <span style="color:var(--vn-m-warning); font-weight:700;"><i class="bi bi-exclamation-circle-fill me-1"></i>Pagos pendientes (deudas)</span>
+              <span style="font-weight:800; color:var(--vn-m-warning);">-${{ total_pendiente_dia|floatformat:0|intcomma }}</span>
+            </div>
+            <div class="vn-modal__row">
+              <span style="color:var(--vn-m-muted); font-weight:600;">Total efectivamente cobrado</span>
+              <span style="font-weight:800; color:var(--vn-m-accent);">${{ total_cobrado_dia|floatformat:0|intcomma }}</span>
+            </div>
           {% endif %}
           <div class="vn-modal__row">
             <span style="color:var(--vn-m-muted);">Total físico contado</span>
@@ -1110,26 +1110,26 @@
 
 <!-- Datos de categorías/productos (ocultos) -->
 {% for cat in categorias %}
-<div id="cat-data-{{ cat.pk }}" style="display:none;" data-nombre="{{ cat.nombre }}">
-  {% for prod in cat.productos.all %}
-  <div class="prod-item"
-       data-id="{{ prod.pk }}"
-       data-nombre="{{ prod.nombre }}"
-       data-precio="{{ prod.precio_base|default:0|floatformat:0|unlocalize }}"
-       data-stock="{{ prod.stock_total|default:0|unlocalize }}"
-       data-unidad="Und"
-       data-presentaciones-count="{{ prod.presentaciones.count }}"
-       data-presentaciones='[{% for pres in prod.presentaciones.all %}{"id": {{ pres.pk }}, "nombre": "{{ pres.nombre|escapejs }}", "unidades": {{ pres.cantidad|default:1|unlocalize }}, "stock": {{ pres.stock_real|default:0|unlocalize }}, "precio": {{ pres.precio_venta|default:0|unlocalize }}}{% if not forloop.last %},{% endif %}{% endfor %}]'>
-  </div>
+  <div id="cat-data-{{ cat.pk }}" style="display:none;" data-nombre="{{ cat.nombre }}">
+    {% for prod in cat.productos.all %}
+      <div class="prod-item"
+      data-id="{{ prod.pk }}"
+      data-nombre="{{ prod.nombre }}"
+      data-precio="{{ prod.precio_base|default:0|floatformat:0|unlocalize }}"
+      data-stock="{{ prod.stock_total|default:0|unlocalize }}"
+      data-unidad="Und"
+      data-presentaciones-count="{{ prod.presentaciones.count }}"
+      data-presentaciones='[{% for pres in prod.presentaciones.all %}{"id": {{ pres.pk }}, "nombre": "{{ pres.nombre|escapejs }}", "unidades": {{ pres.cantidad|default:1|unlocalize }}, "stock": {{ pres.stock_real|default:0|unlocalize }}, "precio": {{ pres.precio_venta|default:0|unlocalize }}}{% if not forloop.last %},{% endif %}{% endfor %}]'>
+    </div>
   {% endfor %}
 </div>
 {% endfor %}
- 
+
 {% endblock %}
- 
- 
+
+
 {% block extra_js %}
-<script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
-<script src="{% static 'js/datatables.min.js' %}"></script>
-<script src="{% static 'js/ventas/ventas.js' %}?v=3"></script>
+  <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+  <script src="{% static 'js/datatables.min.js' %}"></script>
+  <script src="{% static 'js/ventas/ventas.js' %}?v=3"></script>
 {% endblock %}

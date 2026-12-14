@@ -28,104 +28,104 @@ function initializeCharts() {
     );
 
     new Chart(ctxGastosProveedor, {
-      type: 'doughnut',
-      data: {
-        labels: gastosLabelsConPorcentaje,
-        datasets: [{
-          data: gastosData,
-          backgroundColor: coloresGraficos.slice(0, gastosLabels.length),
-          borderColor: '#011936',
-          borderWidth: 2
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            position: 'bottom',
-            labels: {
-              color: '#FFFFFF',
-              padding: 15,
-              font: {
-                size: 12,
-                weight: 'bold'
+        type: 'doughnut',
+        data: {
+          labels: gastosLabelsConPorcentaje,
+          datasets: [{
+              data: gastosData,
+              backgroundColor: coloresGraficos.slice(0, gastosLabels.length),
+              borderColor: '#011936',
+              borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: '#FFFFFF',
+                padding: 15,
+                font: {
+                  size: 12,
+                  weight: 'bold'
+                }
               }
             }
           }
         }
-      }
     });
   }
 }
 
 /* ── Exportación desde el servidor (Excel / PDF / Imprimir) ──────────────────
-   Llama a esta misma URL con ?export=excel|pdf|imprimir y la vista
-   lista_proveedores genera el archivo con el diseño de Marcas, aplicando los
-   mismos filtros que el usuario tiene en pantalla (q, nit, tipo, estado).
+Llama a esta misma URL con ?export=excel|pdf|imprimir y la vista
+lista_proveedores genera el archivo con el diseño de Marcas, aplicando los
+mismos filtros que el usuario tiene en pantalla (q, nit, tipo, estado).
 
-   Se usa UN solo listener delegado en document (fase de captura):
-     · sobrevive a los reemplazos de DOM de htmx,
-     · se ejecuta antes que cualquier otro helper que quiera enlazar los botones. */
+Se usa UN solo listener delegado en document (fase de captura):
+· sobrevive a los reemplazos de DOM de htmx,
+· se ejecuta antes que cualquier otro helper que quiera enlazar los botones. */
 (function () {
-  function valorFiltro(id) {
-    var el = document.getElementById(id);
-    return el ? (el.value || '').trim() : '';
-  }
+    function valorFiltro(id) {
+      var el = document.getElementById(id);
+      return el ? (el.value || '').trim() : '';
+    }
 
-  function urlExportacion(tipo) {
-    var params = new URLSearchParams(window.location.search);
-    params.delete('page');
+    function urlExportacion(tipo) {
+      var params = new URLSearchParams(window.location.search);
+      params.delete('page');
 
-    var filtros = {
-      q: valorFiltro('buscar-proveedores'),
-      nit: valorFiltro('prov-f-nit'),
-      tipo: valorFiltro('prov-f-tipo'),
-      estado: valorFiltro('prov-f-estado')
-    };
-    Object.keys(filtros).forEach(function (clave) {
-      var v = filtros[clave];
-      if (v && v !== 'todos') {
-        params.set(clave, v);
+      var filtros = {
+        q: valorFiltro('buscar-proveedores'),
+        nit: valorFiltro('prov-f-nit'),
+        tipo: valorFiltro('prov-f-tipo'),
+        estado: valorFiltro('prov-f-estado')
+      };
+      Object.keys(filtros).forEach(function (clave) {
+          var v = filtros[clave];
+          if (v && v !== 'todos') {
+            params.set(clave, v);
+          } else {
+            params.delete(clave);
+          }
+      });
+
+      params.set('export', tipo);
+      return window.location.pathname + '?' + params.toString();
+    }
+
+    function manejarClickExportar(e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-cys-export]') : null;
+      if (!btn) return;
+      var contenedor = btn.closest('#cys-dt-export-proveedores');
+      if (!contenedor) return;
+
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      var tipo = btn.getAttribute('data-cys-export');
+      var url = urlExportacion(tipo);
+
+      if (tipo === 'imprimir') {
+        window.open(url, '_blank');          // se abre y lanza el diálogo de impresión
       } else {
-        params.delete(clave);
+        window.location.href = url;          // descarga del archivo (no cambia de página)
       }
-    });
 
-    params.set('export', tipo);
-    return window.location.pathname + '?' + params.toString();
-  }
-
-  function manejarClickExportar(e) {
-    var btn = e.target && e.target.closest ? e.target.closest('[data-cys-export]') : null;
-    if (!btn) return;
-    var contenedor = btn.closest('#cys-dt-export-proveedores');
-    if (!contenedor) return;
-
-    e.preventDefault();
-    e.stopImmediatePropagation();
-
-    var tipo = btn.getAttribute('data-cys-export');
-    var url = urlExportacion(tipo);
-
-    if (tipo === 'imprimir') {
-      window.open(url, '_blank');          // se abre y lanza el diálogo de impresión
-    } else {
-      window.location.href = url;          // descarga del archivo (no cambia de página)
+      // Cierra el menú desplegable
+      var toggle = contenedor.querySelector('[data-bs-toggle="dropdown"]');
+      if (toggle && window.bootstrap && bootstrap.Dropdown) {
+        var inst = bootstrap.Dropdown.getInstance(toggle);
+        if (inst) inst.hide();
+      }
     }
 
-    // Cierra el menú desplegable
-    var toggle = contenedor.querySelector('[data-bs-toggle="dropdown"]');
-    if (toggle && window.bootstrap && bootstrap.Dropdown) {
-      var inst = bootstrap.Dropdown.getInstance(toggle);
-      if (inst) inst.hide();
+    if (!window._cysProveedoresExportDelegado) {
+      window._cysProveedoresExportDelegado = true;
+      document.addEventListener('click', manejarClickExportar, true);
     }
-  }
-
-  if (!window._cysProveedoresExportDelegado) {
-    window._cysProveedoresExportDelegado = true;
-    document.addEventListener('click', manejarClickExportar, true);
-  }
 })();
 
 // Helper de exportación unificado (otras páginas pueden usarlo).
@@ -206,16 +206,16 @@ if (typeof window.cysCrearDropdownExportar !== 'function') {
     if (btnPdf && !btnPdf.dataset.cysExportBound) {
       btnPdf.dataset.cysExportBound = 'true';
       btnPdf.addEventListener('click', function(e) {
-        e.preventDefault();
-        dispararExport('pdf');
+          e.preventDefault();
+          dispararExport('pdf');
       });
     }
 
     if (btnExcel && !btnExcel.dataset.cysExportBound) {
       btnExcel.dataset.cysExportBound = 'true';
       btnExcel.addEventListener('click', function(e) {
-        e.preventDefault();
-        dispararExport('excel');
+          e.preventDefault();
+          dispararExport('excel');
       });
     }
   };
@@ -260,7 +260,7 @@ function initFormularioNuevoProveedor() {
 
   const alertBox = document.getElementById('proveedorFormAlert');
   const btnGuardar = document.getElementById('btnGuardarProveedor') ||
-    modalNuevoProveedor.querySelector('button[type="submit"][form="formNuevoProveedor"]');
+  modalNuevoProveedor.querySelector('button[type="submit"][form="formNuevoProveedor"]');
 
   const limpiarAlerta = () => {
     if (!alertBox) return;
@@ -284,9 +284,9 @@ function initFormularioNuevoProveedor() {
       const ul = document.createElement('ul');
       ul.className = 'mb-0 ps-3';
       mensajes.forEach(msg => {
-        const li = document.createElement('li');
-        li.textContent = msg;
-        ul.appendChild(li);
+          const li = document.createElement('li');
+          li.textContent = msg;
+          ul.appendChild(li);
       });
       alertBox.append(title, ul);
     }
@@ -295,123 +295,123 @@ function initFormularioNuevoProveedor() {
 
   const limpiarErroresProveedor = () => {
     formNuevoProveedor.querySelectorAll('.invalid-feedback').forEach(el => {
-      el.textContent = '';
-      el.classList.remove('d-block');
+        el.textContent = '';
+        el.classList.remove('d-block');
     });
     formNuevoProveedor.querySelectorAll('.prod-input').forEach(el => {
-      el.classList.remove('is-invalid');
+        el.classList.remove('is-invalid');
     });
     limpiarAlerta();
   };
 
   // Limpiar errores cuando se cierre manualmente el modal
   modalNuevoProveedor.addEventListener('hidden.bs.modal', function() {
-    limpiarErroresProveedor();
-    formNuevoProveedor.reset();
-    formNuevoProveedor.dataset.submitting = 'false';
-    if (btnGuardar) btnGuardar.disabled = false;
+      limpiarErroresProveedor();
+      formNuevoProveedor.reset();
+      formNuevoProveedor.dataset.submitting = 'false';
+      if (btnGuardar) btnGuardar.disabled = false;
   });
 
   // Limpiar error de un campo individual al escribir
   formNuevoProveedor.querySelectorAll('.prod-input').forEach(input => {
-    input.addEventListener('input', function() {
-      this.classList.remove('is-invalid');
-      const errDiv = this.parentElement.querySelector('.invalid-feedback');
-      if (errDiv) {
-        errDiv.textContent = '';
-        errDiv.classList.remove('d-block');
-      }
-      if (!formNuevoProveedor.querySelector('.is-invalid')) {
-        limpiarAlerta();
-      }
-    });
+      input.addEventListener('input', function() {
+          this.classList.remove('is-invalid');
+          const errDiv = this.parentElement.querySelector('.invalid-feedback');
+          if (errDiv) {
+            errDiv.textContent = '';
+            errDiv.classList.remove('d-block');
+          }
+          if (!formNuevoProveedor.querySelector('.is-invalid')) {
+            limpiarAlerta();
+          }
+      });
   });
 
   // Manejar el envío del formulario por AJAX sin cerrar el modal si hay errores
   formNuevoProveedor.addEventListener('submit', async function(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    e.stopImmediatePropagation();
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
 
-    if (formNuevoProveedor.dataset.submitting === 'true') return;
-    limpiarErroresProveedor();
-    formNuevoProveedor.dataset.submitting = 'true';
-    if (btnGuardar) btnGuardar.disabled = true;
+      if (formNuevoProveedor.dataset.submitting === 'true') return;
+      limpiarErroresProveedor();
+      formNuevoProveedor.dataset.submitting = 'true';
+      if (btnGuardar) btnGuardar.disabled = true;
 
-    let registrado = false;
-    try {
-      const formData = new FormData(this);
-      const response = await fetch(this.action, {
-        method: 'POST',
-        body: formData,
-        credentials: 'same-origin',
-        headers: {
-          'X-Requested-With': 'XMLHttpRequest',
-          'Accept': 'application/json'
+      let registrado = false;
+      try {
+        const formData = new FormData(this);
+        const response = await fetch(this.action, {
+            method: 'POST',
+            body: formData,
+            credentials: 'same-origin',
+            headers: {
+              'X-Requested-With': 'XMLHttpRequest',
+              'Accept': 'application/json'
+            }
+        });
+
+        const contentType = response.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          throw new Error('Respuesta inesperada del servidor.');
         }
-      });
 
-      const contentType = response.headers.get('content-type') || '';
-      if (!contentType.includes('application/json')) {
-        throw new Error('Respuesta inesperada del servidor.');
-      }
+        const data = await response.json();
 
-      const data = await response.json();
-
-      if (response.ok && data && data.success) {
-        registrado = true;
-        const msg = data.message || 'Proveedor registrado exitosamente.';
-        const modal = bootstrap.Modal.getOrCreateInstance(modalNuevoProveedor);
-        modal.hide();
-        if (typeof window.cysNotificarAlRecargar === 'function') {
-          window.cysNotificarAlRecargar(msg, 'success');
-          setTimeout(() => location.reload(), 260);
+        if (response.ok && data && data.success) {
+          registrado = true;
+          const msg = data.message || 'Proveedor registrado exitosamente.';
+          const modal = bootstrap.Modal.getOrCreateInstance(modalNuevoProveedor);
+          modal.hide();
+          if (typeof window.cysNotificarAlRecargar === 'function') {
+            window.cysNotificarAlRecargar(msg, 'success');
+            setTimeout(() => location.reload(), 260);
+          } else {
+            showToast(msg, 'success');
+            setTimeout(() => location.reload(), 1500);
+          }
         } else {
-          showToast(msg, 'success');
-          setTimeout(() => location.reload(), 1500);
-        }
-      } else {
-        // Mantener el modal abierto y mostrar todos los errores
-        const mensajesResumen = [];
-        let primerCampoInvalido = null;
+          // Mantener el modal abierto y mostrar todos los errores
+          const mensajesResumen = [];
+          let primerCampoInvalido = null;
 
-        if (data && data.errors) {
-          for (const [field, messages] of Object.entries(data.errors)) {
-            const errorMsg = String(Array.isArray(messages) ? messages[0] : messages);
-            mensajesResumen.push(errorMsg);
+          if (data && data.errors) {
+            for (const [field, messages] of Object.entries(data.errors)) {
+              const errorMsg = String(Array.isArray(messages) ? messages[0] : messages);
+              mensajesResumen.push(errorMsg);
 
-            const errorDiv = document.getElementById(`error-${field}`);
-            const input = document.getElementById(`id_${field}`);
-            if (errorDiv && input) {
-              errorDiv.textContent = '';
-              const small = document.createElement('small');
-              small.className = 'text-danger fw-bold';
-              const icon = document.createElement('i');
-              icon.className = 'bi bi-exclamation-circle me-1';
-              small.append(icon, document.createTextNode(errorMsg));
-              errorDiv.appendChild(small);
-              errorDiv.classList.add('d-block');
-              input.classList.add('is-invalid');
-              if (!primerCampoInvalido) primerCampoInvalido = input;
+              const errorDiv = document.getElementById(`error-${field}`);
+              const input = document.getElementById(`id_${field}`);
+              if (errorDiv && input) {
+                errorDiv.textContent = '';
+                const small = document.createElement('small');
+                small.className = 'text-danger fw-bold';
+                const icon = document.createElement('i');
+                icon.className = 'bi bi-exclamation-circle me-1';
+                small.append(icon, document.createTextNode(errorMsg));
+                errorDiv.appendChild(small);
+                errorDiv.classList.add('d-block');
+                input.classList.add('is-invalid');
+                if (!primerCampoInvalido) primerCampoInvalido = input;
+              }
             }
           }
-        }
 
-        if (!mensajesResumen.length) {
-          mensajesResumen.push((data && data.error) || 'No se pudo registrar el proveedor. Verifica los datos.');
+          if (!mensajesResumen.length) {
+            mensajesResumen.push((data && data.error) || 'No se pudo registrar el proveedor. Verifica los datos.');
+          }
+          mostrarAlerta(mensajesResumen);
+          if (primerCampoInvalido) primerCampoInvalido.focus();
         }
-        mostrarAlerta(mensajesResumen);
-        if (primerCampoInvalido) primerCampoInvalido.focus();
+      } catch (error) {
+        console.error('[Proveedores] Error al registrar proveedor:', error);
+        mostrarAlerta(['No se pudo registrar el proveedor. Verifica los datos e intenta nuevamente.']);
+      } finally {
+        if (!registrado) {
+          formNuevoProveedor.dataset.submitting = 'false';
+          if (btnGuardar) btnGuardar.disabled = false;
+        }
       }
-    } catch (error) {
-      console.error('[Proveedores] Error al registrar proveedor:', error);
-      mostrarAlerta(['No se pudo registrar el proveedor. Verifica los datos e intenta nuevamente.']);
-    } finally {
-      if (!registrado) {
-        formNuevoProveedor.dataset.submitting = 'false';
-        if (btnGuardar) btnGuardar.disabled = false;
-      }
-    }
   });
 }
 
@@ -471,30 +471,30 @@ function initProveedoresPage() {
       // Sin `buttons`: la exportación la hace el servidor. Declarar excelHtml5/pdfHtml5
       // sin JSZip/pdfmake cargados hacía fallar la tabla completa.
       table = $('#tablaProveedores').DataTable({
-        responsive: true,
-        paging: true,
-        searching: true,
-        info: true,
-        lengthChange: false,
-        pageLength: 10,
-        ordering: true,
-        columnDefs: [
-          { orderable: false, targets: 8, searchable: false }
-        ],
-        language: {
-          info: "Mostrando _START_ a _END_ de _TOTAL_ proveedores",
-          infoEmpty: "Mostrando 0 a 0 de 0 proveedores",
-          infoFiltered: "(filtrado de _MAX_ totales)",
-          emptyTable: "No hay proveedores registrados.",
-          zeroRecords: "Sin resultados para tu búsqueda.",
-          paginate: { first:'«', previous:'‹', next:'›', last:'»' }
-        },
-        layout: {
-          topStart: null,
-          topEnd: null,
-          bottomStart: 'info',
-          bottomEnd: 'paging'
-        }
+          responsive: true,
+          paging: true,
+          searching: true,
+          info: true,
+          lengthChange: false,
+          pageLength: 10,
+          ordering: true,
+          columnDefs: [
+            { orderable: false, targets: 8, searchable: false }
+          ],
+          language: {
+            info: "Mostrando _START_ a _END_ de _TOTAL_ proveedores",
+            infoEmpty: "Mostrando 0 a 0 de 0 proveedores",
+            infoFiltered: "(filtrado de _MAX_ totales)",
+            emptyTable: "No hay proveedores registrados.",
+            zeroRecords: "Sin resultados para tu búsqueda.",
+            paginate: { first:'«', previous:'‹', next:'›', last:'»' }
+          },
+          layout: {
+            topStart: null,
+            topEnd: null,
+            bottomStart: 'info',
+            bottomEnd: 'paging'
+          }
       });
     } catch (err) {
       console.error('[Proveedores] Error al inicializar DataTable:', err);
@@ -506,27 +506,27 @@ function initProveedoresPage() {
   if (window.jQuery && $.fn.dataTable && !window._cysProvExtSearchBound) {
     window._cysProvExtSearchBound = true;
     $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
-      if (settings.sTableId !== 'tablaProveedores') return true;
-      var rowNode = settings.aoData[dataIndex] && settings.aoData[dataIndex].nTr;
-      if (!rowNode) return true;
+        if (settings.sTableId !== 'tablaProveedores') return true;
+        var rowNode = settings.aoData[dataIndex] && settings.aoData[dataIndex].nTr;
+        if (!rowNode) return true;
 
-      var q = normTextoProv($('#buscar-proveedores').val());
-      var nitSel = normTextoProv($('#prov-f-nit').val());
-      var estadoSel = ($('#prov-f-estado').val() || 'todos').trim().toLowerCase();
-      var tipoSel = ($('#prov-f-tipo').val() || 'todos').trim().toLowerCase();
+        var q = normTextoProv($('#buscar-proveedores').val());
+        var nitSel = normTextoProv($('#prov-f-nit').val());
+        var estadoSel = ($('#prov-f-estado').val() || 'todos').trim().toLowerCase();
+        var tipoSel = ($('#prov-f-tipo').val() || 'todos').trim().toLowerCase();
 
-      var estadoRow = ($(rowNode).attr('data-estado') || '').trim().toLowerCase();
-      var tipoRow = ($(rowNode).attr('data-tipo') || '').trim().toLowerCase();
-      var nitRow = normTextoProv($(rowNode).attr('data-nit') || data[2] || '');
+        var estadoRow = ($(rowNode).attr('data-estado') || '').trim().toLowerCase();
+        var tipoRow = ($(rowNode).attr('data-tipo') || '').trim().toLowerCase();
+        var nitRow = normTextoProv($(rowNode).attr('data-nit') || data[2] || '');
 
-      if (q) {
-        var textoFila = normTextoProv(rowNode.textContent) + ' ' + nitRow;
-        if (textoFila.indexOf(q) === -1) return false;
-      }
-      if (nitSel && nitRow.indexOf(nitSel) === -1) return false;
-      if (estadoSel !== 'todos' && estadoRow !== estadoSel) return false;
-      if (tipoSel !== 'todos' && tipoRow !== tipoSel) return false;
-      return true;
+        if (q) {
+          var textoFila = normTextoProv(rowNode.textContent) + ' ' + nitRow;
+          if (textoFila.indexOf(q) === -1) return false;
+        }
+        if (nitSel && nitRow.indexOf(nitSel) === -1) return false;
+        if (estadoSel !== 'todos' && estadoRow !== estadoSel) return false;
+        if (tipoSel !== 'todos' && tipoRow !== tipoSel) return false;
+        return true;
     });
   }
 
@@ -536,35 +536,35 @@ function initProveedoresPage() {
 
   // Conectar input principal de búsqueda y botón lupa
   $('#buscar-proveedores').off('.provFiltros')
-    .on('input.provFiltros', aplicarFiltrosProv)
-    .on('keydown.provFiltros', function(e) {
+  .on('input.provFiltros', aplicarFiltrosProv)
+  .on('keydown.provFiltros', function(e) {
       if (e.key === 'Enter') {
         e.preventDefault();
         aplicarFiltrosProv();
       }
-    });
+  });
 
   $('#prov-btn-buscar').off('.provFiltros').on('click.provFiltros', aplicarFiltrosProv);
 
   // Filtro por NIT
   $('#prov-f-nit').off('.provFiltros')
-    .on('input.provFiltros', aplicarFiltrosProv)
-    .on('keydown.provFiltros', function(e) {
+  .on('input.provFiltros', aplicarFiltrosProv)
+  .on('keydown.provFiltros', function(e) {
       if (e.key === 'Enter') {
         e.preventDefault();
         aplicarFiltrosProv();
       }
-    });
+  });
 
   $('#prov-f-estado, #prov-f-tipo').off('.provFiltros').on('change.provFiltros', aplicarFiltrosProv);
 
   // Botón Limpiar filtros
   $('#prov-btn-limpiar').off('.provFiltros').on('click.provFiltros', function() {
-    $('#buscar-proveedores').val('');
-    $('#prov-f-nit').val('');
-    $('#prov-f-tipo').val('todos');
-    $('#prov-f-estado').val('todos');
-    if (table) table.search('').columns().search('').draw();
+      $('#buscar-proveedores').val('');
+      $('#prov-f-nit').val('');
+      $('#prov-f-tipo').val('todos');
+      $('#prov-f-estado').val('todos');
+      if (table) table.search('').columns().search('').draw();
   });
 
   if (table && (normTextoProv($('#buscar-proveedores').val()) || normTextoProv($('#prov-f-nit').val()) ||
@@ -574,10 +574,10 @@ function initProveedoresPage() {
 
   // Aplicar ancho dinámico a las barras desde data-width
   document.querySelectorAll('.bar-visual').forEach(bar => {
-    const width = bar.getAttribute('data-width');
-    if (width) {
-      bar.style.width = width + '%';
-    }
+      const width = bar.getAttribute('data-width');
+      if (width) {
+        bar.style.width = width + '%';
+      }
   });
 
   // ============================================
@@ -594,43 +594,43 @@ function initProveedoresPage() {
     window._cysProvDdBound = true;
 
     document.addEventListener('click', function(e) {
-      const btn = e.target.closest('#tablaProveedores .dd-btn');
-      if (btn) {
-        e.stopPropagation();
-        const wrap = btn.closest('.dd-wrap');
-        const menu = wrap && wrap.querySelector('.dd-menu');
-        if (!menu) return;
-        const yaAbierto = menu.classList.contains('open');
-        cerrarDropdownsProv();
-        if (!yaAbierto) {
-          menu.classList.add('open');
-          btn.setAttribute('aria-expanded', 'true');
-          const rect = btn.getBoundingClientRect();
-          const menuH = menu.offsetHeight || 160;
-          let top = rect.bottom + 4;
-          if (top + menuH > window.innerHeight - 8 && rect.top - menuH - 4 > 8) {
-            top = rect.top - menuH - 4;
+        const btn = e.target.closest('#tablaProveedores .dd-btn');
+        if (btn) {
+          e.stopPropagation();
+          const wrap = btn.closest('.dd-wrap');
+          const menu = wrap && wrap.querySelector('.dd-menu');
+          if (!menu) return;
+          const yaAbierto = menu.classList.contains('open');
+          cerrarDropdownsProv();
+          if (!yaAbierto) {
+            menu.classList.add('open');
+            btn.setAttribute('aria-expanded', 'true');
+            const rect = btn.getBoundingClientRect();
+            const menuH = menu.offsetHeight || 160;
+            let top = rect.bottom + 4;
+            if (top + menuH > window.innerHeight - 8 && rect.top - menuH - 4 > 8) {
+              top = rect.top - menuH - 4;
+            }
+            menu.style.top = top + 'px';
+            menu.style.right = Math.max(8, window.innerWidth - rect.right) + 'px';
           }
-          menu.style.top = top + 'px';
-          menu.style.right = Math.max(8, window.innerWidth - rect.right) + 'px';
+          return;
         }
-        return;
-      }
 
-      if (e.target.closest('#tablaProveedores .dd-item')) {
-        setTimeout(cerrarDropdownsProv, 0);
-        return;
-      }
+        if (e.target.closest('#tablaProveedores .dd-item')) {
+          setTimeout(cerrarDropdownsProv, 0);
+          return;
+        }
 
-      if (!e.target.closest('#tablaProveedores .dd-wrap')) {
-        cerrarDropdownsProv();
-      }
+        if (!e.target.closest('#tablaProveedores .dd-wrap')) {
+          cerrarDropdownsProv();
+        }
     });
 
     window.addEventListener('scroll', cerrarDropdownsProv, true);
     window.addEventListener('resize', cerrarDropdownsProv);
     document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') cerrarDropdownsProv();
+        if (e.key === 'Escape') cerrarDropdownsProv();
     });
   }
 
@@ -642,174 +642,174 @@ function initProveedoresPage() {
     window._cysProvActionsBound = true;
 
     document.addEventListener('click', function(e) {
-      // Desactivar proveedor
-      const btnDesactivar = e.target.closest('.btn-desactivar');
-      if (btnDesactivar) {
-        const providerId = btnDesactivar.dataset.providerId;
-        const providerName = btnDesactivar.dataset.providerName;
+        // Desactivar proveedor
+        const btnDesactivar = e.target.closest('.btn-desactivar');
+        if (btnDesactivar) {
+          const providerId = btnDesactivar.dataset.providerId;
+          const providerName = btnDesactivar.dataset.providerName;
 
-        document.getElementById('proveedorDesactivarNombre').textContent = providerName;
-        const modalElement = document.getElementById('modalDesactivarGeneral');
-        const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
-        modal.show();
+          document.getElementById('proveedorDesactivarNombre').textContent = providerName;
+          const modalElement = document.getElementById('modalDesactivarGeneral');
+          const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+          modal.show();
 
-        const form = document.getElementById('formDesactivarProveedor');
-        form.onsubmit = function(ev) {
-          ev.preventDefault();
-          const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-          fetch(`/proveedores/modal/desactivar/${providerId}/`, {
-            method: 'POST',
-            headers: {
-              'X-CSRFToken': csrfToken,
-              'X-Requested-With': 'XMLHttpRequest'
-            }
-          })
+          const form = document.getElementById('formDesactivarProveedor');
+          form.onsubmit = function(ev) {
+            ev.preventDefault();
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            fetch(`/proveedores/modal/desactivar/${providerId}/`, {
+                method: 'POST',
+                headers: {
+                  'X-CSRFToken': csrfToken,
+                  'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
             .then(response => response.json())
             .then(data => {
-              if (data.success) {
-                modal.hide();
-                if (typeof window.cysNotificarAlRecargar === 'function') {
-                  window.cysNotificarAlRecargar(data.message, 'success');
-                  setTimeout(() => location.reload(), 260);
+                if (data.success) {
+                  modal.hide();
+                  if (typeof window.cysNotificarAlRecargar === 'function') {
+                    window.cysNotificarAlRecargar(data.message, 'success');
+                    setTimeout(() => location.reload(), 260);
+                  } else {
+                    showToast(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                  }
                 } else {
-                  showToast(data.message, 'success');
-                  setTimeout(() => location.reload(), 1500);
+                  showToast(data.error || 'Error al desactivar', 'error');
                 }
-              } else {
-                showToast(data.error || 'Error al desactivar', 'error');
-              }
             })
             .catch(error => {
-              console.error('Error:', error);
-              showToast('Error en la solicitud', 'error');
+                console.error('Error:', error);
+                showToast('Error en la solicitud', 'error');
             });
-        };
-        return;
-      }
+          };
+          return;
+        }
 
-      // Reactivar proveedor
-      const btnReactivar = e.target.closest('.btn-reactivar');
-      if (btnReactivar) {
-        const providerId = btnReactivar.dataset.providerId;
-        const providerName = btnReactivar.dataset.providerName;
+        // Reactivar proveedor
+        const btnReactivar = e.target.closest('.btn-reactivar');
+        if (btnReactivar) {
+          const providerId = btnReactivar.dataset.providerId;
+          const providerName = btnReactivar.dataset.providerName;
 
-        if (confirm(`¿Deseas reactivar a ${providerName}?`)) {
-          const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-          fetch(`/proveedores/modal/reactivar/${providerId}/`, {
-            method: 'POST',
-            headers: {
-              'X-CSRFToken': csrfToken,
-              'X-Requested-With': 'XMLHttpRequest'
-            }
-          })
+          if (confirm(`¿Deseas reactivar a ${providerName}?`)) {
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            fetch(`/proveedores/modal/reactivar/${providerId}/`, {
+                method: 'POST',
+                headers: {
+                  'X-CSRFToken': csrfToken,
+                  'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
             .then(response => response.json())
             .then(data => {
-              if (data.success) {
-                if (typeof window.cysNotificarAlRecargar === 'function') {
-                  window.cysNotificarAlRecargar(data.message, 'success');
-                  location.reload();
+                if (data.success) {
+                  if (typeof window.cysNotificarAlRecargar === 'function') {
+                    window.cysNotificarAlRecargar(data.message, 'success');
+                    location.reload();
+                  } else {
+                    showToast(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                  }
                 } else {
-                  showToast(data.message, 'success');
-                  setTimeout(() => location.reload(), 1500);
+                  showToast(data.error || 'Error al reactivar', 'error');
                 }
-              } else {
-                showToast(data.error || 'Error al reactivar', 'error');
-              }
             })
             .catch(error => console.error('Error:', error));
-        }
-        return;
-      }
-
-      // Sancionar proveedor
-      const btnSancionar = e.target.closest('.btn-sancionar');
-      if (btnSancionar) {
-        const providerId = btnSancionar.dataset.providerId;
-        const providerName = btnSancionar.dataset.providerName;
-
-        document.getElementById('proveedorSancionarNombre').textContent = providerName;
-        document.getElementById('motivoSancion').value = '';
-
-        const modalElement = document.getElementById('modalSancionarGeneral');
-        const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
-        modal.show();
-
-        const form = document.getElementById('formSancionar');
-        form.onsubmit = function(ev) {
-          ev.preventDefault();
-          const observacion = document.getElementById('motivoSancion').value;
-          if (!observacion.trim()) {
-            showToast('Debes indicar el motivo de la sanción', 'error');
-            return;
           }
+          return;
+        }
 
-          const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-          const formData = new FormData();
-          formData.append('observacion', observacion);
-          formData.append('csrfmiddlewaretoken', csrfToken);
+        // Sancionar proveedor
+        const btnSancionar = e.target.closest('.btn-sancionar');
+        if (btnSancionar) {
+          const providerId = btnSancionar.dataset.providerId;
+          const providerName = btnSancionar.dataset.providerName;
 
-          fetch(`/proveedores/modal/sancionar/${providerId}/`, {
-            method: 'POST',
-            body: formData,
-            headers: {
-              'X-Requested-With': 'XMLHttpRequest'
+          document.getElementById('proveedorSancionarNombre').textContent = providerName;
+          document.getElementById('motivoSancion').value = '';
+
+          const modalElement = document.getElementById('modalSancionarGeneral');
+          const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+          modal.show();
+
+          const form = document.getElementById('formSancionar');
+          form.onsubmit = function(ev) {
+            ev.preventDefault();
+            const observacion = document.getElementById('motivoSancion').value;
+            if (!observacion.trim()) {
+              showToast('Debes indicar el motivo de la sanción', 'error');
+              return;
             }
-          })
+
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            const formData = new FormData();
+            formData.append('observacion', observacion);
+            formData.append('csrfmiddlewaretoken', csrfToken);
+
+            fetch(`/proveedores/modal/sancionar/${providerId}/`, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                  'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
             .then(response => response.json())
             .then(data => {
-              if (data.success) {
-                modal.hide();
-                if (typeof window.cysNotificarAlRecargar === 'function') {
-                  window.cysNotificarAlRecargar(data.message, 'success');
-                  setTimeout(() => location.reload(), 260);
+                if (data.success) {
+                  modal.hide();
+                  if (typeof window.cysNotificarAlRecargar === 'function') {
+                    window.cysNotificarAlRecargar(data.message, 'success');
+                    setTimeout(() => location.reload(), 260);
+                  } else {
+                    showToast(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                  }
                 } else {
-                  showToast(data.message, 'success');
-                  setTimeout(() => location.reload(), 1500);
+                  showToast(data.error || 'Error al sancionar', 'error');
                 }
-              } else {
-                showToast(data.error || 'Error al sancionar', 'error');
-              }
             })
             .catch(error => {
-              console.error('Error:', error);
-              showToast('Error en la solicitud', 'error');
+                console.error('Error:', error);
+                showToast('Error en la solicitud', 'error');
             });
-        };
-        return;
-      }
+          };
+          return;
+        }
 
-      // Levantar sanción
-      const btnLevantar = e.target.closest('.btn-levantar-sancion');
-      if (btnLevantar) {
-        const providerId = btnLevantar.dataset.providerId;
-        const providerName = btnLevantar.dataset.providerName;
+        // Levantar sanción
+        const btnLevantar = e.target.closest('.btn-levantar-sancion');
+        if (btnLevantar) {
+          const providerId = btnLevantar.dataset.providerId;
+          const providerName = btnLevantar.dataset.providerName;
 
-        if (confirm(`¿Deseas levantar la sanción a ${providerName}?`)) {
-          const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-          fetch(`/proveedores/modal/levantar-sancion/${providerId}/`, {
-            method: 'POST',
-            headers: {
-              'X-CSRFToken': csrfToken,
-              'X-Requested-With': 'XMLHttpRequest'
-            }
-          })
+          if (confirm(`¿Deseas levantar la sanción a ${providerName}?`)) {
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            fetch(`/proveedores/modal/levantar-sancion/${providerId}/`, {
+                method: 'POST',
+                headers: {
+                  'X-CSRFToken': csrfToken,
+                  'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
             .then(response => response.json())
             .then(data => {
-              if (data.success) {
-                if (typeof window.cysNotificarAlRecargar === 'function') {
-                  window.cysNotificarAlRecargar(data.message, 'success');
-                  location.reload();
+                if (data.success) {
+                  if (typeof window.cysNotificarAlRecargar === 'function') {
+                    window.cysNotificarAlRecargar(data.message, 'success');
+                    location.reload();
+                  } else {
+                    showToast(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                  }
                 } else {
-                  showToast(data.message, 'success');
-                  setTimeout(() => location.reload(), 1500);
+                  showToast(data.error || 'Error al levantar sanción', 'error');
                 }
-              } else {
-                showToast(data.error || 'Error al levantar sanción', 'error');
-              }
             })
             .catch(error => console.error('Error:', error));
+          }
         }
-      }
     });
   }
 }

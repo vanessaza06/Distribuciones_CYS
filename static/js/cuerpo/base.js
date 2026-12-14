@@ -12,79 +12,79 @@
     // --azul-medio   -> fondo de la franja del título (.cys-subnav)
     // --btn-close-filter -> filtro de la X de cierre de los modales
     const temas = {
-        oscuro: {
-            '--fondo':'#011936','--fondo-card':'#0a2240','--fondo-card2':'#0d2a4d',
-            '--texto':'#e2e8f0','--texto-muted':'#7a9bbf','--azul-claro':'#4DA8DA',
-            '--azul-borde':'rgba(77,168,218,.2)','--azul-oscuro':'#05244a',
-            '--azul-medio':'#0F3B6C','--azul-glow':'rgba(77,168,218,.15)',
-            '--verde':'#2ecc71','--rojo':'#c0392b','--blanco':'#e8edf2','--gris-claro':'#8899aa',
-            '--btn-close-filter':'brightness(0) saturate(100%) invert(1)',
-        },
-        claro: {
-            '--fondo':'#f0f4f8','--fondo-card':'#ffffff','--fondo-card2':'#e8eef5',
-            '--texto':'#1a2a3a','--texto-muted':'#4a6a8a','--azul-claro':'#B22A1A',
-            '--azul-borde':'rgba(178,42,26,.18)','--azul-oscuro':'#ddeaf5',
-            '--azul-medio':'#cfe0f0','--azul-glow':'rgba(178,42,26,.12)',
-            '--verde':'#1a8a4a','--rojo':'#B22A1A','--blanco':'#1a2a3a','--gris-claro':'#3a5a7a',
-            '--btn-close-filter':'none',
-        },
-        'alto-contraste': {
-            '--fondo':'#000000','--fondo-card':'#0a0a0a','--fondo-card2':'#111111',
-            '--texto':'#ffffff','--texto-muted':'#cccccc','--azul-claro':'#00cfff',
-            '--azul-borde':'rgba(0,207,255,.4)','--azul-oscuro':'#001a22',
-            '--azul-medio':'#00262f','--azul-glow':'rgba(0,207,255,.25)',
-            '--verde':'#00ff88','--rojo':'#ff4444','--blanco':'#ffffff','--gris-claro':'#aaaaaa',
-            '--btn-close-filter':'brightness(0) saturate(100%) invert(1)',
-        },
-        basecys: {
-            '--fondo':'#241008','--fondo-card':'#34160D','--fondo-card2':'#421B10',
-            '--texto':'#F2DFB8','--texto-muted':'#C9A876','--azul-claro':'#D9A441',
-            '--azul-borde':'rgba(217,164,65,.25)','--azul-oscuro':'#1A0A06',
-            '--azul-medio':'#4A2216','--azul-glow':'rgba(217,164,65,.15)',
-            '--verde':'#8AB86F','--rojo':'#B0392E','--blanco':'#F2DFB8','--gris-claro':'#B89868',
-            '--btn-close-filter':'brightness(0) saturate(100%) invert(1)',
-        },
-        sepia: {
-            '--fondo':'#1a0f05','--fondo-card':'#2c1f0e','--fondo-card2':'#3d2b14',
-            '--texto':'#f5e6c8','--texto-muted':'#a08060','--azul-claro':'#d4a060',
-            '--azul-borde':'rgba(212,160,96,.25)','--azul-oscuro':'#150c04',
-            '--azul-medio':'#4a3418','--azul-glow':'rgba(212,160,96,.15)',
-            '--verde':'#7ab870','--rojo':'#c05030','--blanco':'#f5e6c8','--gris-claro':'#907060',
-            '--btn-close-filter':'brightness(0) saturate(100%) invert(1)',
-        },
+      oscuro: {
+        '--fondo':'#011936','--fondo-card':'#0a2240','--fondo-card2':'#0d2a4d',
+        '--texto':'#e2e8f0','--texto-muted':'#7a9bbf','--azul-claro':'#4DA8DA',
+        '--azul-borde':'rgba(77,168,218,.2)','--azul-oscuro':'#05244a',
+        '--azul-medio':'#0F3B6C','--azul-glow':'rgba(77,168,218,.15)',
+        '--verde':'#2ecc71','--rojo':'#c0392b','--blanco':'#e8edf2','--gris-claro':'#8899aa',
+        '--btn-close-filter':'brightness(0) saturate(100%) invert(1)',
+      },
+      claro: {
+        '--fondo':'#f0f4f8','--fondo-card':'#ffffff','--fondo-card2':'#e8eef5',
+        '--texto':'#1a2a3a','--texto-muted':'#4a6a8a','--azul-claro':'#B22A1A',
+        '--azul-borde':'rgba(178,42,26,.18)','--azul-oscuro':'#ddeaf5',
+        '--azul-medio':'#cfe0f0','--azul-glow':'rgba(178,42,26,.12)',
+        '--verde':'#1a8a4a','--rojo':'#B22A1A','--blanco':'#1a2a3a','--gris-claro':'#3a5a7a',
+        '--btn-close-filter':'none',
+      },
+      'alto-contraste': {
+        '--fondo':'#000000','--fondo-card':'#0a0a0a','--fondo-card2':'#111111',
+        '--texto':'#ffffff','--texto-muted':'#cccccc','--azul-claro':'#00cfff',
+        '--azul-borde':'rgba(0,207,255,.4)','--azul-oscuro':'#001a22',
+        '--azul-medio':'#00262f','--azul-glow':'rgba(0,207,255,.25)',
+        '--verde':'#00ff88','--rojo':'#ff4444','--blanco':'#ffffff','--gris-claro':'#aaaaaa',
+        '--btn-close-filter':'brightness(0) saturate(100%) invert(1)',
+      },
+      basecys: {
+        '--fondo':'#241008','--fondo-card':'#34160D','--fondo-card2':'#421B10',
+        '--texto':'#F2DFB8','--texto-muted':'#C9A876','--azul-claro':'#D9A441',
+        '--azul-borde':'rgba(217,164,65,.25)','--azul-oscuro':'#1A0A06',
+        '--azul-medio':'#4A2216','--azul-glow':'rgba(217,164,65,.15)',
+        '--verde':'#8AB86F','--rojo':'#B0392E','--blanco':'#F2DFB8','--gris-claro':'#B89868',
+        '--btn-close-filter':'brightness(0) saturate(100%) invert(1)',
+      },
+      sepia: {
+        '--fondo':'#1a0f05','--fondo-card':'#2c1f0e','--fondo-card2':'#3d2b14',
+        '--texto':'#f5e6c8','--texto-muted':'#a08060','--azul-claro':'#d4a060',
+        '--azul-borde':'rgba(212,160,96,.25)','--azul-oscuro':'#150c04',
+        '--azul-medio':'#4a3418','--azul-glow':'rgba(212,160,96,.15)',
+        '--verde':'#7ab870','--rojo':'#c05030','--blanco':'#f5e6c8','--gris-claro':'#907060',
+        '--btn-close-filter':'brightness(0) saturate(100%) invert(1)',
+      },
     };
 
     const densidades = {
-        compacto: { '--card-padding': '.75rem', '--gap-base': '.4rem', '--font-base': '.8rem' },
-        normal: { '--card-padding': '1.25rem', '--gap-base': '.75rem', '--font-base': '.875rem' },
-        relajado: { '--card-padding': '1.75rem', '--gap-base': '1.1rem', '--font-base': '.95rem' },
+      compacto: { '--card-padding': '.75rem', '--gap-base': '.4rem', '--font-base': '.8rem' },
+      normal: { '--card-padding': '1.25rem', '--gap-base': '.75rem', '--font-base': '.875rem' },
+      relajado: { '--card-padding': '1.75rem', '--gap-base': '1.1rem', '--font-base': '.95rem' },
     };
 
     function aplicarTema(nombreTema) {
-        const vars = temas[nombreTema] || temas.oscuro;
-        Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
-        root.dataset.cysTema = nombreTema;
-        const esClaro = (nombreTema === 'claro');
-        root.classList.toggle('cys-modo-claro', esClaro);
-        root.classList.toggle('cys-a11y-modo-claro', esClaro);
-        root.setAttribute('data-tema', nombreTema);
-        if (nombreTema === 'claro') {
-            root.classList.add('cys-a11y-modo-claro');
-        } else {
-            try {
-                const a11y = JSON.parse(localStorage.getItem('cys_a11y') || '{}');
-                if (a11y.modo !== 'claro') {
-                    root.classList.remove('cys-a11y-modo-claro');
-                }
-            } catch (e) {
-                root.classList.remove('cys-a11y-modo-claro');
-            }
+      const vars = temas[nombreTema] || temas.oscuro;
+      Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
+      root.dataset.cysTema = nombreTema;
+      const esClaro = (nombreTema === 'claro');
+      root.classList.toggle('cys-modo-claro', esClaro);
+      root.classList.toggle('cys-a11y-modo-claro', esClaro);
+      root.setAttribute('data-tema', nombreTema);
+      if (nombreTema === 'claro') {
+        root.classList.add('cys-a11y-modo-claro');
+      } else {
+        try {
+          const a11y = JSON.parse(localStorage.getItem('cys_a11y') || '{}');
+          if (a11y.modo !== 'claro') {
+            root.classList.remove('cys-a11y-modo-claro');
+          }
+        } catch (e) {
+          root.classList.remove('cys-a11y-modo-claro');
         }
+      }
     }
 
     function aplicarDensidad(nombreDensidad) {
-        const vars = densidades[nombreDensidad] || densidades.normal;
-        Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
+      const vars = densidades[nombreDensidad] || densidades.normal;
+      Object.entries(vars).forEach(([k, v]) => root.style.setProperty(k, v));
     }
 
     // Tema del sistema (lo fija un administrador; viene de <html data-tema-sistema="...">)
@@ -122,52 +122,52 @@
     //  2) se vuelve a leer localStorage (tema personal) y se reaplica todo.
     // configuracion.js la dispara justo después de guardar el tema.
     function sincronizarTemaCYS(evt) {
-        try {
-            const xhr = evt && evt.detail && evt.detail.xhr;
-            const html = (xhr && typeof xhr.responseText === 'string') ? xhr.responseText : '';
-            const m = html.match(/<html[^>]*\sdata-tema-sistema="([^"]*)"/i);
-            if (m && temas[m[1]]) root.dataset.temaSistema = m[1];
-        } catch (e) {}
+      try {
+        const xhr = evt && evt.detail && evt.detail.xhr;
+        const html = (xhr && typeof xhr.responseText === 'string') ? xhr.responseText : '';
+        const m = html.match(/<html[^>]*\sdata-tema-sistema="([^"]*)"/i);
+      if (m && temas[m[1]]) root.dataset.temaSistema = m[1];
+    } catch (e) {}
 
-        let cfgActual = {};
-        try { cfgActual = JSON.parse(localStorage.getItem('cys_config') || '{}'); } catch (e) { cfgActual = {}; }
+    let cfgActual = {};
+    try { cfgActual = JSON.parse(localStorage.getItem('cys_config') || '{}'); } catch (e) { cfgActual = {}; }
 
-        const sistemaActual = temas[root.dataset.temaSistema] ? root.dataset.temaSistema : 'oscuro';
-        const temaActual = (cfgActual.temaPersonal === true && temas[cfgActual.tema]) ? cfgActual.tema : sistemaActual;
+    const sistemaActual = temas[root.dataset.temaSistema] ? root.dataset.temaSistema : 'oscuro';
+    const temaActual = (cfgActual.temaPersonal === true && temas[cfgActual.tema]) ? cfgActual.tema : sistemaActual;
 
-        window.CYS_TEMA_SISTEMA = sistemaActual;
-        window.CYS_TEMA_SITIO = temaActual;
+    window.CYS_TEMA_SISTEMA = sistemaActual;
+    window.CYS_TEMA_SITIO = temaActual;
 
-        aplicarTema(temaActual);
-        aplicarDensidad(cfgActual.densidad);
+    aplicarTema(temaActual);
+    aplicarDensidad(cfgActual.densidad);
 
-        // El modo de accesibilidad (si no es "predeterminado") se aplica encima, igual que al cargar
-        if (typeof window.reaplicarA11yCYS === 'function') window.reaplicarA11yCYS();
-    }
-    window.sincronizarTemaCYS = sincronizarTemaCYS;
+    // El modo de accesibilidad (si no es "predeterminado") se aplica encima, igual que al cargar
+    if (typeof window.reaplicarA11yCYS === 'function') window.reaplicarA11yCYS();
+  }
+  window.sincronizarTemaCYS = sincronizarTemaCYS;
 
-    // Después de cada navegación/intercambio de htmx
-    document.addEventListener('htmx:afterSettle', function () {
-        sincronizarTemaCYS();
-        // Limpieza de posibles backdrops huérfanos tras navegación/swaps de htmx
-        if (!document.querySelector('.modal.show')) {
-            document.querySelectorAll('.modal-backdrop').forEach(function (b) { b.remove(); });
-            document.body.classList.remove('modal-open');
-            document.body.style.removeProperty('overflow');
-            document.body.style.removeProperty('padding-right');
-        }
-    });
+  // Después de cada navegación/intercambio de htmx
+  document.addEventListener('htmx:afterSettle', function () {
+      sincronizarTemaCYS();
+      // Limpieza de posibles backdrops huérfanos tras navegación/swaps de htmx
+      if (!document.querySelector('.modal.show')) {
+        document.querySelectorAll('.modal-backdrop').forEach(function (b) { b.remove(); });
+        document.body.classList.remove('modal-open');
+        document.body.style.removeProperty('overflow');
+        document.body.style.removeProperty('padding-right');
+      }
+  });
 
-    // Al volver con el botón atrás/adelante (htmx restaura la página desde su caché)
-    document.addEventListener('htmx:historyRestore', function () { sincronizarTemaCYS(); });
-    window.addEventListener('pageshow', function (e) {
-        if (e.persisted) sincronizarTemaCYS();
-    });
+  // Al volver con el botón atrás/adelante (htmx restaura la página desde su caché)
+  document.addEventListener('htmx:historyRestore', function () { sincronizarTemaCYS(); });
+  window.addEventListener('pageshow', function (e) {
+      if (e.persisted) sincronizarTemaCYS();
+  });
 
-    // Si el tema o la accesibilidad cambian desde otra pestaña
-    window.addEventListener('storage', function (e) {
-        if (e.key === 'cys_config' || e.key === 'cys_a11y') sincronizarTemaCYS();
-    });
+  // Si el tema o la accesibilidad cambian desde otra pestaña
+  window.addEventListener('storage', function (e) {
+      if (e.key === 'cys_config' || e.key === 'cys_a11y') sincronizarTemaCYS();
+  });
 })();
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[title]').forEach(function (el) {
@@ -180,77 +180,77 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 /* ============================================================
-   WIDGET DE ACCESIBILIDAD — agregado al final de base.js
-   Se guarda todo en localStorage bajo la clave 'cys_a11y' y se
-   reaplica solo en cada carga de página, en cualquier plantilla
-   que extienda base.html (por eso funciona igual en Reportes,
-   Ventas, Inventario, etc. sin repetir nada).
+WIDGET DE ACCESIBILIDAD — agregado al final de base.js
+Se guarda todo en localStorage bajo la clave 'cys_a11y' y se
+reaplica solo en cada carga de página, en cualquier plantilla
+que extienda base.html (por eso funciona igual en Reportes,
+Ventas, Inventario, etc. sin repetir nada).
 
-   El botón flotante queda FIJO en la esquina inferior izquierda
-   (la posición la define solo el CSS: .cys-a11y-toggle y
-   .cys-a11y-panel). Ya no se puede arrastrar.
+El botón flotante queda FIJO en la esquina inferior izquierda
+(la posición la define solo el CSS: .cys-a11y-toggle y
+.cys-a11y-panel). Ya no se puede arrastrar.
 
-   El "Modo de color" (Predeterminado / Alto contraste / Claro) reutiliza
-   window.aplicarTemaCYS() definida arriba en este mismo archivo,
-   así nunca queda desincronizado con el sistema de temas.
-   ============================================================ */
+El "Modo de color" (Predeterminado / Alto contraste / Claro) reutiliza
+window.aplicarTemaCYS() definida arriba en este mismo archivo,
+así nunca queda desincronizado con el sistema de temas.
+============================================================ */
 (function () {
 
     const A11Y_STORAGE_KEY = 'cys_a11y';
     const a11yRoot = document.documentElement;
 
     const a11yDefaults = {
-        fontSize: 100,       // porcentaje
-        modo: 'predeterminado',
-        contraste: false,
-        espaciado: false,
-        enlaces: false,
-        fuente: false,
+      fontSize: 100,       // porcentaje
+      modo: 'predeterminado',
+      contraste: false,
+      espaciado: false,
+      enlaces: false,
+      fuente: false,
     };
 
     function cargarConfigA11y() {
-        try {
-            return { ...a11yDefaults, ...JSON.parse(localStorage.getItem(A11Y_STORAGE_KEY) || '{}') };
-        } catch (e) {
-            return { ...a11yDefaults };
-        }
+      try {
+        return { ...a11yDefaults, ...JSON.parse(localStorage.getItem(A11Y_STORAGE_KEY) || '{}') };
+      } catch (e) {
+        return { ...a11yDefaults };
+      }
     }
 
     function guardarConfigA11y(cfg) {
-        localStorage.setItem(A11Y_STORAGE_KEY, JSON.stringify(cfg));
+      localStorage.setItem(A11Y_STORAGE_KEY, JSON.stringify(cfg));
     }
 
     let configA11y = cargarConfigA11y();
 
     function aplicarTodoA11y(cfg) {
-        // Tamaño de texto
-        a11yRoot.style.fontSize = cfg.fontSize + '%';
+      // Tamaño de texto
+      a11yRoot.style.fontSize = cfg.fontSize + '%';
 
-        // Modo de color -> delega en aplicarTemaCYS (definida arriba en este archivo).
-        // "predeterminado" = usar el tema efectivo del usuario (el suyo, o el del sistema).
-        if (typeof window.aplicarTemaCYS === 'function') {
-            if (cfg.modo === 'predeterminado') {
-                window.aplicarTemaCYS(window.CYS_TEMA_SITIO || 'oscuro');
-            } else {
-                window.aplicarTemaCYS(cfg.modo); // 'alto-contraste', 'claro', etc.
-            }
+      // Modo de color -> delega en aplicarTemaCYS (definida arriba en este archivo).
+      // "predeterminado" = usar el tema efectivo del usuario (el suyo, o el del sistema).
+      if (typeof window.aplicarTemaCYS === 'function') {
+        if (cfg.modo === 'predeterminado') {
+          window.aplicarTemaCYS(window.CYS_TEMA_SITIO || 'oscuro');
+        } else {
+          window.aplicarTemaCYS(cfg.modo); // 'alto-contraste', 'claro', etc.
         }
+      }
 
-        const esClaro = (cfg.modo === 'claro') || (cfg.modo === 'predeterminado' && (window.CYS_TEMA_SITIO === 'claro'));
-        a11yRoot.classList.toggle('cys-a11y-modo-claro', esClaro);
-        a11yRoot.classList.toggle('cys-modo-claro', esClaro);
-        if (esClaro) {
-            a11yRoot.dataset.cysTema = 'claro';
-        }
+      const esClaro = (cfg.modo === 'claro') || (cfg.modo === 'predeterminado' && (window.CYS_TEMA_SITIO === 'claro'));
+      a11yRoot.classList.toggle('cys-a11y-modo-claro', esClaro);
+      a11yRoot.classList.toggle('cys-modo-claro', esClaro);
+      if (esClaro) {
+        a11yRoot.dataset.cysTema = 'claro';
+      }
 
-        // Alto contraste
-        a11yRoot.classList.toggle('cys-a11y-contraste', cfg.contraste);
-        // Espaciado de texto
-        a11yRoot.classList.toggle('cys-a11y-espaciado', cfg.espaciado);
-        // Resaltar enlaces
-        a11yRoot.classList.toggle('cys-a11y-enlaces', cfg.enlaces);
-        // Fuente legible
-        a11yRoot.classList.toggle('cys-a11y-fuente', cfg.fuente);
+      // Alto contraste
+      a11yRoot.classList.toggle('cys-a11y-contraste', cfg.contraste);
+      // Espaciado de texto
+      a11yRoot.classList.toggle('cys-a11y-espaciado', cfg.espaciado);
+      // Resaltar enlaces
+      a11yRoot.classList.toggle('cys-a11y-enlaces', cfg.enlaces);
+      // Fuente legible
+      a11yRoot.classList.toggle('cys-a11y-fuente', cfg.fuente);
     }
 
     // Aplica de inmediato al cargar la página (antes de esperar el DOM completo)
@@ -259,8 +259,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // Permite que la resincronización del tema (primer bloque de este archivo)
     // vuelva a leer 'cys_a11y' y reaplique el modo de color tras una navegación htmx.
     window.reaplicarA11yCYS = function () {
-        configA11y = cargarConfigA11y();
-        aplicarTodoA11y(configA11y);
+      configA11y = cargarConfigA11y();
+      aplicarTodoA11y(configA11y);
     };
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -286,27 +286,27 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // ---- Refleja el estado guardado en los controles del panel ----
         function sincronizarUIA11y() {
-            fontVal.textContent = configA11y.fontSize + '%';
+          fontVal.textContent = configA11y.fontSize + '%';
 
-            modoBtns.forEach(btn => {
-                btn.classList.toggle('cys-a11y-colormode__btn--active', btn.dataset.modo === configA11y.modo);
-            });
+          modoBtns.forEach(btn => {
+              btn.classList.toggle('cys-a11y-colormode__btn--active', btn.dataset.modo === configA11y.modo);
+          });
 
-            chkContraste.checked = configA11y.contraste;
-            chkEspaciado.checked = configA11y.espaciado;
-            chkEnlaces.checked = configA11y.enlaces;
-            chkFuente.checked = configA11y.fuente;
+          chkContraste.checked = configA11y.contraste;
+          chkEspaciado.checked = configA11y.espaciado;
+          chkEnlaces.checked = configA11y.enlaces;
+          chkFuente.checked = configA11y.fuente;
         }
         sincronizarUIA11y();
 
         // ---- Abrir / cerrar panel ----
         function abrirPanelA11y() {
-            panel.classList.add('cys-a11y-panel--open');
-            toggleBtn.setAttribute('aria-expanded', 'true');
+          panel.classList.add('cys-a11y-panel--open');
+          toggleBtn.setAttribute('aria-expanded', 'true');
         }
         function cerrarPanelA11y() {
-            panel.classList.remove('cys-a11y-panel--open');
-            toggleBtn.setAttribute('aria-expanded', 'false');
+          panel.classList.remove('cys-a11y-panel--open');
+          toggleBtn.setAttribute('aria-expanded', 'false');
         }
 
         toggleBtn.addEventListener('click', function (e) {
@@ -318,7 +318,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // Cierra si haces click fuera del panel
         document.addEventListener('click', function (e) {
             if (!panel.contains(e.target) && e.target !== toggleBtn) {
-                cerrarPanelA11y();
+              cerrarPanelA11y();
             }
         });
 

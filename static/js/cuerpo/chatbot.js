@@ -69,19 +69,19 @@ function aydAbrirChatbot() {
     const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
     modal.show();
     setTimeout(() => {
-      const input = document.getElementById('ayd-chat-input-text');
-      if (input) input.focus();
-    }, 300);
+        const input = document.getElementById('ayd-chat-input-text');
+        if (input) input.focus();
+      }, 300);
   }
 }
 
 function aydIniciarChatDuda(titulo, contenido) {
   aydAbrirChatbot();
   setTimeout(() => {
-    const preg = `Tengo una duda sobre: ${titulo}`;
-    aydAgregarMensaje(preg, 'user');
-    aydSimularRespuestaBot(`Respondiendo a tu consulta sobre <strong>"${titulo}"</strong>:<br><br>${contenido}`);
-  }, 300);
+      const preg = `Tengo una duda sobre: ${titulo}`;
+      aydAgregarMensaje(preg, 'user');
+      aydSimularRespuestaBot(`Respondiendo a tu consulta sobre <strong>"${titulo}"</strong>:<br><br>${contenido}`);
+    }, 300);
 }
 
 function aydAgregarMensaje(texto, sender = 'bot') {
@@ -122,9 +122,9 @@ function aydSimularRespuestaBot(textoHTML) {
   container.scrollTop = container.scrollHeight;
 
   setTimeout(() => {
-    typingDiv.remove();
-    aydAgregarMensaje(textoHTML, 'bot');
-  }, 600);
+      typingDiv.remove();
+      aydAgregarMensaje(textoHTML, 'bot');
+    }, 600);
 }
 
 function aydEnviarMensajeChat(evt) {
@@ -154,13 +154,13 @@ function aydEnviarMensajeChat(evt) {
   } else {
     aydSimularRespuestaBot(`Entiendo tu consulta sobre <em>"${query}"</em>.<br><br>
     Te sugiero revisar el módulo de <strong>Ayuda</strong> o escribirnos en el formulario de contacto para asistencia personalizada.`);
+    }
   }
-}
 
-function aydLimpiarChat() {
-  const container = document.getElementById('ayd-chat-messages');
-  if (!container) return;
-  container.innerHTML = `
+  function aydLimpiarChat() {
+    const container = document.getElementById('ayd-chat-messages');
+    if (!container) return;
+    container.innerHTML = `
     <div class="ayd-msg ayd-msg-bot">
       <div class="ayd-chat-avatar"><img src="/static/img/muñeco_sin_fondo_.png" alt="Asistente CYS"></div>
       <div class="ayd-msg-bubble">
@@ -168,11 +168,11 @@ function aydLimpiarChat() {
       </div>
     </div>
   `;
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  const chatForm = document.getElementById('ayd-chat-form');
-  if (chatForm) {
-    chatForm.addEventListener('submit', aydEnviarMensajeChat);
   }
-});
+
+  document.addEventListener('DOMContentLoaded', () => {
+      const chatForm = document.getElementById('ayd-chat-form');
+      if (chatForm) {
+        chatForm.addEventListener('submit', aydEnviarMensajeChat);
+      }
+  });

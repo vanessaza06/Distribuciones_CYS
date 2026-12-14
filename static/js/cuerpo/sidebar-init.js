@@ -15,9 +15,9 @@ document.addEventListener('DOMContentLoaded', function () {
     try { cysCfg = JSON.parse(localStorage.getItem('cys_config') || '{}'); } catch (e) {}
     const esEscritorio = window.innerWidth > 768;
     if (cysCfg.sidebarAuto === true && esEscritorio) {
-        sidebarEl.classList.add('show');
-        document.body.classList.add('sidebar-open');
-        sidebarEl.style.visibility = 'visible';
+      sidebarEl.classList.add('show');
+      document.body.classList.add('sidebar-open');
+      sidebarEl.style.visibility = 'visible';
     }
 
     // Delegación de eventos: menuBtn vive dentro del área que sí se reemplaza
@@ -27,14 +27,14 @@ document.addEventListener('DOMContentLoaded', function () {
     // se haya regenerado el HTML a su alrededor.
     document.addEventListener('click', function (e) {
         if (e.target.closest('#menuBtn')) {
-            bsSidebar.toggle();
+          bsSidebar.toggle();
         }
     });
 
     // En cada evento limpiar lo que Bootstrap intenta poner
     function limpiarBootstrap() {
-        document.body.style.removeProperty('padding-right');
-        document.body.style.removeProperty('overflow');
+      document.body.style.removeProperty('padding-right');
+      document.body.style.removeProperty('overflow');
     }
 
     sidebarEl.addEventListener('show.bs.offcanvas', () => {

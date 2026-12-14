@@ -243,7 +243,7 @@ class NuevaCompraForm(forms.Form):
 
 class ProductoRegistroForm(forms.ModelForm):
     class Meta:
-        
+
         model  = Producto
         fields = ['nombre', 'descripcion', 'categoria']
         widgets = {
@@ -353,7 +353,7 @@ class LoteForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['bodega'].required = False
-    
+
     def clean_numero_lote(self):
         valor = (self.cleaned_data.get('numero_lote') or '').strip()
 
@@ -369,7 +369,7 @@ class LoteForm(forms.ModelForm):
         if repetido.exists():
             raise forms.ValidationError(f'Ya existe un lote con el número "{codigo}".')
         return codigo
-        
+
     def clean_cantidad_inicial(self):
         cantidad = self.cleaned_data.get('cantidad_inicial')
         if cantidad is None or cantidad < 1:
@@ -404,8 +404,8 @@ class AgendaInventarioForm(forms.ModelForm):
         }
 
 
-   
-        
+
+
 #-----CATEGORIA-----#
 class CategoriaForm(forms.ModelForm):
     class Meta:

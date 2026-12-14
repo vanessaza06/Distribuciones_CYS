@@ -6,477 +6,477 @@
 {% block nav_devoluciones %}active{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/proveedores/devoluciones_proveedor.css' %}?v=20261125d">
-<link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=20261203h">
-<link rel="stylesheet" href="{% static 'css/devoluciones/devoluciones.css' %}?v=20261210a">
+  <link rel="stylesheet" href="{% static 'css/proveedores/devoluciones_proveedor.css' %}?v=20261125d">
+  <link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=20261203h">
+  <link rel="stylesheet" href="{% static 'css/devoluciones/devoluciones.css' %}?v=20261210a">
 {% endblock %}
 
 {% block content %}
-<div class="dev-page container-fluid px-0">
+  <div class="dev-page container-fluid px-0">
 
-  <!-- ====== PESTAÑAS DE NAVEGACIÓN ====== -->
-  <div class="cys-dev-tabs" role="tablist">
-    <a href="?tab=cliente" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Ver y registrar devoluciones de clientes" class="cys-tab-btn {% if tab_activo != 'proveedor' %}active{% endif %}">
-      <i class="bi bi-people-fill"></i> Devoluciones de clientes
-    </a>
-    <a href="?tab=proveedor" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Ver y registrar devoluciones a proveedores" class="cys-tab-btn {% if tab_activo == 'proveedor' %}active{% endif %}">
-      <i class="bi bi-truck"></i> Devoluciones a proveedores
-    </a>
-  </div>
-
-  {% if tab_activo == 'proveedor' %}
-  <!-- ════════════════════════════════════════════════════════════════
-       SECCIÓN: DEVOLUCIONES A PROVEEDORES
-       ════════════════════════════════════════════════════════════════ -->
-
-  <!-- KPIs PROVEEDOR -->
-  <section class="dev-kpis mb-4" aria-label="Resumen devoluciones proveedor">
-    <article class="dev-kpi dev-kpi--cyan" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cantidad de devoluciones hechas a proveedores">
-      <i class="bi bi-truck"></i>
-      <div>
-        <span>Devoluciones</span>
-        <strong>{{ prov_total|default:0 }}</strong>
-        <small>a proveedores</small>
-      </div>
-    </article>
-
-    <article class="dev-kpi dev-kpi--green" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Suma del valor de todas las devoluciones a proveedores">
-      <i class="bi bi-currency-dollar"></i>
-      <div>
-        <span>Total devuelto</span>
-        <strong>${{ prov_monto|default:0|floatformat:0 }}</strong>
-        <small>monto reclamado</small>
-      </div>
-    </article>
-
-    <article class="dev-kpi dev-kpi--purple" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Devoluciones a proveedores aún sin resolver">
-      <i class="bi bi-clock-history"></i>
-      <div>
-        <span>Pendientes</span>
-        <strong>{{ prov_pendientes|default:0 }}</strong>
-        <small>por resolver · ${{ prov_monto_pendiente|default:0|floatformat:0 }}</small>
-      </div>
-    </article>
-
-    <article class="dev-kpi dev-kpi--orange" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Proveedores activos disponibles para devolver mercancía">
-      <i class="bi bi-box-arrow-left"></i>
-      <div>
-        <span>Proveedores</span>
-        <strong>{{ todos_proveedores|length|default:0 }}</strong>
-        <small>activos registrados</small>
-      </div>
-    </article>
-  </section>
-
-  <div class="w-100">
-    <!-- PANEL PRINCIPAL: FORMULARIO Y LISTA DE PROVEEDORES -->
-    <div class="dev-main w-100">
-      <section class="dev-card dev-process mb-4">
-        <div class="dev-card__head">
-          <div>
-            <span class="dev-section-label">Registro proveedor</span>
-            <h2>Nueva Devolución a Proveedor</h2>
-          </div>
-          <span class="badge badge-motivo" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Formulario de devolución de mercancía al proveedor"><i class="bi bi-arrow-return-left"></i> Proveedores</span>
-        </div>
-
-        <form method="post" action="{% url 'registrar_devolucion_proveedor' %}" class="dev-form mt-3" id="formDevolucionProveedor" novalidate>
-          {% csrf_token %}
-
-          <div class="dev-form__intro">
-            <i class="bi bi-truck"></i>
-            <div>
-              <h3>Datos del Proveedor y Producto</h3>
-              <p>Registra la mercancía dañada o sobrante devuelta al distribuidor.</p>
-            </div>
-          </div>
-
-          <div class="row g-3">
-            <!-- 1. Proveedor -->
-            <div class="col-md-6">
-              <label class="dev-label" for="id_devprov_proveedor" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Proveedor al que se le devolverá la mercancía">1. Proveedor <span class="text-danger">*</span></label>
-              <select name="proveedor" id="id_devprov_proveedor" class="form-select dev-select dev-searchable" data-placeholder="Busca un proveedor..." required>
-                <option value="">-- Selecciona un proveedor --</option>
-                {% for prov in todos_proveedores %}
-                  <option value="{{ prov.pk }}">{{ prov.nombre_empresa }}</option>
-                {% endfor %}
-              </select>
-            </div>
-
-            <!-- 2. Compra -->
-            <div class="col-md-6">
-              <label class="dev-label" for="id_devprov_compra" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Compra de la que proviene el producto a devolver">2. Compra realizada <span class="text-danger">*</span></label>
-              <select id="id_devprov_compra" class="form-select dev-select" disabled>
-                <option value="">Primero elige un proveedor</option>
-              </select>
-              <small class="dev-hint" id="devprovCompraHint"></small>
-            </div>
-
-            <!-- 3. Producto de la compra -->
-            <div class="col-12">
-              <label class="dev-label" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Producto de la compra que se va a devolver">3. Producto a devolver <span class="text-danger">*</span></label>
-              <input type="hidden" name="detalle_compra" id="id_devprov_detalle" required>
-              <div class="dev-items" id="devprovItems">
-                <div class="dev-items__empty">Elige una compra para ver sus productos.</div>
-              </div>
-            </div>
-
-            <!-- 4. Cantidad -->
-            <div class="col-md-4">
-              <label class="dev-label" for="id_devprov_cantidad" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Unidades a devolver; no puede superar lo comprado">4. Cantidad a devolver <span class="text-danger">*</span></label>
-              <input type="number" name="cantidad" id="id_devprov_cantidad" class="form-control dev-input-sm w-100" inputmode="numeric" pattern="[0-9]*" step="1" min="1" value="1" disabled required>
-              <small class="dev-hint" id="devprovStockHint">Selecciona un producto de la compra.</small>
-            </div>
-
-            <!-- Motivo -->
-            <div class="col-md-4">
-              <label class="dev-label" for="id_devprov_motivo" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Razón por la cual se devuelve el producto">Motivo <span class="text-danger">*</span></label>
-              <select name="motivo" id="id_devprov_motivo" class="form-select dev-select" required>
-                <option value="defectuoso">Producto defectuoso</option>
-                <option value="equivocado">Producto equivocado</option>
-                <option value="vencido">Producto vencido</option>
-                <option value="empaque_danado">Empaque dañado</option>
-                <option value="exceso">Exceso de pedido</option>
-                <option value="otro" selected>Otro motivo</option>
-              </select>
-            </div>
-
-            <!-- Tipo Resolución -->
-            <div class="col-md-4">
-              <label class="dev-label" for="id_devprov_resolucion" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cómo compensará el proveedor la devolución">Solución requerida <span class="text-danger">*</span></label>
-              <select name="tipo_resolucion" id="id_devprov_resolucion" class="form-select dev-select" required>
-                <option value="nota_credito" selected>Nota crédito</option>
-                <option value="reembolso">Reembolso en efectivo</option>
-                <option value="reposicion">Reposición de producto</option>
-              </select>
-            </div>
-
-            <!-- Observaciones -->
-            <div class="col-12">
-              <label class="dev-label" for="id_devprov_obs" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Detalle adicional sobre la devolución (opcional)">Observaciones <span>opcional</span></label>
-              <input type="text" name="observaciones" id="id_devprov_obs" class="form-control dev-textarea dev-input-compact" placeholder="Ej: Lote dañado de fábrica...">
-            </div>
-          </div>
-
-          <div class="dev-total-live mt-3" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cantidad × precio unitario del producto seleccionado">
-            <span>Total a reclamar</span>
-            <strong id="devprovTotal">$0</strong>
-          </div>
-
-          <div class="dev-actions mt-4">
-            <button class="dev-btn dev-btn--primary" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Guardar la devolución a proveedor">
-              <i class="bi bi-check2-circle"></i> Registrar devolución a proveedor
-            </button>
-          </div>
-        </form>
-      </section>
-
-      <!-- HISTORIAL PROVEEDORES -->
-      <section class="dev-card p-3">
-        <div class="dev-card__head mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <div>
-            <span class="dev-section-label">Historial</span>
-            <h2>Devoluciones Registradas a Proveedores</h2>
-          </div>
-          <div class="d-flex align-items-center gap-2">
-            <span class="badge badge-motivo" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Total de devoluciones a proveedores registradas">{{ devoluciones_proveedor|length }} registros</span>
-          </div>
-        </div>
-
-        <!-- BUSCADOR Y FILTROS (MISMO DISEÑO QUE COMPRAS) -->
-        <div class="dev-bp-card mb-3" id="dev-prov-bp-container">
-          <div class="input-group position-relative">
-            <input type="text" id="filtroProvTexto" class="form-control dev-bp-input" autocomplete="off"
-                   placeholder="Buscar devolución por número, proveedor o producto…"
-                   title="Filtra la tabla por número, proveedor o producto">
-
-            <button class="btn dev-bp-btn-outline dev-bp-btn-filtro" type="button" id="dev-prov-btn-filtro"
-                    data-bs-toggle="collapse" data-bs-target="#dev-prov-filtros"
-                    aria-expanded="false" aria-controls="dev-prov-filtros"
-                    title="Filtrar devoluciones">
-              <i class="bi bi-funnel"></i>
-              <i class="bi bi-chevron-down dev-bp-filtro-chevron ms-1"></i>
-            </button>
-
-            <button class="btn dev-bp-btn-primary" type="button" id="dev-prov-btn-buscar" title="Buscar devoluciones">
-              <i class="bi bi-search"></i>
-            </button>
-          </div>
-
-          <div class="collapse" id="dev-prov-filtros">
-            <div class="dev-bp-filtros-panel">
-              <div class="row g-2 align-items-end">
-                <div class="col-md-3">
-                  <label class="form-label dev-bp-label" for="filtroProvDesde">Desde</label>
-                  <input type="date" id="filtroProvDesde" class="form-control dev-bp-field" title="Devoluciones desde esta fecha">
-                </div>
-                <div class="col-md-3">
-                  <label class="form-label dev-bp-label" for="filtroProvHasta">Hasta</label>
-                  <input type="date" id="filtroProvHasta" class="form-control dev-bp-field" title="Devoluciones hasta esta fecha">
-                </div>
-                <div class="col-md-2">
-                  <label class="form-label dev-bp-label" for="filtroProvEstado">Estado</label>
-                  <select id="filtroProvEstado" class="form-select dev-bp-field">
-                    <option value="todos">Todos</option>
-                    <option value="pendiente">Pendiente</option>
-                    <option value="aprobada">Aprobada</option>
-                    <option value="aplicada">Aplicada</option>
-                    <option value="rechazada">Rechazada</option>
-                  </select>
-                </div>
-                <div class="col-md-2">
-                  <label class="form-label dev-bp-label" for="filtroProvSolucion">Solución</label>
-                  <select id="filtroProvSolucion" class="form-select dev-bp-field">
-                    <option value="todos">Todas</option>
-                    <option value="nota_credito">Nota crédito</option>
-                    <option value="reembolso">Reembolso</option>
-                    <option value="reposicion">Reposición</option>
-                  </select>
-                </div>
-                <div class="col-md-2">
-                  <button type="button" id="dev-prov-btn-limpiar" class="btn dev-bp-btn-outline w-100" title="Quitar todos los filtros">
-                    <i class="bi bi-x-circle me-1"></i> Limpiar
-                  </button>
-                </div>
-              </div>
-              <p class="dev-bp-label small mb-0 mt-2">
-                <i class="bi bi-info-circle me-1"></i>
-                Estos filtros se aplican a la tabla de devoluciones registradas a proveedores.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- CABECERA DE TABLA (MISMO DISEÑO QUE PROVEEDORES) -->
-        <div class="dev-tabla-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <div class="cys-card__title mb-0">
-            <i class="bi bi-table cys-card__title-icon"></i>Tabla de devoluciones a proveedores
-          </div>
-          <!-- EXPORTAR (servidor): Excel / PDF / Imprimir -->
-          <div id="dev-export-proveedor" class="d-flex align-items-center gap-2 px-3 py-2" data-dev-export-scope="proveedor">
-            <div class="dropdown d-inline-block">
-              <button class="btn cat-btn-exportar dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <i class="bi bi-box-arrow-up"></i>
-                <span>Exportar</span>
-                <i class="bi bi-chevron-down dev-export__chevron"></i>
-              </button>
-              <ul class="dropdown-menu dropdown-menu-end cat-dropdown-export">
-                <li>
-                  <button class="dropdown-item" type="button" data-dev-export="excel">
-                    <i class="bi bi-file-earmark-excel"></i><span>Excel</span>
-                  </button>
-                </li>
-                <li>
-                  <button class="dropdown-item" type="button" data-dev-export="pdf">
-                    <i class="bi bi-file-earmark-pdf"></i><span>PDF</span>
-                  </button>
-                </li>
-                <li>
-                  <button class="dropdown-item" type="button" data-dev-export="imprimir">
-                    <i class="bi bi-printer"></i><span>Imprimir</span>
-                  </button>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <div class="table-responsive dev-table-wrap dev-table-wrap--menu mt-2">
-          <table class="cys-inv-table table dev-table align-middle mb-0 w-100" id="tablaDevolucionesProveedor">
-            <thead>
-              <tr>
-                <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Consecutivo de la devolución al proveedor">Número</th>
-                <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Fecha y hora del registro">Fecha</th>
-                <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Proveedor que recibe la devolución">Proveedor</th>
-                <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Producto devuelto, cantidad y precio unitario">Producto</th>
-                <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Razón de la devolución">Motivo</th>
-                <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Compensación solicitada al proveedor">Solución</th>
-                <th class="text-end" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Valor total reclamado">Total</th>
-                <th class="text-center" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Estado actual de la devolución">Estado</th>
-                <th class="text-center" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Acciones disponibles para esta devolución">Acción</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for dp in devoluciones_proveedor %}
-              <tr data-fecha="{{ dp.fecha|date:'Y-m-d' }}" data-estado="{{ dp.estado }}" data-solucion="{{ dp.tipo_resolucion }}">
-                <td data-order="{{ dp.numero_proveedor }}"><strong>{{ dp.numero }}</strong></td>
-                <td data-order="{{ dp.fecha|date:'Y-m-d H:i:s' }}">{{ dp.fecha|date:'d/m/Y H:i' }}</td>
-                <td>{{ dp.proveedor.nombre_empresa }}</td>
-                <td>
-                  {{ dp.producto_nombre|default:"—" }}
-                  <small class="d-block text-muted">{{ dp.cantidad_devuelta }} und × ${{ dp.precio_unitario_devuelto|floatformat:0 }}{% if dp.texto_observaciones %} · {{ dp.texto_observaciones|truncatechars:40 }}{% endif %}</small>
-                </td>
-                <td><span class="badge badge-motivo">{{ dp.get_motivo_display }}</span></td>
-                <td>{{ dp.get_tipo_resolucion_display }}</td>
-                <td class="text-end dev-money">${{ dp.total_devuelto|floatformat:0 }}</td>
-                <td class="text-center" data-order="{{ dp.estado }}">
-                  {% if dp.estado == 'pendiente' %}
-                    <span class="badge-estado badge-pendiente"><i class="bi bi-clock-history"></i> Pendiente</span>
-                  {% elif dp.estado == 'aprobada' %}
-                    <span class="badge-estado badge-aprobada"><i class="bi bi-hand-thumbs-up"></i> Aprobada</span>
-                  {% elif dp.estado == 'aplicada' %}
-                    <span class="badge-estado badge-aplicada"><i class="bi bi-check-all"></i> Aplicada</span>
-                  {% else %}
-                    <span class="badge-estado badge-rechazada"><i class="bi bi-x-circle"></i> Rechazada</span>
-                  {% endif %}
-                </td>
-                <td class="text-center">
-                  <div class="dd-wrap">
-                    <button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" aria-label="Acciones de {{ dp.numero }}" title="Acciones">
-                      <i class="bi bi-three-dots"></i>
-                    </button>
-                    <div class="dd-menu" role="menu">
-                      <a class="dd-item" href="{% url 'detalle_devolucion_proveedor' dp.numero_proveedor %}" title="Abrir el detalle de la devolución">
-                        <i class="bi bi-eye"></i> Ver detalles
-                      </a>
-                      {% if dp.estado == 'pendiente' %}
-                      <div class="dd-sep"></div>
-                      <a class="dd-item" href="{% url 'detalle_devolucion_proveedor' dp.numero_proveedor %}?accion=aprobada" title="Aprobar la devolución">
-                        <i class="bi bi-check-circle"></i> Aprobar
-                      </a>
-                      {% elif dp.estado == 'aprobada' %}
-                      <div class="dd-sep"></div>
-                      <a class="dd-item" href="{% url 'detalle_devolucion_proveedor' dp.numero_proveedor %}?accion=aplicada" title="Aplicar la devolución y descontar inventario">
-                        <i class="bi bi-check-all"></i> Aplicar
-                      </a>
-                      {% endif %}
-                      {% if dp.estado == 'pendiente' or dp.estado == 'aprobada' %}
-                      <div class="dd-sep"></div>
-                      <a class="dd-item danger" href="{% url 'detalle_devolucion_proveedor' dp.numero_proveedor %}?accion=rechazada" title="Rechazar la devolución">
-                        <i class="bi bi-x-circle"></i> Rechazar
-                      </a>
-                      {% endif %}
-                    </div>
-                  </div>
-                </td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      </section>
+    <!-- ====== PESTAÑAS DE NAVEGACIÓN ====== -->
+    <div class="cys-dev-tabs" role="tablist">
+      <a href="?tab=cliente" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Ver y registrar devoluciones de clientes" class="cys-tab-btn {% if tab_activo != 'proveedor' %}active{% endif %}">
+        <i class="bi bi-people-fill"></i> Devoluciones de clientes
+      </a>
+      <a href="?tab=proveedor" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Ver y registrar devoluciones a proveedores" class="cys-tab-btn {% if tab_activo == 'proveedor' %}active{% endif %}">
+        <i class="bi bi-truck"></i> Devoluciones a proveedores
+      </a>
     </div>
-  </div>
+
+    {% if tab_activo == 'proveedor' %}
+      <!-- ════════════════════════════════════════════════════════════════
+      SECCIÓN: DEVOLUCIONES A PROVEEDORES
+      ════════════════════════════════════════════════════════════════ -->
+
+      <!-- KPIs PROVEEDOR -->
+      <section class="dev-kpis mb-4" aria-label="Resumen devoluciones proveedor">
+        <article class="dev-kpi dev-kpi--cyan" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cantidad de devoluciones hechas a proveedores">
+          <i class="bi bi-truck"></i>
+          <div>
+            <span>Devoluciones</span>
+            <strong>{{ prov_total|default:0 }}</strong>
+            <small>a proveedores</small>
+          </div>
+        </article>
+
+        <article class="dev-kpi dev-kpi--green" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Suma del valor de todas las devoluciones a proveedores">
+          <i class="bi bi-currency-dollar"></i>
+          <div>
+            <span>Total devuelto</span>
+            <strong>${{ prov_monto|default:0|floatformat:0 }}</strong>
+            <small>monto reclamado</small>
+          </div>
+        </article>
+
+        <article class="dev-kpi dev-kpi--purple" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Devoluciones a proveedores aún sin resolver">
+          <i class="bi bi-clock-history"></i>
+          <div>
+            <span>Pendientes</span>
+            <strong>{{ prov_pendientes|default:0 }}</strong>
+            <small>por resolver · ${{ prov_monto_pendiente|default:0|floatformat:0 }}</small>
+          </div>
+        </article>
+
+        <article class="dev-kpi dev-kpi--orange" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Proveedores activos disponibles para devolver mercancía">
+          <i class="bi bi-box-arrow-left"></i>
+          <div>
+            <span>Proveedores</span>
+            <strong>{{ todos_proveedores|length|default:0 }}</strong>
+            <small>activos registrados</small>
+          </div>
+        </article>
+      </section>
+
+      <div class="w-100">
+        <!-- PANEL PRINCIPAL: FORMULARIO Y LISTA DE PROVEEDORES -->
+        <div class="dev-main w-100">
+          <section class="dev-card dev-process mb-4">
+            <div class="dev-card__head">
+              <div>
+                <span class="dev-section-label">Registro proveedor</span>
+                <h2>Nueva Devolución a Proveedor</h2>
+              </div>
+              <span class="badge badge-motivo" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Formulario de devolución de mercancía al proveedor"><i class="bi bi-arrow-return-left"></i> Proveedores</span>
+            </div>
+
+            <form method="post" action="{% url 'registrar_devolucion_proveedor' %}" class="dev-form mt-3" id="formDevolucionProveedor" novalidate>
+              {% csrf_token %}
+
+              <div class="dev-form__intro">
+                <i class="bi bi-truck"></i>
+                <div>
+                  <h3>Datos del Proveedor y Producto</h3>
+                  <p>Registra la mercancía dañada o sobrante devuelta al distribuidor.</p>
+                </div>
+              </div>
+
+              <div class="row g-3">
+                <!-- 1. Proveedor -->
+                <div class="col-md-6">
+                  <label class="dev-label" for="id_devprov_proveedor" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Proveedor al que se le devolverá la mercancía">1. Proveedor <span class="text-danger">*</span></label>
+                  <select name="proveedor" id="id_devprov_proveedor" class="form-select dev-select dev-searchable" data-placeholder="Busca un proveedor..." required>
+                    <option value="">-- Selecciona un proveedor --</option>
+                    {% for prov in todos_proveedores %}
+                      <option value="{{ prov.pk }}">{{ prov.nombre_empresa }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+
+                <!-- 2. Compra -->
+                <div class="col-md-6">
+                  <label class="dev-label" for="id_devprov_compra" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Compra de la que proviene el producto a devolver">2. Compra realizada <span class="text-danger">*</span></label>
+                  <select id="id_devprov_compra" class="form-select dev-select" disabled>
+                    <option value="">Primero elige un proveedor</option>
+                  </select>
+                  <small class="dev-hint" id="devprovCompraHint"></small>
+                </div>
+
+                <!-- 3. Producto de la compra -->
+                <div class="col-12">
+                  <label class="dev-label" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Producto de la compra que se va a devolver">3. Producto a devolver <span class="text-danger">*</span></label>
+                  <input type="hidden" name="detalle_compra" id="id_devprov_detalle" required>
+                  <div class="dev-items" id="devprovItems">
+                    <div class="dev-items__empty">Elige una compra para ver sus productos.</div>
+                  </div>
+                </div>
+
+                <!-- 4. Cantidad -->
+                <div class="col-md-4">
+                  <label class="dev-label" for="id_devprov_cantidad" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Unidades a devolver; no puede superar lo comprado">4. Cantidad a devolver <span class="text-danger">*</span></label>
+                  <input type="number" name="cantidad" id="id_devprov_cantidad" class="form-control dev-input-sm w-100" inputmode="numeric" pattern="[0-9]*" step="1" min="1" value="1" disabled required>
+                  <small class="dev-hint" id="devprovStockHint">Selecciona un producto de la compra.</small>
+                </div>
+
+                <!-- Motivo -->
+                <div class="col-md-4">
+                  <label class="dev-label" for="id_devprov_motivo" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Razón por la cual se devuelve el producto">Motivo <span class="text-danger">*</span></label>
+                  <select name="motivo" id="id_devprov_motivo" class="form-select dev-select" required>
+                    <option value="defectuoso">Producto defectuoso</option>
+                    <option value="equivocado">Producto equivocado</option>
+                    <option value="vencido">Producto vencido</option>
+                    <option value="empaque_danado">Empaque dañado</option>
+                    <option value="exceso">Exceso de pedido</option>
+                    <option value="otro" selected>Otro motivo</option>
+                  </select>
+                </div>
+
+                <!-- Tipo Resolución -->
+                <div class="col-md-4">
+                  <label class="dev-label" for="id_devprov_resolucion" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cómo compensará el proveedor la devolución">Solución requerida <span class="text-danger">*</span></label>
+                  <select name="tipo_resolucion" id="id_devprov_resolucion" class="form-select dev-select" required>
+                    <option value="nota_credito" selected>Nota crédito</option>
+                    <option value="reembolso">Reembolso en efectivo</option>
+                    <option value="reposicion">Reposición de producto</option>
+                  </select>
+                </div>
+
+                <!-- Observaciones -->
+                <div class="col-12">
+                  <label class="dev-label" for="id_devprov_obs" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Detalle adicional sobre la devolución (opcional)">Observaciones <span>opcional</span></label>
+                  <input type="text" name="observaciones" id="id_devprov_obs" class="form-control dev-textarea dev-input-compact" placeholder="Ej: Lote dañado de fábrica...">
+                </div>
+              </div>
+
+              <div class="dev-total-live mt-3" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cantidad × precio unitario del producto seleccionado">
+                <span>Total a reclamar</span>
+                <strong id="devprovTotal">$0</strong>
+              </div>
+
+              <div class="dev-actions mt-4">
+                <button class="dev-btn dev-btn--primary" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Guardar la devolución a proveedor">
+                  <i class="bi bi-check2-circle"></i> Registrar devolución a proveedor
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- HISTORIAL PROVEEDORES -->
+          <section class="dev-card p-3">
+            <div class="dev-card__head mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div>
+                <span class="dev-section-label">Historial</span>
+                <h2>Devoluciones Registradas a Proveedores</h2>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge badge-motivo" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Total de devoluciones a proveedores registradas">{{ devoluciones_proveedor|length }} registros</span>
+              </div>
+            </div>
+
+            <!-- BUSCADOR Y FILTROS (MISMO DISEÑO QUE COMPRAS) -->
+            <div class="dev-bp-card mb-3" id="dev-prov-bp-container">
+              <div class="input-group position-relative">
+                <input type="text" id="filtroProvTexto" class="form-control dev-bp-input" autocomplete="off"
+                placeholder="Buscar devolución por número, proveedor o producto…"
+                title="Filtra la tabla por número, proveedor o producto">
+
+                <button class="btn dev-bp-btn-outline dev-bp-btn-filtro" type="button" id="dev-prov-btn-filtro"
+                data-bs-toggle="collapse" data-bs-target="#dev-prov-filtros"
+                aria-expanded="false" aria-controls="dev-prov-filtros"
+                title="Filtrar devoluciones">
+                <i class="bi bi-funnel"></i>
+                <i class="bi bi-chevron-down dev-bp-filtro-chevron ms-1"></i>
+              </button>
+
+              <button class="btn dev-bp-btn-primary" type="button" id="dev-prov-btn-buscar" title="Buscar devoluciones">
+                <i class="bi bi-search"></i>
+              </button>
+            </div>
+
+            <div class="collapse" id="dev-prov-filtros">
+              <div class="dev-bp-filtros-panel">
+                <div class="row g-2 align-items-end">
+                  <div class="col-md-3">
+                    <label class="form-label dev-bp-label" for="filtroProvDesde">Desde</label>
+                    <input type="date" id="filtroProvDesde" class="form-control dev-bp-field" title="Devoluciones desde esta fecha">
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label dev-bp-label" for="filtroProvHasta">Hasta</label>
+                    <input type="date" id="filtroProvHasta" class="form-control dev-bp-field" title="Devoluciones hasta esta fecha">
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label dev-bp-label" for="filtroProvEstado">Estado</label>
+                    <select id="filtroProvEstado" class="form-select dev-bp-field">
+                      <option value="todos">Todos</option>
+                      <option value="pendiente">Pendiente</option>
+                      <option value="aprobada">Aprobada</option>
+                      <option value="aplicada">Aplicada</option>
+                      <option value="rechazada">Rechazada</option>
+                    </select>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label dev-bp-label" for="filtroProvSolucion">Solución</label>
+                    <select id="filtroProvSolucion" class="form-select dev-bp-field">
+                      <option value="todos">Todas</option>
+                      <option value="nota_credito">Nota crédito</option>
+                      <option value="reembolso">Reembolso</option>
+                      <option value="reposicion">Reposición</option>
+                    </select>
+                  </div>
+                  <div class="col-md-2">
+                    <button type="button" id="dev-prov-btn-limpiar" class="btn dev-bp-btn-outline w-100" title="Quitar todos los filtros">
+                      <i class="bi bi-x-circle me-1"></i> Limpiar
+                    </button>
+                  </div>
+                </div>
+                <p class="dev-bp-label small mb-0 mt-2">
+                  <i class="bi bi-info-circle me-1"></i>
+                  Estos filtros se aplican a la tabla de devoluciones registradas a proveedores.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- CABECERA DE TABLA (MISMO DISEÑO QUE PROVEEDORES) -->
+          <div class="dev-tabla-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="cys-card__title mb-0">
+              <i class="bi bi-table cys-card__title-icon"></i>Tabla de devoluciones a proveedores
+            </div>
+            <!-- EXPORTAR (servidor): Excel / PDF / Imprimir -->
+            <div id="dev-export-proveedor" class="d-flex align-items-center gap-2 px-3 py-2" data-dev-export-scope="proveedor">
+              <div class="dropdown d-inline-block">
+                <button class="btn cat-btn-exportar dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  <i class="bi bi-box-arrow-up"></i>
+                  <span>Exportar</span>
+                  <i class="bi bi-chevron-down dev-export__chevron"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end cat-dropdown-export">
+                  <li>
+                    <button class="dropdown-item" type="button" data-dev-export="excel">
+                      <i class="bi bi-file-earmark-excel"></i><span>Excel</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button class="dropdown-item" type="button" data-dev-export="pdf">
+                      <i class="bi bi-file-earmark-pdf"></i><span>PDF</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button class="dropdown-item" type="button" data-dev-export="imprimir">
+                      <i class="bi bi-printer"></i><span>Imprimir</span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-responsive dev-table-wrap dev-table-wrap--menu mt-2">
+            <table class="cys-inv-table table dev-table align-middle mb-0 w-100" id="tablaDevolucionesProveedor">
+              <thead>
+                <tr>
+                  <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Consecutivo de la devolución al proveedor">Número</th>
+                  <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Fecha y hora del registro">Fecha</th>
+                  <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Proveedor que recibe la devolución">Proveedor</th>
+                  <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Producto devuelto, cantidad y precio unitario">Producto</th>
+                  <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Razón de la devolución">Motivo</th>
+                  <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Compensación solicitada al proveedor">Solución</th>
+                  <th class="text-end" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Valor total reclamado">Total</th>
+                  <th class="text-center" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Estado actual de la devolución">Estado</th>
+                  <th class="text-center" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Acciones disponibles para esta devolución">Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for dp in devoluciones_proveedor %}
+                  <tr data-fecha="{{ dp.fecha|date:'Y-m-d' }}" data-estado="{{ dp.estado }}" data-solucion="{{ dp.tipo_resolucion }}">
+                    <td data-order="{{ dp.numero_proveedor }}"><strong>{{ dp.numero }}</strong></td>
+                    <td data-order="{{ dp.fecha|date:'Y-m-d H:i:s' }}">{{ dp.fecha|date:'d/m/Y H:i' }}</td>
+                    <td>{{ dp.proveedor.nombre_empresa }}</td>
+                    <td>
+                      {{ dp.producto_nombre|default:"—" }}
+                      <small class="d-block text-muted">{{ dp.cantidad_devuelta }} und × ${{ dp.precio_unitario_devuelto|floatformat:0 }}{% if dp.texto_observaciones %} · {{ dp.texto_observaciones|truncatechars:40 }}{% endif %}</small>
+                    </td>
+                    <td><span class="badge badge-motivo">{{ dp.get_motivo_display }}</span></td>
+                    <td>{{ dp.get_tipo_resolucion_display }}</td>
+                    <td class="text-end dev-money">${{ dp.total_devuelto|floatformat:0 }}</td>
+                    <td class="text-center" data-order="{{ dp.estado }}">
+                      {% if dp.estado == 'pendiente' %}
+                        <span class="badge-estado badge-pendiente"><i class="bi bi-clock-history"></i> Pendiente</span>
+                      {% elif dp.estado == 'aprobada' %}
+                        <span class="badge-estado badge-aprobada"><i class="bi bi-hand-thumbs-up"></i> Aprobada</span>
+                      {% elif dp.estado == 'aplicada' %}
+                        <span class="badge-estado badge-aplicada"><i class="bi bi-check-all"></i> Aplicada</span>
+                      {% else %}
+                        <span class="badge-estado badge-rechazada"><i class="bi bi-x-circle"></i> Rechazada</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-center">
+                      <div class="dd-wrap">
+                        <button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" aria-label="Acciones de {{ dp.numero }}" title="Acciones">
+                          <i class="bi bi-three-dots"></i>
+                        </button>
+                        <div class="dd-menu" role="menu">
+                          <a class="dd-item" href="{% url 'detalle_devolucion_proveedor' dp.numero_proveedor %}" title="Abrir el detalle de la devolución">
+                            <i class="bi bi-eye"></i> Ver detalles
+                          </a>
+                          {% if dp.estado == 'pendiente' %}
+                            <div class="dd-sep"></div>
+                            <a class="dd-item" href="{% url 'detalle_devolucion_proveedor' dp.numero_proveedor %}?accion=aprobada" title="Aprobar la devolución">
+                              <i class="bi bi-check-circle"></i> Aprobar
+                            </a>
+                          {% elif dp.estado == 'aprobada' %}
+                            <div class="dd-sep"></div>
+                            <a class="dd-item" href="{% url 'detalle_devolucion_proveedor' dp.numero_proveedor %}?accion=aplicada" title="Aplicar la devolución y descontar inventario">
+                              <i class="bi bi-check-all"></i> Aplicar
+                            </a>
+                          {% endif %}
+                          {% if dp.estado == 'pendiente' or dp.estado == 'aprobada' %}
+                            <div class="dd-sep"></div>
+                            <a class="dd-item danger" href="{% url 'detalle_devolucion_proveedor' dp.numero_proveedor %}?accion=rechazada" title="Rechazar la devolución">
+                              <i class="bi bi-x-circle"></i> Rechazar
+                            </a>
+                          {% endif %}
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
 
   {% else %}
-  <!-- ════════════════════════════════════════════════════════════════
-       SECCIÓN: DEVOLUCIONES DE CLIENTES
-       ════════════════════════════════════════════════════════════════ -->
-  <section class="dev-kpis" aria-label="Resumen de devoluciones">
-    <article class="dev-kpi dev-kpi--cyan" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Total de devoluciones de clientes registradas"><i class="bi bi-receipt"></i><div><span>Devoluciones</span><strong>{{ devoluciones|length }}</strong><small>registradas</small></div></article>
-    <article class="dev-kpi dev-kpi--green" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Productos de la venta seleccionada"><i class="bi bi-box-seam"></i><div><span>Productos</span><strong>{{ detalles_con_estado|length|default:0 }}</strong><small>{% if venta %}en venta seleccionada{% else %}por seleccionar{% endif %}</small></div></article>
-    <article class="dev-kpi dev-kpi--purple" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Paso actual del proceso guiado de devolución"><i class="bi bi-signpost-split"></i><div><span>Proceso</span><strong>{{ paso }}/6</strong><small>paso actual</small></div></article>
-    <article class="dev-kpi dev-kpi--orange" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Ventas disponibles para gestionar una devolución"><i class="bi bi-bag-check"></i><div><span>Ventas</span><strong>{{ ventas|length }}</strong><small>disponibles para gestionar</small></div></article>
-  </section>
+    <!-- ════════════════════════════════════════════════════════════════
+    SECCIÓN: DEVOLUCIONES DE CLIENTES
+    ════════════════════════════════════════════════════════════════ -->
+    <section class="dev-kpis" aria-label="Resumen de devoluciones">
+      <article class="dev-kpi dev-kpi--cyan" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Total de devoluciones de clientes registradas"><i class="bi bi-receipt"></i><div><span>Devoluciones</span><strong>{{ devoluciones|length }}</strong><small>registradas</small></div></article>
+      <article class="dev-kpi dev-kpi--green" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Productos de la venta seleccionada"><i class="bi bi-box-seam"></i><div><span>Productos</span><strong>{{ detalles_con_estado|length|default:0 }}</strong><small>{% if venta %}en venta seleccionada{% else %}por seleccionar{% endif %}</small></div></article>
+      <article class="dev-kpi dev-kpi--purple" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Paso actual del proceso guiado de devolución"><i class="bi bi-signpost-split"></i><div><span>Proceso</span><strong>{{ paso }}/6</strong><small>paso actual</small></div></article>
+      <article class="dev-kpi dev-kpi--orange" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Ventas disponibles para gestionar una devolución"><i class="bi bi-bag-check"></i><div><span>Ventas</span><strong>{{ ventas|length }}</strong><small>disponibles para gestionar</small></div></article>
+    </section>
 
-  <div class="dev-layout">
-    <div class="dev-main">
-      <section class="dev-card dev-process">
-        <div class="dev-card__head">
-          <div><span class="dev-section-label">Proceso guiado</span><h2>Solicitud de devolución cliente</h2></div>
-          <span class="d-inline-block" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Consultar la política de devoluciones"><button class="dev-policy-link" type="button" data-bs-toggle="modal" data-bs-target="#modalPolitica"><i class="bi bi-shield-check"></i> Ver política</button></span>
-        </div>
+    <div class="dev-layout">
+      <div class="dev-main">
+        <section class="dev-card dev-process">
+          <div class="dev-card__head">
+            <div><span class="dev-section-label">Proceso guiado</span><h2>Solicitud de devolución cliente</h2></div>
+            <span class="d-inline-block" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Consultar la política de devoluciones"><button class="dev-policy-link" type="button" data-bs-toggle="modal" data-bs-target="#modalPolitica"><i class="bi bi-shield-check"></i> Ver política</button></span>
+          </div>
 
-        <ol class="dev-stepper" aria-label="Progreso de la devolución">
-          <li data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Elegir la venta original" class="{% if paso >= 1 %}is-done{% endif %} {% if paso == 1 %}is-current{% endif %}"><span>1</span><small>Venta</small></li>
-          <li data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Marcar productos y cantidades" class="{% if paso >= 2 %}is-done{% endif %} {% if paso == 2 %}is-current{% endif %}"><span>2</span><small>Productos</small></li>
-          <li data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Indicar el motivo de la devolución" class="{% if paso >= 3 %}is-done{% endif %} {% if paso == 3 %}is-current{% endif %}"><span>3</span><small>Motivo</small></li>
-          <li data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Elegir cambio, nota crédito o reembolso" class="{% if paso >= 4 %}is-done{% endif %} {% if paso == 4 %}is-current{% endif %}"><span>4</span><small>Solución</small></li>
-          <li data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Completar los datos de la solución" class="{% if paso >= 5 %}is-done{% endif %} {% if paso == 5 %}is-current{% endif %}"><span>5</span><small>Detalles</small></li>
-          <li data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Revisar y registrar la devolución" class="{% if paso >= 6 %}is-done{% endif %} {% if paso == 6 %}is-current{% endif %}"><span>6</span><small>Confirmar</small></li>
-        </ol>
+          <ol class="dev-stepper" aria-label="Progreso de la devolución">
+            <li data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Elegir la venta original" class="{% if paso >= 1 %}is-done{% endif %} {% if paso == 1 %}is-current{% endif %}"><span>1</span><small>Venta</small></li>
+            <li data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Marcar productos y cantidades" class="{% if paso >= 2 %}is-done{% endif %} {% if paso == 2 %}is-current{% endif %}"><span>2</span><small>Productos</small></li>
+            <li data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Indicar el motivo de la devolución" class="{% if paso >= 3 %}is-done{% endif %} {% if paso == 3 %}is-current{% endif %}"><span>3</span><small>Motivo</small></li>
+            <li data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Elegir cambio, nota crédito o reembolso" class="{% if paso >= 4 %}is-done{% endif %} {% if paso == 4 %}is-current{% endif %}"><span>4</span><small>Solución</small></li>
+            <li data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Completar los datos de la solución" class="{% if paso >= 5 %}is-done{% endif %} {% if paso == 5 %}is-current{% endif %}"><span>5</span><small>Detalles</small></li>
+            <li data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Revisar y registrar la devolución" class="{% if paso >= 6 %}is-done{% endif %} {% if paso == 6 %}is-current{% endif %}"><span>6</span><small>Confirmar</small></li>
+          </ol>
 
-        <form method="post" id="formDevoluciones" class="dev-form" novalidate>
-          {% csrf_token %}
-          {% if paso == 1 %}
-            <div class="dev-form__intro"><i class="bi bi-search"></i><div><h3>Selecciona la venta</h3><p>Elige la venta original para consultar los productos disponibles.</p></div></div>
-            <div class="dev-sales-search mb-3">
-              <i class="bi bi-search dev-sales-search__icon"></i>
-              <input type="search" id="devSalesBuscar" class="form-control dev-sales-search__input" autocomplete="off"
-                     placeholder="Buscar venta por cliente, número o fecha…"
-                     aria-label="Buscar venta por cliente, número o fecha">
-            </div>
-            <div id="devSalesEmpty" class="dev-empty d-none"><i class="bi bi-search"></i><strong>Sin resultados</strong><span>No hay ventas que coincidan con tu búsqueda.</span></div>
-            <div class="dev-sales-list" id="devSalesList">
-              {% for v in ventas %}
-              <label class="dev-sale-option">
-                <input type="radio" name="venta_id" value="{{ v.pk }}" required>
-                <span class="dev-sale-option__check"><i class="bi bi-check-lg"></i></span>
-                <span class="dev-sale-option__data"><strong>{{ v.cliente.nombre }}</strong><small>Venta #{{ v.pk }} · {{ v.fecha|date:'d/m/Y, H:i' }} · {{ v.detalles.all|length }} productos</small></span>
-                <span class="dev-money">${{ v.total_venta|floatformat:0 }}</span>
-              </label>
-              {% empty %}
-              <div class="dev-empty"><i class="bi bi-inbox"></i><strong>No hay ventas disponibles</strong><span>Registra una venta antes de crear una devolución.</span></div>
-              {% endfor %}
-            </div>
-            <div id="devSalesPagination" class="cys-list-pagination d-none" aria-label="Paginación de ventas"></div>
-            <div class="dev-actions"><button type="reset" class="dev-btn dev-btn--ghost" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cancelar y limpiar la selección">Cancelar</button><button class="dev-btn dev-btn--primary" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Guardar y pasar al siguiente paso">Continuar <i class="bi bi-arrow-right"></i></button></div>
+          <form method="post" id="formDevoluciones" class="dev-form" novalidate>
+            {% csrf_token %}
+            {% if paso == 1 %}
+              <div class="dev-form__intro"><i class="bi bi-search"></i><div><h3>Selecciona la venta</h3><p>Elige la venta original para consultar los productos disponibles.</p></div></div>
+              <div class="dev-sales-search mb-3">
+                <i class="bi bi-search dev-sales-search__icon"></i>
+                <input type="search" id="devSalesBuscar" class="form-control dev-sales-search__input" autocomplete="off"
+                placeholder="Buscar venta por cliente, número o fecha…"
+                aria-label="Buscar venta por cliente, número o fecha">
+              </div>
+              <div id="devSalesEmpty" class="dev-empty d-none"><i class="bi bi-search"></i><strong>Sin resultados</strong><span>No hay ventas que coincidan con tu búsqueda.</span></div>
+              <div class="dev-sales-list" id="devSalesList">
+                {% for v in ventas %}
+                  <label class="dev-sale-option">
+                    <input type="radio" name="venta_id" value="{{ v.pk }}" required>
+                    <span class="dev-sale-option__check"><i class="bi bi-check-lg"></i></span>
+                    <span class="dev-sale-option__data"><strong>{{ v.cliente.nombre }}</strong><small>Venta #{{ v.pk }} · {{ v.fecha|date:'d/m/Y, H:i' }} · {{ v.detalles.all|length }} productos</small></span>
+                    <span class="dev-money">${{ v.total_venta|floatformat:0 }}</span>
+                  </label>
+                {% empty %}
+                  <div class="dev-empty"><i class="bi bi-inbox"></i><strong>No hay ventas disponibles</strong><span>Registra una venta antes de crear una devolución.</span></div>
+                {% endfor %}
+              </div>
+              <div id="devSalesPagination" class="cys-list-pagination d-none" aria-label="Paginación de ventas"></div>
+              <div class="dev-actions"><button type="reset" class="dev-btn dev-btn--ghost" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cancelar y limpiar la selección">Cancelar</button><button class="dev-btn dev-btn--primary" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Guardar y pasar al siguiente paso">Continuar <i class="bi bi-arrow-right"></i></button></div>
 
-          {% elif paso == 2 and venta %}
-            <div class="dev-sale-summary"><i class="bi bi-person-circle"></i><div><span>Venta #{{ venta.pk }}</span><strong>{{ venta.cliente.nombre }}</strong><small>{{ venta.fecha|date:'d/m/Y, H:i' }} · Total ${{ venta.total_venta|floatformat:0 }}</small></div></div>
-            <div class="dev-form__intro"><i class="bi bi-box-seam"></i><div><h3>Productos a devolver</h3><p>Marca los productos y ajusta la cantidad a devolver.</p></div></div>
-            <div class="table-responsive dev-table-wrap"><table class="table dev-table align-middle mb-0"><thead><tr><th></th><th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Producto de la venta">Producto</th><th class="text-center" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Unidades que aún se pueden devolver">Disponible</th><th class="text-center" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Unidades a devolver">Cantidad</th><th class="text-end" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Precio unitario en la venta">Valor</th></tr></thead><tbody>
-              {% for item in detalles_con_estado %}{% with detalle=item.detalle %}
-              <tr class="{% if not item.puede_devolver %}is-unavailable{% endif %}"><td><input data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Marcar para devolver este producto" class="form-check-input dev-product-check" type="checkbox" name="producto_id" value="{{ detalle.pk }}" {% if not item.puede_devolver %}disabled{% endif %}></td><td><strong>{{ detalle.producto.nombre }}</strong>{% if detalle.presentacion %}<small>{{ detalle.presentacion.nombre }}</small>{% endif %}{% if not item.puede_devolver %}<em>Ya devuelto</em>{% endif %}</td><td class="text-center">{{ item.cantidad_pendiente }}</td><td class="text-center"><input data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cantidad a devolver (máximo lo disponible)" class="form-control dev-quantity" type="number" name="cantidad_devolucion_{{ detalle.pk }}" min="1" max="{{ item.cantidad_pendiente }}" value="{{ item.cantidad_pendiente }}" {% if not item.puede_devolver %}disabled{% endif %}></td><td class="text-end dev-money">${{ detalle.precio_unitario|floatformat:0 }}</td></tr>
-              {% endwith %}{% empty %}<tr><td colspan="5"><div class="dev-empty">Todos los productos de esta venta ya fueron devueltos.</div></td></tr>{% endfor %}
-            </tbody></table></div>
-            <div class="dev-actions"><button name="action" value="atras" class="dev-btn dev-btn--ghost" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Volver al paso anterior"><i class="bi bi-arrow-left"></i> Atrás</button><button class="dev-btn dev-btn--primary" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Guardar y pasar al siguiente paso">Continuar <i class="bi bi-arrow-right"></i></button></div>
+            {% elif paso == 2 and venta %}
+              <div class="dev-sale-summary"><i class="bi bi-person-circle"></i><div><span>Venta #{{ venta.pk }}</span><strong>{{ venta.cliente.nombre }}</strong><small>{{ venta.fecha|date:'d/m/Y, H:i' }} · Total ${{ venta.total_venta|floatformat:0 }}</small></div></div>
+              <div class="dev-form__intro"><i class="bi bi-box-seam"></i><div><h3>Productos a devolver</h3><p>Marca los productos y ajusta la cantidad a devolver.</p></div></div>
+              <div class="table-responsive dev-table-wrap"><table class="table dev-table align-middle mb-0"><thead><tr><th></th><th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Producto de la venta">Producto</th><th class="text-center" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Unidades que aún se pueden devolver">Disponible</th><th class="text-center" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Unidades a devolver">Cantidad</th><th class="text-end" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Precio unitario en la venta">Valor</th></tr></thead><tbody>
+                    {% for item in detalles_con_estado %}{% with detalle=item.detalle %}
+                        <tr class="{% if not item.puede_devolver %}is-unavailable{% endif %}"><td><input data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Marcar para devolver este producto" class="form-check-input dev-product-check" type="checkbox" name="producto_id" value="{{ detalle.pk }}" {% if not item.puede_devolver %}disabled{% endif %}></td><td><strong>{{ detalle.producto.nombre }}</strong>{% if detalle.presentacion %}<small>{{ detalle.presentacion.nombre }}</small>{% endif %}{% if not item.puede_devolver %}<em>Ya devuelto</em>{% endif %}</td><td class="text-center">{{ item.cantidad_pendiente }}</td><td class="text-center"><input data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cantidad a devolver (máximo lo disponible)" class="form-control dev-quantity" type="number" name="cantidad_devolucion_{{ detalle.pk }}" min="1" max="{{ item.cantidad_pendiente }}" value="{{ item.cantidad_pendiente }}" {% if not item.puede_devolver %}disabled{% endif %}></td><td class="text-end dev-money">${{ detalle.precio_unitario|floatformat:0 }}</td></tr>
+                      {% endwith %}{% empty %}<tr><td colspan="5"><div class="dev-empty">Todos los productos de esta venta ya fueron devueltos.</div></td></tr>{% endfor %}
+                  </tbody></table></div>
+              <div class="dev-actions"><button name="action" value="atras" class="dev-btn dev-btn--ghost" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Volver al paso anterior"><i class="bi bi-arrow-left"></i> Atrás</button><button class="dev-btn dev-btn--primary" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Guardar y pasar al siguiente paso">Continuar <i class="bi bi-arrow-right"></i></button></div>
 
-          {% elif paso == 3 %}
-            <div class="dev-form__intro"><i class="bi bi-chat-square-text"></i><div><h3>Motivo de la devolución</h3><p>Cuéntanos por qué se realiza esta devolución.</p></div></div>
-            <div class="dev-choice-grid">{% for codigo, nombre in motivo_choices %}<label class="dev-choice" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Seleccionar este motivo"><input type="radio" name="motivo" value="{{ codigo }}" {% if request.session.dev_motivo == codigo %}checked{% endif %} required><span><i class="bi bi-check-circle"></i><strong>{{ nombre }}</strong></span></label>{% endfor %}</div>
-            <label class="dev-label" for="observaciones" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Detalle adicional sobre la devolución (opcional)">Observaciones <span>opcional</span></label><textarea id="observaciones" name="observaciones" class="form-control dev-textarea" rows="4" placeholder="Agrega cualquier detalle relevante.">{{ observaciones }}</textarea>
-            <div class="dev-actions"><button name="action" value="atras" class="dev-btn dev-btn--ghost" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Volver al paso anterior"><i class="bi bi-arrow-left"></i> Atrás</button><button class="dev-btn dev-btn--primary" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Guardar y pasar al siguiente paso">Continuar <i class="bi bi-arrow-right"></i></button></div>
+            {% elif paso == 3 %}
+              <div class="dev-form__intro"><i class="bi bi-chat-square-text"></i><div><h3>Motivo de la devolución</h3><p>Cuéntanos por qué se realiza esta devolución.</p></div></div>
+              <div class="dev-choice-grid">{% for codigo, nombre in motivo_choices %}<label class="dev-choice" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Seleccionar este motivo"><input type="radio" name="motivo" value="{{ codigo }}" {% if request.session.dev_motivo == codigo %}checked{% endif %} required><span><i class="bi bi-check-circle"></i><strong>{{ nombre }}</strong></span></label>{% endfor %}</div>
+              <label class="dev-label" for="observaciones" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Detalle adicional sobre la devolución (opcional)">Observaciones <span>opcional</span></label><textarea id="observaciones" name="observaciones" class="form-control dev-textarea" rows="4" placeholder="Agrega cualquier detalle relevante.">{{ observaciones }}</textarea>
+              <div class="dev-actions"><button name="action" value="atras" class="dev-btn dev-btn--ghost" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Volver al paso anterior"><i class="bi bi-arrow-left"></i> Atrás</button><button class="dev-btn dev-btn--primary" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Guardar y pasar al siguiente paso">Continuar <i class="bi bi-arrow-right"></i></button></div>
 
-          {% elif paso == 4 %}
-            <div class="dev-form__intro"><i class="bi bi-arrow-left-right"></i><div><h3>Solución para el cliente</h3><p>Selecciona cómo se compensará la devolución.</p></div></div>
-            <div class="dev-refund-grid">
-              <label class="dev-refund-option" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="El cliente recibe otro producto"><input type="radio" name="tipo_reembolso" value="cambio" required><span><i class="bi bi-arrow-repeat"></i><strong>Cambio</strong><small>Entrega de otro producto</small></span></label>
-              <label class="dev-refund-option" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="El cliente recibe saldo a favor para una próxima compra"><input type="radio" name="tipo_reembolso" value="nota_credito" required><span><i class="bi bi-credit-card-2-front"></i><strong>Nota crédito</strong><small>Saldo para próxima compra</small></span></label>
-              <label class="dev-refund-option" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Se devuelve el dinero al cliente"><input type="radio" name="tipo_reembolso" value="reembolso" required><span><i class="bi bi-cash-coin"></i><strong>Reembolso</strong><small>Devolución del dinero</small></span></label>
-            </div>
-            <div class="dev-actions"><button name="action" value="atras" class="dev-btn dev-btn--ghost" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Volver al paso anterior"><i class="bi bi-arrow-left"></i> Atrás</button><button class="dev-btn dev-btn--primary" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Guardar y pasar al siguiente paso">Continuar <i class="bi bi-arrow-right"></i></button></div>
+            {% elif paso == 4 %}
+              <div class="dev-form__intro"><i class="bi bi-arrow-left-right"></i><div><h3>Solución para el cliente</h3><p>Selecciona cómo se compensará la devolución.</p></div></div>
+              <div class="dev-refund-grid">
+                <label class="dev-refund-option" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="El cliente recibe otro producto"><input type="radio" name="tipo_reembolso" value="cambio" required><span><i class="bi bi-arrow-repeat"></i><strong>Cambio</strong><small>Entrega de otro producto</small></span></label>
+                <label class="dev-refund-option" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="El cliente recibe saldo a favor para una próxima compra"><input type="radio" name="tipo_reembolso" value="nota_credito" required><span><i class="bi bi-credit-card-2-front"></i><strong>Nota crédito</strong><small>Saldo para próxima compra</small></span></label>
+                <label class="dev-refund-option" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Se devuelve el dinero al cliente"><input type="radio" name="tipo_reembolso" value="reembolso" required><span><i class="bi bi-cash-coin"></i><strong>Reembolso</strong><small>Devolución del dinero</small></span></label>
+              </div>
+              <div class="dev-actions"><button name="action" value="atras" class="dev-btn dev-btn--ghost" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Volver al paso anterior"><i class="bi bi-arrow-left"></i> Atrás</button><button class="dev-btn dev-btn--primary" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Guardar y pasar al siguiente paso">Continuar <i class="bi bi-arrow-right"></i></button></div>
 
-          {% elif paso == 5 %}
-            {% if request.session.dev_tipo_reembolso == 'cambio' %}
-              <div class="dev-form__intro"><i class="bi bi-box-arrow-in-right"></i><div><h3>Producto de cambio</h3><p>Selecciona el producto que recibirá el cliente.</p></div></div>
-              <label class="dev-label" for="producto_cambio" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Producto que recibirá el cliente a cambio">Producto de reemplazo</label><select id="producto_cambio" name="producto_cambio" class="form-select dev-select dev-searchable" data-placeholder="Busca un producto..." required><option value="">Selecciona un producto</option>{% for prod in productos %}<option value="{{ prod.pk }}">{{ prod.nombre }}{% if prod.precio_base %} — ${{ prod.precio_base|floatformat:0 }}{% endif %}</option>{% endfor %}</select>
-              <label class="dev-label mt-3" for="cantidad_cambio" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Unidades del producto de reemplazo">Cantidad</label><input id="cantidad_cambio" name="cantidad_cambio" class="form-control dev-input-sm" type="number" inputmode="numeric" pattern="[0-9]*" step="1" min="1" value="1" required>
-            {% else %}
-              <div class="dev-form__intro"><i class="bi bi-wallet2"></i><div><h3>Medio del reembolso</h3><p>Indica cómo se devolverá el dinero al cliente.</p></div></div>
-              <div class="dev-choice-grid dev-choice-grid--payment">{% for codigo, nombre in metodos_pago %}<label class="dev-choice" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Medio por el cual se devuelve el dinero"><input type="radio" name="metodo_pago_devolucion" value="{{ codigo }}" required><span><i class="bi bi-wallet2"></i><strong>{{ nombre }}</strong></span></label>{% endfor %}</div>
+            {% elif paso == 5 %}
+              {% if request.session.dev_tipo_reembolso == 'cambio' %}
+                <div class="dev-form__intro"><i class="bi bi-box-arrow-in-right"></i><div><h3>Producto de cambio</h3><p>Selecciona el producto que recibirá el cliente.</p></div></div>
+                <label class="dev-label" for="producto_cambio" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Producto que recibirá el cliente a cambio">Producto de reemplazo</label><select id="producto_cambio" name="producto_cambio" class="form-select dev-select dev-searchable" data-placeholder="Busca un producto..." required><option value="">Selecciona un producto</option>{% for prod in productos %}<option value="{{ prod.pk }}">{{ prod.nombre }}{% if prod.precio_base %} — ${{ prod.precio_base|floatformat:0 }}{% endif %}</option>{% endfor %}</select>
+                <label class="dev-label mt-3" for="cantidad_cambio" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Unidades del producto de reemplazo">Cantidad</label><input id="cantidad_cambio" name="cantidad_cambio" class="form-control dev-input-sm" type="number" inputmode="numeric" pattern="[0-9]*" step="1" min="1" value="1" required>
+              {% else %}
+                <div class="dev-form__intro"><i class="bi bi-wallet2"></i><div><h3>Medio del reembolso</h3><p>Indica cómo se devolverá el dinero al cliente.</p></div></div>
+                <div class="dev-choice-grid dev-choice-grid--payment">{% for codigo, nombre in metodos_pago %}<label class="dev-choice" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Medio por el cual se devuelve el dinero"><input type="radio" name="metodo_pago_devolucion" value="{{ codigo }}" required><span><i class="bi bi-wallet2"></i><strong>{{ nombre }}</strong></span></label>{% endfor %}</div>
+              {% endif %}
+              <div class="dev-actions"><button name="action" value="atras" class="dev-btn dev-btn--ghost" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Volver al paso anterior"><i class="bi bi-arrow-left"></i> Atrás</button><button class="dev-btn dev-btn--primary" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Ver el resumen antes de registrar">Revisar solicitud <i class="bi bi-arrow-right"></i></button></div>
+
+            {% elif paso == 6 %}
+              <div class="dev-form__intro"><i class="bi bi-clipboard-check"></i><div><h3>Confirma la devolución</h3><p>Verifica el resumen antes de registrarla.</p></div></div>
+              <div class="dev-review"><div><span>Cliente</span><strong>{{ venta.cliente.nombre }}</strong></div><div><span>Motivo</span><strong>{{ motivo_seleccionado }}</strong></div><div><span>Solución</span><strong>{{ tipo_reembolso_seleccionado }}</strong></div><div><span>Total a devolver</span><strong class="dev-money">${{ total_devolver|floatformat:0 }}</strong></div></div>
+              <div class="dev-notice"><i class="bi bi-info-circle"></i> Al confirmar, el inventario se restaurará para los productos devueltos.</div>
+              <div class="dev-actions"><button name="action" value="atras" class="dev-btn dev-btn--ghost" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Volver al paso anterior"><i class="bi bi-arrow-left"></i> Atrás</button><button class="dev-btn dev-btn--success" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Registrar la devolución y restaurar el inventario"><i class="bi bi-check2-circle"></i> Registrar devolución</button></div>
             {% endif %}
-            <div class="dev-actions"><button name="action" value="atras" class="dev-btn dev-btn--ghost" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Volver al paso anterior"><i class="bi bi-arrow-left"></i> Atrás</button><button class="dev-btn dev-btn--primary" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Ver el resumen antes de registrar">Revisar solicitud <i class="bi bi-arrow-right"></i></button></div>
+          </form>
+        </section>
+      </div>
 
-          {% elif paso == 6 %}
-            <div class="dev-form__intro"><i class="bi bi-clipboard-check"></i><div><h3>Confirma la devolución</h3><p>Verifica el resumen antes de registrarla.</p></div></div>
-            <div class="dev-review"><div><span>Cliente</span><strong>{{ venta.cliente.nombre }}</strong></div><div><span>Motivo</span><strong>{{ motivo_seleccionado }}</strong></div><div><span>Solución</span><strong>{{ tipo_reembolso_seleccionado }}</strong></div><div><span>Total a devolver</span><strong class="dev-money">${{ total_devolver|floatformat:0 }}</strong></div></div>
-            <div class="dev-notice"><i class="bi bi-info-circle"></i> Al confirmar, el inventario se restaurará para los productos devueltos.</div>
-            <div class="dev-actions"><button name="action" value="atras" class="dev-btn dev-btn--ghost" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Volver al paso anterior"><i class="bi bi-arrow-left"></i> Atrás</button><button class="dev-btn dev-btn--success" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Registrar la devolución y restaurar el inventario"><i class="bi bi-check2-circle"></i> Registrar devolución</button></div>
-          {% endif %}
-        </form>
-      </section>
-    </div>
+      <aside class="dev-sidebar">
+        <section class="dev-card dev-history">
+          <button data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Mostrar u ocultar el historial de devoluciones" class="dev-history-toggle" id="devHistoryToggle" type="button" aria-expanded="false" aria-controls="devHistoryBody">
+            <span class="dev-history-toggle__icon"><i class="bi bi-chevron-down"></i></span>
+            <span><span class="dev-section-label">Seguimiento</span><strong>Historial de devoluciones</strong><small>{{ devoluciones|length }} solicitudes registradas</small></span>
+            <span class="dev-count" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Total de solicitudes registradas">{{ devoluciones|length }}</span>
+          </button>
+          <div class="dev-history-body d-none" id="devHistoryBody">
+            <!-- BUSCADOR Y FILTROS (MISMO DISEÑO QUE COMPRAS) -->
+            <div class="dev-bp-card mb-3" id="dev-cli-bp-container">
+              <div class="input-group position-relative">
+                <input type="text" id="filtroCliTexto" class="form-control dev-bp-input" autocomplete="off"
+                placeholder="Buscar devolución por número, cliente o motivo…"
+                title="Filtra el historial de devoluciones de clientes">
 
-    <aside class="dev-sidebar">
-      <section class="dev-card dev-history">
-        <button data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Mostrar u ocultar el historial de devoluciones" class="dev-history-toggle" id="devHistoryToggle" type="button" aria-expanded="false" aria-controls="devHistoryBody">
-          <span class="dev-history-toggle__icon"><i class="bi bi-chevron-down"></i></span>
-          <span><span class="dev-section-label">Seguimiento</span><strong>Historial de devoluciones</strong><small>{{ devoluciones|length }} solicitudes registradas</small></span>
-          <span class="dev-count" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Total de solicitudes registradas">{{ devoluciones|length }}</span>
-        </button>
-        <div class="dev-history-body d-none" id="devHistoryBody">
-          <!-- BUSCADOR Y FILTROS (MISMO DISEÑO QUE COMPRAS) -->
-          <div class="dev-bp-card mb-3" id="dev-cli-bp-container">
-            <div class="input-group position-relative">
-              <input type="text" id="filtroCliTexto" class="form-control dev-bp-input" autocomplete="off"
-                     placeholder="Buscar devolución por número, cliente o motivo…"
-                     title="Filtra el historial de devoluciones de clientes">
-
-              <button class="btn dev-bp-btn-outline dev-bp-btn-filtro" type="button" id="dev-cli-btn-filtro"
-                      data-bs-toggle="collapse" data-bs-target="#dev-cli-filtros"
-                      aria-expanded="false" aria-controls="dev-cli-filtros"
-                      title="Filtrar devoluciones de clientes">
+                <button class="btn dev-bp-btn-outline dev-bp-btn-filtro" type="button" id="dev-cli-btn-filtro"
+                data-bs-toggle="collapse" data-bs-target="#dev-cli-filtros"
+                aria-expanded="false" aria-controls="dev-cli-filtros"
+                title="Filtrar devoluciones de clientes">
                 <i class="bi bi-funnel"></i>
                 <i class="bi bi-chevron-down dev-bp-filtro-chevron ms-1"></i>
               </button>
@@ -565,7 +565,7 @@
       <section class="dev-help"><i class="bi bi-question-circle"></i><div><strong>¿Necesitas ayuda?</strong><p>Consulta la política antes de registrar una devolución.</p><span class="d-inline-block" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Consultar la política de devoluciones"><button type="button" data-bs-toggle="modal" data-bs-target="#modalPolitica">Ver política</button></span></div></section>
     </aside>
   </div>
-  {% endif %}
+{% endif %}
 
 </div>
 
@@ -574,7 +574,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
-<script src="{% static 'js/datatables.js' %}"></script>
-<script src="{% static 'js/proveedores/devoluciones.js' %}?v=20261210a"></script>
+  <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+  <script src="{% static 'js/datatables.js' %}"></script>
+  <script src="{% static 'js/proveedores/devoluciones.js' %}?v=20261210a"></script>
 {% endblock %}

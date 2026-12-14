@@ -7,222 +7,222 @@
 {% block nav_proveedores %}active{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/proveedores/detalle_proveedor.css' %}?v=20261125g">
+  <link rel="stylesheet" href="{% static 'css/proveedores/detalle_proveedor.css' %}?v=20261125g">
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid dp-page">
-  <div class="dp-container">
+  <div class="container-fluid dp-page">
+    <div class="dp-container">
 
-    <!-- BARRA SUPERIOR -->
-    <div class="dp-topbar">
-      <a href="{% url 'lista_proveedores' %}" class="dp-back-link">
-        <i class="bi bi-arrow-left"></i> Volver a Proveedores
-      </a>
-
-      <div class="dp-topbar__actions">
-        <a href="{% url 'lista_compras' %}?proveedor={{ proveedor.id }}" class="dp-btn dp-btn--ghost">
-          <i class="bi bi-receipt"></i> Ver Compras
+      <!-- BARRA SUPERIOR -->
+      <div class="dp-topbar">
+        <a href="{% url 'lista_proveedores' %}" class="dp-back-link">
+          <i class="bi bi-arrow-left"></i> Volver a Proveedores
         </a>
-        <a href="{% url 'editar_proveedor' proveedor.id %}" class="dp-btn dp-btn--primary">
-          <i class="bi bi-pencil-square"></i> Editar Proveedor
-        </a>
-      </div>
-    </div>
 
-    <!-- ENCABEZADO -->
-    <header class="dp-hero">
-      <div class="dp-hero__left">
-        <span class="dp-hero__eyebrow">Ficha de Proveedor</span>
-        <div class="dp-hero__title-row">
-          <h1 class="dp-hero__title">{{ proveedor.nombre_empresa }}</h1>
-          {% if proveedor.estado == 'activo' %}
-            <span class="dp-status dp-status--ok"><i class="bi bi-check-circle-fill"></i> Activo</span>
-          {% elif proveedor.estado == 'inactivo' %}
-            <span class="dp-status dp-status--warn"><i class="bi bi-pause-circle-fill"></i> Inactivo</span>
-          {% else %}
-            <span class="dp-status dp-status--bad"><i class="bi bi-exclamation-octagon-fill"></i> {{ proveedor.get_estado_display }}</span>
-          {% endif %}
-          <span class="dp-tag">{{ proveedor.get_tipo_proveedor_display }}</span>
-        </div>
-        <div class="dp-hero__meta">
-          <span><i class="bi bi-hash"></i>NIT {{ proveedor.nit|default:"No especificado" }}</span>
-          <span>·</span>
-          <span><i class="bi bi-calendar3"></i>Registrado el {{ proveedor.fecha_registro|date:"d/m/Y" }}</span>
+        <div class="dp-topbar__actions">
+          <a href="{% url 'lista_compras' %}?proveedor={{ proveedor.id }}" class="dp-btn dp-btn--ghost">
+            <i class="bi bi-receipt"></i> Ver Compras
+          </a>
+          <a href="{% url 'editar_proveedor' proveedor.id %}" class="dp-btn dp-btn--primary">
+            <i class="bi bi-pencil-square"></i> Editar Proveedor
+          </a>
         </div>
       </div>
 
-      <div class="dp-hero__total">
-        <span>Total comprado</span>
-        <strong>{{ total_compras|cop }}</strong>
-        <small>{{ compras_count }} compra{{ compras_count|pluralize }} registrada{{ compras_count|pluralize }}</small>
-      </div>
-    </header>
-
-    <!-- MÉTRICAS SOBRIAS -->
-    <section class="dp-metrics" aria-label="Resumen del proveedor">
-      <div class="dp-metric-card">
-        <span class="dp-metric-card__label">Total comprado</span>
-        <span class="dp-metric-card__value">{{ total_compras|cop }}</span>
-        <span class="dp-metric-card__sub">{{ compras_count }} compra{{ compras_count|pluralize }}</span>
-      </div>
-
-      <div class="dp-metric-card">
-        <span class="dp-metric-card__label">Saldo pendiente</span>
-        <span class="dp-metric-card__value {% if saldo_pendiente > 0 %}text-danger{% else %}text-success{% endif %}">
-          {{ saldo_pendiente|cop }}
-        </span>
-        <span class="dp-metric-card__sub">{% if saldo_pendiente > 0 %}Por pagar al proveedor{% else %}Al día{% endif %}</span>
-      </div>
-
-      <div class="dp-metric-card">
-        <span class="dp-metric-card__label">Última compra</span>
-        <span class="dp-metric-card__value">{% if ultima_compra %}{{ ultima_compra.fecha|date:"d/m/Y" }}{% else %}—{% endif %}</span>
-        <span class="dp-metric-card__sub">{% if ultima_compra %}Compra #{{ ultima_compra.codigo_compra }}{% else %}Sin compras aún{% endif %}</span>
-      </div>
-
-      <div class="dp-metric-card">
-        <span class="dp-metric-card__label">Devoluciones</span>
-        <span class="dp-metric-card__value">{{ devoluciones_count }}</span>
-        <span class="dp-metric-card__sub">{{ total_devuelto|cop }} reclamados</span>
-      </div>
-    </section>
-
-    <!-- CONTENIDO PRINCIPAL EN 2 COLUMNAS -->
-    <div class="dp-layout">
-
-      <!-- COLUMNA PRINCIPAL: ÚLTIMAS COMPRAS -->
-      <div class="dp-main">
-        <section class="dp-card">
-          <div class="dp-card__head">
-            <h2 class="dp-card__title"><i class="bi bi-receipt"></i> Últimas Compras</h2>
-            <a href="{% url 'lista_compras' %}?proveedor={{ proveedor.id }}" class="dp-btn dp-btn--ghost py-1 px-3" style="font-size: 0.8rem;">
-              Ver todas <i class="bi bi-arrow-right"></i>
-            </a>
+      <!-- ENCABEZADO -->
+      <header class="dp-hero">
+        <div class="dp-hero__left">
+          <span class="dp-hero__eyebrow">Ficha de Proveedor</span>
+          <div class="dp-hero__title-row">
+            <h1 class="dp-hero__title">{{ proveedor.nombre_empresa }}</h1>
+            {% if proveedor.estado == 'activo' %}
+              <span class="dp-status dp-status--ok"><i class="bi bi-check-circle-fill"></i> Activo</span>
+            {% elif proveedor.estado == 'inactivo' %}
+              <span class="dp-status dp-status--warn"><i class="bi bi-pause-circle-fill"></i> Inactivo</span>
+            {% else %}
+              <span class="dp-status dp-status--bad"><i class="bi bi-exclamation-octagon-fill"></i> {{ proveedor.get_estado_display }}</span>
+            {% endif %}
+            <span class="dp-tag">{{ proveedor.get_tipo_proveedor_display }}</span>
           </div>
+          <div class="dp-hero__meta">
+            <span><i class="bi bi-hash"></i>NIT {{ proveedor.nit|default:"No especificado" }}</span>
+            <span>·</span>
+            <span><i class="bi bi-calendar3"></i>Registrado el {{ proveedor.fecha_registro|date:"d/m/Y" }}</span>
+          </div>
+        </div>
 
-          {% if compras %}
-          <div class="table-responsive">
-            <table class="dp-table">
-              <thead>
-                <tr>
-                  <th style="width: 60px;">#</th>
-                  <th>Fecha</th>
-                  <th>Producto</th>
-                  <th>Estado</th>
-                  <th class="text-end">Total</th>
-                  <th class="text-end">Saldo</th>
-                  <th class="text-center" style="width: 64px;">Ver</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for c in compras %}
-                <tr>
-                  <td class="dp-td-muted">{{ c.codigo_compra }}</td>
-                  <td>{{ c.fecha|date:"d/m/Y" }}</td>
-                  <td class="fw-semibold">
-                    {{ c.producto.nombre|default:"—" }}
-                    {% if c.cantidad > 1 %}<span class="dp-td-muted fw-normal"> × {{ c.cantidad }}</span>{% endif %}
-                  </td>
-                  <td>
-                    {% if c.estado == 'recibida' %}
-                      <span class="dp-status dp-status--ok">Recibida</span>
-                    {% elif c.estado == 'confirmada' %}
-                      <span class="dp-status dp-status--info">Confirmada</span>
-                    {% elif c.estado == 'cancelada' %}
-                      <span class="dp-status dp-status--bad">Cancelada</span>
+        <div class="dp-hero__total">
+          <span>Total comprado</span>
+          <strong>{{ total_compras|cop }}</strong>
+          <small>{{ compras_count }} compra{{ compras_count|pluralize }} registrada{{ compras_count|pluralize }}</small>
+        </div>
+      </header>
+
+      <!-- MÉTRICAS SOBRIAS -->
+      <section class="dp-metrics" aria-label="Resumen del proveedor">
+        <div class="dp-metric-card">
+          <span class="dp-metric-card__label">Total comprado</span>
+          <span class="dp-metric-card__value">{{ total_compras|cop }}</span>
+          <span class="dp-metric-card__sub">{{ compras_count }} compra{{ compras_count|pluralize }}</span>
+        </div>
+
+        <div class="dp-metric-card">
+          <span class="dp-metric-card__label">Saldo pendiente</span>
+          <span class="dp-metric-card__value {% if saldo_pendiente > 0 %}text-danger{% else %}text-success{% endif %}">
+            {{ saldo_pendiente|cop }}
+          </span>
+          <span class="dp-metric-card__sub">{% if saldo_pendiente > 0 %}Por pagar al proveedor{% else %}Al día{% endif %}</span>
+        </div>
+
+        <div class="dp-metric-card">
+          <span class="dp-metric-card__label">Última compra</span>
+          <span class="dp-metric-card__value">{% if ultima_compra %}{{ ultima_compra.fecha|date:"d/m/Y" }}{% else %}—{% endif %}</span>
+          <span class="dp-metric-card__sub">{% if ultima_compra %}Compra #{{ ultima_compra.codigo_compra }}{% else %}Sin compras aún{% endif %}</span>
+        </div>
+
+        <div class="dp-metric-card">
+          <span class="dp-metric-card__label">Devoluciones</span>
+          <span class="dp-metric-card__value">{{ devoluciones_count }}</span>
+          <span class="dp-metric-card__sub">{{ total_devuelto|cop }} reclamados</span>
+        </div>
+      </section>
+
+      <!-- CONTENIDO PRINCIPAL EN 2 COLUMNAS -->
+      <div class="dp-layout">
+
+        <!-- COLUMNA PRINCIPAL: ÚLTIMAS COMPRAS -->
+        <div class="dp-main">
+          <section class="dp-card">
+            <div class="dp-card__head">
+              <h2 class="dp-card__title"><i class="bi bi-receipt"></i> Últimas Compras</h2>
+              <a href="{% url 'lista_compras' %}?proveedor={{ proveedor.id }}" class="dp-btn dp-btn--ghost py-1 px-3" style="font-size: 0.8rem;">
+                Ver todas <i class="bi bi-arrow-right"></i>
+              </a>
+            </div>
+
+            {% if compras %}
+              <div class="table-responsive">
+                <table class="dp-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 60px;">#</th>
+                      <th>Fecha</th>
+                      <th>Producto</th>
+                      <th>Estado</th>
+                      <th class="text-end">Total</th>
+                      <th class="text-end">Saldo</th>
+                      <th class="text-center" style="width: 64px;">Ver</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for c in compras %}
+                      <tr>
+                        <td class="dp-td-muted">{{ c.codigo_compra }}</td>
+                        <td>{{ c.fecha|date:"d/m/Y" }}</td>
+                        <td class="fw-semibold">
+                          {{ c.producto.nombre|default:"—" }}
+                          {% if c.cantidad > 1 %}<span class="dp-td-muted fw-normal"> × {{ c.cantidad }}</span>{% endif %}
+                        </td>
+                        <td>
+                          {% if c.estado == 'recibida' %}
+                            <span class="dp-status dp-status--ok">Recibida</span>
+                          {% elif c.estado == 'confirmada' %}
+                            <span class="dp-status dp-status--info">Confirmada</span>
+                          {% elif c.estado == 'cancelada' %}
+                            <span class="dp-status dp-status--bad">Cancelada</span>
+                          {% else %}
+                            <span class="dp-status dp-status--warn">{{ c.get_estado_display }}</span>
+                          {% endif %}
+                        </td>
+                        <td class="text-end fw-bold">{{ c.valor|cop }}</td>
+                        <td class="text-end {% if c.saldo > 0 %}dp-saldo-pend{% else %}dp-td-muted{% endif %}">{{ c.saldo|cop }}</td>
+                        <td class="text-center">
+                          <a href="{% url 'detalle_compra' c.codigo_compra %}" class="dp-icon-btn" title="Ver compra #{{ c.codigo_compra }}">
+                            <i class="bi bi-eye"></i>
+                          </a>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <div class="dp-empty">
+                <i class="bi bi-inbox"></i>
+                <strong>Todavía no le has comprado a este proveedor</strong>
+                <span class="small">Registra una compra para empezar a ver el historial aquí.</span>
+                <a href="{% url 'lista_compras' %}?proveedor={{ proveedor.id }}" class="dp-btn dp-btn--primary mt-1">
+                  <i class="bi bi-plus-circle"></i> Registrar una compra
+                </a>
+              </div>
+            {% endif %}
+          </section>
+        </div>
+
+        <!-- COLUMNA LATERAL: CONTACTO Y OBSERVACIONES -->
+        <aside class="dp-side">
+          <section class="dp-card">
+            <div class="dp-card__head">
+              <h2 class="dp-card__title"><i class="bi bi-info-circle"></i> Datos de Contacto</h2>
+            </div>
+            <div class="dp-card__body">
+              <dl class="dp-info-list">
+                <div>
+                  <dt>NIT / Documento</dt>
+                  <dd class="font-monospace">{{ proveedor.nit|default:"No especificado" }}</dd>
+                </div>
+                <div>
+                  <dt>Tipo de proveedor</dt>
+                  <dd>{{ proveedor.get_tipo_proveedor_display }}</dd>
+                </div>
+                <div>
+                  <dt>Correo electrónico</dt>
+                  <dd>
+                    {% if proveedor.email %}
+                      <a href="mailto:{{ proveedor.email }}" class="dp-link">{{ proveedor.email }}</a>
                     {% else %}
-                      <span class="dp-status dp-status--warn">{{ c.get_estado_display }}</span>
+                      <span class="dp-td-muted fw-normal">No especificado</span>
                     {% endif %}
-                  </td>
-                  <td class="text-end fw-bold">{{ c.valor|cop }}</td>
-                  <td class="text-end {% if c.saldo > 0 %}dp-saldo-pend{% else %}dp-td-muted{% endif %}">{{ c.saldo|cop }}</td>
-                  <td class="text-center">
-                    <a href="{% url 'detalle_compra' c.codigo_compra %}" class="dp-icon-btn" title="Ver compra #{{ c.codigo_compra }}">
-                      <i class="bi bi-eye"></i>
-                    </a>
-                  </td>
-                </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-          {% else %}
-          <div class="dp-empty">
-            <i class="bi bi-inbox"></i>
-            <strong>Todavía no le has comprado a este proveedor</strong>
-            <span class="small">Registra una compra para empezar a ver el historial aquí.</span>
-            <a href="{% url 'lista_compras' %}?proveedor={{ proveedor.id }}" class="dp-btn dp-btn--primary mt-1">
-              <i class="bi bi-plus-circle"></i> Registrar una compra
-            </a>
-          </div>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Teléfono</dt>
+                  <dd>
+                    {% if proveedor.telefono %}
+                      <a href="tel:{{ proveedor.telefono }}" class="dp-link">{{ proveedor.telefono }}</a>
+                    {% else %}
+                      <span class="dp-td-muted fw-normal">No especificado</span>
+                    {% endif %}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Fecha de registro</dt>
+                  <dd>{{ proveedor.fecha_registro|date:"d/m/Y, H:i" }}</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+
+          {% if proveedor.observacion %}
+            <section class="dp-card">
+              <div class="dp-card__head">
+                <h2 class="dp-card__title">
+                  <i class="bi {% if proveedor.estado == 'sancionado' %}bi-exclamation-triangle{% else %}bi-chat-left-text{% endif %}"></i>
+                  {% if proveedor.estado == 'sancionado' %}Motivo de la sanción{% else %}Observaciones{% endif %}
+                </h2>
+              </div>
+              <div class="dp-card__body">
+                <p class="dp-note {% if proveedor.estado == 'sancionado' %}dp-note--sancion{% endif %}">
+                  {{ proveedor.observacion|linebreaksbr }}
+                </p>
+              </div>
+            </section>
           {% endif %}
-        </section>
+        </aside>
+
       </div>
 
-      <!-- COLUMNA LATERAL: CONTACTO Y OBSERVACIONES -->
-      <aside class="dp-side">
-        <section class="dp-card">
-          <div class="dp-card__head">
-            <h2 class="dp-card__title"><i class="bi bi-info-circle"></i> Datos de Contacto</h2>
-          </div>
-          <div class="dp-card__body">
-            <dl class="dp-info-list">
-              <div>
-                <dt>NIT / Documento</dt>
-                <dd class="font-monospace">{{ proveedor.nit|default:"No especificado" }}</dd>
-              </div>
-              <div>
-                <dt>Tipo de proveedor</dt>
-                <dd>{{ proveedor.get_tipo_proveedor_display }}</dd>
-              </div>
-              <div>
-                <dt>Correo electrónico</dt>
-                <dd>
-                  {% if proveedor.email %}
-                    <a href="mailto:{{ proveedor.email }}" class="dp-link">{{ proveedor.email }}</a>
-                  {% else %}
-                    <span class="dp-td-muted fw-normal">No especificado</span>
-                  {% endif %}
-                </dd>
-              </div>
-              <div>
-                <dt>Teléfono</dt>
-                <dd>
-                  {% if proveedor.telefono %}
-                    <a href="tel:{{ proveedor.telefono }}" class="dp-link">{{ proveedor.telefono }}</a>
-                  {% else %}
-                    <span class="dp-td-muted fw-normal">No especificado</span>
-                  {% endif %}
-                </dd>
-              </div>
-              <div>
-                <dt>Fecha de registro</dt>
-                <dd>{{ proveedor.fecha_registro|date:"d/m/Y, H:i" }}</dd>
-              </div>
-            </dl>
-          </div>
-        </section>
-
-        {% if proveedor.observacion %}
-        <section class="dp-card">
-          <div class="dp-card__head">
-            <h2 class="dp-card__title">
-              <i class="bi {% if proveedor.estado == 'sancionado' %}bi-exclamation-triangle{% else %}bi-chat-left-text{% endif %}"></i>
-              {% if proveedor.estado == 'sancionado' %}Motivo de la sanción{% else %}Observaciones{% endif %}
-            </h2>
-          </div>
-          <div class="dp-card__body">
-            <p class="dp-note {% if proveedor.estado == 'sancionado' %}dp-note--sancion{% endif %}">
-              {{ proveedor.observacion|linebreaksbr }}
-            </p>
-          </div>
-        </section>
-        {% endif %}
-      </aside>
-
     </div>
-
   </div>
-</div>
 {% endblock %}

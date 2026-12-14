@@ -1,4 +1,4 @@
-﻿import pymysql
+import pymysql
 from django.conf import settings
 db = settings.DATABASES["default"]
 conn = pymysql.connect(host=db["HOST"], port=int(db["PORT"]), user=db["USER"], password=db["PASSWORD"])

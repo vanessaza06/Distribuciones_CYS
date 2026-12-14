@@ -6,107 +6,107 @@
 {% block nav_presentaciones %}active{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/producto/producto.css' %}">
-<link rel="stylesheet" href="{% static 'css/datatables.css' %}">
-<link rel="stylesheet" href="{% static 'css/presentaciones/presentaciones.css' %}">
+  <link rel="stylesheet" href="{% static 'css/producto/producto.css' %}">
+  <link rel="stylesheet" href="{% static 'css/datatables.css' %}">
+  <link rel="stylesheet" href="{% static 'css/presentaciones/presentaciones.css' %}">
 
 {% endblock %}
 
 {% block content %}
 
-<div class="d-flex justify-content-end align-items-center gap-2 mb-3">
+  <div class="d-flex justify-content-end align-items-center gap-2 mb-3">
 
-  <!-- MENÚ EXPORTAR (descarga en segundo plano, sin pantalla de carga) -->
-  <div class="dropdown exp-wrap">
-    <button class="btn exp-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-      <i class="bi bi-box-arrow-up"></i><span>Exportar</span><i class="bi bi-chevron-down exp-chevron"></i>
-    </button>
-    <ul class="dropdown-menu dropdown-menu-end exp-menu">
-      <li>
-        <button type="button" class="dropdown-item js-exportar" data-formato="excel"
-                data-url="{% url 'presentacion_exportar' 'excel' %}">
+    <!-- MENÚ EXPORTAR (descarga en segundo plano, sin pantalla de carga) -->
+    <div class="dropdown exp-wrap">
+      <button class="btn exp-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-box-arrow-up"></i><span>Exportar</span><i class="bi bi-chevron-down exp-chevron"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end exp-menu">
+        <li>
+          <button type="button" class="dropdown-item js-exportar" data-formato="excel"
+          data-url="{% url 'presentacion_exportar' 'excel' %}">
           <i class="bi bi-file-earmark-excel exp-ico-excel"></i>Excel
         </button>
       </li>
       <li>
         <button type="button" class="dropdown-item js-exportar" data-formato="pdf"
-                data-url="{% url 'presentacion_exportar' 'pdf' %}">
-          <i class="bi bi-file-earmark-pdf exp-ico-pdf"></i>PDF
-        </button>
-      </li>
-      <li>
-        <button type="button" class="dropdown-item js-exportar" data-formato="imprimir"
-                data-url="{% url 'presentacion_exportar' 'imprimir' %}">
-          <i class="bi bi-printer exp-ico-print"></i>Imprimir
-        </button>
-      </li>
-    </ul>
-  </div>
+        data-url="{% url 'presentacion_exportar' 'pdf' %}">
+        <i class="bi bi-file-earmark-pdf exp-ico-pdf"></i>PDF
+      </button>
+    </li>
+    <li>
+      <button type="button" class="dropdown-item js-exportar" data-formato="imprimir"
+      data-url="{% url 'presentacion_exportar' 'imprimir' %}">
+      <i class="bi bi-printer exp-ico-print"></i>Imprimir
+    </button>
+  </li>
+</ul>
+</div>
 
-  <a href="/bodega" class="btn btn-outline-info pres-btn-bodega">Ir a Bodega</a>
+<a href="/bodega" class="btn btn-outline-info pres-btn-bodega">Ir a Bodega</a>
 </div>
 
 <div class="search-box d-flex justify-content-between align-items-center flex-wrap gap-2">
   <div class="d-flex flex-grow-1 pres-buscador-wrap">
     <span class="search-prefix pres-search-prefix"><i class="bi bi-search"></i></span>
     <input type="text" id="buscarPresentacion" class="prod-input pres-search-input"
-           placeholder="Buscar por producto o presentación…" autocomplete="off">
+    placeholder="Buscar por producto o presentación…" autocomplete="off">
   </div>
 
   <!-- Botón que despliega/oculta los filtros -->
   <button type="button" class="btn prod-btn-outline px-3 py-2 d-inline-flex align-items-center gap-1"
-          data-bs-toggle="collapse" data-bs-target="#filtrosPresentaciones"
-          aria-expanded="false" aria-controls="filtrosPresentaciones" title="Filtrar presentaciones">
-    <i class="bi bi-funnel"></i><span>Filtros</span>
-    <i class="bi bi-chevron-down pres-filtro-chevron"></i>
-  </button>
+  data-bs-toggle="collapse" data-bs-target="#filtrosPresentaciones"
+  aria-expanded="false" aria-controls="filtrosPresentaciones" title="Filtrar presentaciones">
+  <i class="bi bi-funnel"></i><span>Filtros</span>
+  <i class="bi bi-chevron-down pres-filtro-chevron"></i>
+</button>
 
-  <button type="button" class="btn prod-btn-primary prod-btn-nuevo px-4 py-2" data-bs-toggle="modal" data-bs-target="#modalCrearPresentacion">
-    <i class="bi bi-plus-lg me-1" title="Crear Presentación"></i> <span class="btn-texto">Nueva Presentación</span>
-  </button>
+<button type="button" class="btn prod-btn-primary prod-btn-nuevo px-4 py-2" data-bs-toggle="modal" data-bs-target="#modalCrearPresentacion">
+  <i class="bi bi-plus-lg me-1" title="Crear Presentación"></i> <span class="btn-texto">Nueva Presentación</span>
+</button>
 
-  <!-- ═══ PANEL DE FILTROS (ocupa su propia fila dentro de la tarjeta) ═══ -->
-  <div class="collapse w-100" id="filtrosPresentaciones">
-    <div class="pres-filtros-panel">
-      <div class="row g-2 align-items-end">
-        <div class="col-md-4">
-          <label class="form-label prod-label" for="filtroPresCategoria">Categoría</label>
-          <select id="filtroPresCategoria" class="form-select prod-input">
-            <option value="">Todas</option>
-          </select>
-        </div>
-        <div class="col-md-4">
-          <label class="form-label prod-label" for="filtroPresEstado">Estado</label>
-          <select id="filtroPresEstado" class="form-select prod-input">
-            <option value="">Todos</option>
-            <option value="1">Activa</option>
-            <option value="0">Inactiva</option>
-          </select>
-        </div>
-        <div class="col-md-4">
-          <label class="form-label prod-label" for="filtroPresStock">Stock</label>
-          <select id="filtroPresStock" class="form-select prod-input">
-            <option value="">Todos</option>
-            <option value="con">Con stock</option>
-            <option value="sin">Sin stock</option>
-          </select>
-        </div>
-        <div class="col-md-4">
-          <label class="form-label prod-label" for="filtroPresPrecioMin">Precio mínimo ($)</label>
-          <input type="number" id="filtroPresPrecioMin" class="form-control prod-input" min="0" placeholder="0">
-        </div>
-        <div class="col-md-4">
-          <label class="form-label prod-label" for="filtroPresPrecioMax">Precio máximo ($)</label>
-          <input type="number" id="filtroPresPrecioMax" class="form-control prod-input" min="0" placeholder="Sin límite">
-        </div>
-        <div class="col-md-4">
-          <button type="button" id="filtroPresLimpiar" class="btn prod-btn-outline w-100">
-            <i class="bi bi-x-circle me-1"></i> Limpiar filtros
-          </button>
-        </div>
+<!-- ═══ PANEL DE FILTROS (ocupa su propia fila dentro de la tarjeta) ═══ -->
+<div class="collapse w-100" id="filtrosPresentaciones">
+  <div class="pres-filtros-panel">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label prod-label" for="filtroPresCategoria">Categoría</label>
+        <select id="filtroPresCategoria" class="form-select prod-input">
+          <option value="">Todas</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label prod-label" for="filtroPresEstado">Estado</label>
+        <select id="filtroPresEstado" class="form-select prod-input">
+          <option value="">Todos</option>
+          <option value="1">Activa</option>
+          <option value="0">Inactiva</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label prod-label" for="filtroPresStock">Stock</label>
+        <select id="filtroPresStock" class="form-select prod-input">
+          <option value="">Todos</option>
+          <option value="con">Con stock</option>
+          <option value="sin">Sin stock</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label prod-label" for="filtroPresPrecioMin">Precio mínimo ($)</label>
+        <input type="number" id="filtroPresPrecioMin" class="form-control prod-input" min="0" placeholder="0">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label prod-label" for="filtroPresPrecioMax">Precio máximo ($)</label>
+        <input type="number" id="filtroPresPrecioMax" class="form-control prod-input" min="0" placeholder="Sin límite">
+      </div>
+      <div class="col-md-4">
+        <button type="button" id="filtroPresLimpiar" class="btn prod-btn-outline w-100">
+          <i class="bi bi-x-circle me-1"></i> Limpiar filtros
+        </button>
       </div>
     </div>
   </div>
+</div>
 </div>
 
 <div class="prod-card">
@@ -125,13 +125,13 @@
       </thead>
       <tbody>
         {% for pres in presentaciones %}
-        <tr data-producto="{{ pres.producto.nombre|lower }}"
-            data-presentacion="{{ pres.nombre|lower }}"
-            data-categoria="{{ pres.producto.categoria.nombre|default:'—' }}"
-            data-activo="{% if pres.activo %}1{% else %}0{% endif %}"
-            data-precio="{{ pres.precio_venta|unlocalize }}"
-            data-stock="{{ pres.stock_real|unlocalize }}"
-            {% if pres.pk == resaltar_pk %}class="fila-resaltada"{% endif %}>
+          <tr data-producto="{{ pres.producto.nombre|lower }}"
+          data-presentacion="{{ pres.nombre|lower }}"
+          data-categoria="{{ pres.producto.categoria.nombre|default:'—' }}"
+          data-activo="{% if pres.activo %}1{% else %}0{% endif %}"
+          data-precio="{{ pres.precio_venta|unlocalize }}"
+          data-stock="{{ pres.stock_real|unlocalize }}"
+          {% if pres.pk == resaltar_pk %}class="fila-resaltada"{% endif %}>
           <td class="ps-3">
             <div class="fw-semibold prod-cell-nombre">{{ pres.producto.nombre }}</div>
             <small class="text-muted">{{ pres.producto.categoria.nombre|default:"—" }}</small>
@@ -161,22 +161,22 @@
                   {% csrf_token %}
                   <input type="hidden" name="next" value="{{ request.path }}">
                   <a href="#" class="dd-item {% if pres.activo %}danger{% endif %}"
-                     onclick="this.closest('form').submit(); return false;">
-                    {% if pres.activo %}
-                      <i class="bi bi-pause-circle"></i> Desactivar
-                    {% else %}
-                      <i class="bi bi-play-circle"></i> Activar
-                    {% endif %}
-                  </a>
-                </form>
-              </div>
+                  onclick="this.closest('form').submit(); return false;">
+                  {% if pres.activo %}
+                    <i class="bi bi-pause-circle"></i> Desactivar
+                  {% else %}
+                    <i class="bi bi-play-circle"></i> Activar
+                  {% endif %}
+                </a>
+              </form>
             </div>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
 </div>
 
 <!-- MODAL CREAR PRESENTACIÓN -->
@@ -188,97 +188,97 @@
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <form method="POST" id="form-crear-presentacion" action=""
-            data-url-template="{% url 'presentacion_crear' 0 %}">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.path }}">
-        <div class="modal-body p-4">
-          <div class="mb-3">
-            <label class="form-label prod-label">Producto <span class="text-danger">*</span></label>
-            <select id="crear-pres-producto" class="form-select prod-input" data-buscable required>
-              <option value="">— Selecciona producto —</option>
-              {% for p in productos %}
+      data-url-template="{% url 'presentacion_crear' 0 %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <div class="modal-body p-4">
+        <div class="mb-3">
+          <label class="form-label prod-label">Producto <span class="text-danger">*</span></label>
+          <select id="crear-pres-producto" class="form-select prod-input" data-buscable required>
+            <option value="">— Selecciona producto —</option>
+            {% for p in productos %}
               <option value="{{ p.pk }}">{{ p.nombre }}</option>
-              {% endfor %}
-            </select>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label prod-label">Nombre <span class="text-danger">*</span></label>
+          <input type="text" name="nombre" class="form-control prod-input" placeholder="Ej: Six-pack" required
+          data-validar-nombre data-etiqueta="El nombre de la presentación">
+        </div>
+        <div class="row g-3">
+          <div class="col-6">
+            <label class="form-label prod-label">Cantidad <span class="text-danger">*</span></label>
+            <input type="number" name="cantidad" class="form-control prod-input" min="1" required>
           </div>
-          <div class="mb-3">
-            <label class="form-label prod-label">Nombre <span class="text-danger">*</span></label>
-            <input type="text" name="nombre" class="form-control prod-input" placeholder="Ej: Six-pack" required
-                   data-validar-nombre data-etiqueta="El nombre de la presentación">
-          </div>
-          <div class="row g-3">
-            <div class="col-6">
-              <label class="form-label prod-label">Cantidad <span class="text-danger">*</span></label>
-              <input type="number" name="cantidad" class="form-control prod-input" min="1" required>
-            </div>
-            <div class="col-6">
-              <label class="form-label prod-label">Precio venta ($) <span class="text-danger">*</span></label>
-              <input type="number" name="precio_venta" class="form-control prod-input" min="0" step="0.01" required>
-            </div>
-          </div>
-          <div class="mt-3">
-            <label class="form-label prod-label">Observaciones</label>
-            <textarea name="observaciones" class="form-control prod-input" rows="2"></textarea>
+          <div class="col-6">
+            <label class="form-label prod-label">Precio venta ($) <span class="text-danger">*</span></label>
+            <input type="number" name="precio_venta" class="form-control prod-input" min="0" step="0.01" required>
           </div>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn prod-btn-outline" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn prod-btn-primary">Guardar</button>
+        <div class="mt-3">
+          <label class="form-label prod-label">Observaciones</label>
+          <textarea name="observaciones" class="form-control prod-input" rows="2"></textarea>
         </div>
-      </form>
-    </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn prod-btn-outline" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn prod-btn-primary">Guardar</button>
+      </div>
+    </form>
   </div>
+</div>
 </div>
 
 <!-- MODALES EDITAR PRESENTACIÓN -->
 {% for pres in presentaciones %}
-<div class="modal fade" id="modalEditarPresentacion{{ pres.pk }}" tabindex="-1" hx-boost="false">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h6 class="modal-title"><i class="bi bi-pencil me-2 pres-icon-editar"></i>Editar Presentación</h6>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+  <div class="modal fade" id="modalEditarPresentacion{{ pres.pk }}" tabindex="-1" hx-boost="false">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h6 class="modal-title"><i class="bi bi-pencil me-2 pres-icon-editar"></i>Editar Presentación</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form method="POST" action="{% url 'presentacion_editar' pres.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <div class="modal-body p-4">
+            <p class="prod-label mb-3">{{ pres.producto.nombre }}</p>
+            <div class="mb-3">
+              <label class="form-label prod-label">Nombre</label>
+              <input type="text" name="nombre" class="form-control prod-input" value="{{ pres.nombre }}"
+              data-validar-nombre data-etiqueta="El nombre de la presentación">
+            </div>
+            <div class="row g-3">
+              <div class="col-6">
+                <label class="form-label prod-label">Cantidad</label>
+                <input type="number" name="cantidad" class="form-control prod-input" min="1" value="{{ pres.cantidad }}">
+              </div>
+              <div class="col-6">
+                <label class="form-label prod-label">Precio venta ($)</label>
+                <input type="number" name="precio_venta" class="form-control prod-input" min="0" step="0.01" value="{{ pres.precio_venta }}">
+              </div>
+            </div>
+            <div class="mt-3">
+              <label class="form-label prod-label">Observaciones</label>
+              <textarea name="observaciones" class="form-control prod-input" rows="2">{{ pres.observaciones }}</textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn prod-btn-outline" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn prod-btn-primary">Guardar</button>
+          </div>
+        </form>
       </div>
-      <form method="POST" action="{% url 'presentacion_editar' pres.pk %}">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.path }}">
-        <div class="modal-body p-4">
-          <p class="prod-label mb-3">{{ pres.producto.nombre }}</p>
-          <div class="mb-3">
-            <label class="form-label prod-label">Nombre</label>
-            <input type="text" name="nombre" class="form-control prod-input" value="{{ pres.nombre }}"
-                   data-validar-nombre data-etiqueta="El nombre de la presentación">
-          </div>
-          <div class="row g-3">
-            <div class="col-6">
-              <label class="form-label prod-label">Cantidad</label>
-              <input type="number" name="cantidad" class="form-control prod-input" min="1" value="{{ pres.cantidad }}">
-            </div>
-            <div class="col-6">
-              <label class="form-label prod-label">Precio venta ($)</label>
-              <input type="number" name="precio_venta" class="form-control prod-input" min="0" step="0.01" value="{{ pres.precio_venta }}">
-            </div>
-          </div>
-          <div class="mt-3">
-            <label class="form-label prod-label">Observaciones</label>
-            <textarea name="observaciones" class="form-control prod-input" rows="2">{{ pres.observaciones }}</textarea>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn prod-btn-outline" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn prod-btn-primary">Guardar</button>
-        </div>
-      </form>
     </div>
   </div>
-</div>
 {% endfor %}
 
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
-<script src="{% static 'js/datatables.min.js' %}"></script>
-<script src="{% static 'js/validaciones/validar_nombre.js' %}"></script>
-<script src="{% static 'js/presentaciones/presentaciones.js' %}"></script>
+  <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+  <script src="{% static 'js/datatables.min.js' %}"></script>
+  <script src="{% static 'js/validaciones/validar_nombre.js' %}"></script>
+  <script src="{% static 'js/presentaciones/presentaciones.js' %}"></script>
 {% endblock %}

@@ -1,188 +1,188 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="es" data-tema-sistema="{{ config.tema_predeterminado|default:'oscuro' }}">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <script src="{% static 'js/cuerpo/base.js' %}"></script>
-  <title>CYS — Acceso al Sistema</title>
-  <link rel="icon" type="image/png" href="{% static 'img/logo.20.png' %}">
-  <link rel="stylesheet" href="{% static 'css/cuerpo/fonts.css' %}"/>
-  <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet"/>
-  <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet"/>
-  <link rel="stylesheet" href="{% static 'css/cuerpo/notificaciones.css' %}?v=20261203b"/>
-  <link rel="stylesheet" href="{% static 'css/usuario/usuario.css' %}">
-  <script src="{% static 'js/cuerpo/notificaciones.js' %}?v=20261203b"></script>
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <script src="{% static 'js/cuerpo/base.js' %}"></script>
+    <title>CYS — Acceso al Sistema</title>
+    <link rel="icon" type="image/png" href="{% static 'img/logo.20.png' %}">
+    <link rel="stylesheet" href="{% static 'css/cuerpo/fonts.css' %}"/>
+    <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet"/>
+    <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet"/>
+    <link rel="stylesheet" href="{% static 'css/cuerpo/notificaciones.css' %}?v=20261203b"/>
+    <link rel="stylesheet" href="{% static 'css/usuario/usuario.css' %}">
+    <script src="{% static 'js/cuerpo/notificaciones.js' %}?v=20261203b"></script>
+  </head>
+  <body>
 
-  <div class="cys-wrap">
-    <div class="cys-card" id="tarjeta">
+    <div class="cys-wrap">
+      <div class="cys-card" id="tarjeta">
 
-      <img src="{% static 'img/logo.20.png' %}" class="cys-logo" alt="Logo CYS">
+        <img src="{% static 'img/logo.20.png' %}" class="cys-logo" alt="Logo CYS">
 
-      {% if messages %}
-        {% for message in messages %}
-          {% if 'error' in message.tags %}
-          <!-- Error: "Acceso Denegado" solo en el login; en recuperación, un título neutro -->
-          <div class="cys-access-overlay" id="overlayDenegado">
-            <div class="cys-access-box cys-access-box--err">
-              <div class="cys-access-icon cys-access-icon--err">
-                <i class="bi bi-shield-x"></i>
+        {% if messages %}
+          {% for message in messages %}
+            {% if 'error' in message.tags %}
+              <!-- Error: "Acceso Denegado" solo en el login; en recuperación, un título neutro -->
+              <div class="cys-access-overlay" id="overlayDenegado">
+                <div class="cys-access-box cys-access-box--err">
+                  <div class="cys-access-icon cys-access-icon--err">
+                    <i class="bi bi-shield-x"></i>
+                  </div>
+                  <div class="cys-access-title cys-access-title--err">
+                    {% if not seccion or seccion == 'login' %}Acceso Denegado{% else %}No se pudo continuar{% endif %}
+                  </div>
+                  <div class="cys-access-sub">{{ message }}</div>
+                  <button type="button" class="cys-access-btn" id="btnCerrarDenegado">
+                    Entendido
+                  </button>
+                </div>
               </div>
-              <div class="cys-access-title cys-access-title--err">
-                {% if not seccion or seccion == 'login' %}Acceso Denegado{% else %}No se pudo continuar{% endif %}
+            {% elif 'acceso' in message.extra_tags %}
+              <!-- "Acceso Concedido": solo si el mensaje se creó con extra_tags='acceso' -->
+              <div class="cys-access-overlay" id="overlayConcedido" data-redirect="{% url 'principal' %}">
+                <div class="cys-access-box cys-access-box--ok">
+                  <div class="cys-access-icon cys-access-icon--ok">
+                    <i class="bi bi-check-lg"></i>
+                  </div>
+                  <div class="cys-access-title cys-access-title--ok">Acceso Concedido</div>
+                  <div class="cys-access-sub">{{ message }}</div>
+                  <div class="cys-access-spinner"></div>
+                </div>
               </div>
-              <div class="cys-access-sub">{{ message }}</div>
-              <button type="button" class="cys-access-btn" id="btnCerrarDenegado">
-                Entendido
+            {% else %}
+              <!-- Mensajes informativos (código enviado, etc.): aviso en línea, sin overlay ni redirección -->
+              <div class="alert alert-success text-center py-2 small mb-3" role="alert">
+                <i class="bi bi-envelope-check me-1"></i> {{ message }}
+                <!-- Mensajes informativos (código enviado, enlace enviado, etc.): notificación unificada -->
+                <div class="d-none" data-cys-messages aria-hidden="true">
+                  <span data-cys-level="{{ message.tags|default:'success' }}" data-cys-msg="{{ message|escape }}"></span>
+                </div>
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+
+          <!-- ── LOGIN ── -->
+          {% if not seccion or seccion == 'login' %}
+            <form id="secLogin" method="POST" action="{% url 'login' %}">
+              {% csrf_token %}
+              <div class="cys-title">Acceso al Sistema</div>
+
+              <div class="mb-3">
+                <label class="cys-label" for="loginUser">Usuario</label>
+                <input type="text" name="usuario_input" id="loginUser" class="cys-input"
+                value="{{ usuario_input|default:'' }}"
+                placeholder="Identificación o nombre de usuario" autocomplete="off" required>
+                <div id="loginHint" class="hidden-display"></div>
+              </div>
+
+              <div class="mb-4">
+                <label class="cys-label" for="loginPass">Contraseña</label>
+                <div class="cys-input-eye">
+                  <input type="password" name="clave_input" id="loginPass" class="cys-input"
+                  placeholder="Tu contraseña" autocomplete="current-password" required>
+                  <button type="button" class="cys-eye-btn" id="btnToggleLogin" tabindex="-1">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" class="cys-btn-primary">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Iniciar Sesión
               </button>
-            </div>
-          </div>
-          {% elif 'acceso' in message.extra_tags %}
-          <!-- "Acceso Concedido": solo si el mensaje se creó con extra_tags='acceso' -->
-          <div class="cys-access-overlay" id="overlayConcedido" data-redirect="{% url 'principal' %}">
-            <div class="cys-access-box cys-access-box--ok">
-              <div class="cys-access-icon cys-access-icon--ok">
-                <i class="bi bi-check-lg"></i>
+
+              <div class="cys-divider"></div>
+
+              <div class="d-flex justify-content-between align-items-center gap-2">
+                <a href="?action=otp" class="cys-btn-link text-decoration-none">
+                  <i class="bi bi-key icon-small"></i> Olvidé mi contraseña
+                </a>
+                <a href="{% url 'crear_usuario' %}" class="cys-btn-link text-decoration-none">
+                  <i class="bi bi-person-plus icon-small"></i> Crear usuario
+                </a>
               </div>
-              <div class="cys-access-title cys-access-title--ok">Acceso Concedido</div>
-              <div class="cys-access-sub">{{ message }}</div>
-              <div class="cys-access-spinner"></div>
+            </form>
+          {% endif %}
+
+          <!-- ── RECUPERAR POR CÓDIGO OTP ── -->
+          {% if seccion == 'otp' %}
+            <form id="secRecOtp" method="POST" action="{% url 'recuperar_otp_correo' %}">
+              {% csrf_token %}
+              <div class="cys-title">Recuperar Contraseña</div>
+              <p class="text-center mb-3 cys-desc">
+                Ingresa tu correo y te enviaremos un código de 6 dígitos que expira en 10 minutos.
+              </p>
+              <div class="cys-method-badge cys-method-badge--otp mb-4">
+                <i class="bi bi-shield-lock"></i> Método: código de verificación
+              </div>
+
+              <div class="mb-4">
+                <label class="cys-label" for="otpCorreo">Correo Electrónico</label>
+                <div class="cys-input-eye">
+                  <input type="email" name="correo" id="otpCorreo" class="cys-input input-email-left-padding"
+                  placeholder="correo@ejemplo.com" autocomplete="email" required>
+                  <i class="bi bi-envelope cys-field-icon"></i>
+                </div>
+              </div>
+
+              <button type="submit" class="cys-btn-primary mb-3" id="btnEnviarOtp">
+                <i class="bi bi-send me-1"></i> Enviar Código
+              </button>
+
+              <div class="text-center">
+                <a href="?action=login" class="cys-btn-link mx-auto text-decoration-none">
+                  <i class="bi bi-arrow-left icon-small"></i> Volver al inicio
+                </a>
+              </div>
+            </form>
+          {% endif %}
+
+          <!-- ── VERIFICAR CÓDIGO OTP ── -->
+          {% if seccion == 'otp_verificar' %}
+            <form id="secOtpVerificar" method="POST" action="{% url 'verificar_otp_correo' %}">
+              {% csrf_token %}
+
+              <div class="cys-title">Ingresa el Código</div>
+              <p class="text-center mb-3 cys-desc">
+                {% if correo_enmascarado %}
+                  Enviamos un código de 6 dígitos a <strong>{{ correo_enmascarado }}</strong>.
+                {% else %}
+                  Revisa tu correo y escribe el código de 6 dígitos que te enviamos.
+                {% endif %}
+                Tienes 5 intentos antes de tener que pedir uno nuevo.
+              </p>
+
+              <div class="cys-method-badge cys-method-badge--otp mb-4" id="badgeTimer">
+                <i class="bi bi-clock"></i> Expira en <span id="cuentaRegresiva" class="timer-span">10:00</span>
+              </div>
+
+              <div class="mb-4">
+                <label class="cys-label" for="inputOtp">Código de Verificación</label>
+                <input type="text" name="codigo" id="inputOtp" class="cys-input otp-input-custom"
+                placeholder="• • • • • •"
+                maxlength="6" inputmode="numeric" pattern="[0-9]{6}"
+                autocomplete="one-time-code" required>
+              </div>
+
+              <button type="submit" class="cys-btn-primary mb-3" id="btnVerificar">
+                <i class="bi bi-check-circle me-1"></i> Verificar Código
+              </button>
+
+              <div class="text-center">
+                <a href="?action=otp" class="cys-btn-link mx-auto text-decoration-none hidden-display"
+                id="enlaceReenviar">
+                <i class="bi bi-arrow-counterclockwise icon-small"></i> Reenviar código
+              </a>
             </div>
-          </div>
-          {% else %}
-          <!-- Mensajes informativos (código enviado, etc.): aviso en línea, sin overlay ni redirección -->
-          <div class="alert alert-success text-center py-2 small mb-3" role="alert">
-            <i class="bi bi-envelope-check me-1"></i> {{ message }}
-          <!-- Mensajes informativos (código enviado, enlace enviado, etc.): notificación unificada -->
-          <div class="d-none" data-cys-messages aria-hidden="true">
-            <span data-cys-level="{{ message.tags|default:'success' }}" data-cys-msg="{{ message|escape }}"></span>
-          </div>
-          {% endif %}
-        {% endfor %}
-      {% endif %}
+          </form>
+        {% endif %}
 
-      <!-- ── LOGIN ── -->
-      {% if not seccion or seccion == 'login' %}
-      <form id="secLogin" method="POST" action="{% url 'login' %}">
-        {% csrf_token %}
-        <div class="cys-title">Acceso al Sistema</div>
-
-        <div class="mb-3">
-          <label class="cys-label" for="loginUser">Usuario</label>
-          <input type="text" name="usuario_input" id="loginUser" class="cys-input"
-                 value="{{ usuario_input|default:'' }}"
-                 placeholder="Identificación o nombre de usuario" autocomplete="off" required>
-          <div id="loginHint" class="hidden-display"></div>
-        </div>
-
-        <div class="mb-4">
-          <label class="cys-label" for="loginPass">Contraseña</label>
-          <div class="cys-input-eye">
-            <input type="password" name="clave_input" id="loginPass" class="cys-input"
-                   placeholder="Tu contraseña" autocomplete="current-password" required>
-            <button type="button" class="cys-eye-btn" id="btnToggleLogin" tabindex="-1">
-              <i class="bi bi-eye"></i>
-            </button>
-          </div>
-        </div>
-
-        <button type="submit" class="cys-btn-primary">
-          <i class="bi bi-box-arrow-in-right me-1"></i> Iniciar Sesión
-        </button>
-
-        <div class="cys-divider"></div>
-
-        <div class="d-flex justify-content-between align-items-center gap-2">
-          <a href="?action=otp" class="cys-btn-link text-decoration-none">
-            <i class="bi bi-key icon-small"></i> Olvidé mi contraseña
-          </a>
-          <a href="{% url 'crear_usuario' %}" class="cys-btn-link text-decoration-none">
-            <i class="bi bi-person-plus icon-small"></i> Crear usuario
-          </a>
-        </div>
-      </form>
-      {% endif %}
-
-      <!-- ── RECUPERAR POR CÓDIGO OTP ── -->
-      {% if seccion == 'otp' %}
-      <form id="secRecOtp" method="POST" action="{% url 'recuperar_otp_correo' %}">
-        {% csrf_token %}
-        <div class="cys-title">Recuperar Contraseña</div>
-        <p class="text-center mb-3 cys-desc">
-          Ingresa tu correo y te enviaremos un código de 6 dígitos que expira en 10 minutos.
-        </p>
-        <div class="cys-method-badge cys-method-badge--otp mb-4">
-          <i class="bi bi-shield-lock"></i> Método: código de verificación
-        </div>
-
-        <div class="mb-4">
-          <label class="cys-label" for="otpCorreo">Correo Electrónico</label>
-          <div class="cys-input-eye">
-            <input type="email" name="correo" id="otpCorreo" class="cys-input input-email-left-padding"
-                   placeholder="correo@ejemplo.com" autocomplete="email" required>
-            <i class="bi bi-envelope cys-field-icon"></i>
-          </div>
-        </div>
-
-        <button type="submit" class="cys-btn-primary mb-3" id="btnEnviarOtp">
-          <i class="bi bi-send me-1"></i> Enviar Código
-        </button>
-
-        <div class="text-center">
-          <a href="?action=login" class="cys-btn-link mx-auto text-decoration-none">
-            <i class="bi bi-arrow-left icon-small"></i> Volver al inicio
-          </a>
-        </div>
-      </form>
-      {% endif %}
-
-      <!-- ── VERIFICAR CÓDIGO OTP ── -->
-      {% if seccion == 'otp_verificar' %}
-      <form id="secOtpVerificar" method="POST" action="{% url 'verificar_otp_correo' %}">
-        {% csrf_token %}
-
-        <div class="cys-title">Ingresa el Código</div>
-        <p class="text-center mb-3 cys-desc">
-          {% if correo_enmascarado %}
-            Enviamos un código de 6 dígitos a <strong>{{ correo_enmascarado }}</strong>.
-          {% else %}
-            Revisa tu correo y escribe el código de 6 dígitos que te enviamos.
-          {% endif %}
-          Tienes 5 intentos antes de tener que pedir uno nuevo.
-        </p>
-
-        <div class="cys-method-badge cys-method-badge--otp mb-4" id="badgeTimer">
-          <i class="bi bi-clock"></i> Expira en <span id="cuentaRegresiva" class="timer-span">10:00</span>
-        </div>
-
-        <div class="mb-4">
-          <label class="cys-label" for="inputOtp">Código de Verificación</label>
-          <input type="text" name="codigo" id="inputOtp" class="cys-input otp-input-custom"
-                 placeholder="• • • • • •"
-                 maxlength="6" inputmode="numeric" pattern="[0-9]{6}"
-                 autocomplete="one-time-code" required>
-        </div>
-
-        <button type="submit" class="cys-btn-primary mb-3" id="btnVerificar">
-          <i class="bi bi-check-circle me-1"></i> Verificar Código
-        </button>
-
-        <div class="text-center">
-          <a href="?action=otp" class="cys-btn-link mx-auto text-decoration-none hidden-display"
-             id="enlaceReenviar">
-            <i class="bi bi-arrow-counterclockwise icon-small"></i> Reenviar código
-          </a>
-        </div>
-      </form>
-      {% endif %}
-
+      </div>
     </div>
-  </div>
 
-  <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
-  <script src="{% static 'js/usuario/usuario.js' %}"></script>
-  <script src="{% static 'js/usuario/otp_antidoble.js' %}"></script>
-</body>
+    <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/usuario/usuario.js' %}"></script>
+    <script src="{% static 'js/usuario/otp_antidoble.js' %}"></script>
+  </body>
 </html>
