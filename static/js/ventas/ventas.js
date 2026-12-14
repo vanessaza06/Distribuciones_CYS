@@ -1206,6 +1206,8 @@ window.cambiarCantidad = cambiarCantidad;
         bottomStart: 'info',
         bottomEnd: 'paging',
       },
+      autoWidth: false,
+      responsive: true,
       paging: true,
       pageLength: 10,
       searching: true,
@@ -1213,7 +1215,17 @@ window.cambiarCantidad = cambiarCantidad;
       ordering: true,
       order: [[0, 'desc']],
       pagingType: 'full_numbers',
-      columnDefs: [{ targets: [7], orderable: false, searchable: false }],
+      columnDefs: [
+        { responsivePriority: 1, targets: 0 },
+        { responsivePriority: 2, targets: 7 },
+        { responsivePriority: 3, targets: 6 },
+        { responsivePriority: 4, targets: 2 },
+        { responsivePriority: 5, targets: 5 },
+        { responsivePriority: 6, targets: 1 },
+        { responsivePriority: 7, targets: 4 },
+        { responsivePriority: 8, targets: 3 },
+        { targets: [7], orderable: false, searchable: false },
+      ],
       language: {
         zeroRecords: htmlVacioHistorial(),
         emptyTable: htmlVacioHistorial(),
@@ -1234,6 +1246,29 @@ window.cambiarCantidad = cambiarCantidad;
         actualizarTotalHistorialDT(api);
       },
     });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const wrap = tablaEl.closest('.table-responsive') || tablaEl.parentElement;
+      if (wrap && !wrap.dataset.dtResizeBound) {
+        wrap.dataset.dtResizeBound = '1';
+        let resizeTimer = null;
+        const ro = new ResizeObserver(function () {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(function () {
+            if (jQuery.fn.DataTable.isDataTable(sel)) {
+              try {
+                const api = jQuery(sel).DataTable();
+                api.columns.adjust();
+                if (api.responsive && typeof api.responsive.recalc === 'function') {
+                  api.responsive.recalc();
+                }
+              } catch (_e) {}
+            }
+          }, 80);
+        });
+        ro.observe(wrap);
+      }
+    }
 
     if (window._vnDtCleanup) {
       document.body.removeEventListener('htmx:beforeCache', window._vnDtCleanup);

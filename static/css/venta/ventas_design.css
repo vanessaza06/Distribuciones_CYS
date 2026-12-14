@@ -1602,15 +1602,16 @@ html[data-cys-tema="claro"] .vn-page :is(#tablaHistorial, #tablaTurnos) thead th
 }
 
 /* Pie de DataTables centrado (info arriba, paginación debajo) */
-/* Tabla de Caja 100% estática (ancho fijo, sin baile horizontal ni recálculo de columnas) */
+/* Tabla de Caja estática y 100% responsiva (sin baile horizontal, colapsa columnas en pantallas angostas) */
 .vn-page #seccionHistorialCaja .cj-table-wrap,
 .vn-page #tablaTurnos_wrapper .dt-layout-table {
   overflow-x: hidden !important;
   width: 100% !important;
+  max-width: 100% !important;
 }
 
 .vn-page #tablaTurnos {
-  table-layout: fixed !important;
+  table-layout: auto !important;
   width: 100% !important;
   max-width: 100% !important;
 }
@@ -1619,40 +1620,31 @@ html[data-cys-tema="claro"] .vn-page :is(#tablaHistorial, #tablaTurnos) thead th
   font-size: 0.72rem !important;
   letter-spacing: 0.05em !important;
   padding: 0.82rem 0.5rem !important;
-  white-space: normal !important;
+  white-space: nowrap !important;
   line-height: 1.25 !important;
 }
 
 .vn-page #tablaTurnos tbody td {
   padding: 0.72rem 0.5rem !important;
   font-size: 0.83rem !important;
-  overflow-wrap: break-word;
 }
 
-.vn-page #tablaTurnos col.cj-col-id { width: 7%; }
-.vn-page #tablaTurnos col.cj-col-estado { width: 10%; }
-.vn-page #tablaTurnos col.cj-col-apertura { width: 11.5%; }
-.vn-page #tablaTurnos col.cj-col-cierre { width: 11.5%; }
-.vn-page #tablaTurnos col.cj-col-operador { width: 12.5%; }
-.vn-page #tablaTurnos col.cj-col-base { width: 10%; }
-.vn-page #tablaTurnos col.cj-col-vendido { width: 10%; }
-.vn-page #tablaTurnos col.cj-col-total { width: 10%; }
-.vn-page #tablaTurnos col.cj-col-sig { width: 10%; }
-.vn-page #tablaTurnos col.cj-col-detalle { width: 7.5%; }
+/* Asegurar que la fila hija responsive en Ventas y Caja no tenga salto */
+.vn-page :is(#tablaHistorial, #tablaTurnos) tbody tr.child td.child {
+  background: var(--mp-surface-soft) !important;
+  border-bottom: 1px solid var(--mp-divider) !important;
+}
 
-@media (max-width: 991.98px) {
-  .vn-page #seccionHistorialCaja .cj-table-wrap,
-  .vn-page #tablaTurnos_wrapper .dt-layout-table {
-    overflow-x: auto !important;
-  }
-  .vn-page #tablaTurnos {
-    min-width: 860px !important;
-  }
+.vn-card .table-responsive {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
 }
 
 :is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) {
   width: 100% !important;
-  max-width: none !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
 }
 
 :is(#tablaHistorial_wrapper, #tablaTurnos_wrapper) .dt-layout-row:not(.dt-layout-table) {
