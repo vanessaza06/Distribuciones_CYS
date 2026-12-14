@@ -384,6 +384,7 @@ function initCaja() {
         bottomEnd: 'paging',
       },
       autoWidth: false,
+      responsive: true,
       paging: true,
       pageLength: 10,
       searching: true,
@@ -391,7 +392,19 @@ function initCaja() {
       ordering: true,
       order: [[0, 'desc']],
       pagingType: 'full_numbers',
-      columnDefs: [{ targets: [9], orderable: false, searchable: false }],
+      columnDefs: [
+        { responsivePriority: 1, targets: 0 },
+        { responsivePriority: 2, targets: 9 },
+        { responsivePriority: 3, targets: 1 },
+        { responsivePriority: 4, targets: 6 },
+        { responsivePriority: 5, targets: 7 },
+        { responsivePriority: 6, targets: 4 },
+        { responsivePriority: 7, targets: 2 },
+        { responsivePriority: 8, targets: 5 },
+        { responsivePriority: 9, targets: 3 },
+        { responsivePriority: 10, targets: 8 },
+        { targets: [9], orderable: false, searchable: false },
+      ],
       language: {
         zeroRecords: htmlVacioTurnos(),
         emptyTable: htmlVacioTurnos(),
@@ -413,23 +426,60 @@ function initCaja() {
       },
     });
 
-    // Filas hijas (desglose "Ver") compatibles 100% con DataTables
+    // Recalcular responsive al cambiar el tamaño de la ventana / DevTools
+    if (typeof ResizeObserver !== 'undefined') {
+      const wrap = tablaEl.closest('.cj-table-wrap') || tablaEl.closest('.table-responsive') || tablaEl.parentElement;
+      if (wrap && !wrap.dataset.dtResizeBound) {
+        wrap.dataset.dtResizeBound = '1';
+        let resizeTimer = null;
+        const ro = new ResizeObserver(function () {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(function () {
+            if (jQuery.fn.DataTable.isDataTable(sel)) {
+              try {
+                const api = jQuery(sel).DataTable();
+                api.columns.adjust();
+                if (api.responsive && typeof api.responsive.recalc === 'function') {
+                  api.responsive.recalc();
+                }
+              } catch (_e) {}
+            }
+          }, 80);
+        });
+        ro.observe(wrap);
+      }
+    }
+
+    // Sincronizar botón "Ver" cuando DataTables Responsive abre/cierra una fila hija
+    dt.on('responsive-display.dt', function (_e, _dt, row) {
+      const node = row && typeof row.node === 'function' ? row.node() : null;
+      if (node) {
+        const btnVer = node.querySelector('.cj-btn-detail');
+        if (btnVer) btnVer.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Filas hijas (desglose "Ver") compatibles 100% con DataTables + Responsive
     if (!tablaEl.dataset.cjChildBound) {
       tablaEl.dataset.cjChildBound = '1';
       tablaEl.addEventListener('click', function (e) {
         const btn = e.target.closest('.cj-btn-detail');
         if (!btn) return;
+        e.stopPropagation();
         const tr = btn.closest('tr');
         const id = btn.dataset.detalleTurno;
         if (!tr || !id || !jQuery.fn.DataTable.isDataTable(sel)) return;
         const api = jQuery(sel).DataTable();
         const row = api.row(tr);
-        if (row.child.isShown()) {
+        const yaAbiertoVer = btn.getAttribute('aria-expanded') === 'true' && row.child.isShown();
+        if (yaAbiertoVer) {
           row.child.hide();
+          tr.classList.remove('dtr-expanded');
           btn.setAttribute('aria-expanded', 'false');
         } else {
           const tpl = document.getElementById('tplDetalleTurno' + id);
           if (tpl) {
+            tr.classList.remove('dtr-expanded');
             row.child(tpl.innerHTML, 'cj-detail-row').show();
             btn.setAttribute('aria-expanded', 'true');
           }

@@ -2300,3 +2300,177 @@ table.dataTable thead .sorting_desc:after {
   opacity: 1 !important;
   color: var(--azul-claro) !important;
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   DATATABLES RESPONSIVE — Adaptable a cualquier ancho (DevTools / Móvil)
+   Ventas, Ventas del día, Caja y Métodos de pago
+   ══════════════════════════════════════════════════════════════════════ */
+.dtr-hidden,
+table.dataTable td.dtr-hidden,
+table.dataTable th.dtr-hidden {
+  display: none !important;
+}
+
+/* Evitar recortes horizontales en contenedores con DataTables Responsive */
+:is(#tablaHistorial_wrapper, #tablaVentasDia_wrapper, #tablaTurnos_wrapper, #tablaVentasMetodosPago_wrapper, #tablaPagosCompras_wrapper) {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaVentasDia_wrapper, #tablaTurnos_wrapper, #tablaVentasMetodosPago_wrapper, #tablaPagosCompras_wrapper) .dt-layout-table,
+:is(#tablaHistorial_wrapper, #tablaVentasDia_wrapper, #tablaTurnos_wrapper, #tablaVentasMetodosPago_wrapper, #tablaPagosCompras_wrapper) .dt-layout-cell {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow-x: hidden !important;
+}
+
+:is(#tablaHistorial_wrapper, #tablaVentasDia_wrapper, #tablaTurnos_wrapper, #tablaVentasMetodosPago_wrapper, #tablaPagosCompras_wrapper) .dt-info {
+  max-width: 100% !important;
+  white-space: normal !important;
+  text-align: center !important;
+  word-break: break-word;
+}
+
+:is(#tablaHistorial_wrapper, #tablaVentasDia_wrapper, #tablaTurnos_wrapper, #tablaVentasMetodosPago_wrapper, #tablaPagosCompras_wrapper) .dt-paging {
+  max-width: 100% !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+}
+
+table.dataTable.dtr-inline {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Botón + / − en la primera columna cuando hay columnas colapsadas */
+table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control,
+table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control {
+  position: relative !important;
+  padding-left: 2.2rem !important;
+  cursor: pointer !important;
+}
+
+table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control::before,
+table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control::before {
+  content: "+" !important;
+  position: absolute !important;
+  left: 0.55rem !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 0.85rem !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  background: color-mix(in srgb, var(--azul-claro) 18%, transparent) !important;
+  color: var(--azul-claro) !important;
+  border: 1px solid color-mix(in srgb, var(--azul-claro) 55%, transparent) !important;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+
+table.dataTable.dtr-inline.collapsed > tbody > tr.dtr-expanded > td.dtr-control::before,
+table.dataTable.dtr-inline.collapsed > tbody > tr.dtr-expanded > th.dtr-control::before {
+  content: "−" !important;
+  background: var(--azul-claro) !important;
+  color: var(--azul-oscuro, #04122b) !important;
+  border-color: var(--azul-claro) !important;
+}
+
+html[data-tema="claro"] table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control::before,
+html.cys-modo-claro table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control::before,
+html.cys-a11y-modo-claro table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control::before {
+  background: rgba(168, 35, 21, 0.1) !important;
+  color: #a82315 !important;
+  border-color: rgba(168, 35, 21, 0.4) !important;
+}
+
+html[data-tema="claro"] table.dataTable.dtr-inline.collapsed > tbody > tr.dtr-expanded > td.dtr-control::before,
+html.cys-modo-claro table.dataTable.dtr-inline.collapsed > tbody > tr.dtr-expanded > td.dtr-control::before,
+html.cys-a11y-modo-claro table.dataTable.dtr-inline.collapsed > tbody > tr.dtr-expanded > td.dtr-control::before {
+  background: #a82315 !important;
+  color: #ffffff !important;
+  border-color: #a82315 !important;
+}
+
+/* Fila hija desplegada (detalles de columnas ocultas) */
+table.dataTable > tbody > tr.child,
+table.dataTable > tbody > tr.child:hover {
+  background: color-mix(in srgb, var(--fondo-card2, #0d2a4d) 85%, var(--fondo-card, #0a2240)) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+html[data-tema="claro"] table.dataTable > tbody > tr.child,
+html.cys-modo-claro table.dataTable > tbody > tr.child,
+html.cys-a11y-modo-claro table.dataTable > tbody > tr.child {
+  background: #f8fafc !important;
+}
+
+table.dataTable > tbody > tr.child > td.child {
+  padding: 0.75rem 1rem !important;
+  text-align: left !important;
+  white-space: normal !important;
+}
+
+table.dataTable > tbody > tr.child ul.dtr-details {
+  display: block !important;
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+}
+
+table.dataTable > tbody > tr.child ul.dtr-details > li {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 0.35rem 0.75rem !important;
+  padding: 0.45rem 0 !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--azul-claro) 14%, transparent) !important;
+}
+
+html[data-tema="claro"] table.dataTable > tbody > tr.child ul.dtr-details > li,
+html.cys-modo-claro table.dataTable > tbody > tr.child ul.dtr-details > li,
+html.cys-a11y-modo-claro table.dataTable > tbody > tr.child ul.dtr-details > li {
+  border-bottom-color: #e2e8f0 !important;
+}
+
+table.dataTable > tbody > tr.child ul.dtr-details > li:last-child {
+  border-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+table.dataTable > tbody > tr.child span.dtr-title {
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  color: var(--texto-muted, #94a3b8) !important;
+  min-width: 110px;
+}
+
+html[data-tema="claro"] table.dataTable > tbody > tr.child span.dtr-title,
+html.cys-modo-claro table.dataTable > tbody > tr.child span.dtr-title,
+html.cys-a11y-modo-claro table.dataTable > tbody > tr.child span.dtr-title {
+  color: #475569 !important;
+}
+
+table.dataTable > tbody > tr.child span.dtr-data {
+  font-size: 0.84rem !important;
+  color: var(--texto, #e8edf2) !important;
+  text-align: right;
+  word-break: break-word;
+}
+
+html[data-tema="claro"] table.dataTable > tbody > tr.child span.dtr-data,
+html.cys-modo-claro table.dataTable > tbody > tr.child span.dtr-data,
+html.cys-a11y-modo-claro table.dataTable > tbody > tr.child span.dtr-data {
+  color: #0f172a !important;
+}

@@ -84,6 +84,8 @@
         bottomStart: 'info',
         bottomEnd: 'paging'
       },
+      autoWidth: false,
+      responsive: true,
       paging: true,
       pageLength: 10,
       lengthMenu: [5, 10, 25, 50, 100],
@@ -101,6 +103,30 @@
     } catch (e) {
       console.error('[metodos_pago] DataTables falló en ' + selector + ':', e);
       return;
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const tablaEl = document.querySelector(selector);
+      const wrap = tablaEl ? (tablaEl.closest('.table-responsive') || tablaEl.parentElement) : null;
+      if (wrap && !wrap.dataset.dtResizeBound) {
+        wrap.dataset.dtResizeBound = '1';
+        let resizeTimer = null;
+        const ro = new ResizeObserver(function () {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(function () {
+            if (jQuery.fn.DataTable.isDataTable(selector)) {
+              try {
+                const api = jQuery(selector).DataTable();
+                api.columns.adjust();
+                if (api.responsive && typeof api.responsive.recalc === 'function') {
+                  api.responsive.recalc();
+                }
+              } catch (_e) {}
+            }
+          }, 80);
+        });
+        ro.observe(wrap);
+      }
     }
 
     const buscador = document.getElementById('buscadorTablaMetodosPago');
@@ -128,6 +154,15 @@
   function iniciarTablas() {
     // Ventas y caja
     crearTabla('#tablaVentasMetodosPago', {
+      columnDefs: [
+        { responsivePriority: 1, targets: 0 },
+        { responsivePriority: 2, targets: 6 },
+        { responsivePriority: 3, targets: 5 },
+        { responsivePriority: 4, targets: 2 },
+        { responsivePriority: 5, targets: 4 },
+        { responsivePriority: 6, targets: 1 },
+        { responsivePriority: 7, targets: 3 }
+      ],
       language: {
         zeroRecords: 'Sin resultados para tu búsqueda.',
         emptyTable: htmlVacio('#tablaVentasMetodosPago'),
@@ -142,7 +177,16 @@
 
     // Pagos a proveedores
     crearTabla('#tablaPagosCompras', {
-      columnDefs: [{ targets: [6], orderable: false, searchable: false }],
+      columnDefs: [
+        { responsivePriority: 1, targets: 0 },
+        { responsivePriority: 2, targets: 5 },
+        { responsivePriority: 3, targets: 6 },
+        { responsivePriority: 4, targets: 3 },
+        { responsivePriority: 5, targets: 4 },
+        { responsivePriority: 6, targets: 1 },
+        { responsivePriority: 7, targets: 2 },
+        { targets: [6], orderable: false, searchable: false }
+      ],
       language: {
         zeroRecords: 'Sin resultados para tu búsqueda.',
         emptyTable: htmlVacio('#tablaPagosCompras'),

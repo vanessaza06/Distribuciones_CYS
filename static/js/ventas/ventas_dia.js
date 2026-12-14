@@ -109,9 +109,20 @@
       ordering: true,
       order: [],
       autoWidth: false,
+      responsive: true,
       pagingType: 'full_numbers',
       layout: { topStart: null, topEnd: null, bottomStart: 'info', bottomEnd: 'paging' },
-      columnDefs: [{ targets: [2, 3, 4, 7], orderable: false }],
+      columnDefs: [
+        { responsivePriority: 1, targets: 0 },
+        { responsivePriority: 2, targets: 2 },
+        { responsivePriority: 3, targets: 5 },
+        { responsivePriority: 4, targets: 7 },
+        { responsivePriority: 5, targets: 1 },
+        { responsivePriority: 6, targets: 3 },
+        { responsivePriority: 7, targets: 4 },
+        { responsivePriority: 8, targets: 6 },
+        { targets: [2, 3, 4, 7], orderable: false }
+      ],
       language: {
         emptyTable: 'No hay ventas registradas aún para esta consulta.',
         zeroRecords: 'No se encontraron ventas que coincidan con la búsqueda.',
@@ -125,6 +136,28 @@
         if (window.setupStrictCYSTooltips) window.setupStrictCYSTooltips();
       }
     });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const wrap = el.closest('.table-responsive') || el.parentElement;
+      if (wrap && !wrap.dataset.dtResizeBound) {
+        wrap.dataset.dtResizeBound = '1';
+        let resizeTimer = null;
+        const ro = new ResizeObserver(function () {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(function () {
+            if (dt && document.body.contains(el)) {
+              try {
+                dt.columns.adjust();
+                if (dt.responsive && typeof dt.responsive.recalc === 'function') {
+                  dt.responsive.recalc();
+                }
+              } catch (_e) {}
+            }
+          }, 80);
+        });
+        ro.observe(wrap);
+      }
+    }
   }
 
   // ═══════ FILTROS, BUSCADOR Y LIMPIAR ═══════

@@ -430,7 +430,7 @@ html[data-cys-tema="claro"] .vd-page {
 }
 
 .vd-col-num { width: 48px; }
-.col-accion { min-width: 190px; }
+.col-accion { min-width: 0; }
 .vd-cliente { font-weight: 700; color: var(--texto); }
 .vd-line {
   display: block; line-height: 1.55; white-space: nowrap;
@@ -494,8 +494,9 @@ html[data-cys-tema="claro"] .vd-page {
    Igual que Métodos de pago: no depende del id del contenedor y también
    cubre la estructura de DataTables 1.x. Especificidad alta a propósito para
    ganarle a datatables.css y a las columnas de Bootstrap (col-md-auto, me-auto). */
-#tablaVentasDia_wrapper { width: 100% !important; max-width: none !important; }
-#tablaVentasDia { width: 100% !important; }
+.vd-card .table-responsive { width: 100% !important; max-width: 100% !important; overflow-x: hidden !important; }
+#tablaVentasDia_wrapper { width: 100% !important; max-width: 100% !important; overflow: hidden !important; }
+#tablaVentasDia { width: 100% !important; max-width: 100% !important; }
 
 /* Fila del pie */
 :is(.vd-page div.dt-container, .vd-page #tablaVentasDia_wrapper) .dt-layout-row:not(.dt-layout-table),
