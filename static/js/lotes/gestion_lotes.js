@@ -5,16 +5,16 @@
  */
 
 document.addEventListener('DOMContentLoaded', function () {
-  try {
-    inicializarGraficoProveedores();
-  } catch (e) {
-    console.error('No se pudo inicializar el gráfico de proveedores:', e);
-  }
-  inicializarDropdownPresentacion();
-  inicializarBuscadorPresentaciones();
-  inicializarValidacionFormulario();
-  aplicarPreseleccionPresentacion();
-  inicializarMenuExportar();
+    try {
+      inicializarGraficoProveedores();
+    } catch (e) {
+      console.error('No se pudo inicializar el gráfico de proveedores:', e);
+    }
+    inicializarDropdownPresentacion();
+    inicializarBuscadorPresentaciones();
+    inicializarValidacionFormulario();
+    aplicarPreseleccionPresentacion();
+    inicializarMenuExportar();
 });
 
 /**
@@ -53,62 +53,62 @@ function inicializarMenuExportar() {
   const nombreDesdeCabecera = (resp, respaldo) => {
     const cd = resp.headers.get('Content-Disposition') || '';
     const m = cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i);
-    return m ? decodeURIComponent(m[1]) : respaldo;
-  };
+  return m ? decodeURIComponent(m[1]) : respaldo;
+};
 
-  // ---------- Aviso discreto (abajo a la derecha) ----------
-  let avisoEl = null;
-  let avisoTimer = null;
-  const mostrarAviso = (texto, tipo) => {
-    if (!avisoEl) {
-      avisoEl = document.createElement('div');
-      avisoEl.className = 'exp-toast';
-      avisoEl.setAttribute('role', 'status');
-      document.body.appendChild(avisoEl);
-    }
-    clearTimeout(avisoTimer);
-    avisoEl.textContent = texto;
-    avisoEl.classList.toggle('exp-toast--error', tipo === 'error');
-    avisoEl.classList.add('exp-toast--visible');
-    if (tipo !== 'cargando') {
-      avisoTimer = setTimeout(() => avisoEl.classList.remove('exp-toast--visible'), 2500);
-    }
-  };
+// ---------- Aviso discreto (abajo a la derecha) ----------
+let avisoEl = null;
+let avisoTimer = null;
+const mostrarAviso = (texto, tipo) => {
+  if (!avisoEl) {
+    avisoEl = document.createElement('div');
+    avisoEl.className = 'exp-toast';
+    avisoEl.setAttribute('role', 'status');
+    document.body.appendChild(avisoEl);
+  }
+  clearTimeout(avisoTimer);
+  avisoEl.textContent = texto;
+  avisoEl.classList.toggle('exp-toast--error', tipo === 'error');
+  avisoEl.classList.add('exp-toast--visible');
+  if (tipo !== 'cargando') {
+    avisoTimer = setTimeout(() => avisoEl.classList.remove('exp-toast--visible'), 2500);
+  }
+};
 
-  // ---------- Excel / PDF ----------
-  const descargarArchivo = async href => {
-    const resp = await fetch(href, { credentials: 'same-origin' });
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+// ---------- Excel / PDF ----------
+const descargarArchivo = async href => {
+  const resp = await fetch(href, { credentials: 'same-origin' });
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
 
-    // Si la sesión expiró el servidor devuelve la página de login (HTML)
-    const tipo = resp.headers.get('Content-Type') || '';
-    if (tipo.includes('text/html')) throw new Error('Respuesta inesperada (¿sesión expirada?)');
+  // Si la sesión expiró el servidor devuelve la página de login (HTML)
+  const tipo = resp.headers.get('Content-Type') || '';
+  if (tipo.includes('text/html')) throw new Error('Respuesta inesperada (¿sesión expirada?)');
 
-    const blob = await resp.blob();
-    const nombre = nombreDesdeCabecera(resp, 'lotes');
-    const url = URL.createObjectURL(blob);
+  const blob = await resp.blob();
+  const nombre = nombreDesdeCabecera(resp, 'lotes');
+  const url = URL.createObjectURL(blob);
 
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = nombre;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-  };
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nombre;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+};
 
-  // ---------- Imprimir (iframe invisible, sin pestaña nueva) ----------
-  const imprimirEnSegundoPlano = async href => {
-    const resp = await fetch(href, { credentials: 'same-origin' });
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+// ---------- Imprimir (iframe invisible, sin pestaña nueva) ----------
+const imprimirEnSegundoPlano = async href => {
+  const resp = await fetch(href, { credentials: 'same-origin' });
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
 
-    let html = await resp.text();
-    // La página de impresión se auto-imprime con un <script>; se quita
-    // porque aquí se llama a print() una sola vez, desde este código.
-    html = html.replace(/<script[\s\S]*?<\/script>/gi, '');
+  let html = await resp.text();
+  // La página de impresión se auto-imprime con un <script>; se quita
+  // porque aquí se llama a print() una sola vez, desde este código.
+  html = html.replace(/<script[\s\S]*?<\/script>/gi, '');
 
-    await new Promise((resolver, rechazar) => {
+  await new Promise((resolver, rechazar) => {
       const iframe = document.createElement('iframe');
       iframe.className = 'exp-print-frame';
       iframe.setAttribute('aria-hidden', 'true');
@@ -132,11 +132,11 @@ function inicializarMenuExportar() {
       };
       iframe.srcdoc = html;
       document.body.appendChild(iframe);
-    });
-  };
+  });
+};
 
-  // En fase de captura sobre window: corre antes que cualquier otro clic global
-  window.addEventListener('click', async e => {
+// En fase de captura sobre window: corre antes que cualquier otro clic global
+window.addEventListener('click', async e => {
     const enlace = e.target.closest && e.target.closest('.exp-menu a.dropdown-item');
     if (!enlace || !contenedor.contains(enlace)) return;
 
@@ -166,8 +166,8 @@ function inicializarMenuExportar() {
     }
   }, true);
 
-  // Clic central / Ctrl+clic abrirían una pestaña: se bloquea
-  window.addEventListener('auxclick', e => {
+// Clic central / Ctrl+clic abrirían una pestaña: se bloquea
+window.addEventListener('auxclick', e => {
     const enlace = e.target.closest && e.target.closest('.exp-menu a.dropdown-item');
     if (enlace && contenedor.contains(enlace)) {
       e.preventDefault();
@@ -175,7 +175,7 @@ function inicializarMenuExportar() {
     }
   }, true);
 
-  window.addEventListener('pageshow', cerrarMenu);
+window.addEventListener('pageshow', cerrarMenu);
 }
 
 /**
@@ -193,7 +193,7 @@ function coloresGraficoSegunTema() {
   }[tema] || { titulo: '#dce8f2', label: '#dce8f2', grid: 'rgba(255,255,255,0.06)' };
 
   const leer = (nombre, valorRespaldo) =>
-    (estilos.getPropertyValue(nombre) || '').trim() || valorRespaldo;
+  (estilos.getPropertyValue(nombre) || '').trim() || valorRespaldo;
 
   return {
     titulo: leer('--lt-titulo', respaldo.titulo),
@@ -235,53 +235,53 @@ function inicializarGraficoProveedores() {
   const colores = coloresGraficoSegunTema();
 
   const grafico = new Chart(canvas.getContext('2d'), {
-    type: 'bar',
-    data: {
-      labels: labels,
-      datasets: [{
-        label: 'Unidades en stock',
-        data: data,
-        backgroundColor: [
-          'rgba(62, 181, 229, 0.85)',
-          'rgb(190, 87, 231)',
-          'rgb(10, 74, 169)',
-          'rgba(108, 92, 231, 0.85)',
-          'rgba(155, 254, 218, 0.85)'
-        ],
-        borderColor: ['#4195c9', '#d059ff', '#014ab0', '#6c5ce7', '#9bfebc'],
-        borderWidth: 1,
-        borderRadius: 5
-      }]
-    },
-    options: {
-      indexAxis: 'y',
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: {
-        x: {
-          grid: { color: colores.grid },
-          ticks: { color: colores.label, font: { size: 10 } }
-        },
-        y: {
-          grid: { display: false },
-          ticks: { color: colores.titulo, font: { size: 11, weight: '600' } }
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+            label: 'Unidades en stock',
+            data: data,
+            backgroundColor: [
+              'rgba(62, 181, 229, 0.85)',
+              'rgb(190, 87, 231)',
+              'rgb(10, 74, 169)',
+              'rgba(108, 92, 231, 0.85)',
+              'rgba(155, 254, 218, 0.85)'
+            ],
+            borderColor: ['#4195c9', '#d059ff', '#014ab0', '#6c5ce7', '#9bfebc'],
+            borderWidth: 1,
+            borderRadius: 5
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: {
+            grid: { color: colores.grid },
+            ticks: { color: colores.label, font: { size: 10 } }
+          },
+          y: {
+            grid: { display: false },
+            ticks: { color: colores.titulo, font: { size: 11, weight: '600' } }
+          }
         }
       }
-    }
   });
 
   // Si cambia el tema (data-theme en <html>), se recolorea el gráfico al instante
   const observador = new MutationObserver(() => {
-    const c = coloresGraficoSegunTema();
-    grafico.options.scales.x.grid.color = c.grid;
-    grafico.options.scales.x.ticks.color = c.label;
-    grafico.options.scales.y.ticks.color = c.titulo;
-    grafico.update('none');
+      const c = coloresGraficoSegunTema();
+      grafico.options.scales.x.grid.color = c.grid;
+      grafico.options.scales.x.ticks.color = c.label;
+      grafico.options.scales.y.ticks.color = c.titulo;
+      grafico.update('none');
   });
   observador.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-theme']
+      attributes: true,
+      attributeFilter: ['data-theme']
   });
 }
 
@@ -294,12 +294,12 @@ function inicializarDropdownPresentacion() {
   if (!selLote || !inputProducto) return;
 
   document.querySelectorAll('.presentacion-lote-item').forEach(item => {
-    item.addEventListener('click', e => {
-      e.preventDefault();
-      selLote.value = item.dataset.value;
-      inputProducto.value = item.dataset.productoPk;
-      document.getElementById('presentacion-lote-label').textContent = item.textContent.trim();
-    });
+      item.addEventListener('click', e => {
+          e.preventDefault();
+          selLote.value = item.dataset.value;
+          inputProducto.value = item.dataset.productoPk;
+          document.getElementById('presentacion-lote-label').textContent = item.textContent.trim();
+      });
   });
 }
 
@@ -335,28 +335,28 @@ function inicializarValidacionFormulario() {
   if (!formLote || !selLote) return;
 
   formLote.addEventListener('submit', e => {
-    if (!selLote.value) {
-      e.preventDefault();
-      const btn = document.getElementById('presentacion-lote-btn');
-      if (btn) {
-        btn.style.borderColor = '#e74c3c';
-        btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (!selLote.value) {
+        e.preventDefault();
+        const btn = document.getElementById('presentacion-lote-btn');
+        if (btn) {
+          btn.style.borderColor = '#e74c3c';
+          btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
       }
-    }
   });
 
   document.querySelectorAll('.lote-spin-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const input = document.getElementById(btn.dataset.target);
-      if (!input) return;
-      const step = parseFloat(input.dataset.salto) || parseFloat(input.step) || 1;
-      const min = input.min !== '' ? parseFloat(input.min) : -Infinity;
-      let valor = parseFloat(input.value) || 0;
-      valor = btn.classList.contains('lote-spin-up') ? valor + step : valor - step;
-      if (valor < min) valor = min;
-      input.value = valor;
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    });
+      btn.addEventListener('click', () => {
+          const input = document.getElementById(btn.dataset.target);
+          if (!input) return;
+          const step = parseFloat(input.dataset.salto) || parseFloat(input.step) || 1;
+          const min = input.min !== '' ? parseFloat(input.min) : -Infinity;
+          let valor = parseFloat(input.value) || 0;
+          valor = btn.classList.contains('lote-spin-up') ? valor + step : valor - step;
+          if (valor < min) valor = min;
+          input.value = valor;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
   });
 }
 
@@ -372,21 +372,21 @@ function inicializarBuscadorPresentaciones() {
   if (!buscador || !menu || !btn) return;
 
   const limpiar = t => (t || '')
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase().trim();
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase().trim();
 
   // Agrupa cada producto (encabezado) con sus presentaciones
   const grupos = [];
   let actual = null;
   menu.querySelectorAll(':scope > li').forEach(li => {
-    const encabezado = li.querySelector('.dropdown-header');
-    const item = li.querySelector('.presentacion-lote-item');
-    if (encabezado) {
-      actual = { li, producto: limpiar(encabezado.textContent), items: [] };
-      grupos.push(actual);
-    } else if (item && actual) {
-      actual.items.push({ li, texto: limpiar(item.textContent) });
-    }
+      const encabezado = li.querySelector('.dropdown-header');
+      const item = li.querySelector('.presentacion-lote-item');
+      if (encabezado) {
+        actual = { li, producto: limpiar(encabezado.textContent), items: [] };
+        grupos.push(actual);
+      } else if (item && actual) {
+        actual.items.push({ li, texto: limpiar(item.textContent) });
+      }
   });
 
   function filtrar() {
@@ -394,14 +394,14 @@ function inicializarBuscadorPresentaciones() {
     let visibles = 0;
 
     grupos.forEach(g => {
-      let hayVisible = false;
-      g.items.forEach(it => {
-        const texto = g.producto + ' ' + it.texto;
-        const coincide = terminos.every(t => texto.includes(t));
-        it.li.classList.toggle('d-none', !coincide);
-        if (coincide) { hayVisible = true; visibles++; }
-      });
-      g.li.classList.toggle('d-none', !hayVisible);
+        let hayVisible = false;
+        g.items.forEach(it => {
+            const texto = g.producto + ' ' + it.texto;
+            const coincide = terminos.every(t => texto.includes(t));
+            it.li.classList.toggle('d-none', !coincide);
+            if (coincide) { hayVisible = true; visibles++; }
+        });
+        g.li.classList.toggle('d-none', !hayVisible);
     });
 
     if (sinResultados) {
@@ -415,22 +415,22 @@ function inicializarBuscadorPresentaciones() {
   buscador.closest('.lote-buscador-item').addEventListener('click', e => e.stopPropagation());
 
   buscador.addEventListener('keydown', e => {
-    if (e.key === 'Enter') {
-      e.preventDefault();      // evita enviar el formulario
-      e.stopPropagation();
-      const primero = menu.querySelector('li:not(.d-none) > .presentacion-lote-item');
-      if (primero) primero.click();
-      return;
-    }
-    // Escape y flechas siguen funcionando con Bootstrap; el resto se queda en el campo
-    if (!['Escape', 'ArrowDown', 'ArrowUp'].includes(e.key)) e.stopPropagation();
+      if (e.key === 'Enter') {
+        e.preventDefault();      // evita enviar el formulario
+        e.stopPropagation();
+        const primero = menu.querySelector('li:not(.d-none) > .presentacion-lote-item');
+        if (primero) primero.click();
+        return;
+      }
+      // Escape y flechas siguen funcionando con Bootstrap; el resto se queda en el campo
+      if (!['Escape', 'ArrowDown', 'ArrowUp'].includes(e.key)) e.stopPropagation();
   });
 
   // Al abrir: foco en el buscador. Al cerrar: se limpia el filtro.
   const dropdown = btn.closest('.dropdown');
   dropdown.addEventListener('shown.bs.dropdown', () => buscador.focus());
   dropdown.addEventListener('hidden.bs.dropdown', () => {
-    buscador.value = '';
-    filtrar();
+      buscador.value = '';
+      filtrar();
   });
 }

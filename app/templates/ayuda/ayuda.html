@@ -5,119 +5,119 @@
 {% block title %}Ayuda & Chatbot — CYS Ltda{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/ayuda/ayuda.css' %}">
+  <link rel="stylesheet" href="{% static 'css/ayuda/ayuda.css' %}">
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid p-0">
+  <div class="container-fluid p-0">
 
-  <!-- ═══════ HEADER & BANNER CHATBOT ═══════ -->
-  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-    <div>
-      <h5 class="ayd-titulo mb-1"><i class="bi bi-question-circle-fill me-2"></i>Centro de Ayuda & Asistente Virtual</h5>
-      <p class="ayd-subtitulo mb-0">Encuentra respuestas inmediatas con el Chatbot o consulta nuestras guías interactivas.</p>
+    <!-- ═══════ HEADER & BANNER CHATBOT ═══════ -->
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <div>
+        <h5 class="ayd-titulo mb-1"><i class="bi bi-question-circle-fill me-2"></i>Centro de Ayuda & Asistente Virtual</h5>
+        <p class="ayd-subtitulo mb-0">Encuentra respuestas inmediatas con el Chatbot o consulta nuestras guías interactivas.</p>
+      </div>
     </div>
-  </div>
 
-  <!-- ═══════ MENSAJES ═══════ -->
-  {% for m in messages %}
-    <div class="alert alert-success">{{ m }}</div>
-  {% endfor %}
+    <!-- ═══════ MENSAJES ═══════ -->
+    {% for m in messages %}
+      <div class="alert alert-success">{{ m }}</div>
+    {% endfor %}
 
-  <!-- ═══════ BUSCADOR ═══════ -->
-  <div class="ayd-search-box mb-4">
-    <div class="input-group">
-      <span class="input-group-text ayd-search-prefix"><i class="bi bi-search"></i></span>
-      <input type="text" id="ayd-buscador" class="form-control ayd-input"
-             placeholder="Busca por palabra clave, ej: 'devolución', 'stock', 'orden de compra'...">
+    <!-- ═══════ BUSCADOR ═══════ -->
+    <div class="ayd-search-box mb-4">
+      <div class="input-group">
+        <span class="input-group-text ayd-search-prefix"><i class="bi bi-search"></i></span>
+        <input type="text" id="ayd-buscador" class="form-control ayd-input"
+        placeholder="Busca por palabra clave, ej: 'devolución', 'stock', 'orden de compra'...">
+      </div>
     </div>
-  </div>
 
-  <div class="row g-3">
-    <div class="col-12">
+    <div class="row g-3">
+      <div class="col-12">
 
-          <!-- MANUALES PDF -->
-      <div class="ayd-card p-4 mb-3">
-        <div class="ayd-section-title mb-3">
-          <i class="bi bi-file-earmark-pdf-fill me-2"></i>Manuales del sistema
-        </div>
+        <!-- MANUALES PDF -->
+        <div class="ayd-card p-4 mb-3">
+          <div class="ayd-section-title mb-3">
+            <i class="bi bi-file-earmark-pdf-fill me-2"></i>Manuales del sistema
+          </div>
 
-        <div class="row g-3">
-          {% for m in manuales %}
-            {% if m.permitido %}
-            <div class="col-md-6">
-              <div class="ayd-guia-card h-100 d-flex flex-column justify-content-between">
-                <div class="d-flex gap-3">
-                  <div class="ayd-guia-icono">
-                    {% if m.clave == "administrador" %}
-                      <i class="bi bi-shield-lock-fill"></i>
-                    {% else %}
-                      <i class="bi bi-person-fill"></i>
-                    {% endif %}
-                  </div>
-                  <div>
-                    <div class="ayd-guia-titulo">{{ m.titulo }}</div>
-                    <div class="ayd-guia-contenido mb-2">
-                      {% if m.clave == "administrador" %}
-                        Módulos, reglas y configuración del sistema.
+          <div class="row g-3">
+            {% for m in manuales %}
+              {% if m.permitido %}
+                <div class="col-md-6">
+                  <div class="ayd-guia-card h-100 d-flex flex-column justify-content-between">
+                    <div class="d-flex gap-3">
+                      <div class="ayd-guia-icono">
+                        {% if m.clave == "administrador" %}
+                          <i class="bi bi-shield-lock-fill"></i>
+                        {% else %}
+                          <i class="bi bi-person-fill"></i>
+                        {% endif %}
+                      </div>
+                      <div>
+                        <div class="ayd-guia-titulo">{{ m.titulo }}</div>
+                        <div class="ayd-guia-contenido mb-2">
+                          {% if m.clave == "administrador" %}
+                            Módulos, reglas y configuración del sistema.
+                          {% else %}
+                            Guía paso a paso para usar el sistema.
+                          {% endif %}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2">
+                      {% if m.disponible %}
+                        <a href="{% url 'ver_manual' m.clave %}" target="_blank" class="btn ayd-btn-primary">
+                          <i class="bi bi-eye-fill me-1"></i> Ver PDF
+                        </a>
+                        <a href="{% url 'ver_manual' m.clave %}?descargar=1" download class="btn ayd-btn-chat-duda">
+                          <i class="bi bi-download me-1"></i> Descargar
+                        </a>
                       {% else %}
-                        Guía paso a paso para usar el sistema.
+                        <span class="text-danger small">Archivo no encontrado en el servidor.</span>
                       {% endif %}
                     </div>
                   </div>
                 </div>
-                <div class="pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-end gap-2">
-                  {% if m.disponible %}
-                    <a href="{% url 'ver_manual' m.clave %}" target="_blank" class="btn ayd-btn-primary">
-                      <i class="bi bi-eye-fill me-1"></i> Ver PDF
-                    </a>
-                    <a href="{% url 'ver_manual' m.clave %}?descargar=1" download class="btn ayd-btn-chat-duda">
-                      <i class="bi bi-download me-1"></i> Descargar
-                    </a>
-                  {% else %}
-                    <span class="text-danger small">Archivo no encontrado en el servidor.</span>
-                  {% endif %}
-                </div>
-              </div>
-            </div>
-            {% endif %}
-          {% endfor %}
-        </div>
-      </div>
-
-      <!-- GUÍAS RÁPIDAS -->
-      <div class="ayd-card p-4 mb-3">
-        <div class="ayd-section-title mb-3">
-          <i class="bi bi-signpost-split-fill me-2"></i>Guías rápidas
-        </div>
-
-        {% if guias %}
-        <div class="row g-3" id="ayd-guias-wrap">
-          {% for guia in guias %}
-          <div class="col-md-6 ayd-item" data-cat="{{ guia.cat_slug }}"
-               data-texto="{{ guia.titulo|lower }} {{ guia.contenido|striptags|lower }}">
-            <div class="ayd-guia-card h-100 d-flex flex-column justify-content-between">
-              <div class="d-flex gap-3">
-                <div class="ayd-guia-icono">
-                  <i class="bi {{ guia.icono }}"></i>
-                </div>
-                <div>
-                  <div class="ayd-guia-titulo">{{ guia.titulo }}</div>
-                  <div class="ayd-guia-cat">{{ guia.categoria }}</div>
-                  <div class="ayd-guia-contenido mb-2">{{ guia.contenido|linebreaks }}</div>
-                </div>
-              </div>
-              <div class="pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-end">
-                <button type="button" class="btn ayd-btn-chat-duda" onclick="aydIniciarChatDuda('{{ guia.titulo|escapejs }}', '{{ guia.contenido|escapejs }}')">
-                  <i class="bi bi-chat-dots-fill me-1"></i> Consultar al Chatbot sobre esto
-                </button>
-              </div>
-            </div>
+              {% endif %}
+            {% endfor %}
           </div>
-          {% endfor %}
         </div>
+
+        <!-- GUÍAS RÁPIDAS -->
+        <div class="ayd-card p-4 mb-3">
+          <div class="ayd-section-title mb-3">
+            <i class="bi bi-signpost-split-fill me-2"></i>Guías rápidas
+          </div>
+
+          {% if guias %}
+            <div class="row g-3" id="ayd-guias-wrap">
+              {% for guia in guias %}
+                <div class="col-md-6 ayd-item" data-cat="{{ guia.cat_slug }}"
+                data-texto="{{ guia.titulo|lower }} {{ guia.contenido|striptags|lower }}">
+                <div class="ayd-guia-card h-100 d-flex flex-column justify-content-between">
+                  <div class="d-flex gap-3">
+                    <div class="ayd-guia-icono">
+                      <i class="bi {{ guia.icono }}"></i>
+                    </div>
+                    <div>
+                      <div class="ayd-guia-titulo">{{ guia.titulo }}</div>
+                      <div class="ayd-guia-cat">{{ guia.categoria }}</div>
+                      <div class="ayd-guia-contenido mb-2">{{ guia.contenido|linebreaks }}</div>
+                    </div>
+                  </div>
+                  <div class="pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-end">
+                    <button type="button" class="btn ayd-btn-chat-duda" onclick="aydIniciarChatDuda('{{ guia.titulo|escapejs }}', '{{ guia.contenido|escapejs }}')">
+                      <i class="bi bi-chat-dots-fill me-1"></i> Consultar al Chatbot sobre esto
+                    </button>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
         {% else %}
-        <p class="ayd-empty">Aún no hay guías cargadas para este proyecto.</p>
+          <p class="ayd-empty">Aún no hay guías cargadas para este proyecto.</p>
         {% endif %}
       </div>
 
@@ -128,74 +128,74 @@
         </div>
 
         {% if faqs %}
-        <div class="accordion" id="ayd-accordion-faq">
-          {% for faq in faqs %}
-          <div class="accordion-item ayd-acc-item ayd-item"
-               data-cat="{{ faq.cat_slug }}"
-               data-texto="{{ faq.titulo|lower }} {{ faq.contenido|striptags|lower }}">
-            <h2 class="accordion-header">
-              <button class="accordion-button collapsed ayd-acc-btn" type="button"
-                      data-bs-toggle="collapse" data-bs-target="#ayd-faq-{{ faq.pk }}">
+          <div class="accordion" id="ayd-accordion-faq">
+            {% for faq in faqs %}
+              <div class="accordion-item ayd-acc-item ayd-item"
+              data-cat="{{ faq.cat_slug }}"
+              data-texto="{{ faq.titulo|lower }} {{ faq.contenido|striptags|lower }}">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed ayd-acc-btn" type="button"
+                data-bs-toggle="collapse" data-bs-target="#ayd-faq-{{ faq.pk }}">
                 <span class="ayd-acc-cat-tag">{{ faq.categoria }}</span>
                 {{ faq.titulo }}
               </button>
             </h2>
             <div id="ayd-faq-{{ faq.pk }}" class="accordion-collapse collapse"
-                 data-bs-parent="#ayd-accordion-faq">
-              <div class="accordion-body ayd-acc-body d-flex flex-column gap-2">
-                <div>{{ faq.contenido|linebreaks }}</div>
-                <div class="d-flex justify-content-end">
-                  <button type="button" class="btn ayd-btn-chat-duda" onclick="aydIniciarChatDuda('{{ faq.titulo|escapejs }}', '{{ faq.contenido|escapejs }}')">
-                    <i class="bi bi-chat-dots-fill me-1"></i> Abrir Chatbot con esta duda
-                  </button>
-                </div>
+            data-bs-parent="#ayd-accordion-faq">
+            <div class="accordion-body ayd-acc-body d-flex flex-column gap-2">
+              <div>{{ faq.contenido|linebreaks }}</div>
+              <div class="d-flex justify-content-end">
+                <button type="button" class="btn ayd-btn-chat-duda" onclick="aydIniciarChatDuda('{{ faq.titulo|escapejs }}', '{{ faq.contenido|escapejs }}')">
+                  <i class="bi bi-chat-dots-fill me-1"></i> Abrir Chatbot con esta duda
+                </button>
               </div>
             </div>
           </div>
-          {% endfor %}
         </div>
-        {% else %}
-        <p class="ayd-empty">Aún no hay preguntas frecuentes cargadas.</p>
-        {% endif %}
-
-        <p class="ayd-empty d-none" id="ayd-sin-resultados">
-          No encontramos resultados para tu búsqueda.
-        </p>
-      </div>
-
-      <!-- SOPORTE -->
-      <div class="ayd-card p-4" id="ayd-soporte">
-        <div class="ayd-section-title mb-1">
-          <i class="bi bi-headset me-2"></i>¿No encontraste lo que buscabas?
-        </div>
-        <p class="ayd-subtitulo mb-3">Cuéntanos tu duda y te responderemos lo antes posible.</p>
-
-        <form method="POST" action="{% url 'ayuda_index' %}#ayd-soporte">
-          {% csrf_token %}
-          <div class="row g-3">
-            <div class="col-12">
-              <label class="form-label ayd-label">Asunto</label>
-              {{ form.asunto }}
-            </div>
-            <div class="col-12">
-              <label class="form-label ayd-label">Mensaje</label>
-              {{ form.mensaje }}
-            </div>
-          </div>
-          <div class="d-flex justify-content-end mt-3">
-            <button type="submit" class="btn ayd-btn-primary px-4">
-              <i class="bi bi-send-fill me-1"></i> Enviar mensaje
-            </button>
-          </div>
-        </form>
-      </div>
-
+      {% endfor %}
     </div>
+  {% else %}
+    <p class="ayd-empty">Aún no hay preguntas frecuentes cargadas.</p>
+  {% endif %}
+
+  <p class="ayd-empty d-none" id="ayd-sin-resultados">
+    No encontramos resultados para tu búsqueda.
+  </p>
+</div>
+
+<!-- SOPORTE -->
+<div class="ayd-card p-4" id="ayd-soporte">
+  <div class="ayd-section-title mb-1">
+    <i class="bi bi-headset me-2"></i>¿No encontraste lo que buscabas?
   </div>
+  <p class="ayd-subtitulo mb-3">Cuéntanos tu duda y te responderemos lo antes posible.</p>
+
+  <form method="POST" action="{% url 'ayuda_index' %}#ayd-soporte">
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="form-label ayd-label">Asunto</label>
+        {{ form.asunto }}
+      </div>
+      <div class="col-12">
+        <label class="form-label ayd-label">Mensaje</label>
+        {{ form.mensaje }}
+      </div>
+    </div>
+    <div class="d-flex justify-content-end mt-3">
+      <button type="submit" class="btn ayd-btn-primary px-4">
+        <i class="bi bi-send-fill me-1"></i> Enviar mensaje
+      </button>
+    </div>
+  </form>
+</div>
+
+</div>
+</div>
 </div>
 
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/ayuda/ayuda.js' %}"></script>
+  <script src="{% static 'js/ayuda/ayuda.js' %}"></script>
 {% endblock %}

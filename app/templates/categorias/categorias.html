@@ -4,17 +4,17 @@
 {% block page_title %}Gestión de categorías{% endblock %}
 {% block nav_categorias %}active{% endblock %}
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/producto/producto.css' %}?v=6" />
-<link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=8" />
-<link rel="stylesheet" href="{% static 'css/categorias.css' %}?v=1" />
+  <link rel="stylesheet" href="{% static 'css/producto/producto.css' %}?v=6" />
+  <link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=8" />
+  <link rel="stylesheet" href="{% static 'css/categorias.css' %}?v=1" />
 {% endblock %}
 {% block content %}
 
-<div
+  <div
   class="container-fluid p-0 cys-categorias-page"
   data-url-excel="{% url 'categoria_exportar_excel' %}"
   data-url-pdf="{% url 'categoria_exportar_pdf' %}"
->
+  >
   <div class="cys-cat-layout">
 
     <!-- ===== Nueva categoría ===== -->
@@ -109,66 +109,66 @@
           </thead>
           <tbody>
             {% for cat in categorias %}
-            <tr class="{% if not cat.activo %}cys-fila-inactiva{% endif %}">
-              <td>
-                <span class="cys-cat-badge font-monospace fw-bold">{{ cat.codigo }}</span>
-              </td>
-              <td class="fw-bold">{{ cat.nombre }}</td>
-              <td class="text-muted small">{{ cat.descripcion|default:"—"|truncatechars:55 }}</td>
-              <td class="text-center">
-                <span class="badge bg-info bg-opacity-25 text-info px-2.5 py-1">
-                  <i class="bi bi-box-seam me-1"></i>{{ cat.total_productos|default:cat.productos.count }}
-                </span>
-              </td>
-              <td class="text-center cys-col-estado" data-filter="{% if cat.activo %}Activa{% else %}Inactiva{% endif %}">
-                {% if cat.activo %}
-                  <span class="cys-estado cys-estado--activa"><i class="bi bi-check-circle"></i> Activa</span>
-                {% else %}
-                  <span class="cys-estado cys-estado--inactiva"><i class="bi bi-x-circle"></i> Inactiva</span>
-                {% endif %}
-              </td>
-              <td class="text-center cys-col-acciones">
-                <div class="dropdown">
-                  <button class="btn btn-sm cys-btn-acciones" type="button"
-                          data-bs-toggle="dropdown" aria-expanded="false" title="Acciones">
+              <tr class="{% if not cat.activo %}cys-fila-inactiva{% endif %}">
+                <td>
+                  <span class="cys-cat-badge font-monospace fw-bold">{{ cat.codigo }}</span>
+                </td>
+                <td class="fw-bold">{{ cat.nombre }}</td>
+                <td class="text-muted small">{{ cat.descripcion|default:"—"|truncatechars:55 }}</td>
+                <td class="text-center">
+                  <span class="badge bg-info bg-opacity-25 text-info px-2.5 py-1">
+                    <i class="bi bi-box-seam me-1"></i>{{ cat.total_productos|default:cat.productos.count }}
+                  </span>
+                </td>
+                <td class="text-center cys-col-estado" data-filter="{% if cat.activo %}Activa{% else %}Inactiva{% endif %}">
+                  {% if cat.activo %}
+                    <span class="cys-estado cys-estado--activa"><i class="bi bi-check-circle"></i> Activa</span>
+                  {% else %}
+                    <span class="cys-estado cys-estado--inactiva"><i class="bi bi-x-circle"></i> Inactiva</span>
+                  {% endif %}
+                </td>
+                <td class="text-center cys-col-acciones">
+                  <div class="dropdown">
+                    <button class="btn btn-sm cys-btn-acciones" type="button"
+                    data-bs-toggle="dropdown" aria-expanded="false" title="Acciones">
                     <i class="bi bi-three-dots"></i>
                   </button>
                   <ul class="dropdown-menu dropdown-menu-end cys-menu-acciones">
                     <li>
                       <button class="dropdown-item cys-action-btn--edit" type="button"
-                              data-url="{% url 'categoria_editar' cat.pk %}"
-                              data-nombre="{{ cat.nombre }}"
-                              data-codigo="{{ cat.codigo }}"
-                              data-descripcion="{{ cat.descripcion|default_if_none:'' }}">
-                        <i class="bi bi-pencil"></i> Editar
-                      </button>
-                    </li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li>
-                      <form method="post" action="{% url 'categoria_toggle_activo' cat.pk %}" class="cys-form-toggle" data-nombre="{{ cat.nombre }}">
-                        {% csrf_token %}
-                        <input type="hidden" name="accion" value="{% if cat.activo %}desactivar{% else %}activar{% endif %}">
-                        {% if cat.activo %}
+                      data-url="{% url 'categoria_editar' cat.pk %}"
+                      data-nombre="{{ cat.nombre }}"
+                      data-codigo="{{ cat.codigo }}"
+                      data-descripcion="{{ cat.descripcion|default_if_none:'' }}">
+                      <i class="bi bi-pencil"></i> Editar
+                    </button>
+                  </li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li>
+                    <form method="post" action="{% url 'categoria_toggle_activo' cat.pk %}" class="cys-form-toggle" data-nombre="{{ cat.nombre }}">
+                      {% csrf_token %}
+                      <input type="hidden" name="accion" value="{% if cat.activo %}desactivar{% else %}activar{% endif %}">
+                      {% if cat.activo %}
                         <button class="dropdown-item cys-item-desactivar cys-btn-confirmar-toggle" type="button">
                           <i class="bi bi-pause-circle"></i> Desactivar
                         </button>
-                        {% else %}
+                      {% else %}
                         <button class="dropdown-item cys-item-activar" type="submit">
                           <i class="bi bi-play-circle"></i> Activar
                         </button>
-                        {% endif %}
-                      </form>
-                    </li>
-                  </ul>
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </section>
+                      {% endif %}
+                    </form>
+                  </li>
+                </ul>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
+</section>
+</div>
 </div>
 
 <!-- ===== MODAL: Editar categoría ===== -->
@@ -242,9 +242,9 @@
 
 <!-- ===== Mensajes de Django -> avisos (toast) ===== -->
 {% if messages %}
-<div id="cysMensajes" hidden>
-  {% for m in messages %}<span data-tipo="{{ m.tags }}">{{ m }}</span>{% endfor %}
-</div>
+  <div id="cysMensajes" hidden>
+    {% for m in messages %}<span data-tipo="{{ m.tags }}">{{ m }}</span>{% endfor %}
+  </div>
 {% endif %}
 
 <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>

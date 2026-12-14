@@ -1,5 +1,5 @@
 /* El aside no es texto para seleccionar: evita el resaltado azul
-   (sobre todo visible en los flyouts del modo compacto) */
+(sobre todo visible en los flyouts del modo compacto) */
 #sidebarRight,
 #sidebarRight * {
   -webkit-user-select: none;
@@ -7,11 +7,11 @@
 }
 
 /* ============================================================
-   LADO DEL ASIDE (izquierda / derecha)
-   - aside.js alterna offcanvas-end / offcanvas-start y pone
-     data-aside-lado="izquierda|derecha" en <html>
-   - Se reinician left/right para que ningún CSS previo lo desalinee
-   ============================================================ */
+LADO DEL ASIDE (izquierda / derecha)
+- aside.js alterna offcanvas-end / offcanvas-start y pone
+data-aside-lado="izquierda|derecha" en <html>
+- Se reinician left/right para que ningún CSS previo lo desalinee
+============================================================ */
 #sidebarRight.offcanvas-end {
   left: auto !important;
   right: 0 !important;
@@ -38,16 +38,16 @@
 }
 
 /* ============================================================
-   ASIDE A LA IZQUIERDA — espejo del layout de base.css
-   base.css (aside a la derecha) hace esto:
-     body.sidebar-open .cys-header/.cys-subnav { right: offset }
-     body.sidebar-open .cys-main { width: calc(100% - offset) }
-   Aquí se espeja SOLO cuando el aside está a la izquierda.
-   IMPORTANTE: el hueco se descuenta UNA sola vez, en .cys-main
-   (no en #cys-page-wrap; si no, se descuenta dos veces y la
-   página se corta a la derecha).
-   --sidebar-offset lo publica aside.js (290px / 84px).
-   ============================================================ */
+ASIDE A LA IZQUIERDA — espejo del layout de base.css
+base.css (aside a la derecha) hace esto:
+body.sidebar-open .cys-header/.cys-subnav { right: offset }
+body.sidebar-open .cys-main { width: calc(100% - offset) }
+Aquí se espeja SOLO cuando el aside está a la izquierda.
+IMPORTANTE: el hueco se descuenta UNA sola vez, en .cys-main
+(no en #cys-page-wrap; si no, se descuenta dos veces y la
+página se corta a la derecha).
+--sidebar-offset lo publica aside.js (290px / 84px).
+============================================================ */
 
 /* Borde y sombra del aside del lado del contenido */
 html[data-aside-lado="izquierda"] #sidebarRight {
@@ -74,7 +74,7 @@ html[data-aside-lado="izquierda"] body.sidebar-open .cys-subnav {
 html[data-aside-lado="izquierda"] .cys-main {
   transition: width .3s ease, margin-left .3s ease;
   /* La barra de scroll vuelve a la derecha (en base.css va a la izquierda
-     para no chocar con el aside cuando está a la derecha) */
+  para no chocar con el aside cuando está a la derecha) */
   direction: ltr;
 }
 html[data-aside-lado="izquierda"] body.sidebar-open .cys-main {
@@ -93,9 +93,9 @@ html[data-aside-lado="izquierda"] .cys-subnav > .d-flex {
 }
 
 /* Botón flotante de accesibilidad: se corre para no quedar encima
-   del aside cuando está abierto a la izquierda.
-   (Botellín se coloca solo desde botellin.js: con el aside a la
-   izquierda se queda a la derecha, no necesita regla aquí.) */
+del aside cuando está abierto a la izquierda.
+(Botellín se coloca solo desde botellin.js: con el aside a la
+izquierda se queda a la derecha, no necesita regla aquí.) */
 @media (min-width: 769px) {
   html[data-aside-lado="izquierda"] body.sidebar-open .cys-a11y-toggle {
     left: calc(24px + var(--sidebar-offset, 290px));
@@ -125,8 +125,8 @@ html[data-aside-lado="izquierda"] .cys-subnav > .d-flex {
 }
 
 /* ============================================================
-   USUARIO — WRAPPER Y BOTÓN
-   ============================================================ */
+USUARIO — WRAPPER Y BOTÓN
+============================================================ */
 .cys-sb-user-wrap {
   position: relative;
   border-radius: 12px;
@@ -164,8 +164,8 @@ html[data-aside-lado="izquierda"] .cys-subnav > .d-flex {
 }
 
 /* ============================================================
-   AVATAR
-   ============================================================ */
+AVATAR
+============================================================ */
 .cys-sb-avatar {
   width: 42px;
   height: 42px;
@@ -205,8 +205,8 @@ html[data-aside-lado="izquierda"] .cys-subnav > .d-flex {
 }
 
 /* ============================================================
-   INFO USUARIO
-   ============================================================ */
+INFO USUARIO
+============================================================ */
 .cys-sb-user-info { flex: 1; min-width: 0; }
 
 .cys-sb-user-name {
@@ -227,8 +227,8 @@ html[data-aside-lado="izquierda"] .cys-subnav > .d-flex {
 }
 
 /* ============================================================
-   USUARIO — panel "Lista de Usuarios" pegado a Perfil
-   ============================================================ */
+USUARIO — panel "Lista de Usuarios" pegado a Perfil
+============================================================ */
 .cys-sb-user-wrap--has-usuarios .cys-sb-user-info-btn {
   border-bottom-left-radius: 0 !important;
   border-bottom-right-radius: 0 !important;
@@ -281,8 +281,8 @@ html[data-aside-lado="izquierda"] .cys-subnav > .d-flex {
 }
 
 /* ============================================================
-   NAV — SECCIÓN Y LABEL
-   ============================================================ */
+NAV — SECCIÓN Y LABEL
+============================================================ */
 .cys-sb-section { margin-top: .25rem; }
 
 .cys-sb-label {
@@ -302,8 +302,8 @@ html[data-aside-lado="izquierda"] .cys-subnav > .d-flex {
 }
 
 /* ============================================================
-   LINKS NAV & ESTILOS FLEX CORREGIDOS
-   ============================================================ */
+LINKS NAV & ESTILOS FLEX CORREGIDOS
+============================================================ */
 .cys-sb-link {
   display: flex;
   align-items: center;
@@ -372,8 +372,8 @@ html[data-aside-lado="izquierda"] .cys-subnav > .d-flex {
 }
 
 /* ============================================================
-   SUBMENÚ (Sin sombras pesadas)
-   ============================================================ */
+SUBMENÚ (Sin sombras pesadas)
+============================================================ */
 .cys-sb-link--parent { cursor: pointer; user-select: none; }
 
 .cys-chevron {
@@ -457,7 +457,7 @@ html[data-aside-lado="izquierda"] .cys-subnav > .d-flex {
 }
 
 /* Sublink de la página actual: sin caja (para no confundirse con el padre),
-   solo texto resaltado y una marca sobre la línea guía del submenú */
+solo texto resaltado y una marca sobre la línea guía del submenú */
 .cys-sb-sublink.active,
 .cys-sb-sublink.active:hover {
   background: color-mix(in srgb, var(--azul-claro) 5%, transparent);
@@ -480,14 +480,14 @@ html[data-aside-lado="izquierda"] .cys-subnav > .d-flex {
 }
 
 /* Padre cuando la página actual es uno de sus hijos: solo cambia el color,
-   sin caja ni borde (la caja queda para cuando estás en la página del propio padre) */
+sin caja ni borde (la caja queda para cuando estás en la página del propio padre) */
 .cys-sb-link.activo-hijo {
   color: var(--azul-claro);
 }
 
 /* ============================================================
-   ESTADÍSTICAS
-   ============================================================ */
+ESTADÍSTICAS
+============================================================ */
 .cys-sb-stats {
   display: flex;
   flex-direction: column;
@@ -548,8 +548,8 @@ html[data-aside-lado="izquierda"] .cys-subnav > .d-flex {
 }
 
 /* ============================================================
-   DIVIDER Y FOOTER
-   ============================================================ */
+DIVIDER Y FOOTER
+============================================================ */
 .cys-sb-divider {
   height: 1px;
   background: var(--azul-borde);
@@ -567,8 +567,8 @@ html[data-aside-lado="izquierda"] .cys-subnav > .d-flex {
 }
 
 /* ============================================================
-   BOTÓN CERRAR (EQUIS)
-   ============================================================ */
+BOTÓN CERRAR (EQUIS)
+============================================================ */
 .cys-sb-close {
   background: transparent;
   border: none;
@@ -593,8 +593,8 @@ html[data-aside-lado="izquierda"] .cys-subnav > .d-flex {
 }
 
 /* ============================================================
-   RESUMEN — VISIBILIDAD
-   ============================================================ */
+RESUMEN — VISIBILIDAD
+============================================================ */
 #cys-sb-resumen-wrap {
   transition: opacity .35s ease, visibility .35s ease;
   opacity: 1;
@@ -607,8 +607,8 @@ html[data-aside-lado="izquierda"] .cys-subnav > .d-flex {
 }
 
 /* ============================================================
-   HEADER — ACCIONES
-   ============================================================ */
+HEADER — ACCIONES
+============================================================ */
 .cys-sb-header-actions {
   display: flex;
   align-items: center;
@@ -638,9 +638,9 @@ html[data-aside-lado="izquierda"] .cys-subnav > .d-flex {
 }
 
 /* ============================================================
-   MODO MINI — SOLO ÍCONOS (Prioridad absoluta con .cys-sb-mini)
-   Funciona igual con el aside a la izquierda o a la derecha.
-   ============================================================ */
+MODO MINI — SOLO ÍCONOS (Prioridad absoluta con .cys-sb-mini)
+Funciona igual con el aside a la izquierda o a la derecha.
+============================================================ */
 div.offcanvas.cys-sb-mini {
   width: 84px !important;
 }
@@ -654,8 +654,8 @@ div.offcanvas.cys-sb-mini {
 }
 
 /* Header en modo compacto: en 84px no caben logo + « + × en una fila.
-   El logo ocupa la primera fila y los dos botones van juntos debajo.
-   (Los botones son hijos directos de .cys-sb-header, sin contenedor.) */
+El logo ocupa la primera fila y los dos botones van juntos debajo.
+(Los botones son hijos directos de .cys-sb-header, sin contenedor.) */
 .offcanvas.cys-sb-mini .cys-sb-header {
   flex-wrap: wrap !important;
   justify-content: center !important;
@@ -727,9 +727,9 @@ div.offcanvas.cys-sb-mini {
 }
 
 /* ============================================================
-   INVENTARIO / DESPLEGABLES — MODO NORMAL
-   (abre con hover o con .abierto; la URL activa deja el grupo abierto)
-   ============================================================ */
+INVENTARIO / DESPLEGABLES — MODO NORMAL
+(abre con hover o con .abierto; la URL activa deja el grupo abierto)
+============================================================ */
 .cys-sb-inventario-wrap {
   position: relative;
 }
@@ -739,19 +739,19 @@ div.offcanvas.cys-sb-mini {
 }
 
 /* ============================================================
-   INVENTARIO / DESPLEGABLES — MODO MINI (flyout hacia el lado libre)
-   - Aside a la derecha  → el flyout sale hacia la izquierda.
-   - Aside a la izquierda → el flyout sale hacia la derecha.
-   - El flyout SOLO aparece con hover. Que un grupo esté ".abierto"
-     (por la URL actual) no lo muestra en modo compacto.
-   - Animación: fade + deslizamiento con visibility, sin max-height.
-   - Un "puente" invisible cubre el hueco entre el ícono y el flyout
-     para que no se cierre al mover el mouse.
-   ============================================================ */
+INVENTARIO / DESPLEGABLES — MODO MINI (flyout hacia el lado libre)
+- Aside a la derecha  → el flyout sale hacia la izquierda.
+- Aside a la izquierda → el flyout sale hacia la derecha.
+- El flyout SOLO aparece con hover. Que un grupo esté ".abierto"
+(por la URL actual) no lo muestra en modo compacto.
+- Animación: fade + deslizamiento con visibility, sin max-height.
+- Un "puente" invisible cubre el hueco entre el ícono y el flyout
+para que no se cierre al mover el mouse.
+============================================================ */
 
 /* Regla original: NO se toca el scroll vertical del aside.
-   El flyout es "position: fixed" y lo coloca aside.js, así que el
-   overflow del aside no lo recorta. */
+El flyout es "position: fixed" y lo coloca aside.js, así que el
+overflow del aside no lo recorta. */
 .offcanvas.cys-sb-mini,
 .offcanvas.cys-sb-mini .cys-sb-body {
   overflow-x: visible !important;
@@ -824,9 +824,9 @@ html[data-aside-lado="izquierda"] .offcanvas.cys-sb-mini { --fly-shift: -8px; }
 }
 
 /* Puente invisible entre el flyout y el ícono, para que el hover no se corte
-   al cruzar el hueco (el flyout es hijo del wrap, así que cuenta como hover).
-   Aside a la derecha → el puente va en el borde derecho del flyout.
-   Aside a la izquierda → el puente va en el borde izquierdo del flyout. */
+al cruzar el hueco (el flyout es hijo del wrap, así que cuenta como hover).
+Aside a la derecha → el puente va en el borde derecho del flyout.
+Aside a la izquierda → el puente va en el borde izquierdo del flyout. */
 .offcanvas.cys-sb-mini .cys-sb-submenu::after {
   content: '';
   position: absolute;
@@ -842,10 +842,10 @@ html[data-aside-lado="izquierda"] .offcanvas.cys-sb-mini .cys-sb-submenu::after 
 }
 
 /* ============================================================
-   TOOLTIPS — colores personalizados (Ayuda / Configuración / Cerrar Sesión)
-   El fondo sigue el tema; el color del texto/borde es categórico
-   (cian = ayuda, amarillo = config, rojo = salir) y queda fijo.
-   ============================================================ */
+TOOLTIPS — colores personalizados (Ayuda / Configuración / Cerrar Sesión)
+El fondo sigue el tema; el color del texto/borde es categórico
+(cian = ayuda, amarillo = config, rojo = salir) y queda fijo.
+============================================================ */
 .tooltip.cys-tip-ayuda .tooltip-inner {
   background: color-mix(in srgb, var(--azul-oscuro) 94%, transparent);
   color: #4dd0e1;
@@ -891,8 +891,8 @@ html[data-aside-lado="izquierda"] .offcanvas.cys-sb-mini .cys-sb-submenu::after 
 }
 
 /* ============================================================
-   OVERLAY DE CIERRE DE SESIÓN
-   ============================================================ */
+OVERLAY DE CIERRE DE SESIÓN
+============================================================ */
 .cys-logout-overlay {
   position: fixed;
   inset: 0;
@@ -934,8 +934,8 @@ html[data-aside-lado="izquierda"] .offcanvas.cys-sb-mini .cys-sb-submenu::after 
 }
 
 /* ============================================================
-   SCROLL DEL ASIDE (texto agrandado / pantallas bajas)
-   ============================================================ */
+SCROLL DEL ASIDE (texto agrandado / pantallas bajas)
+============================================================ */
 #sidebarRight:not(.cys-sb-mini) {
   display: flex !important;
   flex-direction: column !important;

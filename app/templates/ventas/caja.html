@@ -7,153 +7,153 @@
 {% block page_title %}Control de caja{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/venta/ventas.css' %}?v=6">
-<link rel="stylesheet" href="{% static 'css/venta/ventas_inline.css' %}?v=6">
-<link rel="stylesheet" href="{% static 'css/venta/venta_dias.css' %}?v=6">
-<link rel="stylesheet" href="{% static 'css/venta/venta_caja.css' %}?v=6">
-<link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=2">
-<link rel="stylesheet" href="{% static 'css/venta/metodos_pago.css' %}?v=9">
-<link rel="stylesheet" href="{% static 'css/venta/ventas_design.css' %}?v=18">
+  <link rel="stylesheet" href="{% static 'css/venta/ventas.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'css/venta/ventas_inline.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'css/venta/venta_dias.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'css/venta/venta_caja.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/venta/metodos_pago.css' %}?v=9">
+  <link rel="stylesheet" href="{% static 'css/venta/ventas_design.css' %}?v=18">
 {% endblock %}
 
 {% block content %}
-<div class="cys-caja-container mp-page vn-page pb-4"
-     id="cajaPageRoot"
-     data-url-apertura-caja="{% url 'apertura_caja' %}"
-     data-url-cierre-caja="{% url 'cierre_caja' %}"
-     data-csrf="{{ csrf_token }}">
+  <div class="cys-caja-container mp-page vn-page pb-4"
+  id="cajaPageRoot"
+  data-url-apertura-caja="{% url 'apertura_caja' %}"
+  data-url-cierre-caja="{% url 'cierre_caja' %}"
+  data-csrf="{{ csrf_token }}">
 
   <!-- ── ENCABEZADO: título + estado de caja + navegación (igual a Métodos de pago) ── -->
   <div class="mp-topbar">
-      <div class="mp-heading">
-        <div class="mp-heading__row">
-          <h1 class="mp-title">Caja</h1>
-          {% if caja_abierta %}
-            <div class="cys-status-pill cys-status-pill--abierta">
-              <span class="cys-pulse-dot"></span>
-              Caja abierta
-            </div>
-          {% else %}
-            <div class="cys-status-pill cys-status-pill--cerrada">
-              <i class="bi bi-lock-fill me-1"></i> Caja bloqueada
-            </div>
-          {% endif %}
-        </div>
-
-        <p class="mp-meta">
-          {% if caja_abierta %}
-            Apertura <span class="mp-meta__value cys-pos-hora">{{ caja_abierta.fecha_hora|date:"h:i A" }}</span>
-            <span class="mp-meta__sep">·</span>
-            Base inicial <span class="mp-meta__value cys-pos-base">${{ caja_abierta.monto_base|floatformat:0|intcomma }}</span>
-            <span class="mp-meta__sep">·</span>
-          {% endif %}
-          Cobrado hoy <span class="mp-meta__value mp-meta__value--green">${{ total_cobrado_dia|floatformat:0|intcomma }}</span>
-          {% if total_pendiente_dia > 0 %}
-            <span class="mp-status__pend">-${{ total_pendiente_dia|floatformat:0|intcomma }} pend.</span>
-          {% endif %}
-        </p>
-      </div>
-
-      <nav class="mp-nav" aria-label="Secciones de ventas">
-        <a href="{% url 'ventas' %}" class="mp-nav__link" title="Ventas">Ventas</a>
-        <a href="{% url 'ventas_dia' %}" class="mp-nav__link" title="Ventas del día">Ventas del día</a>
-        <a href="{% url 'caja' %}" class="mp-nav__link mp-nav__link--active" title="Caja" aria-current="page">Caja</a>
-        <a href="{% url 'lista_metodos_pago' %}" class="mp-nav__link" title="Métodos de pago">Métodos de pago</a>
-        <span class="mp-nav__sep" aria-hidden="true"></span>
-        {% if not caja_abierta %}
-          <button type="button" class="mp-nav__link mp-nav__link--green"
-                  data-bs-toggle="modal"
-                  data-bs-target="#modalConteo"
-                  title="Abrir caja">
-            <i class="bi bi-unlock"></i> Abrir caja
-          </button>
-        {% endif %}
+    <div class="mp-heading">
+      <div class="mp-heading__row">
+        <h1 class="mp-title">Caja</h1>
         {% if caja_abierta %}
-          <button type="button" class="mp-nav__link mp-nav__link--danger"
-                  data-bs-toggle="modal"
-                  data-bs-target="#modalCierre"
-                  title="Cerrar caja">
-            <i class="bi bi-lock"></i> Cerrar caja
-          </button>
+          <div class="cys-status-pill cys-status-pill--abierta">
+            <span class="cys-pulse-dot"></span>
+            Caja abierta
+          </div>
+        {% else %}
+          <div class="cys-status-pill cys-status-pill--cerrada">
+            <i class="bi bi-lock-fill me-1"></i> Caja bloqueada
+          </div>
         {% endif %}
-      </nav>
+      </div>
+
+      <p class="mp-meta">
+        {% if caja_abierta %}
+          Apertura <span class="mp-meta__value cys-pos-hora">{{ caja_abierta.fecha_hora|date:"h:i A" }}</span>
+          <span class="mp-meta__sep">·</span>
+          Base inicial <span class="mp-meta__value cys-pos-base">${{ caja_abierta.monto_base|floatformat:0|intcomma }}</span>
+          <span class="mp-meta__sep">·</span>
+        {% endif %}
+        Cobrado hoy <span class="mp-meta__value mp-meta__value--green">${{ total_cobrado_dia|floatformat:0|intcomma }}</span>
+        {% if total_pendiente_dia > 0 %}
+          <span class="mp-status__pend">-${{ total_pendiente_dia|floatformat:0|intcomma }} pend.</span>
+        {% endif %}
+      </p>
     </div>
 
-  <!-- ── TARJETAS KPIS MINIMALISTAS (Mismo estilo exacto que Ventas del Día) ── -->
-  <div class="row g-3 mb-4 align-items-stretch">
+    <nav class="mp-nav" aria-label="Secciones de ventas">
+      <a href="{% url 'ventas' %}" class="mp-nav__link" title="Ventas">Ventas</a>
+      <a href="{% url 'ventas_dia' %}" class="mp-nav__link" title="Ventas del día">Ventas del día</a>
+      <a href="{% url 'caja' %}" class="mp-nav__link mp-nav__link--active" title="Caja" aria-current="page">Caja</a>
+      <a href="{% url 'lista_metodos_pago' %}" class="mp-nav__link" title="Métodos de pago">Métodos de pago</a>
+      <span class="mp-nav__sep" aria-hidden="true"></span>
+      {% if not caja_abierta %}
+        <button type="button" class="mp-nav__link mp-nav__link--green"
+        data-bs-toggle="modal"
+        data-bs-target="#modalConteo"
+        title="Abrir caja">
+        <i class="bi bi-unlock"></i> Abrir caja
+      </button>
+    {% endif %}
+    {% if caja_abierta %}
+      <button type="button" class="mp-nav__link mp-nav__link--danger"
+      data-bs-toggle="modal"
+      data-bs-target="#modalCierre"
+      title="Cerrar caja">
+      <i class="bi bi-lock"></i> Cerrar caja
+    </button>
+  {% endif %}
+</nav>
+</div>
 
-    <!-- KPI 1: Estado del Turno -->
-    <div class="col-12 col-sm-6 col-lg-3">
-      <div class="cys-kpi-card-mini">
-        <div class="d-flex align-items-center justify-content-between mb-2">
-          <span class="cys-kpi-title-mini">Estado de caja</span>
-          <span class="cys-kpi-icon-mini cj-kpi-icon">
-            {% if turno_activo %}<i class="bi bi-clock-history"></i>{% else %}<i class="bi bi-lock-fill"></i>{% endif %}
-          </span>
-        </div>
-        <div class="cys-kpi-num-mini" style="font-size:1.15rem;">
-          {% if turno_activo %}Turno #{{ turno_activo.id }}{% else %}Cerrado{% endif %}
-        </div>
-        <div class="cys-kpi-sub-mini">
-          {% if turno_activo %}Op: {{ turno_activo.operador }}{% else %}Sin turno abierto{% endif %}
-        </div>
+<!-- ── TARJETAS KPIS MINIMALISTAS (Mismo estilo exacto que Ventas del Día) ── -->
+<div class="row g-3 mb-4 align-items-stretch">
+
+  <!-- KPI 1: Estado del Turno -->
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="cys-kpi-card-mini">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="cys-kpi-title-mini">Estado de caja</span>
+        <span class="cys-kpi-icon-mini cj-kpi-icon">
+          {% if turno_activo %}<i class="bi bi-clock-history"></i>{% else %}<i class="bi bi-lock-fill"></i>{% endif %}
+        </span>
+      </div>
+      <div class="cys-kpi-num-mini" style="font-size:1.15rem;">
+        {% if turno_activo %}Turno #{{ turno_activo.id }}{% else %}Cerrado{% endif %}
+      </div>
+      <div class="cys-kpi-sub-mini">
+        {% if turno_activo %}Op: {{ turno_activo.operador }}{% else %}Sin turno abierto{% endif %}
       </div>
     </div>
-
-    <!-- KPI 2: Base en Caja -->
-    <div class="col-12 col-sm-6 col-lg-3">
-      <div class="cys-kpi-card-mini">
-        <div class="d-flex align-items-center justify-content-between mb-2">
-          <span class="cys-kpi-title-mini">Base en caja</span>
-          <span class="cys-kpi-icon-mini cj-kpi-icon">
-            <i class="bi bi-cash-coin"></i>
-          </span>
-        </div>
-        <div class="cys-kpi-num-mini cj-kpi-num--warning">
-          {% if turno_activo %}${{ turno_activo.monto_base|default:0|floatformat:0|intcomma }}{% elif ultimo_cierre %}${{ ultimo_cierre.monto_base_siguiente|default:0|floatformat:0|intcomma }}{% else %}$0{% endif %}
-        </div>
-        <div class="cys-kpi-sub-mini">Fondo base de apertura</div>
-      </div>
-    </div>
-
-    <!-- KPI 3: Vendido en Turno -->
-    <div class="col-12 col-sm-6 col-lg-3">
-      <div class="cys-kpi-card-mini">
-        <div class="d-flex align-items-center justify-content-between mb-2">
-          <span class="cys-kpi-title-mini">Vendido en turno</span>
-          <span class="cys-kpi-icon-mini cj-kpi-icon">
-            <i class="bi bi-graph-up-arrow"></i>
-          </span>
-        </div>
-        <div class="cys-kpi-num-mini cj-kpi-num--green">
-          {% if turno_activo %}${{ turno_activo.total_ventas|floatformat:0|intcomma }}{% else %}$0{% endif %}
-        </div>
-        <div class="cys-kpi-sub-mini">
-          {% if turno_activo %}{{ turno_activo.cant_ventas }} venta{{ turno_activo.cant_ventas|pluralize }}{% else %}0 ventas{% endif %}
-        </div>
-      </div>
-    </div>
-
-    <!-- KPI 4: Total en Caja -->
-    <div class="col-12 col-sm-6 col-lg-3">
-      <div class="cys-kpi-card-mini">
-        <div class="d-flex align-items-center justify-content-between mb-2">
-          <span class="cys-kpi-title-mini">Total en caja</span>
-          <span class="cys-kpi-icon-mini cj-kpi-icon">
-            <i class="bi bi-safe2"></i>
-          </span>
-        </div>
-        <div class="cys-kpi-num-mini cj-kpi-num--green">
-          {% if turno_activo %}${{ total_en_caja_activo|floatformat:0|intcomma }}{% else %}$0{% endif %}
-        </div>
-        <div class="cys-kpi-sub-mini">Base + recaudo</div>
-      </div>
-    </div>
-
   </div>
 
-  <!-- ── BANNER DESTACADO DEL TURNO ACTIVO (Limpio y compacto) ── -->
-  {% if turno_activo %}
+  <!-- KPI 2: Base en Caja -->
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="cys-kpi-card-mini">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="cys-kpi-title-mini">Base en caja</span>
+        <span class="cys-kpi-icon-mini cj-kpi-icon">
+          <i class="bi bi-cash-coin"></i>
+        </span>
+      </div>
+      <div class="cys-kpi-num-mini cj-kpi-num--warning">
+        {% if turno_activo %}${{ turno_activo.monto_base|default:0|floatformat:0|intcomma }}{% elif ultimo_cierre %}${{ ultimo_cierre.monto_base_siguiente|default:0|floatformat:0|intcomma }}{% else %}$0{% endif %}
+      </div>
+      <div class="cys-kpi-sub-mini">Fondo base de apertura</div>
+    </div>
+  </div>
+
+  <!-- KPI 3: Vendido en Turno -->
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="cys-kpi-card-mini">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="cys-kpi-title-mini">Vendido en turno</span>
+        <span class="cys-kpi-icon-mini cj-kpi-icon">
+          <i class="bi bi-graph-up-arrow"></i>
+        </span>
+      </div>
+      <div class="cys-kpi-num-mini cj-kpi-num--green">
+        {% if turno_activo %}${{ turno_activo.total_ventas|floatformat:0|intcomma }}{% else %}$0{% endif %}
+      </div>
+      <div class="cys-kpi-sub-mini">
+        {% if turno_activo %}{{ turno_activo.cant_ventas }} venta{{ turno_activo.cant_ventas|pluralize }}{% else %}0 ventas{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI 4: Total en Caja -->
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="cys-kpi-card-mini">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="cys-kpi-title-mini">Total en caja</span>
+        <span class="cys-kpi-icon-mini cj-kpi-icon">
+          <i class="bi bi-safe2"></i>
+        </span>
+      </div>
+      <div class="cys-kpi-num-mini cj-kpi-num--green">
+        {% if turno_activo %}${{ total_en_caja_activo|floatformat:0|intcomma }}{% else %}$0{% endif %}
+      </div>
+      <div class="cys-kpi-sub-mini">Base + recaudo</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── BANNER DESTACADO DEL TURNO ACTIVO (Limpio y compacto) ── -->
+{% if turno_activo %}
   <div class="p-3 mb-4 rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-3 cj-turno-banner">
     <div class="d-flex align-items-center gap-3 flex-wrap">
       <div class="d-flex align-items-center gap-2">
@@ -204,326 +204,443 @@
       {% endif %}
     </div>
   </div>
-  {% endif %}
+{% endif %}
 
-  <!-- ── SECCIÓN TABLA HISTORIAL DE TURNOS (Diseño unificado igual a Ventas y Métodos de pago) ── -->
-  <section class="mp-card" id="seccionHistorialCaja">
+<!-- ── SECCIÓN TABLA HISTORIAL DE TURNOS (Diseño unificado igual a Ventas y Métodos de pago) ── -->
+<section class="mp-card" id="seccionHistorialCaja">
 
-    <form method="GET" action="{% url 'caja' %}" class="mp-filters" id="formFiltrosCaja">
-      <!-- Buscador grande + botón de filtros plegables + lupa + Exportar (igual a Métodos de pago) -->
-      <div class="mp-filters__top">
-        <div class="mp-searchbar">
-          <label class="mp-searchbar__field">
-            <i class="bi bi-search"></i>
-            <input type="text" name="q" id="buscadorTurnos"
-                   value="{{ q }}" placeholder="Buscar por turno, fecha u operador..." autocomplete="off">
-          </label>
-          <button type="button" class="mp-searchbar__toggle" data-bs-toggle="collapse" data-bs-target="#mpFiltrosCaja"
-                  aria-expanded="{% if estado_filtro or fecha_inicio or fecha_fin %}true{% else %}false{% endif %}"
-                  aria-controls="mpFiltrosCaja" title="Mostrar u ocultar filtros">
-            <i class="bi bi-funnel"></i><i class="bi bi-chevron-down chev"></i>
-          </button>
-          <button type="submit" class="mp-searchbar__go" title="Aplicar filtros"><i class="bi bi-search"></i></button>
+  <form method="GET" action="{% url 'caja' %}" class="mp-filters" id="formFiltrosCaja">
+    <!-- Buscador grande + botón de filtros plegables + lupa + Exportar (igual a Métodos de pago) -->
+    <div class="mp-filters__top">
+      <div class="mp-searchbar">
+        <label class="mp-searchbar__field">
+          <i class="bi bi-search"></i>
+          <input type="text" name="q" id="buscadorTurnos"
+          value="{{ q }}" placeholder="Buscar por turno, fecha u operador..." autocomplete="off">
+        </label>
+        <button type="button" class="mp-searchbar__toggle" data-bs-toggle="collapse" data-bs-target="#mpFiltrosCaja"
+        aria-expanded="{% if estado_filtro or fecha_inicio or fecha_fin %}true{% else %}false{% endif %}"
+        aria-controls="mpFiltrosCaja" title="Mostrar u ocultar filtros">
+        <i class="bi bi-funnel"></i><i class="bi bi-chevron-down chev"></i>
+      </button>
+      <button type="submit" class="mp-searchbar__go" title="Aplicar filtros"><i class="bi bi-search"></i></button>
+    </div>
+
+    <!-- Botón único "Exportar" con menú desplegable -->
+    <div class="mp-export-dropdown" id="exportDropdownCaja" hx-boost="false">
+      <button type="button" class="mp-export-btn" id="btnExportarCaja"
+      aria-haspopup="true" aria-expanded="false">
+      <i class="bi bi-box-arrow-up"></i>
+      <span>Exportar</span>
+      <i class="bi bi-chevron-down mp-export-chevron"></i>
+    </button>
+
+    <div class="mp-export-menu" id="menuExportarCaja" role="menu" hx-boost="false">
+      <a href="{% url 'exportar_caja_word' %}?q={{ q|urlencode }}&estado={{ estado_filtro|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+      data-base-url="{% url 'exportar_caja_word' %}"
+      id="btnExportWordCaja"
+      class="mp-export-item mp-export-item--word" role="menuitem"
+      hx-boost="false" download>
+      <i class="bi bi-file-earmark-word"></i> Word (.docx)
+    </a>
+    <a href="{% url 'exportar_caja_excel' %}?q={{ q|urlencode }}&estado={{ estado_filtro|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+    data-base-url="{% url 'exportar_caja_excel' %}"
+    id="btnExportExcelCaja"
+    class="mp-export-item mp-export-item--excel" role="menuitem"
+    hx-boost="false" download>
+    <i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)
+  </a>
+  <a href="{% url 'exportar_caja_pdf' %}?q={{ q|urlencode }}&estado={{ estado_filtro|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+  data-base-url="{% url 'exportar_caja_pdf' %}"
+  id="btnExportPdfCaja"
+  class="mp-export-item mp-export-item--pdf" role="menuitem"
+  hx-boost="false" download target="_blank">
+  <i class="bi bi-file-earmark-pdf"></i> PDF
+</a>
+<a href="{% url 'exportar_caja_imprimir' %}?q={{ q|urlencode }}&estado={{ estado_filtro|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+data-base-url="{% url 'exportar_caja_imprimir' %}"
+id="btnImprimirCaja"
+class="mp-export-item mp-export-item--print" role="menuitem"
+hx-boost="false" target="_blank" rel="noopener">
+<i class="bi bi-printer"></i> Imprimir
+</a>
+</div>
+</div>
+</div>
+
+<!-- Panel de filtros plegable -->
+<div class="collapse {% if estado_filtro or fecha_inicio or fecha_fin %}show{% endif %}" id="mpFiltrosCaja">
+  <div class="mp-adv">
+    <div class="mp-adv__grid mp-adv__grid--3">
+      <div class="mp-fbox">
+        <label for="filtroEstadoCaja">Estado</label>
+        <select name="estado" id="filtroEstadoCaja" class="form-select mp-field" aria-label="Estado del turno">
+          <option value="">Todos los estados</option>
+          <option value="ACTIVO" {% if estado_filtro == 'ACTIVO' %}selected{% endif %}>Activo</option>
+          <option value="CERRADO" {% if estado_filtro == 'CERRADO' %}selected{% endif %}>Cerrado</option>
+          <option value="FINALIZADO" {% if estado_filtro == 'FINALIZADO' %}selected{% endif %}>Finalizado</option>
+        </select>
+      </div>
+
+      <div class="mp-fbox">
+        <label for="filtroFechaIniCaja">Desde</label>
+        <input type="date" name="fecha_inicio" id="filtroFechaIniCaja" value="{{ fecha_inicio }}"
+        class="form-control mp-field" title="Desde" aria-label="Fecha desde">
+      </div>
+
+      <div class="mp-fbox">
+        <label for="filtroFechaFinCaja">Hasta</label>
+        <input type="date" name="fecha_fin" id="filtroFechaFinCaja" value="{{ fecha_fin }}"
+        class="form-control mp-field" title="Hasta" aria-label="Fecha hasta">
+      </div>
+
+      <div class="mp-adv__actions">
+        <button type="submit" class="mp-btn mp-btn--accent">
+          <i class="bi bi-funnel"></i> Filtrar
+        </button>
+        <a href="{% url 'caja' %}" id="btnLimpiarCaja" class="mp-btn mp-btn--link">Limpiar</a>
+      </div>
+    </div>
+
+    <p class="mp-adv__hint"><i class="bi bi-info-circle"></i> Estos filtros se aplican al historial de turnos de abajo.</p>
+  </div>
+</div>
+</form>
+
+<!-- Tabla con DataTables (ordenamiento en encabezado + filas hijas de detalle) -->
+<div class="cj-table-wrap px-3 pt-1 pb-2">
+  <table class="cys-inv-table table mb-0 align-middle mp-table w-100" id="tablaTurnos"
+  data-empty-icon="bi-inbox"
+  data-empty-title="No hay turnos registrados para los filtros seleccionados."
+  data-empty-text="Prueba con otro estado o rango de fechas.">
+  <thead>
+    <tr>
+      <th class="text-center"># turno</th>
+      <th class="text-center">Estado</th>
+      <th>Apertura</th>
+      <th>Cierre</th>
+      <th>Operador</th>
+      <th class="text-end">Base inicial</th>
+      <th class="text-end">Vendido</th>
+      <th class="text-end">Total en caja</th>
+      <th class="text-end">Base siguiente</th>
+      <th class="text-center">Detalle</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in turnos %}
+      <tr class="fila-turno"
+      data-turno-id="{{ t.id }}"
+      data-estado="{{ t.estado }}"
+      data-fecha-ini="{{ t.fecha_inicio|date:'Y-m-d' }}"
+      data-vendido="{{ t.total_ventas|unlocalize }}"
+      data-search="#{{ t.id }} {{ t.id }} {{ t.operador }} {{ t.estado }} {{ t.fecha_inicio|date:'d/m/Y h:i A' }} {{ t.observacion|default:'' }}">
+      <td class="text-center fw-bold" data-order="{{ t.id|unlocalize }}">#{{ t.id }}</td>
+      <td class="text-center">
+        {% if t.estado == 'ACTIVO' %}
+          <span class="mp-badge mp-badge--ok">Activo</span>
+        {% elif t.estado == 'CERRADO' %}
+          <span class="mp-badge mp-badge--neutral"><i class="bi bi-lock-fill me-1"></i>Cerrado</span>
+        {% else %}
+          <span class="mp-badge mp-badge--neutral">Finalizado</span>
+        {% endif %}
+      </td>
+      <td data-order="{{ t.fecha_inicio|date:'Y-m-d H:i:s' }}">
+        <span class="d-block">{{ t.fecha_inicio|date:"d/m/Y" }}</span>
+        <small class="text-muted">{{ t.fecha_inicio|date:"h:i A" }}</small>
+      </td>
+      <td data-order="{% if t.fecha_fin %}{{ t.fecha_fin|date:'Y-m-d H:i:s' }}{% else %}9999-12-31 23:59:59{% endif %}">
+        {% if t.fecha_fin %}
+          <span class="d-block">{{ t.fecha_fin|date:"d/m/Y" }}</span>
+          <small class="text-muted">{{ t.fecha_fin|date:"h:i A" }}</small>
+        {% else %}
+          <span class="mp-badge mp-badge--ok"><i class="bi bi-play-fill me-1"></i>En curso</span>
+        {% endif %}
+      </td>
+      <td>
+        <span class="fw-semibold">{{ t.operador }}</span>
+      </td>
+      <td class="text-end fw-semibold" data-order="{{ t.monto_base|unlocalize }}">
+        ${{ t.monto_base|floatformat:0|intcomma }}
+      </td>
+      <td class="text-end" data-order="{{ t.total_ventas|unlocalize }}">
+        <div class="mp-money">${{ t.total_ventas|floatformat:0|intcomma }}</div>
+        <small class="text-muted" style="font-size: 0.72rem;">
+          {{ t.cant_ventas }} venta{{ t.cant_ventas|pluralize }}
+        </small>
+      </td>
+      <td class="text-end fw-bold" data-order="{{ t.monto_total_acumulado|unlocalize }}">
+        ${{ t.monto_total_acumulado|floatformat:0|intcomma }}
+      </td>
+      <td class="text-end" data-order="{{ t.base_siguiente|unlocalize }}">
+        ${{ t.base_siguiente|floatformat:0|intcomma }}
+      </td>
+      <td class="text-center">
+        <button type="button" class="cj-btn-detail"
+        data-detalle-turno="{{ t.id }}"
+        aria-expanded="false"
+        title="Ver desglose del turno">
+        <i class="bi bi-chevron-down"></i> Ver
+      </button>
+    </td>
+  </tr>
+{% endfor %}
+</tbody>
+</table>
+
+<!-- Plantillas de desglose fuera del tbody (DataTables child rows) -->
+{% for t in turnos %}
+  <template id="tplDetalleTurno{{ t.id }}">
+    <div class="cj-detail-panel">
+      <div class="row g-2 mb-3">
+        <div class="col-6 col-md-3">
+          <div class="cj-detail-stat">
+            <span class="cj-detail-stat__label">Base inicial</span>
+            <span class="cj-detail-stat__val">${{ t.monto_base|floatformat:0|intcomma }}</span>
+          </div>
         </div>
-
-        <!-- Botón único "Exportar" con menú desplegable -->
-        <div class="mp-export-dropdown" id="exportDropdownCaja" hx-boost="false">
-          <button type="button" class="mp-export-btn" id="btnExportarCaja"
-                  aria-haspopup="true" aria-expanded="false">
-            <i class="bi bi-box-arrow-up"></i>
-            <span>Exportar</span>
-            <i class="bi bi-chevron-down mp-export-chevron"></i>
-          </button>
-
-          <div class="mp-export-menu" id="menuExportarCaja" role="menu" hx-boost="false">
-            <a href="{% url 'exportar_caja_word' %}?q={{ q|urlencode }}&estado={{ estado_filtro|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-               data-base-url="{% url 'exportar_caja_word' %}"
-               id="btnExportWordCaja"
-               class="mp-export-item mp-export-item--word" role="menuitem"
-               hx-boost="false" download>
-              <i class="bi bi-file-earmark-word"></i> Word (.docx)
-            </a>
-            <a href="{% url 'exportar_caja_excel' %}?q={{ q|urlencode }}&estado={{ estado_filtro|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-               data-base-url="{% url 'exportar_caja_excel' %}"
-               id="btnExportExcelCaja"
-               class="mp-export-item mp-export-item--excel" role="menuitem"
-               hx-boost="false" download>
-              <i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)
-            </a>
-            <a href="{% url 'exportar_caja_pdf' %}?q={{ q|urlencode }}&estado={{ estado_filtro|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-               data-base-url="{% url 'exportar_caja_pdf' %}"
-               id="btnExportPdfCaja"
-               class="mp-export-item mp-export-item--pdf" role="menuitem"
-               hx-boost="false" download target="_blank">
-              <i class="bi bi-file-earmark-pdf"></i> PDF
-            </a>
-            <a href="{% url 'exportar_caja_imprimir' %}?q={{ q|urlencode }}&estado={{ estado_filtro|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-               data-base-url="{% url 'exportar_caja_imprimir' %}"
-               id="btnImprimirCaja"
-               class="mp-export-item mp-export-item--print" role="menuitem"
-               hx-boost="false" target="_blank" rel="noopener">
-              <i class="bi bi-printer"></i> Imprimir
-            </a>
+        <div class="col-6 col-md-3">
+          <div class="cj-detail-stat">
+            <span class="cj-detail-stat__label">Ventas en turno</span>
+            <span class="cj-detail-stat__val cj-detail-stat__val--green">${{ t.total_ventas|floatformat:0|intcomma }}</span>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="cj-detail-stat">
+            <span class="cj-detail-stat__label">Total retirado</span>
+            <span class="cj-detail-stat__val cj-detail-stat__val--danger">${{ t.total_retirado|floatformat:0|intcomma }}</span>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="cj-detail-stat">
+            <span class="cj-detail-stat__label">Se dejó en caja</span>
+            <span class="cj-detail-stat__val">${{ t.base_siguiente|floatformat:0|intcomma }}</span>
           </div>
         </div>
       </div>
 
-      <!-- Panel de filtros plegable -->
-      <div class="collapse {% if estado_filtro or fecha_inicio or fecha_fin %}show{% endif %}" id="mpFiltrosCaja">
-        <div class="mp-adv">
-          <div class="mp-adv__grid mp-adv__grid--3">
-            <div class="mp-fbox">
-              <label for="filtroEstadoCaja">Estado</label>
-              <select name="estado" id="filtroEstadoCaja" class="form-select mp-field" aria-label="Estado del turno">
-                <option value="">Todos los estados</option>
-                <option value="ACTIVO" {% if estado_filtro == 'ACTIVO' %}selected{% endif %}>Activo</option>
-                <option value="CERRADO" {% if estado_filtro == 'CERRADO' %}selected{% endif %}>Cerrado</option>
-                <option value="FINALIZADO" {% if estado_filtro == 'FINALIZADO' %}selected{% endif %}>Finalizado</option>
-              </select>
-            </div>
-
-            <div class="mp-fbox">
-              <label for="filtroFechaIniCaja">Desde</label>
-              <input type="date" name="fecha_inicio" id="filtroFechaIniCaja" value="{{ fecha_inicio }}"
-                     class="form-control mp-field" title="Desde" aria-label="Fecha desde">
-            </div>
-
-            <div class="mp-fbox">
-              <label for="filtroFechaFinCaja">Hasta</label>
-              <input type="date" name="fecha_fin" id="filtroFechaFinCaja" value="{{ fecha_fin }}"
-                     class="form-control mp-field" title="Hasta" aria-label="Fecha hasta">
-            </div>
-
-            <div class="mp-adv__actions">
-              <button type="submit" class="mp-btn mp-btn--accent">
-                <i class="bi bi-funnel"></i> Filtrar
-              </button>
-              <a href="{% url 'caja' %}" id="btnLimpiarCaja" class="mp-btn mp-btn--link">Limpiar</a>
-            </div>
-          </div>
-
-          <p class="mp-adv__hint"><i class="bi bi-info-circle"></i> Estos filtros se aplican al historial de turnos de abajo.</p>
+      <div class="cj-detail-bar mb-2">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="small fw-bold text-muted" style="font-size: 0.72rem;">Métodos:</span>
+          {% if t.pago_efectivo > 0 %}<span class="cj-detail-chip">Efectivo: <strong>${{ t.pago_efectivo|floatformat:0|intcomma }}</strong></span>{% endif %}
+          {% if t.pago_nequi > 0 %}<span class="cj-detail-chip">Nequi: <strong>${{ t.pago_nequi|floatformat:0|intcomma }}</strong></span>{% endif %}
+          {% if t.pago_daviplata > 0 %}<span class="cj-detail-chip">Daviplata: <strong>${{ t.pago_daviplata|floatformat:0|intcomma }}</strong></span>{% endif %}
+          {% if t.pago_tarjeta > 0 %}<span class="cj-detail-chip">Tarjeta: <strong>${{ t.pago_tarjeta|floatformat:0|intcomma }}</strong></span>{% endif %}
+          {% if t.pago_transferencia > 0 %}<span class="cj-detail-chip">Transf: <strong>${{ t.pago_transferencia|floatformat:0|intcomma }}</strong></span>{% endif %}
+          {% if t.total_ventas == 0 %}<span class="text-muted small">Sin cobros en este turno</span>{% endif %}
         </div>
+        <a href="{% url 'lista_metodos_pago' %}?caja_id={{ t.id }}" class="cj-detail-link">
+          <i class="bi bi-box-arrow-up-right"></i> Ver métodos
+        </a>
       </div>
-    </form>
 
-    <!-- Tabla con DataTables (ordenamiento en encabezado + filas hijas de detalle) -->
-    <div class="cj-table-wrap px-3 pt-1 pb-2">
-      <table class="cys-inv-table table mb-0 align-middle mp-table w-100" id="tablaTurnos"
-             data-empty-icon="bi-inbox"
-             data-empty-title="No hay turnos registrados para los filtros seleccionados."
-             data-empty-text="Prueba con otro estado o rango de fechas.">
-        <thead>
-          <tr>
-            <th class="text-center"># turno</th>
-            <th class="text-center">Estado</th>
-            <th>Apertura</th>
-            <th>Cierre</th>
-            <th>Operador</th>
-            <th class="text-end">Base inicial</th>
-            <th class="text-end">Vendido</th>
-            <th class="text-end">Total en caja</th>
-            <th class="text-end">Base siguiente</th>
-            <th class="text-center">Detalle</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for t in turnos %}
-          <tr class="fila-turno"
-              data-turno-id="{{ t.id }}"
-              data-estado="{{ t.estado }}"
-              data-fecha-ini="{{ t.fecha_inicio|date:'Y-m-d' }}"
-              data-vendido="{{ t.total_ventas|unlocalize }}"
-              data-search="#{{ t.id }} {{ t.id }} {{ t.operador }} {{ t.estado }} {{ t.fecha_inicio|date:'d/m/Y h:i A' }} {{ t.observacion|default:'' }}">
-            <td class="text-center fw-bold" data-order="{{ t.id|unlocalize }}">#{{ t.id }}</td>
-            <td class="text-center">
-              {% if t.estado == 'ACTIVO' %}
-                <span class="mp-badge mp-badge--ok">Activo</span>
-              {% elif t.estado == 'CERRADO' %}
-                <span class="mp-badge mp-badge--neutral"><i class="bi bi-lock-fill me-1"></i>Cerrado</span>
-              {% else %}
-                <span class="mp-badge mp-badge--neutral">Finalizado</span>
-              {% endif %}
-            </td>
-            <td data-order="{{ t.fecha_inicio|date:'Y-m-d H:i:s' }}">
-              <span class="d-block">{{ t.fecha_inicio|date:"d/m/Y" }}</span>
-              <small class="text-muted">{{ t.fecha_inicio|date:"h:i A" }}</small>
-            </td>
-            <td data-order="{% if t.fecha_fin %}{{ t.fecha_fin|date:'Y-m-d H:i:s' }}{% else %}9999-12-31 23:59:59{% endif %}">
-              {% if t.fecha_fin %}
-                <span class="d-block">{{ t.fecha_fin|date:"d/m/Y" }}</span>
-                <small class="text-muted">{{ t.fecha_fin|date:"h:i A" }}</small>
-              {% else %}
-                <span class="mp-badge mp-badge--ok"><i class="bi bi-play-fill me-1"></i>En curso</span>
-              {% endif %}
-            </td>
-            <td>
-              <span class="fw-semibold">{{ t.operador }}</span>
-            </td>
-            <td class="text-end fw-semibold" data-order="{{ t.monto_base|unlocalize }}">
-              ${{ t.monto_base|floatformat:0|intcomma }}
-            </td>
-            <td class="text-end" data-order="{{ t.total_ventas|unlocalize }}">
-              <div class="mp-money">${{ t.total_ventas|floatformat:0|intcomma }}</div>
-              <small class="text-muted" style="font-size: 0.72rem;">
-                {{ t.cant_ventas }} venta{{ t.cant_ventas|pluralize }}
-              </small>
-            </td>
-            <td class="text-end fw-bold" data-order="{{ t.monto_total_acumulado|unlocalize }}">
-              ${{ t.monto_total_acumulado|floatformat:0|intcomma }}
-            </td>
-            <td class="text-end" data-order="{{ t.base_siguiente|unlocalize }}">
-              ${{ t.base_siguiente|floatformat:0|intcomma }}
-            </td>
-            <td class="text-center">
-              <button type="button" class="cj-btn-detail"
-                      data-detalle-turno="{{ t.id }}"
-                      aria-expanded="false"
-                      title="Ver desglose del turno">
-                <i class="bi bi-chevron-down"></i> Ver
-              </button>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-
-      <!-- Plantillas de desglose fuera del tbody (DataTables child rows) -->
-      {% for t in turnos %}
-      <template id="tplDetalleTurno{{ t.id }}">
-        <div class="cj-detail-panel">
-          <div class="row g-2 mb-3">
-            <div class="col-6 col-md-3">
-              <div class="cj-detail-stat">
-                <span class="cj-detail-stat__label">Base inicial</span>
-                <span class="cj-detail-stat__val">${{ t.monto_base|floatformat:0|intcomma }}</span>
-              </div>
-            </div>
-            <div class="col-6 col-md-3">
-              <div class="cj-detail-stat">
-                <span class="cj-detail-stat__label">Ventas en turno</span>
-                <span class="cj-detail-stat__val cj-detail-stat__val--green">${{ t.total_ventas|floatformat:0|intcomma }}</span>
-              </div>
-            </div>
-            <div class="col-6 col-md-3">
-              <div class="cj-detail-stat">
-                <span class="cj-detail-stat__label">Total retirado</span>
-                <span class="cj-detail-stat__val cj-detail-stat__val--danger">${{ t.total_retirado|floatformat:0|intcomma }}</span>
-              </div>
-            </div>
-            <div class="col-6 col-md-3">
-              <div class="cj-detail-stat">
-                <span class="cj-detail-stat__label">Se dejó en caja</span>
-                <span class="cj-detail-stat__val">${{ t.base_siguiente|floatformat:0|intcomma }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="cj-detail-bar mb-2">
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-              <span class="small fw-bold text-muted" style="font-size: 0.72rem;">Métodos:</span>
-              {% if t.pago_efectivo > 0 %}<span class="cj-detail-chip">Efectivo: <strong>${{ t.pago_efectivo|floatformat:0|intcomma }}</strong></span>{% endif %}
-              {% if t.pago_nequi > 0 %}<span class="cj-detail-chip">Nequi: <strong>${{ t.pago_nequi|floatformat:0|intcomma }}</strong></span>{% endif %}
-              {% if t.pago_daviplata > 0 %}<span class="cj-detail-chip">Daviplata: <strong>${{ t.pago_daviplata|floatformat:0|intcomma }}</strong></span>{% endif %}
-              {% if t.pago_tarjeta > 0 %}<span class="cj-detail-chip">Tarjeta: <strong>${{ t.pago_tarjeta|floatformat:0|intcomma }}</strong></span>{% endif %}
-              {% if t.pago_transferencia > 0 %}<span class="cj-detail-chip">Transf: <strong>${{ t.pago_transferencia|floatformat:0|intcomma }}</strong></span>{% endif %}
-              {% if t.total_ventas == 0 %}<span class="text-muted small">Sin cobros en este turno</span>{% endif %}
-            </div>
-            <a href="{% url 'lista_metodos_pago' %}?caja_id={{ t.id }}" class="cj-detail-link">
-              <i class="bi bi-box-arrow-up-right"></i> Ver métodos
-            </a>
-          </div>
-
-          {% if t.productos_top %}
-          <div class="mt-2">
-            <span class="text-muted small fw-bold d-block mb-1" style="font-size: 0.72rem;">Top productos vendidos:</span>
-            <div class="d-flex flex-wrap gap-2">
-              {% for p in t.productos_top %}
+      {% if t.productos_top %}
+        <div class="mt-2">
+          <span class="text-muted small fw-bold d-block mb-1" style="font-size: 0.72rem;">Top productos vendidos:</span>
+          <div class="d-flex flex-wrap gap-2">
+            {% for p in t.productos_top %}
               <span class="cj-detail-chip">
                 <span class="text-muted">#{{ forloop.counter }}</span>
                 <span>{{ p.nombre }}</span>
                 <strong>(${{ p.total|floatformat:0|intcomma }})</strong>
                 <span class="text-muted">{{ p.cantidad }}u</span>
               </span>
-              {% endfor %}
-            </div>
+            {% endfor %}
           </div>
-          {% endif %}
-
-          {% if t.observacion %}
-          <div class="mt-2 small text-muted">
-            <i class="bi bi-chat-left-text me-1"></i><strong>Nota:</strong> {{ t.observacion }}
-          </div>
-          {% endif %}
         </div>
-      </template>
-      {% endfor %}
-    </div>
+      {% endif %}
 
-    <!-- Barra inferior de totales (igual a Ventas y Métodos de pago) -->
-    <div class="mp-footer-bar">
-      <span class="mp-footer-bar__label">Total vendido en los turnos filtrados</span>
-      <div class="d-flex align-items-center gap-2">
-        <span class="small text-muted fw-semibold">Total:</span>
-        <span class="mp-footer-bar__total" id="totalVendidoCajaFiltrado">${{ total_vendido_filtrado|floatformat:0|intcomma }}</span>
+      {% if t.observacion %}
+        <div class="mt-2 small text-muted">
+          <i class="bi bi-chat-left-text me-1"></i><strong>Nota:</strong> {{ t.observacion }}
+        </div>
+      {% endif %}
+    </div>
+  </template>
+{% endfor %}
+</div>
+
+<!-- Barra inferior de totales (igual a Ventas y Métodos de pago) -->
+<div class="mp-footer-bar">
+  <span class="mp-footer-bar__label">Total vendido en los turnos filtrados</span>
+  <div class="d-flex align-items-center gap-2">
+    <span class="small text-muted fw-semibold">Total:</span>
+    <span class="mp-footer-bar__total" id="totalVendidoCajaFiltrado">${{ total_vendido_filtrado|floatformat:0|intcomma }}</span>
+  </div>
+</div>
+</section>
+
+<!-- ══ MODAL APERTURA DE CAJA ══ -->
+<div class="modal fade vn-modal" id="modalConteo" tabindex="-1"
+data-base-esperada="{{ base_dejada_anterior|default:0|floatformat:0|unlocalize }}">
+<div class="modal-dialog modal-dialog-centered modal-lg">
+  <div class="modal-content">
+
+    <div class="vn-modal__header">
+      <div class="d-flex align-items-center gap-3">
+        <div class="vn-modal__icon vn-modal__icon--green">
+          <i class="bi bi-unlock-fill"></i>
+        </div>
+        <div>
+          <div class="vn-modal__eyebrow">Apertura de turno</div>
+          <h5 class="vn-modal__title">Conteo de caja inicial</h5>
+        </div>
       </div>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
     </div>
-  </section>
 
-  <!-- ══ MODAL APERTURA DE CAJA ══ -->
-  <div class="modal fade vn-modal" id="modalConteo" tabindex="-1"
-       data-base-esperada="{{ base_dejada_anterior|default:0|floatformat:0|unlocalize }}">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-      <div class="modal-content">
+    <div class="modal-body p-3 p-md-4 vn-modal__body-scroll">
 
-        <div class="vn-modal__header">
-          <div class="d-flex align-items-center gap-3">
-            <div class="vn-modal__icon vn-modal__icon--green">
-              <i class="bi bi-unlock-fill"></i>
-            </div>
+      <div id="ctErrorMsg" class="vn-modal__box vn-modal__box--danger py-2 px-3 small mb-3 d-none align-items-center gap-2" role="alert">
+        <i class="bi bi-exclamation-triangle-fill fs-6"></i>
+        <span id="ctErrorText">No se permiten números negativos ni datos erróneos en el conteo.</span>
+      </div>
+
+      {% if base_dejada_anterior and base_dejada_anterior > 0 %}
+        <div class="vn-modal__box vn-modal__box--green mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-shield-check vn-modal__text-green fs-5"></i>
             <div>
-              <div class="vn-modal__eyebrow">Apertura de turno</div>
-              <h5 class="vn-modal__title">Conteo de caja inicial</h5>
+              <span class="vn-modal__text-strong small fw-semibold">Base requerida del turno anterior:</span>
+              <strong class="vn-modal__text-green ms-1">${{ base_dejada_anterior|floatformat:0|intcomma }}</strong>
+              <div class="small text-muted">Solo se permite abrir la caja contando exactamente este monto.</div>
             </div>
           </div>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          <span class="badge rounded-pill px-3 py-2 vn-modal__badge-warning" id="badgeEstadoBaseApertura">
+            Faltan ${{ base_dejada_anterior|floatformat:0|intcomma }}
+          </span>
+        </div>
+      {% endif %}
+
+      <p class="small text-muted mb-3">
+        <i class="bi bi-info-circle me-1 vn-modal__text-accent"></i>
+        Ingresa la cantidad física de billetes y monedas con los que inicias la caja registradora.
+      </p>
+
+      <!-- Sección Billetes -->
+      <div class="cys-denom-section-title">
+        <span><i class="bi bi-cash-stack me-1 vn-modal__text-green"></i> Billetes</span>
+        <span class="badge vn-modal__badge-green" id="totalBilletesCt">$0</span>
+      </div>
+      <div class="row g-2 mb-3">
+        {% for valor in billetes_denom %}
+          <div class="col-6 col-sm-4 col-md-3">
+            <div class="cys-denom-card cys-denom-card--billete">
+              <div class="cys-denom-header d-flex align-items-center justify-content-between mb-1">
+                <span class="small vn-modal__text-green" title="Billete"><i class="bi bi-cash-stack"></i></span>
+                <span class="cys-denom-val">${{ valor|floatformat:0|intcomma }}</span>
+              </div>
+              <div class="mb-1">
+                <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="" placeholder="0"
+                class="form-control form-control-sm denom-ct cys-clean-denom-input"
+                data-valor="{{ valor|stringformat:'d' }}">
+              </div>
+              <div class="cys-denom-subtotal text-end">Sub: <span class="fw-bold">$0</span></div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Sección Monedas -->
+      <div class="cys-denom-section-title">
+        <span><i class="bi bi-coin me-1 vn-modal__text-warning"></i> Monedas</span>
+        <span class="badge vn-modal__badge-warning" id="totalMonedasCt">$0</span>
+      </div>
+      <div class="row g-2 mb-3">
+        {% for valor in monedas_denom %}
+          <div class="col-6 col-sm-4 col-md-3">
+            <div class="cys-denom-card cys-denom-card--moneda">
+              <div class="cys-denom-header d-flex align-items-center justify-content-between mb-1">
+                <span class="small vn-modal__text-warning" title="Moneda"><i class="bi bi-coin"></i></span>
+                <span class="cys-denom-val">${{ valor|floatformat:0|intcomma }}</span>
+              </div>
+              <div class="mb-1">
+                <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="" placeholder="0"
+                class="form-control form-control-sm denom-ct cys-clean-denom-input"
+                data-valor="{{ valor|stringformat:'d' }}">
+              </div>
+              <div class="cys-denom-subtotal text-end">Sub: <span class="fw-bold">$0</span></div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Total Calculado de Apertura -->
+      <div class="vn-modal__box vn-modal__box--green d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <div class="small fw-bold vn-modal__text-strong">Monto base de apertura</div>
+          <div class="small text-muted">Suma de billetes y monedas</div>
+        </div>
+        <div class="fs-4 fw-bold vn-modal__text-green" id="totalAperturaCalculado">$0</div>
+      </div>
+
+      <div class="mb-2">
+        <label for="ctObservacion" class="vn-modal__label">Observación o nota (opcional)</label>
+        <input type="text" id="ctObservacion" class="form-control form-control-sm" placeholder="Ej. Inicio turno de la tarde...">
+      </div>
+
+    </div>
+
+    <div class="vn-modal__footer">
+      <button type="button" class="mp-btn mp-btn--ghost" data-bs-dismiss="modal">Cancelar</button>
+      <button type="button" class="mp-btn mp-btn--accent" id="btnConfirmarConteo">
+        <i class="bi bi-check-circle-fill"></i> Confirmar e iniciar turno
+      </button>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ══ MODAL CIERRE Y ARQUEO DE CAJA ══ -->
+<div class="modal fade vn-modal" id="modalCierre" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+
+      <div class="vn-modal__header">
+        <div class="d-flex align-items-center gap-3">
+          <div class="vn-modal__icon vn-modal__icon--danger">
+            <i class="bi bi-lock-fill"></i>
+          </div>
+          <div>
+            <div class="vn-modal__eyebrow">Arqueo y cierre</div>
+            <h5 class="vn-modal__title">Cierre de turno de caja</h5>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+      <div class="modal-body p-3 p-md-4 vn-modal__body-scroll">
+
+        <div id="ciErrorMsg" class="vn-modal__box vn-modal__box--danger py-2 px-3 small mb-3 d-none align-items-center gap-2" role="alert">
+          <i class="bi bi-exclamation-triangle-fill fs-6"></i>
+          <span id="ciErrorText">No se permiten números negativos ni datos erróneos en el arqueo o cierre.</span>
         </div>
 
-        <div class="modal-body p-3 p-md-4 vn-modal__body-scroll">
-
-          <div id="ctErrorMsg" class="vn-modal__box vn-modal__box--danger py-2 px-3 small mb-3 d-none align-items-center gap-2" role="alert">
-            <i class="bi bi-exclamation-triangle-fill fs-6"></i>
-            <span id="ctErrorText">No se permiten números negativos ni datos erróneos en el conteo.</span>
+        <!-- Resumen de Cuadre del Sistema -->
+        <div class="vn-modal__box mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <span class="text-muted small fw-bold d-block">Esperado en caja registradora</span>
+            <span class="fw-bold fs-5 vn-modal__text-strong" id="sistemaEsperadoEnCaja" data-esperado="{{ total_en_caja_activo|default:0|unlocalize }}">
+              ${{ total_en_caja_activo|default:0|floatformat:0|intcomma }}
+            </span>
+            <span class="text-muted small d-block">Base (${{ turno_activo.monto_base|default:0|floatformat:0|intcomma }}) + lo vendido (${{ turno_activo.total_ventas|default:0|floatformat:0|intcomma }})</span>
           </div>
-
-          {% if base_dejada_anterior and base_dejada_anterior > 0 %}
-          <div class="vn-modal__box vn-modal__box--green mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <div class="d-flex align-items-center gap-2">
-              <i class="bi bi-shield-check vn-modal__text-green fs-5"></i>
-              <div>
-                <span class="vn-modal__text-strong small fw-semibold">Base requerida del turno anterior:</span>
-                <strong class="vn-modal__text-green ms-1">${{ base_dejada_anterior|floatformat:0|intcomma }}</strong>
-                <div class="small text-muted">Solo se permite abrir la caja contando exactamente este monto.</div>
-              </div>
-            </div>
-            <span class="badge rounded-pill px-3 py-2 vn-modal__badge-warning" id="badgeEstadoBaseApertura">
-              Faltan ${{ base_dejada_anterior|floatformat:0|intcomma }}
+          <div class="text-md-end">
+            <span class="text-muted small fw-bold d-block mb-1">Estado del cuadre</span>
+            <span class="badge py-2 px-3 rounded-pill vn-modal__badge-neutral" id="badgeCuadreCaja">
+              Ingresa el conteo
             </span>
           </div>
-          {% endif %}
+        </div>
 
-          <p class="small text-muted mb-3">
-            <i class="bi bi-info-circle me-1 vn-modal__text-accent"></i>
-            Ingresa la cantidad física de billetes y monedas con los que inicias la caja registradora.
-          </p>
-
-          <!-- Sección Billetes -->
-          <div class="cys-denom-section-title">
-            <span><i class="bi bi-cash-stack me-1 vn-modal__text-green"></i> Billetes</span>
-            <span class="badge vn-modal__badge-green" id="totalBilletesCt">$0</span>
-          </div>
-          <div class="row g-2 mb-3">
-            {% for valor in billetes_denom %}
+        <!-- Billetes Cierre -->
+        <div class="cys-denom-section-title">
+          <span><i class="bi bi-cash-stack me-1 vn-modal__text-green"></i> Billetes físicos en caja</span>
+          <span class="badge vn-modal__badge-green" id="totalBilletesCi">$0</span>
+        </div>
+        <div class="row g-2 mb-3">
+          {% for valor in billetes_denom %}
             <div class="col-6 col-sm-4 col-md-3">
               <div class="cys-denom-card cys-denom-card--billete">
                 <div class="cys-denom-header d-flex align-items-center justify-content-between mb-1">
@@ -532,22 +649,22 @@
                 </div>
                 <div class="mb-1">
                   <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="" placeholder="0"
-                         class="form-control form-control-sm denom-ct cys-clean-denom-input"
-                         data-valor="{{ valor|stringformat:'d' }}">
+                  class="form-control form-control-sm denom-ci cys-clean-denom-input"
+                  data-valor="{{ valor|stringformat:'d' }}">
                 </div>
                 <div class="cys-denom-subtotal text-end">Sub: <span class="fw-bold">$0</span></div>
               </div>
             </div>
-            {% endfor %}
-          </div>
+          {% endfor %}
+        </div>
 
-          <!-- Sección Monedas -->
-          <div class="cys-denom-section-title">
-            <span><i class="bi bi-coin me-1 vn-modal__text-warning"></i> Monedas</span>
-            <span class="badge vn-modal__badge-warning" id="totalMonedasCt">$0</span>
-          </div>
-          <div class="row g-2 mb-3">
-            {% for valor in monedas_denom %}
+        <!-- Monedas Cierre -->
+        <div class="cys-denom-section-title">
+          <span><i class="bi bi-coin me-1 vn-modal__text-warning"></i> Monedas físicas en caja</span>
+          <span class="badge vn-modal__badge-warning" id="totalMonedasCi">$0</span>
+        </div>
+        <div class="row g-2 mb-3">
+          {% for valor in monedas_denom %}
             <div class="col-6 col-sm-4 col-md-3">
               <div class="cys-denom-card cys-denom-card--moneda">
                 <div class="cys-denom-header d-flex align-items-center justify-content-between mb-1">
@@ -556,175 +673,58 @@
                 </div>
                 <div class="mb-1">
                   <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="" placeholder="0"
-                         class="form-control form-control-sm denom-ct cys-clean-denom-input"
-                         data-valor="{{ valor|stringformat:'d' }}">
+                  class="form-control form-control-sm denom-ci cys-clean-denom-input"
+                  data-valor="{{ valor|stringformat:'d' }}">
                 </div>
                 <div class="cys-denom-subtotal text-end">Sub: <span class="fw-bold">$0</span></div>
               </div>
             </div>
-            {% endfor %}
-          </div>
-
-          <!-- Total Calculado de Apertura -->
-          <div class="vn-modal__box vn-modal__box--green d-flex justify-content-between align-items-center mb-3">
-            <div>
-              <div class="small fw-bold vn-modal__text-strong">Monto base de apertura</div>
-              <div class="small text-muted">Suma de billetes y monedas</div>
-            </div>
-            <div class="fs-4 fw-bold vn-modal__text-green" id="totalAperturaCalculado">$0</div>
-          </div>
-
-          <div class="mb-2">
-            <label for="ctObservacion" class="vn-modal__label">Observación o nota (opcional)</label>
-            <input type="text" id="ctObservacion" class="form-control form-control-sm" placeholder="Ej. Inicio turno de la tarde...">
-          </div>
-
+          {% endfor %}
         </div>
 
-        <div class="vn-modal__footer">
-          <button type="button" class="mp-btn mp-btn--ghost" data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="mp-btn mp-btn--accent" id="btnConfirmarConteo">
-            <i class="bi bi-check-circle-fill"></i> Confirmar e iniciar turno
-          </button>
+        <!-- Total Físico Contado -->
+        <div class="vn-modal__box vn-modal__box--green d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <div class="small fw-bold vn-modal__text-strong">Total físico contado</div>
+            <div class="small text-muted">Billetes + monedas físicas</div>
+          </div>
+          <div class="fs-4 fw-bold vn-modal__text-green" id="totalCierreCalculado">$0</div>
+        </div>
+
+        <!-- Cuánto se deja de base para el siguiente turno -->
+        <div class="vn-modal__box mb-2">
+          <label for="baseSiguiente" class="vn-modal__label vn-modal__text-strong">
+            ¿Cuánto dinero se dejará en caja para el siguiente turno? <span class="vn-modal__text-danger">*</span>
+          </label>
+          <div class="input-group input-group-sm mb-2" style="max-width:280px;">
+            <span class="input-group-text">$</span>
+            <input type="number" id="baseSiguiente" class="form-control fw-bold" min="0" max="5000000" placeholder="0"
+            value="{% if turno_activo %}{{ turno_activo.monto_base|floatformat:0|unlocalize }}{% else %}200000{% endif %}">
+          </div>
+          <div class="d-flex justify-content-between align-items-center small text-muted">
+            <span>Se deja de fondo: <strong class="vn-modal__text-strong" id="resumenBaseSig">$0</strong></span>
+            <span>Se retira de ganancias: <strong class="vn-modal__text-danger" id="resumenRetirar">$0</strong></span>
+          </div>
         </div>
 
       </div>
-    </div>
-  </div>
 
-  <!-- ══ MODAL CIERRE Y ARQUEO DE CAJA ══ -->
-  <div class="modal fade vn-modal" id="modalCierre" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-      <div class="modal-content">
-
-        <div class="vn-modal__header">
-          <div class="d-flex align-items-center gap-3">
-            <div class="vn-modal__icon vn-modal__icon--danger">
-              <i class="bi bi-lock-fill"></i>
-            </div>
-            <div>
-              <div class="vn-modal__eyebrow">Arqueo y cierre</div>
-              <h5 class="vn-modal__title">Cierre de turno de caja</h5>
-            </div>
-          </div>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
-
-        <div class="modal-body p-3 p-md-4 vn-modal__body-scroll">
-
-          <div id="ciErrorMsg" class="vn-modal__box vn-modal__box--danger py-2 px-3 small mb-3 d-none align-items-center gap-2" role="alert">
-            <i class="bi bi-exclamation-triangle-fill fs-6"></i>
-            <span id="ciErrorText">No se permiten números negativos ni datos erróneos en el arqueo o cierre.</span>
-          </div>
-
-          <!-- Resumen de Cuadre del Sistema -->
-          <div class="vn-modal__box mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div>
-              <span class="text-muted small fw-bold d-block">Esperado en caja registradora</span>
-              <span class="fw-bold fs-5 vn-modal__text-strong" id="sistemaEsperadoEnCaja" data-esperado="{{ total_en_caja_activo|default:0|unlocalize }}">
-                ${{ total_en_caja_activo|default:0|floatformat:0|intcomma }}
-              </span>
-              <span class="text-muted small d-block">Base (${{ turno_activo.monto_base|default:0|floatformat:0|intcomma }}) + lo vendido (${{ turno_activo.total_ventas|default:0|floatformat:0|intcomma }})</span>
-            </div>
-            <div class="text-md-end">
-              <span class="text-muted small fw-bold d-block mb-1">Estado del cuadre</span>
-              <span class="badge py-2 px-3 rounded-pill vn-modal__badge-neutral" id="badgeCuadreCaja">
-                Ingresa el conteo
-              </span>
-            </div>
-          </div>
-
-          <!-- Billetes Cierre -->
-          <div class="cys-denom-section-title">
-            <span><i class="bi bi-cash-stack me-1 vn-modal__text-green"></i> Billetes físicos en caja</span>
-            <span class="badge vn-modal__badge-green" id="totalBilletesCi">$0</span>
-          </div>
-          <div class="row g-2 mb-3">
-            {% for valor in billetes_denom %}
-            <div class="col-6 col-sm-4 col-md-3">
-              <div class="cys-denom-card cys-denom-card--billete">
-                <div class="cys-denom-header d-flex align-items-center justify-content-between mb-1">
-                  <span class="small vn-modal__text-green" title="Billete"><i class="bi bi-cash-stack"></i></span>
-                  <span class="cys-denom-val">${{ valor|floatformat:0|intcomma }}</span>
-                </div>
-                <div class="mb-1">
-                  <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="" placeholder="0"
-                         class="form-control form-control-sm denom-ci cys-clean-denom-input"
-                         data-valor="{{ valor|stringformat:'d' }}">
-                </div>
-                <div class="cys-denom-subtotal text-end">Sub: <span class="fw-bold">$0</span></div>
-              </div>
-            </div>
-            {% endfor %}
-          </div>
-
-          <!-- Monedas Cierre -->
-          <div class="cys-denom-section-title">
-            <span><i class="bi bi-coin me-1 vn-modal__text-warning"></i> Monedas físicas en caja</span>
-            <span class="badge vn-modal__badge-warning" id="totalMonedasCi">$0</span>
-          </div>
-          <div class="row g-2 mb-3">
-            {% for valor in monedas_denom %}
-            <div class="col-6 col-sm-4 col-md-3">
-              <div class="cys-denom-card cys-denom-card--moneda">
-                <div class="cys-denom-header d-flex align-items-center justify-content-between mb-1">
-                  <span class="small vn-modal__text-warning" title="Moneda"><i class="bi bi-coin"></i></span>
-                  <span class="cys-denom-val">${{ valor|floatformat:0|intcomma }}</span>
-                </div>
-                <div class="mb-1">
-                  <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="" placeholder="0"
-                         class="form-control form-control-sm denom-ci cys-clean-denom-input"
-                         data-valor="{{ valor|stringformat:'d' }}">
-                </div>
-                <div class="cys-denom-subtotal text-end">Sub: <span class="fw-bold">$0</span></div>
-              </div>
-            </div>
-            {% endfor %}
-          </div>
-
-          <!-- Total Físico Contado -->
-          <div class="vn-modal__box vn-modal__box--green d-flex justify-content-between align-items-center mb-3">
-            <div>
-              <div class="small fw-bold vn-modal__text-strong">Total físico contado</div>
-              <div class="small text-muted">Billetes + monedas físicas</div>
-            </div>
-            <div class="fs-4 fw-bold vn-modal__text-green" id="totalCierreCalculado">$0</div>
-          </div>
-
-          <!-- Cuánto se deja de base para el siguiente turno -->
-          <div class="vn-modal__box mb-2">
-            <label for="baseSiguiente" class="vn-modal__label vn-modal__text-strong">
-              ¿Cuánto dinero se dejará en caja para el siguiente turno? <span class="vn-modal__text-danger">*</span>
-            </label>
-            <div class="input-group input-group-sm mb-2" style="max-width:280px;">
-              <span class="input-group-text">$</span>
-              <input type="number" id="baseSiguiente" class="form-control fw-bold" min="0" max="5000000" placeholder="0"
-                     value="{% if turno_activo %}{{ turno_activo.monto_base|floatformat:0|unlocalize }}{% else %}200000{% endif %}">
-            </div>
-            <div class="d-flex justify-content-between align-items-center small text-muted">
-              <span>Se deja de fondo: <strong class="vn-modal__text-strong" id="resumenBaseSig">$0</strong></span>
-              <span>Se retira de ganancias: <strong class="vn-modal__text-danger" id="resumenRetirar">$0</strong></span>
-            </div>
-          </div>
-
-        </div>
-
-        <div class="vn-modal__footer">
-          <button type="button" class="mp-btn mp-btn--ghost" data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="mp-btn mp-btn--danger-solid" id="btnConfirmarCierre">
-            <i class="bi bi-lock-fill"></i> Confirmar y cerrar turno
-          </button>
-        </div>
-
+      <div class="vn-modal__footer">
+        <button type="button" class="mp-btn mp-btn--ghost" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="mp-btn mp-btn--danger-solid" id="btnConfirmarCierre">
+          <i class="bi bi-lock-fill"></i> Confirmar y cerrar turno
+        </button>
       </div>
+
     </div>
   </div>
+</div>
 
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
-<script src="{% static 'js/datatables.min.js' %}"></script>
-<script src="{% static 'js/ventas/caja.js' %}?v=5"></script>
+  <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+  <script src="{% static 'js/datatables.min.js' %}"></script>
+  <script src="{% static 'js/ventas/caja.js' %}?v=5"></script>
 {% endblock %}

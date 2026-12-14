@@ -6,66 +6,66 @@
 {% block nav_proveedores %}active{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/proveedores/editar_proveedor.css' %}?v=20261125g">
+  <link rel="stylesheet" href="{% static 'css/proveedores/editar_proveedor.css' %}?v=20261125g">
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid ep-page">
-  <div class="ep-container">
+  <div class="container-fluid ep-page">
+    <div class="ep-container">
 
-    <!-- BARRA SUPERIOR -->
-    <div class="ep-topbar">
-      <a href="{% url 'lista_proveedores' %}" class="ep-back-link">
-        <i class="bi bi-arrow-left"></i> Volver a Proveedores
-      </a>
+      <!-- BARRA SUPERIOR -->
+      <div class="ep-topbar">
+        <a href="{% url 'lista_proveedores' %}" class="ep-back-link">
+          <i class="bi bi-arrow-left"></i> Volver a Proveedores
+        </a>
 
-      <a href="{% url 'detalle_proveedor' proveedor.id %}" class="ep-btn ep-btn--ghost py-2 px-3" style="font-size: 0.84rem;">
-        <i class="bi bi-eye"></i> Ver Detalle
-      </a>
-    </div>
-
-    <!-- ENCABEZADO -->
-    <header class="ep-hero">
-      <div>
-        <span class="ep-hero__eyebrow">Editar Proveedor</span>
-        <div class="ep-hero__title-row">
-          <h1 class="ep-hero__title">{{ proveedor.nombre_empresa }}</h1>
-          {% if proveedor.estado == 'activo' %}
-            <span class="ep-status ep-status--ok"><i class="bi bi-check-circle-fill"></i> Activo</span>
-          {% elif proveedor.estado == 'inactivo' %}
-            <span class="ep-status ep-status--warn"><i class="bi bi-pause-circle-fill"></i> Inactivo</span>
-          {% else %}
-            <span class="ep-status ep-status--bad"><i class="bi bi-exclamation-octagon-fill"></i> {{ proveedor.get_estado_display }}</span>
-          {% endif %}
-        </div>
-        <div class="ep-hero__meta">
-          <span><i class="bi bi-hash"></i>NIT {{ proveedor.nit_proveedores }}</span>
-          <span>·</span>
-          <span><i class="bi bi-person"></i>Registrado por {{ proveedor.registrado_por.email|default:"Admin" }}</span>
-          <span>·</span>
-          <span><i class="bi bi-calendar3"></i>{{ proveedor.fecha_registro|date:"d/m/Y, H:i" }}</span>
-        </div>
+        <a href="{% url 'detalle_proveedor' proveedor.id %}" class="ep-btn ep-btn--ghost py-2 px-3" style="font-size: 0.84rem;">
+          <i class="bi bi-eye"></i> Ver Detalle
+        </a>
       </div>
-    </header>
 
-    <!-- FORMULARIO -->
-    <section class="ep-card">
-      <form method="POST">
-        {% csrf_token %}
-
-        <!-- SECCIÓN 1: INFORMACIÓN BÁSICA -->
-        <div class="ep-section">
-          <div class="ep-section__head">
-            <h2 class="ep-section__title"><i class="bi bi-building"></i> Información Básica</h2>
-            <p class="ep-section__sub">Identificación principal de la empresa proveedora.</p>
+      <!-- ENCABEZADO -->
+      <header class="ep-hero">
+        <div>
+          <span class="ep-hero__eyebrow">Editar Proveedor</span>
+          <div class="ep-hero__title-row">
+            <h1 class="ep-hero__title">{{ proveedor.nombre_empresa }}</h1>
+            {% if proveedor.estado == 'activo' %}
+              <span class="ep-status ep-status--ok"><i class="bi bi-check-circle-fill"></i> Activo</span>
+            {% elif proveedor.estado == 'inactivo' %}
+              <span class="ep-status ep-status--warn"><i class="bi bi-pause-circle-fill"></i> Inactivo</span>
+            {% else %}
+              <span class="ep-status ep-status--bad"><i class="bi bi-exclamation-octagon-fill"></i> {{ proveedor.get_estado_display }}</span>
+            {% endif %}
           </div>
+          <div class="ep-hero__meta">
+            <span><i class="bi bi-hash"></i>NIT {{ proveedor.nit_proveedores }}</span>
+            <span>·</span>
+            <span><i class="bi bi-person"></i>Registrado por {{ proveedor.registrado_por.email|default:"Admin" }}</span>
+            <span>·</span>
+            <span><i class="bi bi-calendar3"></i>{{ proveedor.fecha_registro|date:"d/m/Y, H:i" }}</span>
+          </div>
+        </div>
+      </header>
 
-          <div class="row g-4">
-            <div class="col-12 col-md-7">
-              <label for="id_nombre_empresa" class="ep-label">
-                Nombre de la Empresa <span class="text-danger">*</span>
-              </label>
-              <input
+      <!-- FORMULARIO -->
+      <section class="ep-card">
+        <form method="POST">
+          {% csrf_token %}
+
+          <!-- SECCIÓN 1: INFORMACIÓN BÁSICA -->
+          <div class="ep-section">
+            <div class="ep-section__head">
+              <h2 class="ep-section__title"><i class="bi bi-building"></i> Información Básica</h2>
+              <p class="ep-section__sub">Identificación principal de la empresa proveedora.</p>
+            </div>
+
+            <div class="row g-4">
+              <div class="col-12 col-md-7">
+                <label for="id_nombre_empresa" class="ep-label">
+                  Nombre de la Empresa <span class="text-danger">*</span>
+                </label>
+                <input
                 type="text"
                 name="nombre_empresa"
                 id="id_nombre_empresa"
@@ -73,55 +73,55 @@
                 value="{{ proveedor.nombre_empresa }}"
                 required
                 placeholder="Nombre de la empresa"
-              >
-              {% if errors.nombre_empresa %}
-              <div class="invalid-feedback d-block">{{ errors.nombre_empresa }}</div>
-              {% endif %}
-            </div>
+                >
+                {% if errors.nombre_empresa %}
+                  <div class="invalid-feedback d-block">{{ errors.nombre_empresa }}</div>
+                {% endif %}
+              </div>
 
-            <div class="col-12 col-md-5">
-              <label for="id_nit" class="ep-label">NIT / Documento</label>
-              <input
+              <div class="col-12 col-md-5">
+                <label for="id_nit" class="ep-label">NIT / Documento</label>
+                <input
                 type="text"
                 name="nit"
                 id="id_nit"
                 class="form-control ep-input font-monospace"
                 value="{{ proveedor.nit_proveedores }}"
                 readonly
-              >
-              <small class="ep-hint">Identificador único; no puede modificarse.</small>
+                >
+                <small class="ep-hint">Identificador único; no puede modificarse.</small>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- SECCIÓN 2: CONTACTO Y CLASIFICACIÓN -->
-        <div class="ep-section">
-          <div class="ep-section__head">
-            <h2 class="ep-section__title"><i class="bi bi-telephone"></i> Contacto y Clasificación</h2>
-            <p class="ep-section__sub">Datos de comunicación, categoría comercial y notas internas.</p>
-          </div>
+          <!-- SECCIÓN 2: CONTACTO Y CLASIFICACIÓN -->
+          <div class="ep-section">
+            <div class="ep-section__head">
+              <h2 class="ep-section__title"><i class="bi bi-telephone"></i> Contacto y Clasificación</h2>
+              <p class="ep-section__sub">Datos de comunicación, categoría comercial y notas internas.</p>
+            </div>
 
-          <div class="row g-4">
-            <div class="col-12 col-md-6">
-              <label for="id_email" class="ep-label">
-                Correo Electrónico <span class="ep-opt">(Opcional)</span>
-              </label>
-              <input
+            <div class="row g-4">
+              <div class="col-12 col-md-6">
+                <label for="id_email" class="ep-label">
+                  Correo Electrónico <span class="ep-opt">(Opcional)</span>
+                </label>
+                <input
                 type="email"
                 name="correo"
                 id="id_email"
                 class="form-control ep-input{% if errors.email %} is-invalid{% endif %}"
                 value="{{ proveedor.correo|default:'' }}"
                 placeholder="correo@empresa.com"
-              >
-              {% if errors.email %}
-              <div class="invalid-feedback d-block">{{ errors.email }}</div>
-              {% endif %}
-            </div>
+                >
+                {% if errors.email %}
+                  <div class="invalid-feedback d-block">{{ errors.email }}</div>
+                {% endif %}
+              </div>
 
-            <div class="col-12 col-md-6">
-              <label for="id_telefono" class="ep-label">Número de Teléfono</label>
-              <input
+              <div class="col-12 col-md-6">
+                <label for="id_telefono" class="ep-label">Número de Teléfono</label>
+                <input
                 type="text"
                 name="telefono"
                 id="id_telefono"
@@ -131,33 +131,33 @@
                 inputmode="numeric"
                 maxlength="15"
                 placeholder="Ej: 3001234567"
-              >
-              {% if errors.telefono %}
-              <div class="invalid-feedback d-block">{{ errors.telefono }}</div>
-              {% endif %}
-              <small class="ep-hint">Solo números, entre 7 y 15 dígitos.</small>
-            </div>
+                >
+                {% if errors.telefono %}
+                  <div class="invalid-feedback d-block">{{ errors.telefono }}</div>
+                {% endif %}
+                <small class="ep-hint">Solo números, entre 7 y 15 dígitos.</small>
+              </div>
 
-            <div class="col-12 col-md-6">
-              <label for="id_tipo_proveedor" class="ep-label">Tipo de Proveedor</label>
-              <select name="tipo_proveedor" id="id_tipo_proveedor" class="form-select ep-select">
-                {% for val, lab in tipos_proveedor %}
-                  <option value="{{ val }}" {% if proveedor.tipo_proveedor == val %}selected{% endif %}>{{ lab }}</option>
-                {% endfor %}
-              </select>
-            </div>
+              <div class="col-12 col-md-6">
+                <label for="id_tipo_proveedor" class="ep-label">Tipo de Proveedor</label>
+                <select name="tipo_proveedor" id="id_tipo_proveedor" class="form-select ep-select">
+                  {% for val, lab in tipos_proveedor %}
+                    <option value="{{ val }}" {% if proveedor.tipo_proveedor == val %}selected{% endif %}>{{ lab }}</option>
+                  {% endfor %}
+                </select>
+              </div>
 
-            <div class="col-12">
-              <label for="id_observacion" class="ep-label">
-                Observaciones <span class="ep-opt">(Opcional)</span>
-              </label>
-              <textarea
+              <div class="col-12">
+                <label for="id_observacion" class="ep-label">
+                  Observaciones <span class="ep-opt">(Opcional)</span>
+                </label>
+                <textarea
                 name="observacion"
                 id="id_observacion"
                 class="form-control ep-textarea"
                 rows="3"
                 placeholder="Notas o comentarios sobre el proveedor..."
-              >{{ proveedor.observacion|default:'' }}</textarea>
+                >{{ proveedor.observacion|default:'' }}</textarea>
             </div>
           </div>
         </div>

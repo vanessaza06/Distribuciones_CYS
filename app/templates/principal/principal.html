@@ -7,649 +7,649 @@
 {% block nav_tablero %}active{% endblock %}
 
 {% block extra_css %}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'css/principal/principal.css' %}">
-<style>
-  /* Tablero: sin mayúscula sostenida, sin espaciado raro, fuente limpia */
-  .container-fluid.p-0,
-  .container-fluid.p-0 *:not(.bi) {
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/principal/principal.css' %}">
+  <style>
+    /* Tablero: sin mayúscula sostenida, sin espaciado raro, fuente limpia */
+    .container-fluid.p-0,
+    .container-fluid.p-0 *:not(.bi) {
     text-transform: none !important;
     letter-spacing: normal !important;
     font-family: 'Outfit', 'Segoe UI', sans-serif !important;
-  }
-</style>
-<link rel="stylesheet" href="{% static 'css/principal/principal.css' %}?v=20261203a">
-<link rel="stylesheet" href="{% static 'css/principal/guia_inicio.css' %}?v=1">
+    }
+  </style>
+  <link rel="stylesheet" href="{% static 'css/principal/principal.css' %}?v=20261203a">
+  <link rel="stylesheet" href="{% static 'css/principal/guia_inicio.css' %}?v=1">
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid p-0">
+  <div class="container-fluid p-0">
 
-  {% if acceso_denegado %}
-  <div class="d-none" data-cys-messages aria-hidden="true">
-    <span data-cys-level="error" data-cys-msg="{{ acceso_denegado|escape }}"></span>
-  </div>
-  {% endif %}
+    {% if acceso_denegado %}
+      <div class="d-none" data-cys-messages aria-hidden="true">
+        <span data-cys-level="error" data-cys-msg="{{ acceso_denegado|escape }}"></span>
+      </div>
+    {% endif %}
 
-  <!-- ACCIONES RÁPIDAS -->
-  <div class="d-flex justify-content-center align-items-center gap-5 my-4 flex-wrap">
-    {% if request.session.usuario_rol == 'admin' %}
-    <a href="{% url 'lote_list' %}" class="cys-btn cys-btn--primary">
-      <i class="bi bi-box-arrow-in-down"></i> Registrar Entrada
-    </a>
-    {% endif %}
-    {% if request.session.usuario_rol == 'admin' or request.session.usuario_rol == 'cajero' or request.session.usuario_rol == 'empleado' %}
-    <a href="{% url 'ventas' %}" class="cys-btn cys-btn--danger">
-      <i class="bi bi-receipt"></i> Registrar Venta
-    </a>
-    {% endif %}
-  </div>
-    <!-- GUÍA DE PRIMEROS PASOS (solo admin) -->
-  {% if guia_inicio %}
-    {% if guia_inicio.oculta %}
-    <div class="text-end mb-3">
-      <form method="post" action="{% url 'guia_inicio_mostrar' %}" class="d-inline">
-        {% csrf_token %}
-        <button type="submit" class="cys-guia__link">
-          <i class="bi bi-list-check"></i> Mostrar guía de primeros pasos
-        </button>
-      </form>
+    <!-- ACCIONES RÁPIDAS -->
+    <div class="d-flex justify-content-center align-items-center gap-5 my-4 flex-wrap">
+      {% if request.session.usuario_rol == 'admin' %}
+        <a href="{% url 'lote_list' %}" class="cys-btn cys-btn--primary">
+          <i class="bi bi-box-arrow-in-down"></i> Registrar Entrada
+        </a>
+      {% endif %}
+      {% if request.session.usuario_rol == 'admin' or request.session.usuario_rol == 'cajero' or request.session.usuario_rol == 'empleado' %}
+        <a href="{% url 'ventas' %}" class="cys-btn cys-btn--danger">
+          <i class="bi bi-receipt"></i> Registrar Venta
+        </a>
+      {% endif %}
     </div>
-    {% else %}
-      {% include 'partials/guia_inicio.html' %}
+    <!-- GUÍA DE PRIMEROS PASOS (solo admin) -->
+    {% if guia_inicio %}
+      {% if guia_inicio.oculta %}
+        <div class="text-end mb-3">
+          <form method="post" action="{% url 'guia_inicio_mostrar' %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="cys-guia__link">
+              <i class="bi bi-list-check"></i> Mostrar guía de primeros pasos
+            </button>
+          </form>
+        </div>
+      {% else %}
+        {% include 'partials/guia_inicio.html' %}
+      {% endif %}
     {% endif %}
-  {% endif %}
 
-  <!-- ══════════════════════════════════
-       INVENTARIO + VISTAZO RÁPIDO (pestañas)
-  ══════════════════════════════════ -->
-  <div class="row gx-4 gy-4 mb-4 align-items-stretch">
+    <!-- ══════════════════════════════════
+    INVENTARIO + VISTAZO RÁPIDO (pestañas)
+    ══════════════════════════════════ -->
+    <div class="row gx-4 gy-4 mb-4 align-items-stretch">
 
-    <!-- IZQUIERDA: RESUMEN POR CATEGORÍA -->
-    <div class="col-12 col-lg-7">
-      <section class="cys-card h-100">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <div class="cys-card__title mb-0">Resumen de Inventario por Categoría</div>
-          <div class="d-flex gap-2">
-            <button class="cys-carousel-btn"
-                    data-bs-target="#inventarioCarousel"
-                    data-bs-slide="prev">
+      <!-- IZQUIERDA: RESUMEN POR CATEGORÍA -->
+      <div class="col-12 col-lg-7">
+        <section class="cys-card h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="cys-card__title mb-0">Resumen de Inventario por Categoría</div>
+            <div class="d-flex gap-2">
+              <button class="cys-carousel-btn"
+              data-bs-target="#inventarioCarousel"
+              data-bs-slide="prev">
               <i class="bi bi-chevron-left"></i>
             </button>
             <button class="cys-carousel-btn"
-                    data-bs-target="#inventarioCarousel"
-                    data-bs-slide="next">
-              <i class="bi bi-chevron-right"></i>
-            </button>
-          </div>
+            data-bs-target="#inventarioCarousel"
+            data-bs-slide="next">
+            <i class="bi bi-chevron-right"></i>
+          </button>
         </div>
+      </div>
 
-        <div id="inventarioCarousel" class="carousel slide" data-bs-ride="false">
-          <div class="carousel-inner">
-            {% for grupo in grupos_categorias %}
+      <div id="inventarioCarousel" class="carousel slide" data-bs-ride="false">
+        <div class="carousel-inner">
+          {% for grupo in grupos_categorias %}
             <div class="carousel-item {% if forloop.first %}active{% endif %}">
               <div class="cys-carousel-pad">
                 <div class="row gx-3 gy-3">
                   {% for cat in grupo %}
-                  <div class="col-6 col-md-4">
-                    <div class="cys-stat-card cys-stat-card--compact text-center">
-                      <div class="cys-stat-card__label">{{ cat.nombre|capfirst }}</div>
-                      <div class="cys-stat-card__val">{{ cat.total }}</div>
-                      <div style="font-size:.65rem; color:var(--texto-muted);">tipos de producto</div>
+                    <div class="col-6 col-md-4">
+                      <div class="cys-stat-card cys-stat-card--compact text-center">
+                        <div class="cys-stat-card__label">{{ cat.nombre|capfirst }}</div>
+                        <div class="cys-stat-card__val">{{ cat.total }}</div>
+                        <div style="font-size:.65rem; color:var(--texto-muted);">tipos de producto</div>
+                      </div>
                     </div>
-                  </div>
                   {% endfor %}
                 </div>
               </div>
             </div>
-            {% empty %}
+          {% empty %}
             <div class="carousel-item active">
               <div class="text-center py-4" style="color:var(--texto-muted);">
                 No hay categorías registradas
               </div>
             </div>
-            {% endfor %}
-          </div>
+          {% endfor %}
         </div>
-      </section>
-    </div>
-
-    <!-- DERECHA: VISTAZO RÁPIDO (3 pestañas) -->
-    <div class="col-12 col-lg-5">
-      <section class="cys-card h-100 d-flex flex-column">
-
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-          <div class="cys-card__title mb-0">Vistazo Rápido</div>
-
-          <ul class="nav cys-tabs" role="tablist">
-            <li class="nav-item" role="presentation">
-              <button class="nav-link cys-tab active" type="button" role="tab"
-                      data-bs-toggle="pill" data-bs-target="#tab-vendidos"
-                      aria-controls="tab-vendidos" aria-selected="true">
-                <i class="bi bi-trophy-fill"></i> Más vendidos
-              </button>
-            </li>
-            <li class="nav-item" role="presentation">
-              <button class="nav-link cys-tab" type="button" role="tab"
-                      data-bs-toggle="pill" data-bs-target="#tab-stock"
-                      aria-controls="tab-stock" aria-selected="false">
-                <i class="bi bi-box-seam"></i> Stock bajo
-                {% if stock_bajo.total %}<span class="cys-tab__badge">{{ stock_bajo.total }}</span>{% endif %}
-              </button>
-            </li>
-            <li class="nav-item" role="presentation">
-              <button class="nav-link cys-tab" type="button" role="tab"
-                      data-bs-toggle="pill" data-bs-target="#tab-vencer"
-                      aria-controls="tab-vencer" aria-selected="false">
-                <i class="bi bi-hourglass-split"></i> Por vencer
-                {% if por_vencer.total %}<span class="cys-tab__badge">{{ por_vencer.total }}</span>{% endif %}
-              </button>
-            </li>
-          </ul>
-        </div>
-
-        <div class="tab-content cys-tabpanes flex-grow-1">
-
-          <!-- ═══ PESTAÑA 1: MÁS VENDIDOS DE LA SEMANA ═══ -->
-          <div class="tab-pane active" id="tab-vendidos" role="tabpanel">
-            {% if vendidos.lista %}
-
-            <div class="cys-mini">
-              <div class="cys-mini__item">
-                <div class="cys-mini__val">{{ vendidos.unidades|intcomma }}</div>
-                <div class="cys-mini__lbl">Unidades</div>
-              </div>
-              <div class="cys-mini__item">
-                <div class="cys-mini__val">${{ vendidos.ingresos|floatformat:0|intcomma }}</div>
-                <div class="cys-mini__lbl">Ingresos</div>
-              </div>
-              <div class="cys-mini__item">
-                <div class="cys-mini__val">{{ vendidos.productos }}</div>
-                <div class="cys-mini__lbl">Productos</div>
-              </div>
-            </div>
-
-            {% with top=vendidos.lista.0 %}
-            <div class="cys-hero">
-              <div class="cys-hero__medalla"><i class="bi bi-trophy-fill"></i></div>
-              <div class="cys-hero__info">
-                <div class="cys-hero__etiqueta">Producto estrella</div>
-                <div class="cys-hero__nombre">{{ top.nombre|capfirst }}</div>
-                <div class="cys-hero__datos">
-                  <span><i class="bi bi-box-seam"></i>{{ top.cantidad }} und</span>
-                  <span><i class="bi bi-cash-coin"></i>${{ top.ingreso|floatformat:0|intcomma }}</span>
-                </div>
-              </div>
-              <div class="cys-hero__pct">
-                <strong>{{ top.pct }}%</strong>
-                <span>de las unidades</span>
-              </div>
-            </div>
-            {% endwith %}
-
-            {% if vendidos.lista|length > 1 %}
-            <ol class="cys-rows">
-              {% for p in vendidos.lista|slice:"1:" %}
-              <li class="cys-row">
-                <span class="cys-row__pos">{{ forloop.counter|add:1 }}</span>
-                <div class="cys-row__cuerpo">
-                  <div class="cys-row__linea">
-                    <span class="cys-row__nombre">{{ p.nombre|capfirst }}</span>
-                    <span class="cys-pill">{{ p.pct }}%</span>
-                  </div>
-                  <div class="cys-row__sub">{{ p.cantidad }} und · ${{ p.ingreso|floatformat:0|intcomma }}</div>
-                  <progress class="cys-barra" value="{{ p.cantidad }}" max="{{ p.maximo }}"></progress>
-                </div>
-              </li>
-              {% endfor %}
-            </ol>
-            {% endif %}
-
-            <div class="cys-pie"><i class="bi bi-calendar-week"></i> Semana actual · de lunes a domingo</div>
-
-            {% else %}
-            <div class="cys-vacio">
-              <div class="cys-vacio__aro"><i class="bi bi-receipt"></i></div>
-              <div class="cys-vacio__titulo">Sin ventas esta semana</div>
-              <div class="cys-vacio__texto">Cuando registres ventas, aquí aparecerán los productos que más salen.</div>
-            </div>
-            {% endif %}
-          </div>
-
-          <!-- ═══ PESTAÑA 2: STOCK BAJO ═══ -->
-          <div class="tab-pane" id="tab-stock" role="tabpanel">
-            {% if stock_bajo.lista %}
-
-            <div class="cys-mini">
-              <div class="cys-mini__item">
-                <div class="cys-mini__val cys-mini__val--rojo">{{ stock_bajo.agotados }}</div>
-                <div class="cys-mini__lbl">Agotados</div>
-              </div>
-              <div class="cys-mini__item">
-                <div class="cys-mini__val cys-mini__val--oro">{{ stock_bajo.criticos }}</div>
-                <div class="cys-mini__lbl">Críticos</div>
-              </div>
-            </div>
-
-            <ul class="cys-rows">
-              {% for p in stock_bajo.lista %}
-              <li class="cys-row">
-                <span class="cys-row__icono cys-row__icono--{{ p.nivel }}"><i class="bi bi-box-seam"></i></span>
-                <div class="cys-row__cuerpo">
-                  <div class="cys-row__linea">
-                    <span class="cys-row__nombre">{{ p.nombre|capfirst }}</span>
-                    <span class="cys-pill cys-pill--{{ p.nivel }}">
-                      {% if p.stock <= 0 %}Agotado{% else %}{{ p.stock }} und{% endif %}
-                    </span>
-                  </div>
-                  <div class="cys-row__sub">{{ p.categoria|capfirst }}</div>
-                  <div class="cys-meter cys-meter--{{ p.nivel }}">
-                    {% for on in p.segmentos %}<span class="cys-seg{% if on %} cys-seg--on{% endif %}"></span>{% endfor %}
-                  </div>
-                </div>
-              </li>
-              {% endfor %}
-            </ul>
-
-            {% if stock_bajo.extra > 0 %}
-            <div class="cys-mas">+ {{ stock_bajo.extra }} más con stock bajo</div>
-            {% endif %}
-
-            <div class="cys-pie"><i class="bi bi-info-circle"></i> Alerta cuando quedan {{ stock_bajo.umbral }} unidades o menos</div>
-
-            {% else %}
-            <div class="cys-vacio">
-              <div class="cys-vacio__aro"><i class="bi bi-check2-circle"></i></div>
-              <div class="cys-vacio__titulo">Inventario saludable</div>
-              <div class="cys-vacio__texto">Ningún producto tiene {{ stock_bajo.umbral }} unidades o menos.</div>
-            </div>
-            {% endif %}
-          </div>
-
-          <!-- ═══ PESTAÑA 3: POR VENCER ═══ -->
-          <div class="tab-pane" id="tab-vencer" role="tabpanel">
-            {% if por_vencer.lista %}
-
-            <div class="cys-mini">
-              <div class="cys-mini__item">
-                <div class="cys-mini__val cys-mini__val--rojo">{{ por_vencer.vencidos }}</div>
-                <div class="cys-mini__lbl">Vencidos</div>
-              </div>
-              <div class="cys-mini__item">
-                <div class="cys-mini__val cys-mini__val--rojo">{{ por_vencer.urgentes }}</div>
-                <div class="cys-mini__lbl">Esta semana</div>
-              </div>
-              <div class="cys-mini__item">
-                <div class="cys-mini__val cys-mini__val--oro">{{ por_vencer.proximos }}</div>
-                <div class="cys-mini__lbl">Próximos</div>
-              </div>
-            </div>
-
-            <ul class="cys-rows">
-              {% for p in por_vencer.lista %}
-              <li class="cys-row">
-                <div class="cys-fecha cys-fecha--{{ p.nivel }}">
-                  <span class="cys-fecha__dia">{{ p.fecha|date:"d" }}</span>
-                  <span class="cys-fecha__mes">{{ p.fecha|date:"M" }}</span>
-                </div>
-                <div class="cys-row__cuerpo">
-                  <div class="cys-row__linea">
-                    <span class="cys-row__nombre">{{ p.nombre|capfirst }}</span>
-                    <span class="cys-pill cys-pill--{{ p.nivel }}">{{ p.texto }}</span>
-                  </div>
-                  <div class="cys-row__sub">{{ p.fecha|date:"d/m/Y" }} · {{ p.stock }} und en stock</div>
-                </div>
-              </li>
-              {% endfor %}
-            </ul>
-
-            {% if por_vencer.extra > 0 %}
-            <div class="cys-mas">+ {{ por_vencer.extra }} más por vencer</div>
-            {% endif %}
-
-            <div class="cys-pie"><i class="bi bi-info-circle"></i> Ventana de {{ por_vencer.dias }} días · solo productos con stock</div>
-
-            {% else %}
-            <div class="cys-vacio">
-              <div class="cys-vacio__aro"><i class="bi bi-calendar2-check"></i></div>
-              <div class="cys-vacio__titulo">Sin vencimientos cercanos</div>
-              <div class="cys-vacio__texto">Ningún producto con stock vence en los próximos {{ por_vencer.dias }} días.</div>
-              {% if por_vencer.proximo %}
-              <div class="cys-chip">
-                <i class="bi bi-hourglass-split"></i>
-                Próximo: <strong>{{ por_vencer.proximo.nombre|capfirst }}</strong>
-                · {{ por_vencer.proximo.fecha|date:"d/m/Y" }} ({{ por_vencer.proximo.texto }})
-              </div>
-              {% endif %}
-            </div>
-            {% endif %}
-          </div>
-
-        </div>
-      </section>
-    </div>
-
+      </div>
+    </section>
   </div>
 
-  <!-- ══════════════════════════════════
-       ESTADÍSTICAS
-  ══════════════════════════════════ -->
-  <div class="cys-seccion-titulo">
-    Estadísticas C y S <i class="bi bi-bar-chart-fill"></i>
+  <!-- DERECHA: VISTAZO RÁPIDO (3 pestañas) -->
+  <div class="col-12 col-lg-5">
+    <section class="cys-card h-100 d-flex flex-column">
+
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div class="cys-card__title mb-0">Vistazo Rápido</div>
+
+        <ul class="nav cys-tabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link cys-tab active" type="button" role="tab"
+            data-bs-toggle="pill" data-bs-target="#tab-vendidos"
+            aria-controls="tab-vendidos" aria-selected="true">
+            <i class="bi bi-trophy-fill"></i> Más vendidos
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link cys-tab" type="button" role="tab"
+          data-bs-toggle="pill" data-bs-target="#tab-stock"
+          aria-controls="tab-stock" aria-selected="false">
+          <i class="bi bi-box-seam"></i> Stock bajo
+          {% if stock_bajo.total %}<span class="cys-tab__badge">{{ stock_bajo.total }}</span>{% endif %}
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link cys-tab" type="button" role="tab"
+        data-bs-toggle="pill" data-bs-target="#tab-vencer"
+        aria-controls="tab-vencer" aria-selected="false">
+        <i class="bi bi-hourglass-split"></i> Por vencer
+        {% if por_vencer.total %}<span class="cys-tab__badge">{{ por_vencer.total }}</span>{% endif %}
+      </button>
+    </li>
+  </ul>
+</div>
+
+<div class="tab-content cys-tabpanes flex-grow-1">
+
+  <!-- ═══ PESTAÑA 1: MÁS VENDIDOS DE LA SEMANA ═══ -->
+  <div class="tab-pane active" id="tab-vendidos" role="tabpanel">
+    {% if vendidos.lista %}
+
+      <div class="cys-mini">
+        <div class="cys-mini__item">
+          <div class="cys-mini__val">{{ vendidos.unidades|intcomma }}</div>
+          <div class="cys-mini__lbl">Unidades</div>
+        </div>
+        <div class="cys-mini__item">
+          <div class="cys-mini__val">${{ vendidos.ingresos|floatformat:0|intcomma }}</div>
+          <div class="cys-mini__lbl">Ingresos</div>
+        </div>
+        <div class="cys-mini__item">
+          <div class="cys-mini__val">{{ vendidos.productos }}</div>
+          <div class="cys-mini__lbl">Productos</div>
+        </div>
+      </div>
+
+      {% with top=vendidos.lista.0 %}
+        <div class="cys-hero">
+          <div class="cys-hero__medalla"><i class="bi bi-trophy-fill"></i></div>
+          <div class="cys-hero__info">
+            <div class="cys-hero__etiqueta">Producto estrella</div>
+            <div class="cys-hero__nombre">{{ top.nombre|capfirst }}</div>
+            <div class="cys-hero__datos">
+              <span><i class="bi bi-box-seam"></i>{{ top.cantidad }} und</span>
+              <span><i class="bi bi-cash-coin"></i>${{ top.ingreso|floatformat:0|intcomma }}</span>
+            </div>
+          </div>
+          <div class="cys-hero__pct">
+            <strong>{{ top.pct }}%</strong>
+            <span>de las unidades</span>
+          </div>
+        </div>
+      {% endwith %}
+
+      {% if vendidos.lista|length > 1 %}
+        <ol class="cys-rows">
+          {% for p in vendidos.lista|slice:"1:" %}
+            <li class="cys-row">
+              <span class="cys-row__pos">{{ forloop.counter|add:1 }}</span>
+              <div class="cys-row__cuerpo">
+                <div class="cys-row__linea">
+                  <span class="cys-row__nombre">{{ p.nombre|capfirst }}</span>
+                  <span class="cys-pill">{{ p.pct }}%</span>
+                </div>
+                <div class="cys-row__sub">{{ p.cantidad }} und · ${{ p.ingreso|floatformat:0|intcomma }}</div>
+                <progress class="cys-barra" value="{{ p.cantidad }}" max="{{ p.maximo }}"></progress>
+              </div>
+            </li>
+          {% endfor %}
+        </ol>
+      {% endif %}
+
+      <div class="cys-pie"><i class="bi bi-calendar-week"></i> Semana actual · de lunes a domingo</div>
+
+    {% else %}
+      <div class="cys-vacio">
+        <div class="cys-vacio__aro"><i class="bi bi-receipt"></i></div>
+        <div class="cys-vacio__titulo">Sin ventas esta semana</div>
+        <div class="cys-vacio__texto">Cuando registres ventas, aquí aparecerán los productos que más salen.</div>
+      </div>
+    {% endif %}
   </div>
 
-  <!-- GRÁFICA SEMANAL -->
-  <section class="cys-card mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-      <div class="cys-card__title mb-0">Semana</div>
+  <!-- ═══ PESTAÑA 2: STOCK BAJO ═══ -->
+  <div class="tab-pane" id="tab-stock" role="tabpanel">
+    {% if stock_bajo.lista %}
 
-      <div class="d-flex align-items-center gap-2 flex-wrap">
-        <button id="btn-semana-prev" class="cys-carousel-btn" title="Semana anterior">
-          <i class="bi bi-chevron-left"></i>
-        </button>
-
-        <div id="semana-picker-wrap"
-             style="display:flex; align-items:center; gap:6px;
-                    background:rgba(77,168,218,0.10); border:1px solid rgba(77,168,218,0.25);
-                    border-radius:8px; padding:5px 12px; cursor:pointer; position:relative;">
-          <i class="bi bi-calendar3" style="color:#fff; font-size:.85rem;"></i>
-          <span id="semana-label"
-                style="font-size:.82rem; font-weight:500; color:#fff; white-space:nowrap;">
-            {{ semana_label }}
-          </span>
-          <input type="date" id="semana-picker"
-                 style="position:absolute; opacity:0; pointer-events:none; width:0; height:0;">
+      <div class="cys-mini">
+        <div class="cys-mini__item">
+          <div class="cys-mini__val cys-mini__val--rojo">{{ stock_bajo.agotados }}</div>
+          <div class="cys-mini__lbl">Agotados</div>
         </div>
-
-        <button id="btn-semana-next" class="cys-carousel-btn" title="Semana siguiente"
-                {% if offset == 0 %}disabled style="opacity:.4; cursor:default;"{% endif %}>
-          <i class="bi bi-chevron-right"></i>
-        </button>
-      </div>
-    </div>
-
-    <!-- MÉTRICAS SEMANA -->
-    <div class="row gx-3 gy-2 mb-4">
-      <div class="col-4">
-        <div class="cys-stat-card text-center">
-          <div class="cys-stat-card__label" id="lbl-col1">Total hoy</div>
-          <div class="cys-stat-card__val" style="font-size:1.1rem;" id="metric-col1">
-            ${{ total_hoy|floatformat:0|intcomma }}
-          </div>
-          <div style="font-size:.65rem; color:var(--texto-muted);" id="metric-col1-sub">
-            {{ ventas_hoy_num }} ventas{% if pendiente_hoy > 0 %} · ${{ pendiente_hoy|floatformat:0|intcomma }} por cobrar{% endif %}
-          </div>
+        <div class="cys-mini__item">
+          <div class="cys-mini__val cys-mini__val--oro">{{ stock_bajo.criticos }}</div>
+          <div class="cys-mini__lbl">Críticos</div>
         </div>
       </div>
-      <div class="col-4">
-        <div class="cys-stat-card text-center">
-          <div class="cys-stat-card__label">Promedio diario</div>
-          <div class="cys-stat-card__val" style="font-size:1.1rem;" id="metric-prom">
-            ${{ prom_diario|floatformat:0|intcomma }}
-          </div>
-          <div style="font-size:.65rem; color:var(--texto-muted);">esta semana</div>
-        </div>
-      </div>
-      <div class="col-4">
-        <div class="cys-stat-card text-center">
-          <div class="cys-stat-card__label">Mejor día</div>
-          <div class="cys-stat-card__val" style="font-size:1.1rem;" id="metric-mejor-dia">
-            {{ mejor_dia|capfirst }}
-          </div>
-          <div style="font-size:.65rem; color:var(--texto-muted);" id="metric-mejor-dia-val">
-            ${{ mejor_dia_val|floatformat:0|intcomma }}
-          </div>
-        </div>
-      </div>
-    </div>
 
-    <!-- LEYENDA -->
-    <div class="d-flex gap-3 mb-2" style="font-size:.75rem; color:var(--gris-claro);">
-      <span>
-        <span style="display:inline-block;width:10px;height:10px;border-radius:2px;
-                     background:#4DA8DA;margin-right:4px;"></span>Facturado ($)
-      </span>
-      <span>
-        <span style="display:inline-block;width:10px;height:10px;border-radius:2px;
-                     background:#1D9E75;margin-right:4px;"></span>Transacciones
-      </span>
-    </div>
-
-    <div style="height:260px;">
-      <canvas id="tendenciaChart"
-              role="img"
-              aria-label="Ventas de la semana en pesos y número de transacciones">
-      </canvas>
-    </div>
-  </section>
-
-  <!-- MÉTODOS DE PAGO DE LA SEMANA -->
-  <section class="cys-card mb-4">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-      <div class="cys-card__title mb-0">Métodos de Pago · Esta Semana</div>
-      <div class="cys-chip">
-        <i class="bi bi-cash-stack"></i>
-        Total cobrado <strong>${{ metodos_pago.total|floatformat:0|intcomma }}</strong>
-        · {{ metodos_pago.ventas }} venta{{ metodos_pago.ventas|pluralize }}
-      </div>
-    </div>
-
-    <div class="row gx-3 gy-3">
-
-      <!-- EFECTIVO -->
-      <div class="col-12 col-md-6 col-xl-3">
-        <div class="cys-pago">
-          <div class="cys-pago__head">
-            <span class="cys-pago__icono"><i class="bi bi-cash-coin"></i></span>
-            <div class="cys-pago__datos">
-              <div class="cys-pago__nombre">Efectivo</div>
-              <div class="cys-pago__monto">${{ metodos_pago.efectivo.monto|floatformat:0|intcomma }}</div>
+      <ul class="cys-rows">
+        {% for p in stock_bajo.lista %}
+          <li class="cys-row">
+            <span class="cys-row__icono cys-row__icono--{{ p.nivel }}"><i class="bi bi-box-seam"></i></span>
+            <div class="cys-row__cuerpo">
+              <div class="cys-row__linea">
+                <span class="cys-row__nombre">{{ p.nombre|capfirst }}</span>
+                <span class="cys-pill cys-pill--{{ p.nivel }}">
+                  {% if p.stock <= 0 %}Agotado{% else %}{{ p.stock }} und{% endif %}
+                </span>
+              </div>
+              <div class="cys-row__sub">{{ p.categoria|capfirst }}</div>
+              <div class="cys-meter cys-meter--{{ p.nivel }}">
+                {% for on in p.segmentos %}<span class="cys-seg{% if on %} cys-seg--on{% endif %}"></span>{% endfor %}
+              </div>
             </div>
-            <span class="cys-pago__pct">{{ metodos_pago.efectivo.pct }}%</span>
-          </div>
-          <progress class="cys-barra" value="{{ metodos_pago.efectivo.pct }}" max="100"></progress>
-          <div class="cys-pago__nota">
-            <i class="bi bi-info-circle"></i> {{ metodos_pago.efectivo.pct }}% de lo cobrado fue en efectivo
-          </div>
+          </li>
+        {% endfor %}
+      </ul>
+
+      {% if stock_bajo.extra > 0 %}
+        <div class="cys-mas">+ {{ stock_bajo.extra }} más con stock bajo</div>
+      {% endif %}
+
+      <div class="cys-pie"><i class="bi bi-info-circle"></i> Alerta cuando quedan {{ stock_bajo.umbral }} unidades o menos</div>
+
+    {% else %}
+      <div class="cys-vacio">
+        <div class="cys-vacio__aro"><i class="bi bi-check2-circle"></i></div>
+        <div class="cys-vacio__titulo">Inventario saludable</div>
+        <div class="cys-vacio__texto">Ningún producto tiene {{ stock_bajo.umbral }} unidades o menos.</div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- ═══ PESTAÑA 3: POR VENCER ═══ -->
+  <div class="tab-pane" id="tab-vencer" role="tabpanel">
+    {% if por_vencer.lista %}
+
+      <div class="cys-mini">
+        <div class="cys-mini__item">
+          <div class="cys-mini__val cys-mini__val--rojo">{{ por_vencer.vencidos }}</div>
+          <div class="cys-mini__lbl">Vencidos</div>
+        </div>
+        <div class="cys-mini__item">
+          <div class="cys-mini__val cys-mini__val--rojo">{{ por_vencer.urgentes }}</div>
+          <div class="cys-mini__lbl">Esta semana</div>
+        </div>
+        <div class="cys-mini__item">
+          <div class="cys-mini__val cys-mini__val--oro">{{ por_vencer.proximos }}</div>
+          <div class="cys-mini__lbl">Próximos</div>
         </div>
       </div>
 
-      <!-- TRANSFERENCIAS (todo lo digital) -->
-      <div class="col-12 col-md-6 col-xl-3">
-        <div class="cys-pago">
-          <div class="cys-pago__head">
-            <span class="cys-pago__icono"><i class="bi bi-bank"></i></span>
-            <div class="cys-pago__datos">
-              <div class="cys-pago__nombre">Transferencias</div>
-              <div class="cys-pago__monto">${{ metodos_pago.digital.monto|floatformat:0|intcomma }}</div>
+      <ul class="cys-rows">
+        {% for p in por_vencer.lista %}
+          <li class="cys-row">
+            <div class="cys-fecha cys-fecha--{{ p.nivel }}">
+              <span class="cys-fecha__dia">{{ p.fecha|date:"d" }}</span>
+              <span class="cys-fecha__mes">{{ p.fecha|date:"M" }}</span>
             </div>
-            <span class="cys-pago__pct">{{ metodos_pago.digital.pct }}%</span>
+            <div class="cys-row__cuerpo">
+              <div class="cys-row__linea">
+                <span class="cys-row__nombre">{{ p.nombre|capfirst }}</span>
+                <span class="cys-pill cys-pill--{{ p.nivel }}">{{ p.texto }}</span>
+              </div>
+              <div class="cys-row__sub">{{ p.fecha|date:"d/m/Y" }} · {{ p.stock }} und en stock</div>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+
+      {% if por_vencer.extra > 0 %}
+        <div class="cys-mas">+ {{ por_vencer.extra }} más por vencer</div>
+      {% endif %}
+
+      <div class="cys-pie"><i class="bi bi-info-circle"></i> Ventana de {{ por_vencer.dias }} días · solo productos con stock</div>
+
+    {% else %}
+      <div class="cys-vacio">
+        <div class="cys-vacio__aro"><i class="bi bi-calendar2-check"></i></div>
+        <div class="cys-vacio__titulo">Sin vencimientos cercanos</div>
+        <div class="cys-vacio__texto">Ningún producto con stock vence en los próximos {{ por_vencer.dias }} días.</div>
+        {% if por_vencer.proximo %}
+          <div class="cys-chip">
+            <i class="bi bi-hourglass-split"></i>
+            Próximo: <strong>{{ por_vencer.proximo.nombre|capfirst }}</strong>
+            · {{ por_vencer.proximo.fecha|date:"d/m/Y" }} ({{ por_vencer.proximo.texto }})
           </div>
-          <progress class="cys-barra" value="{{ metodos_pago.digital.pct }}" max="100"></progress>
-          {% if metodos_pago.digital.desglose %}
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+</section>
+</div>
+
+</div>
+
+<!-- ══════════════════════════════════
+ESTADÍSTICAS
+══════════════════════════════════ -->
+<div class="cys-seccion-titulo">
+  Estadísticas C y S <i class="bi bi-bar-chart-fill"></i>
+</div>
+
+<!-- GRÁFICA SEMANAL -->
+<section class="cys-card mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div class="cys-card__title mb-0">Semana</div>
+
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <button id="btn-semana-prev" class="cys-carousel-btn" title="Semana anterior">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+
+      <div id="semana-picker-wrap"
+      style="display:flex; align-items:center; gap:6px;
+      background:rgba(77,168,218,0.10); border:1px solid rgba(77,168,218,0.25);
+      border-radius:8px; padding:5px 12px; cursor:pointer; position:relative;">
+      <i class="bi bi-calendar3" style="color:#fff; font-size:.85rem;"></i>
+      <span id="semana-label"
+      style="font-size:.82rem; font-weight:500; color:#fff; white-space:nowrap;">
+      {{ semana_label }}
+    </span>
+    <input type="date" id="semana-picker"
+    style="position:absolute; opacity:0; pointer-events:none; width:0; height:0;">
+  </div>
+
+  <button id="btn-semana-next" class="cys-carousel-btn" title="Semana siguiente"
+  {% if offset == 0 %}disabled style="opacity:.4; cursor:default;"{% endif %}>
+  <i class="bi bi-chevron-right"></i>
+</button>
+</div>
+</div>
+
+<!-- MÉTRICAS SEMANA -->
+<div class="row gx-3 gy-2 mb-4">
+  <div class="col-4">
+    <div class="cys-stat-card text-center">
+      <div class="cys-stat-card__label" id="lbl-col1">Total hoy</div>
+      <div class="cys-stat-card__val" style="font-size:1.1rem;" id="metric-col1">
+        ${{ total_hoy|floatformat:0|intcomma }}
+      </div>
+      <div style="font-size:.65rem; color:var(--texto-muted);" id="metric-col1-sub">
+        {{ ventas_hoy_num }} ventas{% if pendiente_hoy > 0 %} · ${{ pendiente_hoy|floatformat:0|intcomma }} por cobrar{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-4">
+    <div class="cys-stat-card text-center">
+      <div class="cys-stat-card__label">Promedio diario</div>
+      <div class="cys-stat-card__val" style="font-size:1.1rem;" id="metric-prom">
+        ${{ prom_diario|floatformat:0|intcomma }}
+      </div>
+      <div style="font-size:.65rem; color:var(--texto-muted);">esta semana</div>
+    </div>
+  </div>
+  <div class="col-4">
+    <div class="cys-stat-card text-center">
+      <div class="cys-stat-card__label">Mejor día</div>
+      <div class="cys-stat-card__val" style="font-size:1.1rem;" id="metric-mejor-dia">
+        {{ mejor_dia|capfirst }}
+      </div>
+      <div style="font-size:.65rem; color:var(--texto-muted);" id="metric-mejor-dia-val">
+        ${{ mejor_dia_val|floatformat:0|intcomma }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LEYENDA -->
+<div class="d-flex gap-3 mb-2" style="font-size:.75rem; color:var(--gris-claro);">
+  <span>
+    <span style="display:inline-block;width:10px;height:10px;border-radius:2px;
+    background:#4DA8DA;margin-right:4px;"></span>Facturado ($)
+</span>
+<span>
+  <span style="display:inline-block;width:10px;height:10px;border-radius:2px;
+  background:#1D9E75;margin-right:4px;"></span>Transacciones
+</span>
+</div>
+
+<div style="height:260px;">
+  <canvas id="tendenciaChart"
+  role="img"
+  aria-label="Ventas de la semana en pesos y número de transacciones">
+</canvas>
+</div>
+</section>
+
+<!-- MÉTODOS DE PAGO DE LA SEMANA -->
+<section class="cys-card mb-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div class="cys-card__title mb-0">Métodos de Pago · Esta Semana</div>
+    <div class="cys-chip">
+      <i class="bi bi-cash-stack"></i>
+      Total cobrado <strong>${{ metodos_pago.total|floatformat:0|intcomma }}</strong>
+      · {{ metodos_pago.ventas }} venta{{ metodos_pago.ventas|pluralize }}
+    </div>
+  </div>
+
+  <div class="row gx-3 gy-3">
+
+    <!-- EFECTIVO -->
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="cys-pago">
+        <div class="cys-pago__head">
+          <span class="cys-pago__icono"><i class="bi bi-cash-coin"></i></span>
+          <div class="cys-pago__datos">
+            <div class="cys-pago__nombre">Efectivo</div>
+            <div class="cys-pago__monto">${{ metodos_pago.efectivo.monto|floatformat:0|intcomma }}</div>
+          </div>
+          <span class="cys-pago__pct">{{ metodos_pago.efectivo.pct }}%</span>
+        </div>
+        <progress class="cys-barra" value="{{ metodos_pago.efectivo.pct }}" max="100"></progress>
+        <div class="cys-pago__nota">
+          <i class="bi bi-info-circle"></i> {{ metodos_pago.efectivo.pct }}% de lo cobrado fue en efectivo
+        </div>
+      </div>
+    </div>
+
+    <!-- TRANSFERENCIAS (todo lo digital) -->
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="cys-pago">
+        <div class="cys-pago__head">
+          <span class="cys-pago__icono"><i class="bi bi-bank"></i></span>
+          <div class="cys-pago__datos">
+            <div class="cys-pago__nombre">Transferencias</div>
+            <div class="cys-pago__monto">${{ metodos_pago.digital.monto|floatformat:0|intcomma }}</div>
+          </div>
+          <span class="cys-pago__pct">{{ metodos_pago.digital.pct }}%</span>
+        </div>
+        <progress class="cys-barra" value="{{ metodos_pago.digital.pct }}" max="100"></progress>
+        {% if metodos_pago.digital.desglose %}
           <ul class="cys-pago__chips">
             {% for d in metodos_pago.digital.desglose %}
-            <li class="cys-pago__chip">
-              <span><i class="bi {{ d.icono }}"></i>{{ d.nombre|capfirst }}</span>
-              <strong>${{ d.monto|floatformat:0|intcomma }}</strong>
-            </li>
+              <li class="cys-pago__chip">
+                <span><i class="bi {{ d.icono }}"></i>{{ d.nombre|capfirst }}</span>
+                <strong>${{ d.monto|floatformat:0|intcomma }}</strong>
+              </li>
             {% endfor %}
           </ul>
-          {% else %}
+        {% else %}
           <div class="cys-pago__nota">
             <i class="bi bi-info-circle"></i> Sin pagos digitales esta semana
           </div>
-          {% endif %}
-        </div>
+        {% endif %}
       </div>
+    </div>
 
-      <!-- DESCUENTOS OTORGADOS -->
-      <div class="col-12 col-md-6 col-xl-3">
-        <div class="cys-pago">
-          <div class="cys-pago__head">
-            <span class="cys-pago__icono"><i class="bi bi-tag-fill"></i></span>
-            <div class="cys-pago__datos">
-              <div class="cys-pago__nombre">Descuentos</div>
-              <div class="cys-pago__monto">${{ metodos_pago.descuentos.monto|floatformat:0|intcomma }}</div>
-            </div>
-            <span class="cys-pago__pct">{{ metodos_pago.descuentos.pct }}%</span>
+    <!-- DESCUENTOS OTORGADOS -->
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="cys-pago">
+        <div class="cys-pago__head">
+          <span class="cys-pago__icono"><i class="bi bi-tag-fill"></i></span>
+          <div class="cys-pago__datos">
+            <div class="cys-pago__nombre">Descuentos</div>
+            <div class="cys-pago__monto">${{ metodos_pago.descuentos.monto|floatformat:0|intcomma }}</div>
           </div>
-          <progress class="cys-barra" value="{{ metodos_pago.descuentos.pct }}" max="100"></progress>
-          <div class="cys-pago__nota">
-            {% if metodos_pago.descuentos.ventas %}
+          <span class="cys-pago__pct">{{ metodos_pago.descuentos.pct }}%</span>
+        </div>
+        <progress class="cys-barra" value="{{ metodos_pago.descuentos.pct }}" max="100"></progress>
+        <div class="cys-pago__nota">
+          {% if metodos_pago.descuentos.ventas %}
             <i class="bi bi-percent"></i>
             {{ metodos_pago.descuentos.ventas }} venta{{ metodos_pago.descuentos.ventas|pluralize }} con descuento
             · promedio {{ metodos_pago.descuentos.promedio }}%
-            {% else %}
+          {% else %}
             <i class="bi bi-info-circle"></i> Sin descuentos esta semana
-            {% endif %}
-          </div>
+          {% endif %}
         </div>
       </div>
+    </div>
 
-      <!-- POR COBRAR -->
-      <div class="col-12 col-md-6 col-xl-3">
-        <div class="cys-pago cys-pago--alerta">
-          <div class="cys-pago__head">
-            <span class="cys-pago__icono"><i class="bi bi-hourglass-split"></i></span>
-            <div class="cys-pago__datos">
-              <div class="cys-pago__nombre">Por cobrar</div>
-              <div class="cys-pago__monto">${{ metodos_pago.pendiente.monto|floatformat:0|intcomma }}</div>
-            </div>
-            <span class="cys-pago__pct">{{ metodos_pago.pendiente.pct }}%</span>
+    <!-- POR COBRAR -->
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="cys-pago cys-pago--alerta">
+        <div class="cys-pago__head">
+          <span class="cys-pago__icono"><i class="bi bi-hourglass-split"></i></span>
+          <div class="cys-pago__datos">
+            <div class="cys-pago__nombre">Por cobrar</div>
+            <div class="cys-pago__monto">${{ metodos_pago.pendiente.monto|floatformat:0|intcomma }}</div>
           </div>
-          <progress class="cys-barra cys-barra--rojo" value="{{ metodos_pago.pendiente.pct }}" max="100"></progress>
-          <div class="cys-pago__nota">
-            {% if metodos_pago.pendiente.ventas %}
+          <span class="cys-pago__pct">{{ metodos_pago.pendiente.pct }}%</span>
+        </div>
+        <progress class="cys-barra cys-barra--rojo" value="{{ metodos_pago.pendiente.pct }}" max="100"></progress>
+        <div class="cys-pago__nota">
+          {% if metodos_pago.pendiente.ventas %}
             <i class="bi bi-receipt"></i>
             {{ metodos_pago.pendiente.ventas }} venta{{ metodos_pago.pendiente.ventas|pluralize }} con saldo pendiente
-            {% else %}
+          {% else %}
             <i class="bi bi-check2-circle"></i> Todo cobrado
-            {% endif %}
-          </div>
+          {% endif %}
         </div>
       </div>
-
-    </div>
-  </section>
-
-  <!-- GRÁFICA MENSUAL -->
-  <section class="cys-card mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-      <div class="cys-card__title mb-0">Resumen del año {{ anio }}</div>
-      <div class="d-flex gap-3 flex-wrap" style="font-size:.75rem; color:var(--gris-claro);">
-        <span>
-          <span style="display:inline-block;width:10px;height:10px;border-radius:2px;
-                       background:#1D9E75;margin-right:4px;"></span>Mejor mes
-        </span>
-        <span>
-          <span style="display:inline-block;width:10px;height:10px;border-radius:2px;
-                       background:#A78BFA;margin-right:4px;"></span>Normal
-        </span>
-        <span>
-          <span style="display:inline-block;width:10px;height:10px;border-radius:2px;
-                       background:#dc3545;margin-right:4px;"></span>Mes bajo
-        </span>
-        <span>
-          <span style="display:inline-block;width:10px;height:10px;border-radius:2px;
-                       background:#FB923C;margin-right:4px;"></span>Transacciones
-        </span>
-      </div>
     </div>
 
-    <!-- SKELETON -->
-    <div id="mensual-skeleton"
-         style="height:240px; display:flex; align-items:center; justify-content:center;
-                color:var(--texto-muted); font-size:.8rem; gap:8px;">
-      <span class="spinner-border spinner-border-sm" style="color:var(--texto-muted);"></span>
-      Cargando datos mensuales…
+  </div>
+</section>
+
+<!-- GRÁFICA MENSUAL -->
+<section class="cys-card mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div class="cys-card__title mb-0">Resumen del año {{ anio }}</div>
+    <div class="d-flex gap-3 flex-wrap" style="font-size:.75rem; color:var(--gris-claro);">
+      <span>
+        <span style="display:inline-block;width:10px;height:10px;border-radius:2px;
+        background:#1D9E75;margin-right:4px;"></span>Mejor mes
+    </span>
+    <span>
+      <span style="display:inline-block;width:10px;height:10px;border-radius:2px;
+      background:#A78BFA;margin-right:4px;"></span>Normal
+  </span>
+  <span>
+    <span style="display:inline-block;width:10px;height:10px;border-radius:2px;
+    background:#dc3545;margin-right:4px;"></span>Mes bajo
+</span>
+<span>
+  <span style="display:inline-block;width:10px;height:10px;border-radius:2px;
+  background:#FB923C;margin-right:4px;"></span>Transacciones
+</span>
+</div>
+</div>
+
+<!-- SKELETON -->
+<div id="mensual-skeleton"
+style="height:240px; display:flex; align-items:center; justify-content:center;
+color:var(--texto-muted); font-size:.8rem; gap:8px;">
+<span class="spinner-border spinner-border-sm" style="color:var(--texto-muted);"></span>
+Cargando datos mensuales…
+</div>
+
+<div id="mensual-wrap" style="height:240px; display:none;">
+  <canvas id="mensualChart"
+  role="img"
+  aria-label="Resumen de ventas por mes del año actual">
+</canvas>
+</div>
+
+{% if mejores_meses or peores_meses %}
+  <div style="margin-top:14px; text-align:center;">
+    <button id="btn-resumen-meses"
+    data-bs-toggle="collapse"
+    data-bs-target="#resumen-meses-panel"
+    aria-expanded="false"
+    style="background:rgba(77,168,218,0.10); border:1px solid rgba(77,168,218,0.25);
+    color:#4DA8DA; border-radius:8px; padding:6px 18px; font-size:.8rem;
+    cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+    <i class="bi bi-bar-chart-line-fill"></i>
+    Ver resumen de meses
+    <i class="bi bi-chevron-down"></i>
+  </button>
+
+  <div id="resumen-meses-panel"
+  class="collapse"
+  style="margin-top:10px; border-radius:10px; overflow:hidden;
+  border:1px solid rgba(255,255,255,0.07);">
+
+  <div style="padding:12px 16px; background:rgba(29,158,117,0.10);
+  border-bottom:1px solid rgba(29,158,117,0.15);">
+  <div style="font-size:.72rem; color:#1D9E75; font-weight:600;
+  margin-bottom:8px;">
+  <i class="bi bi-trophy-fill me-1"></i> Mejores meses
+</div>
+<div class="d-flex gap-2 flex-wrap justify-content-center">
+  {% for label, valor, count in mejores_meses %}
+    <div style="background:rgba(29,158,117,0.12); border:1px solid #1D9E7540;
+    border-radius:8px; padding:8px 14px; min-width:90px; text-align:center;">
+    <div style="font-size:.85rem; font-weight:700; color:#1D9E75;">{{ label|capfirst }}</div>
+    <div style="font-size:.72rem; color:var(--gris-claro); margin-top:2px;">
+      ${{ valor|floatformat:0|intcomma }}
     </div>
+    <div style="font-size:.65rem; color:var(--texto-muted);">{{ count }} transac.</div>
+  </div>
+{% empty %}
+  <span style="font-size:.78rem; color:var(--texto-muted);">Sin datos aún.</span>
+{% endfor %}
+</div>
+</div>
 
-    <div id="mensual-wrap" style="height:240px; display:none;">
-      <canvas id="mensualChart"
-              role="img"
-              aria-label="Resumen de ventas por mes del año actual">
-      </canvas>
+<div style="padding:12px 16px; background:rgba(220,53,69,0.08);">
+  <div style="font-size:.72rem; color:#dc3545; font-weight:600;
+  margin-bottom:8px;">
+  <i class="bi bi-exclamation-triangle-fill me-1"></i> Meses bajos
+</div>
+<div class="d-flex gap-2 flex-wrap justify-content-center">
+  {% for label, valor, count in peores_meses %}
+    <div style="background:rgba(220,53,69,0.10); border:1px solid #dc354540;
+    border-radius:8px; padding:8px 14px; min-width:90px; text-align:center;">
+    <div style="font-size:.85rem; font-weight:700; color:#dc3545;">{{ label|capfirst }}</div>
+    <div style="font-size:.72rem; color:var(--gris-claro); margin-top:2px;">
+      ${{ valor|floatformat:0|intcomma }}
     </div>
+    <div style="font-size:.65rem; color:var(--texto-muted);">{{ count }} transac.</div>
+  </div>
+{% empty %}
+  <span style="font-size:.78rem; color:var(--texto-muted);">Solo un mes con datos.</span>
+{% endfor %}
+</div>
+</div>
 
-    {% if mejores_meses or peores_meses %}
-    <div style="margin-top:14px; text-align:center;">
-      <button id="btn-resumen-meses"
-              data-bs-toggle="collapse"
-              data-bs-target="#resumen-meses-panel"
-              aria-expanded="false"
-              style="background:rgba(77,168,218,0.10); border:1px solid rgba(77,168,218,0.25);
-                     color:#4DA8DA; border-radius:8px; padding:6px 18px; font-size:.8rem;
-                     cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-        <i class="bi bi-bar-chart-line-fill"></i>
-        Ver resumen de meses
-        <i class="bi bi-chevron-down"></i>
-      </button>
+</div>
+</div>
+{% endif %}
 
-      <div id="resumen-meses-panel"
-           class="collapse"
-           style="margin-top:10px; border-radius:10px; overflow:hidden;
-                  border:1px solid rgba(255,255,255,0.07);">
-
-        <div style="padding:12px 16px; background:rgba(29,158,117,0.10);
-                    border-bottom:1px solid rgba(29,158,117,0.15);">
-          <div style="font-size:.72rem; color:#1D9E75; font-weight:600;
-                      margin-bottom:8px;">
-            <i class="bi bi-trophy-fill me-1"></i> Mejores meses
-          </div>
-          <div class="d-flex gap-2 flex-wrap justify-content-center">
-            {% for label, valor, count in mejores_meses %}
-            <div style="background:rgba(29,158,117,0.12); border:1px solid #1D9E7540;
-                        border-radius:8px; padding:8px 14px; min-width:90px; text-align:center;">
-              <div style="font-size:.85rem; font-weight:700; color:#1D9E75;">{{ label|capfirst }}</div>
-              <div style="font-size:.72rem; color:var(--gris-claro); margin-top:2px;">
-                ${{ valor|floatformat:0|intcomma }}
-              </div>
-              <div style="font-size:.65rem; color:var(--texto-muted);">{{ count }} transac.</div>
-            </div>
-            {% empty %}
-            <span style="font-size:.78rem; color:var(--texto-muted);">Sin datos aún.</span>
-            {% endfor %}
-          </div>
-        </div>
-
-        <div style="padding:12px 16px; background:rgba(220,53,69,0.08);">
-          <div style="font-size:.72rem; color:#dc3545; font-weight:600;
-                      margin-bottom:8px;">
-            <i class="bi bi-exclamation-triangle-fill me-1"></i> Meses bajos
-          </div>
-          <div class="d-flex gap-2 flex-wrap justify-content-center">
-            {% for label, valor, count in peores_meses %}
-            <div style="background:rgba(220,53,69,0.10); border:1px solid #dc354540;
-                        border-radius:8px; padding:8px 14px; min-width:90px; text-align:center;">
-              <div style="font-size:.85rem; font-weight:700; color:#dc3545;">{{ label|capfirst }}</div>
-              <div style="font-size:.72rem; color:var(--gris-claro); margin-top:2px;">
-                ${{ valor|floatformat:0|intcomma }}
-              </div>
-              <div style="font-size:.65rem; color:var(--texto-muted);">{{ count }} transac.</div>
-            </div>
-            {% empty %}
-            <span style="font-size:.78rem; color:var(--texto-muted);">Solo un mes con datos.</span>
-            {% endfor %}
-          </div>
-        </div>
-
-      </div>
-    </div>
-    {% endif %}
-
-  </section>
+</section>
 
 </div>
 {% endblock %}
 
 
 {% block extra_js %}
-{# Datos iniciales de la semana para principal.js (es JSON, no código) #}
-{{ semana_inicial|json_script:"semana-inicial" }}
+  {# Datos iniciales de la semana para principal.js (es JSON, no código) #}
+  {{ semana_inicial|json_script:"semana-inicial" }}
 
-<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
-<script src="{% static 'js/principal/principal.js' %}"></script>
+  <script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
+  <script src="{% static 'js/principal/principal.js' %}"></script>
 {% endblock %}

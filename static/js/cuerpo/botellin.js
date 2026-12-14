@@ -1,39 +1,39 @@
 // botellin.js — Botellín (mascota + chat con IA) · CYS Ltda
 (function () {
-  'use strict';
+    'use strict';
 
-  const wrap = document.getElementById('botellin');
-  if (!wrap) return;
+    const wrap = document.getElementById('botellin');
+    if (!wrap) return;
 
-  const mascota   = document.getElementById('bot-mascota');
-  const burbuja   = document.getElementById('bot-burbuja');
-  const chat      = document.getElementById('bot-chat');
-  const cuerpo    = document.getElementById('bot-body');
-  const form      = document.getElementById('bot-form');
-  const input     = document.getElementById('bot-input');
-  const btnEnv    = document.getElementById('bot-enviar');
-  const btnCerrar = document.getElementById('bot-cerrar');
+    const mascota   = document.getElementById('bot-mascota');
+    const burbuja   = document.getElementById('bot-burbuja');
+    const chat      = document.getElementById('bot-chat');
+    const cuerpo    = document.getElementById('bot-body');
+    const form      = document.getElementById('bot-form');
+    const input     = document.getElementById('bot-input');
+    const btnEnv    = document.getElementById('bot-enviar');
+    const btnCerrar = document.getElementById('bot-cerrar');
 
-  const URL_CHAT = wrap.dataset.url;
-  const CSRF     = wrap.dataset.csrf;
-  const IMG_CARA = wrap.dataset.imgCara;
+    const URL_CHAT = wrap.dataset.url;
+    const CSRF     = wrap.dataset.csrf;
+    const IMG_CARA = wrap.dataset.imgCara;
 
-  const SUGERENCIAS = [
-    '¿Cómo creo un usuario?',
-    '¿Cómo creo un producto?',
-    '¿Cómo hago una venta?',
-    '¿Cómo registro una devolución?'
-  ];
+    const SUGERENCIAS = [
+      '¿Cómo creo un usuario?',
+      '¿Cómo creo un producto?',
+      '¿Cómo hago una venta?',
+      '¿Cómo registro una devolución?'
+    ];
 
-  let abierto = false, enviando = false, saludoInicial = false, timerBurbuja = null;
-  let historial = [];        // [{role:'user'|'assistant', content:'...'}]
-  let contextoExtra = '';    // guía/FAQ desde la que se abrió el chat
+    let abierto = false, enviando = false, saludoInicial = false, timerBurbuja = null;
+    let historial = [];        // [{role:'user'|'assistant', content:'...'}]
+    let contextoExtra = '';    // guía/FAQ desde la que se abrió el chat
 
-  function esc(t) {
-    return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
-  function formatear(t) {
-    return esc(t)
+    function esc(t) {
+      return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function formatear(t) {
+      return esc(t)
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
       .replace(/`([^`]+)`/g, '<code>$1</code>')
       .replace(/\n/g, '<br>');

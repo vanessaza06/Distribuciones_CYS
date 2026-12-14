@@ -1,9 +1,9 @@
 /* ============================================================
-   HOME.HTML — CARRUSEL CATEGORÍAS
-   Los colores siguen las variables de tema de base.js.
-   Los textos del tablero pasan por tokens propios (--tb-*),
-   así cada tema puede tener su tono sin tocar el resto del CSS.
-   ============================================================ */
+HOME.HTML — CARRUSEL CATEGORÍAS
+Los colores siguen las variables de tema de base.js.
+Los textos del tablero pasan por tokens propios (--tb-*),
+así cada tema puede tener su tono sin tocar el resto del CSS.
+============================================================ */
 
 /* Tipografía global de la página — Outfit */
 .cys-card,
@@ -57,10 +57,10 @@ html[data-theme="sepia"] {
 }
 
 /* ============================================================
-   BOTONES DE ACCIÓN (Registrar entrada / Registrar venta)
-   - Rojo (venta): texto siempre blanco, en cualquier tema
-   - Amarillo (entrada): dorado de marca con texto oscuro
-   ============================================================ */
+BOTONES DE ACCIÓN (Registrar entrada / Registrar venta)
+- Rojo (venta): texto siempre blanco, en cualquier tema
+- Amarillo (entrada): dorado de marca con texto oscuro
+============================================================ */
 .cys-btn--danger,
 .cys-btn--danger i,
 .cys-btn--danger span {
@@ -68,7 +68,7 @@ html[data-theme="sepia"] {
 }
 
 /* Botón amarillo: usa la clase .cys-btn--dorado, o cualquier enlace
-   cuyo href contenga "entrada" (por si aún no tiene la clase) */
+cuyo href contenga "entrada" (por si aún no tiene la clase) */
 .cys-btn--dorado,
 a.cys-btn[href*="entrada" i] {
   background: var(--cys-dorado) !important;
@@ -94,8 +94,8 @@ a.cys-btn[href*="entrada" i]:hover {
 }
 
 /* ============================================================
-   BOTONES DEL CARRUSEL
-   ============================================================ */
+BOTONES DEL CARRUSEL
+============================================================ */
 .cys-carousel-btn {
   width: 32px;
   height: 32px;
@@ -124,8 +124,8 @@ a.cys-btn[href*="entrada" i]:hover {
 }
 
 /* ============================================================
-   TARJETAS DE ESTADÍSTICAS
-   ============================================================ */
+TARJETAS DE ESTADÍSTICAS
+============================================================ */
 .cys-stat-card {
   background: var(--fondo-card2);
   border: 1px solid var(--azul-borde);
@@ -162,7 +162,7 @@ a.cys-btn[href*="entrada" i]:hover {
 }
 
 /* Texto pequeño "tipos de producto": cualquier hijo que no sea
-   la etiqueta ni el valor, sin importar qué clase tenga */
+la etiqueta ni el valor, sin importar qué clase tenga */
 .cys-stat-card > :not(.cys-stat-card__label):not(.cys-stat-card__val) {
   color: var(--tb-sub);
   overflow-wrap: anywhere;
@@ -191,8 +191,8 @@ a.cys-btn[href*="entrada" i]:hover {
 }
 
 /* ============================================================
-   TÍTULO DE SECCIÓN
-   ============================================================ */
+TÍTULO DE SECCIÓN
+============================================================ */
 .cys-seccion-titulo {
   display: flex;
   align-items: center;
@@ -220,8 +220,8 @@ a.cys-btn[href*="entrada" i]:hover {
   background: color-mix(in srgb, var(--azul-claro) 8%, transparent);
   border-color: color-mix(in srgb, var(--azul-claro) 35%, transparent);
   box-shadow:
-    0 0 28px color-mix(in srgb, var(--azul-claro) 25%, transparent),
-    0 0 8px  color-mix(in srgb, var(--azul-claro) 12%, transparent);
+  0 0 28px color-mix(in srgb, var(--azul-claro) 25%, transparent),
+  0 0 8px  color-mix(in srgb, var(--azul-claro) 12%, transparent);
 }
 
 .cys-seccion-titulo::before,
@@ -253,11 +253,11 @@ a.cys-btn[href*="entrada" i]:hover {
 }
 
 /* ============================================================
-   FIX: bordes rojos → dorado en las 3 secciones grandes
-   (Resumen inventario / Semana / Resumen del año)
-   El borde rojo viene del :hover genérico de .cys-card en el
-   CSS base — lo sobreescribimos aquí para esta página.
-   ============================================================ */
+FIX: bordes rojos → dorado en las 3 secciones grandes
+(Resumen inventario / Semana / Resumen del año)
+El borde rojo viene del :hover genérico de .cys-card en el
+CSS base — lo sobreescribimos aquí para esta página.
+============================================================ */
 .cys-card:hover {
   border-color: var(--cys-dorado-borde) !important;
   box-shadow: 0 8px 28px rgba(0,0,0,.3), 0 0 20px var(--cys-dorado-glow) !important;
@@ -269,17 +269,17 @@ a.cys-btn[href*="entrada" i]:hover {
 }
 
 /* ============================================================
-   CARRUSEL DE CATEGORÍAS — LLENA TODA LA ALTURA DE SU TARJETA
-   La tarjeta de la izquierda mide lo mismo que la de la derecha
-   (Vistazo rápido). Aquí las tarjetas de categorías se estiran
-   para ocupar ese espacio, sin importar cuánto crezca la otra.
+CARRUSEL DE CATEGORÍAS — LLENA TODA LA ALTURA DE SU TARJETA
+La tarjeta de la izquierda mide lo mismo que la de la derecha
+(Vistazo rápido). Aquí las tarjetas de categorías se estiran
+para ocupar ese espacio, sin importar cuánto crezca la otra.
 
-   Cadena: tarjeta → carrusel → carousel-inner → slide activo
-           → .cys-carousel-pad → .row → columnas → tarjetas.
+Cadena: tarjeta → carrusel → carousel-inner → slide activo
+→ .cys-carousel-pad → .row → columnas → tarjetas.
 
-   La altura la manda este CSS (height:auto !important pisa el
-   alto en px que pone principal.js).
-   ============================================================ */
+La altura la manda este CSS (height:auto !important pisa el
+alto en px que pone principal.js).
+============================================================ */
 .cys-card:has(> #inventarioCarousel) {
   display: flex;
   flex-direction: column;
@@ -334,9 +334,9 @@ a.cys-btn[href*="entrada" i]:hover {
   flex: 1 1 auto;
 }
 /* ============================================================
-   PESTAÑAS DEL "VISTAZO RÁPIDO"
-   (usan las pestañas de Bootstrap; aquí solo el estilo)
-   ============================================================ */
+PESTAÑAS DEL "VISTAZO RÁPIDO"
+(usan las pestañas de Bootstrap; aquí solo el estilo)
+============================================================ */
 .cys-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -419,9 +419,9 @@ a.cys-btn[href*="entrada" i]:hover {
 }
 
 /* ============================================================
-   RESUMEN MINI (contadores arriba de cada pestaña)
-   Se adapta a 2 o 3 contadores.
-   ============================================================ */
+RESUMEN MINI (contadores arriba de cada pestaña)
+Se adapta a 2 o 3 contadores.
+============================================================ */
 .cys-mini {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
@@ -464,8 +464,8 @@ a.cys-btn[href*="entrada" i]:hover {
 }
 
 /* ============================================================
-   PRODUCTO ESTRELLA (el #1 de más vendidos)
-   ============================================================ */
+PRODUCTO ESTRELLA (el #1 de más vendidos)
+============================================================ */
 .cys-hero {
   display: flex;
   align-items: center;
@@ -475,9 +475,9 @@ a.cys-btn[href*="entrada" i]:hover {
   border-radius: 16px;
   font-family: 'Plus Jakarta Sans', sans-serif;
   background: linear-gradient(
-    135deg,
-    var(--cys-dorado-dim),
-    color-mix(in srgb, var(--cys-dorado) 4%, transparent)
+  135deg,
+  var(--cys-dorado-dim),
+  color-mix(in srgb, var(--cys-dorado) 4%, transparent)
   );
   border: 1px solid var(--cys-dorado-borde);
   box-shadow: 0 6px 22px color-mix(in srgb, var(--cys-dorado) 14%, transparent);
@@ -494,9 +494,9 @@ a.cys-btn[href*="entrada" i]:hover {
   font-size: 1.3rem;
   color: var(--tb-btn-dorado-texto);
   background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--cys-dorado) 65%, white),
-    var(--cys-dorado)
+  145deg,
+  color-mix(in srgb, var(--cys-dorado) 65%, white),
+  var(--cys-dorado)
   );
   box-shadow: 0 0 18px var(--cys-dorado-glow);
 }
@@ -562,8 +562,8 @@ a.cys-btn[href*="entrada" i]:hover {
 }
 
 /* ============================================================
-   FILAS EN TARJETA (más vendidos 2-5 / stock bajo / por vencer)
-   ============================================================ */
+FILAS EN TARJETA (más vendidos 2-5 / stock bajo / por vencer)
+============================================================ */
 .cys-rows {
   list-style: none;
   margin: 0 0 12px;
@@ -771,7 +771,7 @@ a.cys-btn[href*="entrada" i]:hover {
 }
 
 /* Los pseudo-elementos de cada navegador van en reglas separadas:
-   si se juntan, el navegador descarta toda la regla. */
+si se juntan, el navegador descarta toda la regla. */
 .cys-barra::-webkit-progress-bar {
   background: transparent;
 }
@@ -796,8 +796,8 @@ a.cys-btn[href*="entrada" i]:hover {
 }
 
 /* ============================================================
-   ESTADO VACÍO (aro con brillo + título + texto)
-   ============================================================ */
+ESTADO VACÍO (aro con brillo + título + texto)
+============================================================ */
 .cys-vacio {
   flex: 1;
   display: flex;
@@ -844,8 +844,8 @@ a.cys-btn[href*="entrada" i]:hover {
 }
 
 /* ============================================================
-   CHIP (ej. "Total cobrado $...")
-   ============================================================ */
+CHIP (ej. "Total cobrado $...")
+============================================================ */
 .cys-chip {
   display: inline-flex;
   align-items: center;
@@ -864,8 +864,8 @@ a.cys-btn[href*="entrada" i]:hover {
 }
 
 /* ============================================================
-   MÉTODOS DE PAGO (efectivo / transferencias / descuentos / por cobrar)
-   ============================================================ */
+MÉTODOS DE PAGO (efectivo / transferencias / descuentos / por cobrar)
+============================================================ */
 .cys-pago {
   display: flex;
   flex-direction: column;
@@ -999,8 +999,8 @@ a.cys-btn[href*="entrada" i]:hover {
 }
 
 /* ============================================================
-   RESPONSIVE — pantallas angostas o con aumento alto
-   ============================================================ */
+RESPONSIVE — pantallas angostas o con aumento alto
+============================================================ */
 @media (max-width: 768px) {
   .cys-seccion-titulo {
     font-size: 1rem;

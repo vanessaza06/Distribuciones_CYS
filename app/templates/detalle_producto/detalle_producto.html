@@ -6,97 +6,97 @@
 {% block nav_detalle_prod %}active{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/producto/producto.css' %}">
-<link rel="stylesheet" href="{% static 'css/datatables.css' %}">
-<link rel="stylesheet" href="{% static 'css/detalle_producto/detalle_producto.css' %}">
+  <link rel="stylesheet" href="{% static 'css/producto/producto.css' %}">
+  <link rel="stylesheet" href="{% static 'css/datatables.css' %}">
+  <link rel="stylesheet" href="{% static 'css/detalle_producto/detalle_producto.css' %}">
 {% endblock %}
 
 {% block content %}
 
-<div class="container-fluid p-0">
-  <div class="d-flex gap-3 align-items-start gp-header-row">
+  <div class="container-fluid p-0">
+    <div class="d-flex gap-3 align-items-start gp-header-row">
 
-    <!-- ══ COLUMNA IZQUIERDA: ESTADÍSTICAS ══ -->
-    <div class="gp-columna-izq">
+      <!-- ══ COLUMNA IZQUIERDA: ESTADÍSTICAS ══ -->
+      <div class="gp-columna-izq">
 
-      <div class="inv-quick-card qc-borde-rojo" data-bs-toggle="modal" data-bs-target="#modalRegistrarCodigos" role="button">
-        <div class="d-flex justify-content-between align-items-start w-100 mb-2">
-          <div class="rounded-3 p-2 qc-icono-bg-rojo">
-            <i class="bi bi-upc-scan fs-4 qc-icono-color-rojo"></i>
+        <div class="inv-quick-card qc-borde-rojo" data-bs-toggle="modal" data-bs-target="#modalRegistrarCodigos" role="button">
+          <div class="d-flex justify-content-between align-items-start w-100 mb-2">
+            <div class="rounded-3 p-2 qc-icono-bg-rojo">
+              <i class="bi bi-upc-scan fs-4 qc-icono-color-rojo"></i>
+            </div>
+            <span class="badge rounded-pill qc-badge-rojo">CÓDIGOS</span>
           </div>
-          <span class="badge rounded-pill qc-badge-rojo">CÓDIGOS</span>
-        </div>
-        <div class="fw-bold mt-1 qc-valor-rojo">{{ sin_codigo }}</div>
-        <div class="fw-semibold mt-1 qc-titulo">Registrar códigos</div>
-        <div class="text-muted small mt-1 qc-desc">Asignar códigos de barras</div>
-        <div class="mt-2 pt-2 w-100 d-flex align-items-center gap-1 qc-footer-borde-rojo">
-          <span class="qc-footer-texto-rojo">Sin código: {{ sin_codigo }}</span>
-          <i class="bi bi-arrow-right qc-footer-texto-rojo"></i>
-        </div>
-      </div>
-
-      <div class="stat-box">
-        <div class="stat-label mb-2"><i class="bi bi-box me-2 gp-icon-purple"></i>Productos</div>
-        <div class="stat-value">{{ productos|length }}</div>
-        <div class="stat-sub mt-1">En inventario</div>
-      </div>
-
-      <div class="stat-box">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <span class="stat-label"><i class="bi bi-tags-fill me-1 gp-icon-blue"></i>Categorías</span>
-          <span class="tag-info fs-6 px-3 py-1">{{ categorias|length }}</span>
-        </div>
-        <div id="grafico-categorias" class="gp-grafico-categorias"></div>
-      </div>
-
-      <div class="stat-box">
-        <div class="d-flex justify-content-between align-items-center mb-1">
-          <span class="stat-label"><i class="bi bi-layers-half me-1 gp-icon-cyan"></i>Presentaciones</span>
-          <span id="txt-prom-pres" class="fw-bold gp-icon-cyan">0</span>
-        </div>
-        <div class="stat-sub mt-2">Promedio por producto</div>
-        <div class="bar-track my-2">
-          <div id="bar-prom-pres" class="bar-fill gp-bar-cyan"></div>
-        </div>
-        <div class="d-flex justify-content-between stat-sub mt-1">
-          <span>Min: <strong id="stat-pres-min" class="gp-icon-cyan">0</strong></span>
-          <span>Max: <strong id="stat-pres-max" class="gp-icon-cyan">0</strong></span>
-        </div>
-      </div>
-
-      <div class="stat-box gp-stat-box-warning">
-        <div class="d-flex justify-content-between align-items-center mb-1">
-          <span class="stat-label"><i class="bi bi-exclamation-triangle-fill me-1 gp-icon-purple"></i>Sin presentación</span>
-          <span class="stat-sub">Total: {{ productos|length }}</span>
-        </div>
-        <div class="d-flex justify-content-between align-items-center py-4">
-          <span class="stat-sub">Productos incompletos</span>
-          <span class="gp-text-purple-bold"><span id="stat-sin-pres">—</span> pds</span>
-        </div>
-        <div class="bar-track">
-          <div id="bar-sin-pres" class="bar-fill gp-bar-purple"></div>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- ══ COLUMNA DERECHA: MAESTRO-DETALLE ══ -->
-    <div class="gp-columna-der">
-
-      <div class="search-box">
-        <label class="stat-label mb-2 d-block"><i class="bi bi-filter-left me-1"></i>Filtrar</label>
-        <div class="d-flex gap-3 align-items-center">
-          <div class="gp-search-wrap flex-grow-1">
-            <i class="bi bi-search gp-search-icon"></i>
-            <input type="text" id="buscadorProductos" class="gp-search-input" placeholder="Buscar por nombre o código..." oninput="gpFiltrarProductos(this.value)">
+          <div class="fw-bold mt-1 qc-valor-rojo">{{ sin_codigo }}</div>
+          <div class="fw-semibold mt-1 qc-titulo">Registrar códigos</div>
+          <div class="text-muted small mt-1 qc-desc">Asignar códigos de barras</div>
+          <div class="mt-2 pt-2 w-100 d-flex align-items-center gap-1 qc-footer-borde-rojo">
+            <span class="qc-footer-texto-rojo">Sin código: {{ sin_codigo }}</span>
+            <i class="bi bi-arrow-right qc-footer-texto-rojo"></i>
           </div>
-          <!-- Botón Filtros -->
-    <button type="button" class="btn rounded-pill px-3 btn-outline-azul d-inline-flex align-items-center gap-1 flex-shrink-0"
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-label mb-2"><i class="bi bi-box me-2 gp-icon-purple"></i>Productos</div>
+          <div class="stat-value">{{ productos|length }}</div>
+          <div class="stat-sub mt-1">En inventario</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="stat-label"><i class="bi bi-tags-fill me-1 gp-icon-blue"></i>Categorías</span>
+            <span class="tag-info fs-6 px-3 py-1">{{ categorias|length }}</span>
+          </div>
+          <div id="grafico-categorias" class="gp-grafico-categorias"></div>
+        </div>
+
+        <div class="stat-box">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="stat-label"><i class="bi bi-layers-half me-1 gp-icon-cyan"></i>Presentaciones</span>
+            <span id="txt-prom-pres" class="fw-bold gp-icon-cyan">0</span>
+          </div>
+          <div class="stat-sub mt-2">Promedio por producto</div>
+          <div class="bar-track my-2">
+            <div id="bar-prom-pres" class="bar-fill gp-bar-cyan"></div>
+          </div>
+          <div class="d-flex justify-content-between stat-sub mt-1">
+            <span>Min: <strong id="stat-pres-min" class="gp-icon-cyan">0</strong></span>
+            <span>Max: <strong id="stat-pres-max" class="gp-icon-cyan">0</strong></span>
+          </div>
+        </div>
+
+        <div class="stat-box gp-stat-box-warning">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="stat-label"><i class="bi bi-exclamation-triangle-fill me-1 gp-icon-purple"></i>Sin presentación</span>
+            <span class="stat-sub">Total: {{ productos|length }}</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center py-4">
+            <span class="stat-sub">Productos incompletos</span>
+            <span class="gp-text-purple-bold"><span id="stat-sin-pres">—</span> pds</span>
+          </div>
+          <div class="bar-track">
+            <div id="bar-sin-pres" class="bar-fill gp-bar-purple"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ══ COLUMNA DERECHA: MAESTRO-DETALLE ══ -->
+      <div class="gp-columna-der">
+
+        <div class="search-box">
+          <label class="stat-label mb-2 d-block"><i class="bi bi-filter-left me-1"></i>Filtrar</label>
+          <div class="d-flex gap-3 align-items-center">
+            <div class="gp-search-wrap flex-grow-1">
+              <i class="bi bi-search gp-search-icon"></i>
+              <input type="text" id="buscadorProductos" class="gp-search-input" placeholder="Buscar por nombre o código..." oninput="gpFiltrarProductos(this.value)">
+            </div>
+            <!-- Botón Filtros -->
+            <button type="button" class="btn rounded-pill px-3 btn-outline-azul d-inline-flex align-items-center gap-1 flex-shrink-0"
             data-bs-toggle="collapse" data-bs-target="#filtrosProductos"
             aria-expanded="false" aria-controls="filtrosProductos" title="Filtrar">
-      <i class="bi bi-funnel"></i><span>Filtros</span>
-      <i class="bi bi-chevron-down gp-filtro-chevron"></i>
-    </button>
+            <i class="bi bi-funnel"></i><span>Filtros</span>
+            <i class="bi bi-chevron-down gp-filtro-chevron"></i>
+          </button>
 
           <!-- Menú Exportar (mismo diseño que Marcas) -->
           <div class="dropdown flex-shrink-0">
@@ -126,52 +126,52 @@
         </div>
 
 
-  <!-- Panel desplegable de filtros -->
-  <div class="collapse" id="filtrosProductos">
-    <div class="gp-filtros-panel mt-3">
-      <div class="row g-2 align-items-end">
-        <div class="col-md-4">
-          <label class="scan-campo-label" for="filtroProdCategoria">Categoría</label>
-          <select id="filtroProdCategoria" class="form-select inv-input">
-            <option value="">Todas</option>
-          </select>
-        </div>
-        <div class="col-md-3">
-          <label class="scan-campo-label" for="filtroProdEstado">Estado</label>
-          <select id="filtroProdEstado" class="form-select inv-input">
-            <option value="">Todos</option>
-            <option value="1">Activo</option>
-            <option value="0">Inactivo</option>
-          </select>
-        </div>
-        <div class="col-md-3">
-          <label class="scan-campo-label" for="filtroProdStock">Stock</label>
-          <select id="filtroProdStock" class="form-select inv-input">
-            <option value="">Todos</option>
-            <option value="1">Crítico</option>
-            <option value="0">Normal</option>
-          </select>
-        </div>
-        <div class="col-md-2">
-          <button type="button" id="filtroProdLimpiar" class="btn rounded-pill px-3 btn-outline-azul w-100">
-            <i class="bi bi-x-circle me-1"></i>Limpiar
-          </button>
+        <!-- Panel desplegable de filtros -->
+        <div class="collapse" id="filtrosProductos">
+          <div class="gp-filtros-panel mt-3">
+            <div class="row g-2 align-items-end">
+              <div class="col-md-4">
+                <label class="scan-campo-label" for="filtroProdCategoria">Categoría</label>
+                <select id="filtroProdCategoria" class="form-select inv-input">
+                  <option value="">Todas</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="scan-campo-label" for="filtroProdEstado">Estado</label>
+                <select id="filtroProdEstado" class="form-select inv-input">
+                  <option value="">Todos</option>
+                  <option value="1">Activo</option>
+                  <option value="0">Inactivo</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="scan-campo-label" for="filtroProdStock">Stock</label>
+                <select id="filtroProdStock" class="form-select inv-input">
+                  <option value="">Todos</option>
+                  <option value="1">Crítico</option>
+                  <option value="0">Normal</option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <button type="button" id="filtroProdLimpiar" class="btn rounded-pill px-3 btn-outline-azul w-100">
+                  <i class="bi bi-x-circle me-1"></i>Limpiar
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
-</div>
 
       <div class="gp-md-wrap">
 
         <!-- LISTA ANGOSTA -->
         <div class="gp-md-list" id="gpListaProductos">
           {% for p in productos %}
-          <div class="gp-md-row{% if forloop.first %} active{% endif %}"
-               data-pk="{{ p.pk }}"
-               data-nombre="{{ p.nombre|lower }}"
-               data-codigo="{{ p.detalle_principal.codigo_barras|default:''|lower }}"
-              onclick="gpSeleccionarProducto(Number(this.dataset.pk))">
+            <div class="gp-md-row{% if forloop.first %} active{% endif %}"
+            data-pk="{{ p.pk }}"
+            data-nombre="{{ p.nombre|lower }}"
+            data-codigo="{{ p.detalle_principal.codigo_barras|default:''|lower }}"
+            onclick="gpSeleccionarProducto(Number(this.dataset.pk))">
             <div class="gp-cat-icon-box gp-md-icon"></div>
             <div class="gp-md-row-info">
               <div class="fw-semibold text-truncate">{{ p.nombre }}</div>
@@ -183,7 +183,7 @@
             </div>
             <i class="bi bi-chevron-right gp-md-chevron" onclick="gpCerrarDetalle(event)"></i>
           </div>
-          {% empty %}
+        {% empty %}
           <div class="text-center p-5 rounded-4 gp-empty-state">
             <i class="bi bi-inbox fs-1 d-block mb-3"></i>
             <div class="gp-empty-title">No hay productos registrados aún</div>
@@ -194,143 +194,143 @@
               </a>
             </div>
           </div>
-          {% endfor %}
-        </div>
-        <div id="gpNoResultados" class="text-center p-4 d-none gp-empty-state">
-          <i class="bi bi-search fs-2 d-block mb-2 opacity-50"></i>
-          No se encontraron productos.
-        </div>
+        {% endfor %}
+      </div>
+      <div id="gpNoResultados" class="text-center p-4 d-none gp-empty-state">
+        <i class="bi bi-search fs-2 d-block mb-2 opacity-50"></i>
+        No se encontraron productos.
+      </div>
 
-        <div id="gpPaginacion"></div>
+      <div id="gpPaginacion"></div>
 
-        <!-- PANEL DE DETALLE -->
-        <div class="gp-md-detail">
-          {% for p in productos %}
+      <!-- PANEL DE DETALLE -->
+      <div class="gp-md-detail">
+        {% for p in productos %}
           {% with detalle=p.detalle_principal %}
-          <div class="gp-md-panel{% if not forloop.first %} d-none{% endif %}" id="gpPanel{{ p.pk }}">
+            <div class="gp-md-panel{% if not forloop.first %} d-none{% endif %}" id="gpPanel{{ p.pk }}">
 
-            <div class="gp-md-panel-header">
-              <div class="min-w-0">
-                <h4 class="fw-bold mb-1 text-truncate">{{ p.nombre }}</h4>
-                <div class="gp-md-row-meta">
-                  <span class="tag-info font-monospace">{{ detalle.codigo_barras|default:"—" }}</span>
-                  {% if p.categoria %}<span>{{ p.categoria.nombre }}</span>{% endif %}
-                  {% if p.stock_critico %}<span class="tag-crit">Crítico</span>{% endif %}
-                  {% if not p.activo %}<span class="badge rounded-pill text-bg-secondary">Inactivo</span>{% endif %}
+              <div class="gp-md-panel-header">
+                <div class="min-w-0">
+                  <h4 class="fw-bold mb-1 text-truncate">{{ p.nombre }}</h4>
+                  <div class="gp-md-row-meta">
+                    <span class="tag-info font-monospace">{{ detalle.codigo_barras|default:"—" }}</span>
+                    {% if p.categoria %}<span>{{ p.categoria.nombre }}</span>{% endif %}
+                    {% if p.stock_critico %}<span class="tag-crit">Crítico</span>{% endif %}
+                    {% if not p.activo %}<span class="badge rounded-pill text-bg-secondary">Inactivo</span>{% endif %}
+                  </div>
                 </div>
-              </div>
-              <div class="d-flex gap-2 flex-shrink-0">
-                <button type="button" class="btn rounded-pill px-3 gp-btn-outline-blue" data-bs-toggle="modal" data-bs-target="#modalEditar{{ p.pk }}" title="Editar producto">
-                  <i class="bi bi-pencil me-1"></i>Editar
-                </button>
-                <a href="{% url 'presentacion_lista' %}?producto={{ p.pk }}" class="btn rounded-pill px-3 gp-btn-outline-blue" title="Ver presentaciones">
-                  <i class="bi bi-layers me-1"></i>Presentaciones
-                </a>
-                <div class="dropdown">
-                  <button class="gp-dots-btn dropdown-toggle " type="button" data-bs-toggle="dropdown" data-bs-strategy="fixed" title="Más opciones">
-                    <i class="bi bi-three-dots"></i>
+                <div class="d-flex gap-2 flex-shrink-0">
+                  <button type="button" class="btn rounded-pill px-3 gp-btn-outline-blue" data-bs-toggle="modal" data-bs-target="#modalEditar{{ p.pk }}" title="Editar producto">
+                    <i class="bi bi-pencil me-1"></i>Editar
                   </button>
-                  <ul class="dropdown-menu dropdown-menu-end prod-dropdown-menu">
-                    {% if p.activo %}
-                    <li><a class="dropdown-item" href="#" data-url="{% url 'producto_toggle_activo' p.pk %}" data-nombre="{{ p.nombre }}" onclick="confirmarToggle(this.dataset.url, this.dataset.nombre, 'desactivar'); return false;"><i class="bi bi-pause-circle me-2 text-info"></i>Desactivar</a></li>
-                    {% else %}
-                  <li><a class="dropdown-item" href="#" data-url="{% url 'producto_toggle_activo' p.pk %}" data-nombre="{{ p.nombre }}" onclick="confirmarToggle(this.dataset.url, this.dataset.nombre, 'activar'); return false;"><i class="bi bi-play-circle me-2 text-success"></i>Activar</a></li>                    {% endif %}
-                  </ul>
+                  <a href="{% url 'presentacion_lista' %}?producto={{ p.pk }}" class="btn rounded-pill px-3 gp-btn-outline-blue" title="Ver presentaciones">
+                    <i class="bi bi-layers me-1"></i>Presentaciones
+                  </a>
+                  <div class="dropdown">
+                    <button class="gp-dots-btn dropdown-toggle " type="button" data-bs-toggle="dropdown" data-bs-strategy="fixed" title="Más opciones">
+                      <i class="bi bi-three-dots"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end prod-dropdown-menu">
+                      {% if p.activo %}
+                        <li><a class="dropdown-item" href="#" data-url="{% url 'producto_toggle_activo' p.pk %}" data-nombre="{{ p.nombre }}" onclick="confirmarToggle(this.dataset.url, this.dataset.nombre, 'desactivar'); return false;"><i class="bi bi-pause-circle me-2 text-info"></i>Desactivar</a></li>
+                      {% else %}
+                        <li><a class="dropdown-item" href="#" data-url="{% url 'producto_toggle_activo' p.pk %}" data-nombre="{{ p.nombre }}" onclick="confirmarToggle(this.dataset.url, this.dataset.nombre, 'activar'); return false;"><i class="bi bi-play-circle me-2 text-success"></i>Activar</a></li>                    {% endif %}
+                    </ul>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div class="row g-3 mb-3">
-              <div class="col-6 col-md-3">
-                <div class="small mb-1 gp-label-muted">Stock total</div>
-                <span class="fw-bold fs-5 {% if p.stock_critico %}text-danger{% else %}text-success{% endif %}">
-                  {{ p.stock_total }} uds
-                </span>
-              </div>
-              <div class="col-6 col-md-3">
-                <div class="small mb-1 gp-label-muted">Costo unit. (último lote)</div>
-                {% with ul=p.lote_referencia %}
-                  {% if ul and ul.costo_unitario %}
-                    <span class="fw-bold fs-5 gp-value-blue">${{ ul.costo_unitario|floatformat:0 }}</span>
-                  {% else %}
-                    <span class="gp-empty-pres">—</span>
-                  {% endif %}
-                {% endwith %}
-              </div>
-              {% if p.descripcion %}
-              <div class="col-12 col-md-6">
-                <div class="small mb-1 gp-label-muted">Descripción</div>
-                <span class="gp-md-descripcion">{{ p.descripcion }}</span>
-              </div>
-              {% endif %}
-            </div>
-
-            <div class="small fw-semibold text-uppercase mb-2 gp-uppercase-label">
-              <i class="bi bi-layers me-1"></i>Presentaciones
-            </div>
-            <div class="rounded-3 overflow-hidden gp-pres-box">
-              {% for pr in p.presentaciones.all %}
-              <div class="px-3 py-2 gp-pres-item">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                  <span class="fw-semibold">{{ pr.nombre }} <span class="gp-label-muted-sm">(x{{ pr.cantidad }})</span></span>
-                  <span class="fw-bold precio-fmt gp-value-blue">${{ pr.precio_venta|floatformat:0 }}</span>
-                </div>
-                {% for lote in pr.lotes.all %}
-                <div class="d-flex justify-content-between align-items-center gp-lote-line">
-                  <span><i class="bi bi-tag me-1"></i>{{ lote.numero_lote }} · {{ lote.stock_actual }} uds</span>
-                  <span>
-                    {% if lote.costo_unitario %}
-                      Costo: <strong class="gp-lote-costo">${{ lote.costo_unitario|floatformat:0 }}</strong>
-                    {% else %}
-                      Sin costo
-                    {% endif %}
+              <div class="row g-3 mb-3">
+                <div class="col-6 col-md-3">
+                  <div class="small mb-1 gp-label-muted">Stock total</div>
+                  <span class="fw-bold fs-5 {% if p.stock_critico %}text-danger{% else %}text-success{% endif %}">
+                    {{ p.stock_total }} uds
                   </span>
                 </div>
+                <div class="col-6 col-md-3">
+                  <div class="small mb-1 gp-label-muted">Costo unit. (último lote)</div>
+                  {% with ul=p.lote_referencia %}
+                    {% if ul and ul.costo_unitario %}
+                      <span class="fw-bold fs-5 gp-value-blue">${{ ul.costo_unitario|floatformat:0 }}</span>
+                    {% else %}
+                      <span class="gp-empty-pres">—</span>
+                    {% endif %}
+                  {% endwith %}
+                </div>
+                {% if p.descripcion %}
+                  <div class="col-12 col-md-6">
+                    <div class="small mb-1 gp-label-muted">Descripción</div>
+                    <span class="gp-md-descripcion">{{ p.descripcion }}</span>
+                  </div>
+                {% endif %}
+              </div>
+
+              <div class="small fw-semibold text-uppercase mb-2 gp-uppercase-label">
+                <i class="bi bi-layers me-1"></i>Presentaciones
+              </div>
+              <div class="rounded-3 overflow-hidden gp-pres-box">
+                {% for pr in p.presentaciones.all %}
+                  <div class="px-3 py-2 gp-pres-item">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="fw-semibold">{{ pr.nombre }} <span class="gp-label-muted-sm">(x{{ pr.cantidad }})</span></span>
+                      <span class="fw-bold precio-fmt gp-value-blue">${{ pr.precio_venta|floatformat:0 }}</span>
+                    </div>
+                    {% for lote in pr.lotes.all %}
+                      <div class="d-flex justify-content-between align-items-center gp-lote-line">
+                        <span><i class="bi bi-tag me-1"></i>{{ lote.numero_lote }} · {{ lote.stock_actual }} uds</span>
+                        <span>
+                          {% if lote.costo_unitario %}
+                            Costo: <strong class="gp-lote-costo">${{ lote.costo_unitario|floatformat:0 }}</strong>
+                          {% else %}
+                            Sin costo
+                          {% endif %}
+                        </span>
+                      </div>
+                    {% endfor %}
+                  </div>
+                {% empty %}
+                  <div class="px-3 py-2 gp-empty-pres">Sin presentaciones registradas.</div>
                 {% endfor %}
               </div>
-              {% empty %}
-              <div class="px-3 py-2 gp-empty-pres">Sin presentaciones registradas.</div>
-              {% endfor %}
+
             </div>
-
-          </div>
           {% endwith %}
-          {% endfor %}
+        {% endfor %}
 
-          <div class="gp-md-empty-state{% if productos %} d-none{% endif %}" id="gpDetalleVacio">
-            <i class="bi bi-box-seam fs-1 d-block mb-3 opacity-50"></i>
-            Selecciona un producto de la lista para ver su detalle.
-          </div>
+        <div class="gp-md-empty-state{% if productos %} d-none{% endif %}" id="gpDetalleVacio">
+          <i class="bi bi-box-seam fs-1 d-block mb-3 opacity-50"></i>
+          Selecciona un producto de la lista para ver su detalle.
         </div>
-
       </div>
+
     </div>
   </div>
+</div>
 </div>
 
 <!-- ══ MODALES POR PRODUCTO (Editar) ══ -->
 {% for p in productos %}
 
-<div class="modal fade" id="modalEditar{{ p.pk }}" tabindex="-1">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2 gp-icon-blue"></i>Editar Producto</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-      <form method="POST" action="{% url 'producto_editar' p.pk %}">
-        {% csrf_token %}
-        <div class="modal-body p-4">
-          <div class="row g-3">
-            <div class="col-md-12">
-              <label class="form-label small fw-semibold gp-label-muted-sm">Nombre</label>
-              <input type="text" name="nombre" class="form-control prod-input" value="{{ p.nombre }}" required data-validar-nombre>
-            </div>
-            <div class="col-12">
-              <label class="form-label small fw-semibold gp-label-muted-sm">Categoría</label>
-              <div class="dropdown w-100">
-                <button class="btn dropdown-toggle w-100 text-start prod-input" type="button"
-                        id="editProd-cat-btn-{{ p.pk }}" data-bs-toggle="dropdown">
+  <div class="modal fade" id="modalEditar{{ p.pk }}" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2 gp-icon-blue"></i>Editar Producto</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form method="POST" action="{% url 'producto_editar' p.pk %}">
+          {% csrf_token %}
+          <div class="modal-body p-4">
+            <div class="row g-3">
+              <div class="col-md-12">
+                <label class="form-label small fw-semibold gp-label-muted-sm">Nombre</label>
+                <input type="text" name="nombre" class="form-control prod-input" value="{{ p.nombre }}" required data-validar-nombre>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold gp-label-muted-sm">Categoría</label>
+                <div class="dropdown w-100">
+                  <button class="btn dropdown-toggle w-100 text-start prod-input" type="button"
+                  id="editProd-cat-btn-{{ p.pk }}" data-bs-toggle="dropdown">
                   <span id="editProd-cat-label-{{ p.pk }}">
                     {% if p.categoria.subcategoria %}{{ p.categoria.nombre }}{% else %}{{ p.categoria.nombre }} (Principal){% endif %}
                   </span>
@@ -340,36 +340,36 @@
                     <li><h6 class="dropdown-header gp-cat-header">{{ main_cat.nombre }}</h6></li>
                     <li>
                       <a class="dropdown-item edit-prod-cat-item gp-cat-item {% if main_cat.pk == p.categoria.pk %}active{% endif %}" href="#"
-                         data-value="{{ main_cat.pk }}" data-target="{{ p.pk }}">
-                        {{ main_cat.nombre }} (Principal)
-                      </a>
-                    </li>
-                    {% for sub_cat in main_cat.subcategorias.all %}
+                      data-value="{{ main_cat.pk }}" data-target="{{ p.pk }}">
+                      {{ main_cat.nombre }} (Principal)
+                    </a>
+                  </li>
+                  {% for sub_cat in main_cat.subcategorias.all %}
                     <li>
                       <a class="dropdown-item edit-prod-cat-item gp-cat-item-sub {% if sub_cat.pk == p.categoria.pk %}active{% endif %}" href="#"
-                         data-value="{{ sub_cat.pk }}" data-target="{{ p.pk }}">
-                        {{ sub_cat.nombre }}
-                      </a>
-                    </li>
-                    {% endfor %}
-                  {% endfor %}
-                </ul>
-                <input type="hidden" name="categoria" id="editProd-cat-hidden-{{ p.pk }}" value="{{ p.categoria.pk }}">
-              </div>
-            </div>
-            <div class="col-12">
-              <label class="form-label small fw-semibold gp-label-muted-sm">Descripción</label>
-              <textarea name="descripcion" class="form-control prod-input" rows="2">{{ p.descripcion }}</textarea>
-            </div>
+                      data-value="{{ sub_cat.pk }}" data-target="{{ p.pk }}">
+                      {{ sub_cat.nombre }}
+                    </a>
+                  </li>
+                {% endfor %}
+              {% endfor %}
+            </ul>
+            <input type="hidden" name="categoria" id="editProd-cat-hidden-{{ p.pk }}" value="{{ p.categoria.pk }}">
           </div>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn rounded-pill px-4 gp-btn-outline-blue" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn rounded-pill fw-bold px-4 gp-btn-fill-blue">Guardar cambios</button>
+        <div class="col-12">
+          <label class="form-label small fw-semibold gp-label-muted-sm">Descripción</label>
+          <textarea name="descripcion" class="form-control prod-input" rows="2">{{ p.descripcion }}</textarea>
         </div>
-      </form>
+      </div>
     </div>
-  </div>
+    <div class="modal-footer">
+      <button type="button" class="btn rounded-pill px-4 gp-btn-outline-blue" data-bs-dismiss="modal">Cancelar</button>
+      <button type="submit" class="btn rounded-pill fw-bold px-4 gp-btn-fill-blue">Guardar cambios</button>
+    </div>
+  </form>
+</div>
+</div>
 </div>
 
 {% endfor %}
@@ -403,127 +403,127 @@
             </div>
           </div>
         </div>
-            <div class="p-3 mb-3 rounded-3 cat-card-bg">
-  <div class="d-flex align-items-center gap-3 mb-3">
-    <div class="text-center scan-icono-col">
-      <i class="bi bi-upc-scan fs-2 comparativa-valor-sistema"></i>
-    </div>
-    <div class="flex-grow-1">
-      <div class="inv-label mb-1">Producto seleccionado</div>
-      <div id="scan-producto-nombre" class="fw-semibold scan-nombre-texto">
-        — Haz clic en una fila con detalle registrado —
-      </div>
-    </div>
-  </div>
-
-  <div class="scan-campos-row">
-    <div class="scan-campo">
-      <label class="scan-campo-label">Código</label>
-      <input type="text" id="scan-input" class="form-control inv-input scan-input-mono"
-             placeholder="Escanea o escribe…" disabled>
-    </div>
-    <div class="scan-campo d-none" id="scan-campo-marca">
-      <label class="scan-campo-label">Marca</label>
-      <select id="scan-marca" class="form-select inv-input" disabled>
-        <option value="">Marca…</option>
-        {% for m in marcas %}
-        <option value="{{ m.pk }}">{{ m.nombre }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div class="scan-campo d-none" id="scan-campo-fecha">
-      <label class="scan-campo-label">Vencimiento</label>
-      <input type="date" id="scan-fecha-venc" class="form-control inv-input" disabled>
-    </div>
-    <div class="scan-campo scan-campo-botones">
-      <label class="scan-campo-label">&nbsp;</label>
-      <div class="d-flex gap-2">
-        <button type="button" id="scan-guardar" class="btn rounded-pill fw-bold px-4 scan-guardar-btn" disabled>
-          <i class="bi bi-save2 me-1"></i>Guardar
-        </button>
-        <button type="button" id="scan-camara-btn" class="btn rounded-pill px-3 btn-outline-azul" disabled title="Escanear con cámara">
-          <i class="bi bi-camera-fill"></i>
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
-        <div id="scan-camara-panel" class="d-none mb-3 text-center">
-          <video id="scan-video" class="rounded-3 w-100 scan-video" playsinline muted></video>
-          <div id="scan-camara-estado" class="text-muted small mt-2">Apunta la cámara al código de barras…</div>
-        </div>
-
-                <!-- Buscador + botón de filtros -->
-        <div class="d-flex gap-2 align-items-center mb-2">
-          <div class="gp-search-wrap flex-grow-1">
-            <i class="bi bi-search gp-search-icon"></i>
-            <input type="text" id="buscadorCodigos" class="gp-search-input"
-              placeholder="Buscar por producto, categoría o código…" autocomplete="off">
+        <div class="p-3 mb-3 rounded-3 cat-card-bg">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="text-center scan-icono-col">
+              <i class="bi bi-upc-scan fs-2 comparativa-valor-sistema"></i>
+            </div>
+            <div class="flex-grow-1">
+              <div class="inv-label mb-1">Producto seleccionado</div>
+              <div id="scan-producto-nombre" class="fw-semibold scan-nombre-texto">
+                — Haz clic en una fila con detalle registrado —
+              </div>
+            </div>
           </div>
-          <button type="button" class="btn rounded-pill px-3 btn-outline-azul d-inline-flex align-items-center gap-1 flex-shrink-0"
-                  data-bs-toggle="collapse" data-bs-target="#filtrosCodigos"
-                  aria-expanded="false" aria-controls="filtrosCodigos" title="Filtrar">
-            <i class="bi bi-funnel"></i><span>Filtros</span>
-            <i class="bi bi-chevron-down gp-filtro-chevron"></i>
-          </button>
-        </div>
 
-        <!-- Panel desplegable de filtros -->
-        <div class="collapse" id="filtrosCodigos">
-          <div class="gp-filtros-panel mb-3">
-            <div class="row g-2 align-items-end">
-              <div class="col-md-5">
-                <label class="scan-campo-label" for="filtroCodCategoria">Categoría</label>
-                <select id="filtroCodCategoria" class="form-select inv-input">
-                  <option value="">Todas</option>
-                </select>
-              </div>
-              <div class="col-md-4">
-                <label class="scan-campo-label" for="filtroCodEstado">Estado</label>
-                <select id="filtroCodEstado" class="form-select inv-input">
-                  <option value="">Todos</option>
-                  <option value="Registrado">Registrado</option>
-                  <option value="Sin código">Sin código</option>
-                </select>
-              </div>
-              <div class="col-md-3">
-                <button type="button" id="filtroCodLimpiar" class="btn rounded-pill px-3 btn-outline-azul w-100">
-                  <i class="bi bi-x-circle me-1"></i>Limpiar
+          <div class="scan-campos-row">
+            <div class="scan-campo">
+              <label class="scan-campo-label">Código</label>
+              <input type="text" id="scan-input" class="form-control inv-input scan-input-mono"
+              placeholder="Escanea o escribe…" disabled>
+            </div>
+            <div class="scan-campo d-none" id="scan-campo-marca">
+              <label class="scan-campo-label">Marca</label>
+              <select id="scan-marca" class="form-select inv-input" disabled>
+                <option value="">Marca…</option>
+                {% for m in marcas %}
+                  <option value="{{ m.pk }}">{{ m.nombre }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="scan-campo d-none" id="scan-campo-fecha">
+              <label class="scan-campo-label">Vencimiento</label>
+              <input type="date" id="scan-fecha-venc" class="form-control inv-input" disabled>
+            </div>
+            <div class="scan-campo scan-campo-botones">
+              <label class="scan-campo-label">&nbsp;</label>
+              <div class="d-flex gap-2">
+                <button type="button" id="scan-guardar" class="btn rounded-pill fw-bold px-4 scan-guardar-btn" disabled>
+                  <i class="bi bi-save2 me-1"></i>Guardar
+                </button>
+                <button type="button" id="scan-camara-btn" class="btn rounded-pill px-3 btn-outline-azul" disabled title="Escanear con cámara">
+                  <i class="bi bi-camera-fill"></i>
                 </button>
               </div>
             </div>
           </div>
         </div>
+        <div id="scan-camara-panel" class="d-none mb-3 text-center">
+          <video id="scan-video" class="rounded-3 w-100 scan-video" playsinline muted></video>
+          <div id="scan-camara-estado" class="text-muted small mt-2">Apunta la cámara al código de barras…</div>
+        </div>
 
-        <div class="table-responsive">
-          <table class="cys-inv-table table align-middle mb-0 inv-table w-100" id="tabla-codigos">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Producto</th>
-                <th>Categoría</th>
-                <th class="text-center">Estado</th>
-                <th class="text-center">Código registrado</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for p in productos %}
+        <!-- Buscador + botón de filtros -->
+        <div class="d-flex gap-2 align-items-center mb-2">
+          <div class="gp-search-wrap flex-grow-1">
+            <i class="bi bi-search gp-search-icon"></i>
+            <input type="text" id="buscadorCodigos" class="gp-search-input"
+            placeholder="Buscar por producto, categoría o código…" autocomplete="off">
+          </div>
+          <button type="button" class="btn rounded-pill px-3 btn-outline-azul d-inline-flex align-items-center gap-1 flex-shrink-0"
+          data-bs-toggle="collapse" data-bs-target="#filtrosCodigos"
+          aria-expanded="false" aria-controls="filtrosCodigos" title="Filtrar">
+          <i class="bi bi-funnel"></i><span>Filtros</span>
+          <i class="bi bi-chevron-down gp-filtro-chevron"></i>
+        </button>
+      </div>
+
+      <!-- Panel desplegable de filtros -->
+      <div class="collapse" id="filtrosCodigos">
+        <div class="gp-filtros-panel mb-3">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-5">
+              <label class="scan-campo-label" for="filtroCodCategoria">Categoría</label>
+              <select id="filtroCodCategoria" class="form-select inv-input">
+                <option value="">Todas</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="scan-campo-label" for="filtroCodEstado">Estado</label>
+              <select id="filtroCodEstado" class="form-select inv-input">
+                <option value="">Todos</option>
+                <option value="Registrado">Registrado</option>
+                <option value="Sin código">Sin código</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <button type="button" id="filtroCodLimpiar" class="btn rounded-pill px-3 btn-outline-azul w-100">
+                <i class="bi bi-x-circle me-1"></i>Limpiar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="cys-inv-table table align-middle mb-0 inv-table w-100" id="tabla-codigos">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Producto</th>
+              <th>Categoría</th>
+              <th class="text-center">Estado</th>
+              <th class="text-center">Código registrado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in productos %}
               {% with detalle=p.detalle_principal %}
-              <tr
+                <tr
                 {% if detalle %}
-                class="scan-row fila-clickable"
-                data-pk="{{ detalle.pk }}"
-                data-nombre="{{ p.nombre }}"
-                data-codigo="{{ detalle.codigo_barras }}"
-                data-url="{% url 'guardar_codigo' detalle.pk %}"
+                  class="scan-row fila-clickable"
+                  data-pk="{{ detalle.pk }}"
+                  data-nombre="{{ p.nombre }}"
+                  data-codigo="{{ detalle.codigo_barras }}"
+                  data-url="{% url 'guardar_codigo' detalle.pk %}"
                 {% else %}
-                class="scan-row fila-clickable fila-sin-detalle"
-                data-pk=""
-                data-nombre="{{ p.nombre }}"
-                data-codigo=""
-                data-url="{% url 'detalle_producto_crear_rapido' p.pk %}"
+                  class="scan-row fila-clickable fila-sin-detalle"
+                  data-pk=""
+                  data-nombre="{{ p.nombre }}"
+                  data-codigo=""
+                  data-url="{% url 'detalle_producto_crear_rapido' p.pk %}"
                 {% endif %}
-              >
+                >
                 <td class="text-muted small">{{ forloop.counter }}</td>
                 <td class="fw-semibold small">{{ p.nombre }}</td>
                 <td class="text-muted small">{{ p.categoria.nombre }}</td>
@@ -542,17 +542,17 @@
                   {% endif %}
                 </td>
               </tr>
-              {% endwith %}
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div class="modal-footer inv-modal-footer">
-        <button type="button" class="btn rounded-pill px-4 btn-outline-azul" data-bs-dismiss="modal">Cerrar</button>
-      </div>
+            {% endwith %}
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
   </div>
+  <div class="modal-footer inv-modal-footer">
+    <button type="button" class="btn rounded-pill px-4 btn-outline-azul" data-bs-dismiss="modal">Cerrar</button>
+  </div>
+</div>
+</div>
 </div>
 
 <!-- Modal de confirmación -->
@@ -583,25 +583,25 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
-<script src="{% static 'js/datatables.min.js' %}"></script>
-<script src="{% static 'vendor/html5-qrcode/html5-qrcode.min.js' %}"></script>
-<script src="{% static 'js/validaciones/validar_nombre.js' %}"></script>
-<script src="{% static 'js/detalle_producto/detalle_producto.js' %}"></script>
-<script src="{% static 'js/detalle_producto/detalle_producto_masterdetail.js' %}"></script>
-<script>
-  const GP_URL_EXPORTAR = "{% url 'detalle_producto_exportar' 'FORMATO' %}";
+  <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+  <script src="{% static 'js/datatables.min.js' %}"></script>
+  <script src="{% static 'vendor/html5-qrcode/html5-qrcode.min.js' %}"></script>
+  <script src="{% static 'js/validaciones/validar_nombre.js' %}"></script>
+  <script src="{% static 'js/detalle_producto/detalle_producto.js' %}"></script>
+  <script src="{% static 'js/detalle_producto/detalle_producto_masterdetail.js' %}"></script>
+  <script>
+    const GP_URL_EXPORTAR = "{% url 'detalle_producto_exportar' 'FORMATO' %}";
 
-  function gpExportar(formato) {
+    function gpExportar(formato) {
     const q = document.getElementById('buscadorProductos').value.trim();
     let url = GP_URL_EXPORTAR.replace('FORMATO', formato);
     if (q) url += '?q=' + encodeURIComponent(q);
 
     if (formato === 'imprimir') {
-      window.open(url, '_blank');   // abre la vista de impresión en otra pestaña
+    window.open(url, '_blank');   // abre la vista de impresión en otra pestaña
     } else {
-      window.location.href = url;   // descarga Excel / PDF
+    window.location.href = url;   // descarga Excel / PDF
     }
-  }
-</script>
+    }
+  </script>
 {% endblock %}

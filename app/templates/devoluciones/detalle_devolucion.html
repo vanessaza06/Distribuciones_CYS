@@ -8,391 +8,391 @@
 {% block nav_detalle_devolucion %}active{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/devoluciones/devoluciones.css' %}?v=20261203f">
-<link rel="stylesheet" href="{% static 'css/devoluciones/detalle_devolucion.css' %}?v=20261203f">
+  <link rel="stylesheet" href="{% static 'css/devoluciones/devoluciones.css' %}?v=20261203f">
+  <link rel="stylesheet" href="{% static 'css/devoluciones/detalle_devolucion.css' %}?v=20261203f">
 {% endblock %}
 
 {% block content %}
-<div class="dev-page dev-detail-page container-fluid">
-  <div class="dev-detail-container">
+  <div class="dev-page dev-detail-page container-fluid">
+    <div class="dev-detail-container">
 
-    <!-- BARRA SUPERIOR -->
-    <div class="dd-topbar">
-      <a href="{% url 'lista_devoluciones' %}" class="dd-back-link">
-        <i class="bi bi-arrow-left"></i> Volver a Devoluciones
-      </a>
+      <!-- BARRA SUPERIOR -->
+      <div class="dd-topbar">
+        <a href="{% url 'lista_devoluciones' %}" class="dd-back-link">
+          <i class="bi bi-arrow-left"></i> Volver a Devoluciones
+        </a>
 
-      <div class="dd-export-wrap d-flex align-items-center gap-2">
-        <div class="dropdown">
-          <button class="btn dd-btn-exportar dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">
-            <i class="bi bi-box-arrow-up"></i> Exportar
-          </button>
-          <ul class="dropdown-menu dropdown-menu-end dd-dropdown-export">
-            <li>
-              <a class="dropdown-item" href="?export=excel">
-                <i class="bi bi-file-earmark-excel"></i> Excel
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item" href="?export=pdf">
-                <i class="bi bi-file-earmark-pdf"></i> PDF
-              </a>
-            </li>
-            <li>
-              <button class="dropdown-item btn-print-action" type="button">
-                <i class="bi bi-printer"></i> Imprimir
-              </button>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- ENCABEZADO -->
-    <header class="dd-hero" aria-label="Encabezado devolución">
-      <div class="dd-hero__left">
-        <span class="dd-hero__badge">Devolución de Cliente</span>
-        <div class="dd-hero__title-row">
-          <h1 class="dd-hero__num">{{ devolucion.numero }}</h1>
-          {% if devolucion.estado == 'completada' %}
-            <span class="dd-estado dd-estado--completada">
-              <i class="bi bi-check-circle-fill"></i> Completada
-            </span>
-          {% elif devolucion.estado == 'pendiente' %}
-            <span class="dd-estado dd-estado--pendiente">
-              <i class="bi bi-clock-history"></i> Pendiente
-            </span>
-          {% elif devolucion.estado == 'rechazada' %}
-            <span class="dd-estado dd-estado--rechazada">
-              <i class="bi bi-x-circle-fill"></i> Rechazada
-            </span>
-          {% else %}
-            <span class="dd-estado dd-estado--activo">{{ devolucion.estado|capfirst }}</span>
-          {% endif %}
-        </div>
-        <p class="dd-hero__sub">
-          <span><i class="bi bi-calendar3"></i>{{ devolucion.fecha|date:"d/m/Y, H:i" }}</span>
-          {% if devolucion.usuario %}
-            <span>·</span>
-            <span><i class="bi bi-person"></i>{{ devolucion.usuario.nombre }} {{ devolucion.usuario.apellido }}</span>
-          {% endif %}
-          <span>·</span>
-          <span><i class="bi bi-receipt"></i>Venta #{{ devolucion.venta.pk }}</span>
-        </p>
-      </div>
-
-      <div class="dd-hero__total-box">
-        <span>Total devuelto</span>
-        <strong>{{ devolucion.total_devuelto|cop }}</strong>
-        <small>{{ devolucion.detalles.count }} ítem{{ devolucion.detalles.count|pluralize:"s" }}</small>
-      </div>
-    </header>
-
-    <!-- LAYOUT PRINCIPAL -->
-    <div class="dd-layout">
-
-      <!-- COLUMNA PRINCIPAL -->
-      <div class="dd-col-main">
-
-        <!-- 1. Información general -->
-        <section class="dd-card" aria-labelledby="sec-info">
-          <div class="dd-card__head">
-            <h3 id="sec-info"><i class="bi bi-info-circle"></i> Información General</h3>
+        <div class="dd-export-wrap d-flex align-items-center gap-2">
+          <div class="dropdown">
+            <button class="btn dd-btn-exportar dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">
+              <i class="bi bi-box-arrow-up"></i> Exportar
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end dd-dropdown-export">
+              <li>
+                <a class="dropdown-item" href="?export=excel">
+                  <i class="bi bi-file-earmark-excel"></i> Excel
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="?export=pdf">
+                  <i class="bi bi-file-earmark-pdf"></i> PDF
+                </a>
+              </li>
+              <li>
+                <button class="dropdown-item btn-print-action" type="button">
+                  <i class="bi bi-printer"></i> Imprimir
+                </button>
+              </li>
+            </ul>
           </div>
-          <div class="dd-card__body">
-            <div class="dd-info-grid">
+        </div>
+      </div>
 
-              <div class="dd-info-item">
-                <div class="dd-info-label">Cliente</div>
-                <div class="dd-info-value">
-                  {% if devolucion.venta.cliente %}{{ devolucion.venta.cliente.nombre }}{% else %}Consumidor final{% endif %}
-                </div>
-                {% if devolucion.venta.cliente.email %}
-                <div class="dd-info-sub">{{ devolucion.venta.cliente.email }}</div>
-                {% endif %}
-              </div>
+      <!-- ENCABEZADO -->
+      <header class="dd-hero" aria-label="Encabezado devolución">
+        <div class="dd-hero__left">
+          <span class="dd-hero__badge">Devolución de Cliente</span>
+          <div class="dd-hero__title-row">
+            <h1 class="dd-hero__num">{{ devolucion.numero }}</h1>
+            {% if devolucion.estado == 'completada' %}
+              <span class="dd-estado dd-estado--completada">
+                <i class="bi bi-check-circle-fill"></i> Completada
+              </span>
+            {% elif devolucion.estado == 'pendiente' %}
+              <span class="dd-estado dd-estado--pendiente">
+                <i class="bi bi-clock-history"></i> Pendiente
+              </span>
+            {% elif devolucion.estado == 'rechazada' %}
+              <span class="dd-estado dd-estado--rechazada">
+                <i class="bi bi-x-circle-fill"></i> Rechazada
+              </span>
+            {% else %}
+              <span class="dd-estado dd-estado--activo">{{ devolucion.estado|capfirst }}</span>
+            {% endif %}
+          </div>
+          <p class="dd-hero__sub">
+            <span><i class="bi bi-calendar3"></i>{{ devolucion.fecha|date:"d/m/Y, H:i" }}</span>
+            {% if devolucion.usuario %}
+              <span>·</span>
+              <span><i class="bi bi-person"></i>{{ devolucion.usuario.nombre }} {{ devolucion.usuario.apellido }}</span>
+            {% endif %}
+            <span>·</span>
+            <span><i class="bi bi-receipt"></i>Venta #{{ devolucion.venta.pk }}</span>
+          </p>
+        </div>
 
-              <div class="dd-info-item">
-                <div class="dd-info-label">Motivo</div>
-                <div class="dd-info-value">{{ devolucion.get_motivo_display }}</div>
-              </div>
+        <div class="dd-hero__total-box">
+          <span>Total devuelto</span>
+          <strong>{{ devolucion.total_devuelto|cop }}</strong>
+          <small>{{ devolucion.detalles.count }} ítem{{ devolucion.detalles.count|pluralize:"s" }}</small>
+        </div>
+      </header>
 
-              <div class="dd-info-item">
-                <div class="dd-info-label">Solución aplicada</div>
-                <div class="dd-info-value">
-                  {% if devolucion.tipo_devolucion == 'cambio' %}
-                    Cambio de producto
-                    {% if devolucion.cantidad_cambio > 0 %}
-                    <div class="dd-info-sub">Cantidad: {{ devolucion.cantidad_cambio }} unidades</div>
-                    {% endif %}
-                  {% elif devolucion.tipo_devolucion == 'nota_credito' %}
-                    Nota de crédito
-                  {% elif devolucion.tipo_devolucion == 'reembolso' %}
-                    Reembolso de dinero
-                    {% if devolucion.metodo_pago_devolucion %}
-                    <div class="dd-info-sub">Vía: {{ devolucion.metodo_pago_devolucion|capfirst }}</div>
-                    {% endif %}
-                  {% else %}
-                    {{ devolucion.tipo_devolucion|capfirst|default:"—" }}
+      <!-- LAYOUT PRINCIPAL -->
+      <div class="dd-layout">
+
+        <!-- COLUMNA PRINCIPAL -->
+        <div class="dd-col-main">
+
+          <!-- 1. Información general -->
+          <section class="dd-card" aria-labelledby="sec-info">
+            <div class="dd-card__head">
+              <h3 id="sec-info"><i class="bi bi-info-circle"></i> Información General</h3>
+            </div>
+            <div class="dd-card__body">
+              <div class="dd-info-grid">
+
+                <div class="dd-info-item">
+                  <div class="dd-info-label">Cliente</div>
+                  <div class="dd-info-value">
+                    {% if devolucion.venta.cliente %}{{ devolucion.venta.cliente.nombre }}{% else %}Consumidor final{% endif %}
+                  </div>
+                  {% if devolucion.venta.cliente.email %}
+                    <div class="dd-info-sub">{{ devolucion.venta.cliente.email }}</div>
                   {% endif %}
                 </div>
-              </div>
 
-              <div class="dd-info-item">
-                <div class="dd-info-label">Fecha de registro</div>
-                <div class="dd-info-value">{{ devolucion.fecha|date:"d/m/Y" }}</div>
-                <div class="dd-info-sub">{{ devolucion.fecha|date:"H:i" }} hrs</div>
-              </div>
-
-              {% if devolucion.usuario %}
-              <div class="dd-info-item">
-                <div class="dd-info-label">Registrado por</div>
-                <div class="dd-info-value">{{ devolucion.usuario.nombre }} {{ devolucion.usuario.apellido }}</div>
-                <div class="dd-info-sub">{{ devolucion.usuario.rol|default:"Empleado" }}</div>
-              </div>
-              {% endif %}
-
-              <div class="dd-info-item">
-                <div class="dd-info-label">Estado</div>
-                <div class="dd-info-value">
-                  {% if devolucion.estado == 'completada' %}<span class="text-estado-completada">Completada</span>
-                  {% elif devolucion.estado == 'pendiente' %}<span class="text-estado-pendiente">Pendiente</span>
-                  {% elif devolucion.estado == 'rechazada' %}<span class="text-estado-rechazada">Rechazada</span>
-                  {% else %}{{ devolucion.estado|capfirst }}{% endif %}
+                <div class="dd-info-item">
+                  <div class="dd-info-label">Motivo</div>
+                  <div class="dd-info-value">{{ devolucion.get_motivo_display }}</div>
                 </div>
+
+                <div class="dd-info-item">
+                  <div class="dd-info-label">Solución aplicada</div>
+                  <div class="dd-info-value">
+                    {% if devolucion.tipo_devolucion == 'cambio' %}
+                      Cambio de producto
+                      {% if devolucion.cantidad_cambio > 0 %}
+                        <div class="dd-info-sub">Cantidad: {{ devolucion.cantidad_cambio }} unidades</div>
+                      {% endif %}
+                    {% elif devolucion.tipo_devolucion == 'nota_credito' %}
+                      Nota de crédito
+                    {% elif devolucion.tipo_devolucion == 'reembolso' %}
+                      Reembolso de dinero
+                      {% if devolucion.metodo_pago_devolucion %}
+                        <div class="dd-info-sub">Vía: {{ devolucion.metodo_pago_devolucion|capfirst }}</div>
+                      {% endif %}
+                    {% else %}
+                      {{ devolucion.tipo_devolucion|capfirst|default:"—" }}
+                    {% endif %}
+                  </div>
+                </div>
+
+                <div class="dd-info-item">
+                  <div class="dd-info-label">Fecha de registro</div>
+                  <div class="dd-info-value">{{ devolucion.fecha|date:"d/m/Y" }}</div>
+                  <div class="dd-info-sub">{{ devolucion.fecha|date:"H:i" }} hrs</div>
+                </div>
+
+                {% if devolucion.usuario %}
+                  <div class="dd-info-item">
+                    <div class="dd-info-label">Registrado por</div>
+                    <div class="dd-info-value">{{ devolucion.usuario.nombre }} {{ devolucion.usuario.apellido }}</div>
+                    <div class="dd-info-sub">{{ devolucion.usuario.rol|default:"Empleado" }}</div>
+                  </div>
+                {% endif %}
+
+                <div class="dd-info-item">
+                  <div class="dd-info-label">Estado</div>
+                  <div class="dd-info-value">
+                    {% if devolucion.estado == 'completada' %}<span class="text-estado-completada">Completada</span>
+                    {% elif devolucion.estado == 'pendiente' %}<span class="text-estado-pendiente">Pendiente</span>
+                    {% elif devolucion.estado == 'rechazada' %}<span class="text-estado-rechazada">Rechazada</span>
+                    {% else %}{{ devolucion.estado|capfirst }}{% endif %}
+                  </div>
+                </div>
+
               </div>
 
+              {% if devolucion.observaciones %}
+                <div class="dd-obs">
+                  <i class="bi bi-chat-left-text"></i>
+                  <div>
+                    <strong class="dd-obs-title">Observaciones</strong>
+                    <p class="dd-obs-text">{{ devolucion.observaciones }}</p>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          </section>
+
+          <!-- 2. Productos devueltos -->
+          <section class="dd-card" aria-labelledby="sec-productos">
+            <div class="dd-card__head">
+              <h3 id="sec-productos"><i class="bi bi-box-seam"></i> Productos Devueltos</h3>
+              <span class="dd-badge">{{ devolucion.detalles.count }} ítem{{ devolucion.detalles.count|pluralize:"s" }}</span>
             </div>
 
-            {% if devolucion.observaciones %}
-            <div class="dd-obs">
-              <i class="bi bi-chat-left-text"></i>
-              <div>
-                <strong class="dd-obs-title">Observaciones</strong>
-                <p class="dd-obs-text">{{ devolucion.observaciones }}</p>
+            {% if devolucion.detalles.all %}
+              <div class="table-responsive">
+                <table class="dd-prod-table" aria-label="Listado de productos devueltos">
+                  <thead>
+                    <tr>
+                      <th>Producto</th>
+                      <th>Presentación</th>
+                      <th class="text-center">Cantidad</th>
+                      <th class="text-end">Precio unit.</th>
+                      <th class="text-end">Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for item in devolucion.detalles.all %}
+                      <tr>
+                        <td>
+                          <div class="dd-prod-name">{{ item.producto.nombre|default:"—" }}</div>
+                          {% if item.producto.marca %}<div class="dd-prod-pres">{{ item.producto.marca }}</div>{% endif %}
+                        </td>
+                        <td>
+                          {% if item.presentacion %}{{ item.presentacion.nombre }}
+                          {% else %}<span class="dd-text-muted">—</span>{% endif %}
+                        </td>
+                        <td class="text-center"><span class="dd-qty-badge" data-dd-qty="{{ item.cantidad }}">{{ item.cantidad }}</span></td>
+                        <td class="text-end dd-text-muted">{{ item.precio_unitario|cop }}</td>
+                        <td class="dd-money">{{ item.subtotal|cop }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                  <tfoot>
+                    <tr class="dd-total-row">
+                      <td colspan="4" class="dd-table-subtotal-label">Total devuelto</td>
+                      <td class="dd-money dd-table-subtotal-val">{{ devolucion.total_devuelto|cop }}</td>
+                    </tr>
+                  </tfoot>
+                </table>
               </div>
-            </div>
+            {% else %}
+              <div class="dd-empty">
+                <i class="bi bi-box"></i>
+                <strong>Sin productos registrados</strong>
+                <span>No se encontraron detalles para esta devolución.</span>
+              </div>
             {% endif %}
-          </div>
-        </section>
+          </section>
 
-        <!-- 2. Productos devueltos -->
-        <section class="dd-card" aria-labelledby="sec-productos">
-          <div class="dd-card__head">
-            <h3 id="sec-productos"><i class="bi bi-box-seam"></i> Productos Devueltos</h3>
-            <span class="dd-badge">{{ devolucion.detalles.count }} ítem{{ devolucion.detalles.count|pluralize:"s" }}</span>
-          </div>
+        </div>
 
-          {% if devolucion.detalles.all %}
-          <div class="table-responsive">
-            <table class="dd-prod-table" aria-label="Listado de productos devueltos">
-              <thead>
-                <tr>
-                  <th>Producto</th>
-                  <th>Presentación</th>
-                  <th class="text-center">Cantidad</th>
-                  <th class="text-end">Precio unit.</th>
-                  <th class="text-end">Subtotal</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for item in devolucion.detalles.all %}
-                <tr>
-                  <td>
-                    <div class="dd-prod-name">{{ item.producto.nombre|default:"—" }}</div>
-                    {% if item.producto.marca %}<div class="dd-prod-pres">{{ item.producto.marca }}</div>{% endif %}
-                  </td>
-                  <td>
-                    {% if item.presentacion %}{{ item.presentacion.nombre }}
-                    {% else %}<span class="dd-text-muted">—</span>{% endif %}
-                  </td>
-                  <td class="text-center"><span class="dd-qty-badge" data-dd-qty="{{ item.cantidad }}">{{ item.cantidad }}</span></td>
-                  <td class="text-end dd-text-muted">{{ item.precio_unitario|cop }}</td>
-                  <td class="dd-money">{{ item.subtotal|cop }}</td>
-                </tr>
-                {% endfor %}
-              </tbody>
-              <tfoot>
-                <tr class="dd-total-row">
-                  <td colspan="4" class="dd-table-subtotal-label">Total devuelto</td>
-                  <td class="dd-money dd-table-subtotal-val">{{ devolucion.total_devuelto|cop }}</td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-          {% else %}
-          <div class="dd-empty">
-            <i class="bi bi-box"></i>
-            <strong>Sin productos registrados</strong>
-            <span>No se encontraron detalles para esta devolución.</span>
-          </div>
-          {% endif %}
-        </section>
+        <!-- SIDEBAR -->
+        <aside class="dd-sidebar" aria-label="Panel lateral">
+
+          <!-- Resumen financiero -->
+          <section class="dd-card" aria-labelledby="sec-resumen">
+            <div class="dd-card__head">
+              <h3 id="sec-resumen"><i class="bi bi-calculator"></i> Resumen</h3>
+            </div>
+            <div class="dd-card__body">
+              <div class="dd-resumen-item">
+                <span>Ítems devueltos</span>
+                <strong>{{ devolucion.detalles.count }}</strong>
+              </div>
+              <div class="dd-resumen-item">
+                <span>Total unidades</span>
+                <strong id="ddTotalUnidades">{% for item in devolucion.detalles.all %}{{ item.cantidad }}{% if not forloop.last %} + {% endif %}{% empty %}0{% endfor %}</strong>
+              </div>
+              <div class="dd-resumen-item">
+                <span>Solución</span>
+                <strong>
+                  {% if devolucion.tipo_devolucion == 'cambio' %}Cambio
+                  {% elif devolucion.tipo_devolucion == 'nota_credito' %}Nota crédito
+                  {% elif devolucion.tipo_devolucion == 'reembolso' %}Reembolso
+                  {% else %}{{ devolucion.tipo_devolucion|capfirst|default:"—" }}{% endif %}
+                </strong>
+              </div>
+              {% if devolucion.tipo_devolucion == 'reembolso' and devolucion.metodo_pago_devolucion %}
+                <div class="dd-resumen-item">
+                  <span>Medio de pago</span>
+                  <strong>{{ devolucion.metodo_pago_devolucion|capfirst }}</strong>
+                </div>
+              {% endif %}
+              <div class="dd-resumen-item dd-resumen-total-item">
+                <span class="dd-font-bold">Total devuelto</span>
+                <strong class="dd-money dd-money-lg">{{ devolucion.total_devuelto|cop }}</strong>
+              </div>
+            </div>
+          </section>
+
+          <!-- Venta original -->
+          <section class="dd-card" aria-labelledby="sec-venta">
+            <div class="dd-card__head">
+              <h3 id="sec-venta"><i class="bi bi-receipt"></i> Venta Original</h3>
+            </div>
+            <div class="dd-card__body">
+              <a href="{% url 'ventas_lista' %}" class="dd-venta-link">
+                <div class="dd-venta-link__icon"><i class="bi bi-bag-check"></i></div>
+                <div>
+                  <strong>Venta #{{ devolucion.venta.pk }}</strong>
+                  <small>{{ devolucion.venta.fecha|date:"d/m/Y, H:i" }}</small>
+                  <small class="dd-venta-total">{{ devolucion.venta.total_venta|cop }}</small>
+                </div>
+                <i class="bi bi-arrow-up-right dd-arr"></i>
+              </a>
+            </div>
+          </section>
+
+          <!-- Cronología -->
+          <section class="dd-card" aria-labelledby="sec-timeline">
+            <div class="dd-card__head">
+              <h3 id="sec-timeline"><i class="bi bi-clock-history"></i> Cronología</h3>
+            </div>
+            <div class="dd-card__body">
+              <div class="dd-timeline">
+                <div class="dd-timeline-item">
+                  <div class="dd-tl-icon dd-tl-icon--done"><i class="bi bi-bag-check"></i></div>
+                  <div class="dd-tl-text">
+                    <strong>Venta original</strong>
+                    <small>{{ devolucion.venta.fecha|date:"d/m/Y, H:i" }}</small>
+                  </div>
+                </div>
+                <div class="dd-timeline-item">
+                  <div class="dd-tl-icon dd-tl-icon--done"><i class="bi bi-arrow-return-left"></i></div>
+                  <div class="dd-tl-text">
+                    <strong>Solicitud registrada</strong>
+                    <small>{{ devolucion.fecha|date:"d/m/Y, H:i" }}</small>
+                  </div>
+                </div>
+                {% if devolucion.estado == 'completada' %}
+                  <div class="dd-timeline-item">
+                    <div class="dd-tl-icon dd-tl-icon--ok"><i class="bi bi-check-lg"></i></div>
+                    <div class="dd-tl-text">
+                      <strong>Devolución procesada</strong>
+                      <small>{{ devolucion.fecha|date:"d/m/Y, H:i" }}</small>
+                    </div>
+                  </div>
+                {% elif devolucion.estado == 'rechazada' %}
+                  <div class="dd-timeline-item">
+                    <div class="dd-tl-icon dd-tl-icon--bad"><i class="bi bi-x-lg"></i></div>
+                    <div class="dd-tl-text">
+                      <strong>Devolución rechazada</strong>
+                      <small>{{ devolucion.fecha|date:"d/m/Y, H:i" }}</small>
+                    </div>
+                  </div>
+                {% elif devolucion.estado == 'pendiente' %}
+                  <div class="dd-timeline-item">
+                    <div class="dd-tl-icon"><i class="bi bi-hourglass-split"></i></div>
+                    <div class="dd-tl-text">
+                      <strong>Pendiente de resolución</strong>
+                      <small>En espera</small>
+                    </div>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </section>
+
+          <!-- Acciones -->
+          <section class="dd-card" aria-labelledby="sec-acciones">
+            <div class="dd-card__head">
+              <h3 id="sec-acciones"><i class="bi bi-sliders"></i> Acciones</h3>
+            </div>
+            <div class="dd-card__body dd-card__body--compact">
+              <div class="dd-actions dd-actions--column">
+                <a href="{% url 'comprobante_devolucion' devolucion.pk %}" class="dd-btn dd-btn--primary dd-btn--block">
+                  <i class="bi bi-file-earmark-text"></i> Ver Comprobante
+                </a>
+                <button type="button" class="dd-btn dd-btn--secondary dd-btn--block btn-print-action" id="btnImprimirComprobante">
+                  <i class="bi bi-printer"></i> Imprimir Detalle
+                </button>
+              </div>
+            </div>
+          </section>
+
+        </aside>
 
       </div>
 
-      <!-- SIDEBAR -->
-      <aside class="dd-sidebar" aria-label="Panel lateral">
-
-        <!-- Resumen financiero -->
-        <section class="dd-card" aria-labelledby="sec-resumen">
-          <div class="dd-card__head">
-            <h3 id="sec-resumen"><i class="bi bi-calculator"></i> Resumen</h3>
-          </div>
-          <div class="dd-card__body">
-            <div class="dd-resumen-item">
-              <span>Ítems devueltos</span>
-              <strong>{{ devolucion.detalles.count }}</strong>
-            </div>
-            <div class="dd-resumen-item">
-              <span>Total unidades</span>
-              <strong id="ddTotalUnidades">{% for item in devolucion.detalles.all %}{{ item.cantidad }}{% if not forloop.last %} + {% endif %}{% empty %}0{% endfor %}</strong>
-            </div>
-            <div class="dd-resumen-item">
-              <span>Solución</span>
-              <strong>
-                {% if devolucion.tipo_devolucion == 'cambio' %}Cambio
-                {% elif devolucion.tipo_devolucion == 'nota_credito' %}Nota crédito
-                {% elif devolucion.tipo_devolucion == 'reembolso' %}Reembolso
-                {% else %}{{ devolucion.tipo_devolucion|capfirst|default:"—" }}{% endif %}
-              </strong>
-            </div>
-            {% if devolucion.tipo_devolucion == 'reembolso' and devolucion.metodo_pago_devolucion %}
-            <div class="dd-resumen-item">
-              <span>Medio de pago</span>
-              <strong>{{ devolucion.metodo_pago_devolucion|capfirst }}</strong>
-            </div>
-            {% endif %}
-            <div class="dd-resumen-item dd-resumen-total-item">
-              <span class="dd-font-bold">Total devuelto</span>
-              <strong class="dd-money dd-money-lg">{{ devolucion.total_devuelto|cop }}</strong>
-            </div>
-          </div>
-        </section>
-
-        <!-- Venta original -->
-        <section class="dd-card" aria-labelledby="sec-venta">
-          <div class="dd-card__head">
-            <h3 id="sec-venta"><i class="bi bi-receipt"></i> Venta Original</h3>
-          </div>
-          <div class="dd-card__body">
-            <a href="{% url 'ventas_lista' %}" class="dd-venta-link">
-              <div class="dd-venta-link__icon"><i class="bi bi-bag-check"></i></div>
-              <div>
-                <strong>Venta #{{ devolucion.venta.pk }}</strong>
-                <small>{{ devolucion.venta.fecha|date:"d/m/Y, H:i" }}</small>
-                <small class="dd-venta-total">{{ devolucion.venta.total_venta|cop }}</small>
-              </div>
-              <i class="bi bi-arrow-up-right dd-arr"></i>
-            </a>
-          </div>
-        </section>
-
-        <!-- Cronología -->
-        <section class="dd-card" aria-labelledby="sec-timeline">
-          <div class="dd-card__head">
-            <h3 id="sec-timeline"><i class="bi bi-clock-history"></i> Cronología</h3>
-          </div>
-          <div class="dd-card__body">
-            <div class="dd-timeline">
-              <div class="dd-timeline-item">
-                <div class="dd-tl-icon dd-tl-icon--done"><i class="bi bi-bag-check"></i></div>
-                <div class="dd-tl-text">
-                  <strong>Venta original</strong>
-                  <small>{{ devolucion.venta.fecha|date:"d/m/Y, H:i" }}</small>
-                </div>
-              </div>
-              <div class="dd-timeline-item">
-                <div class="dd-tl-icon dd-tl-icon--done"><i class="bi bi-arrow-return-left"></i></div>
-                <div class="dd-tl-text">
-                  <strong>Solicitud registrada</strong>
-                  <small>{{ devolucion.fecha|date:"d/m/Y, H:i" }}</small>
-                </div>
-              </div>
-              {% if devolucion.estado == 'completada' %}
-              <div class="dd-timeline-item">
-                <div class="dd-tl-icon dd-tl-icon--ok"><i class="bi bi-check-lg"></i></div>
-                <div class="dd-tl-text">
-                  <strong>Devolución procesada</strong>
-                  <small>{{ devolucion.fecha|date:"d/m/Y, H:i" }}</small>
-                </div>
-              </div>
-              {% elif devolucion.estado == 'rechazada' %}
-              <div class="dd-timeline-item">
-                <div class="dd-tl-icon dd-tl-icon--bad"><i class="bi bi-x-lg"></i></div>
-                <div class="dd-tl-text">
-                  <strong>Devolución rechazada</strong>
-                  <small>{{ devolucion.fecha|date:"d/m/Y, H:i" }}</small>
-                </div>
-              </div>
-              {% elif devolucion.estado == 'pendiente' %}
-              <div class="dd-timeline-item">
-                <div class="dd-tl-icon"><i class="bi bi-hourglass-split"></i></div>
-                <div class="dd-tl-text">
-                  <strong>Pendiente de resolución</strong>
-                  <small>En espera</small>
-                </div>
-              </div>
-              {% endif %}
-            </div>
-          </div>
-        </section>
-
-        <!-- Acciones -->
-        <section class="dd-card" aria-labelledby="sec-acciones">
-          <div class="dd-card__head">
-            <h3 id="sec-acciones"><i class="bi bi-sliders"></i> Acciones</h3>
-          </div>
-          <div class="dd-card__body dd-card__body--compact">
-            <div class="dd-actions dd-actions--column">
-              <a href="{% url 'comprobante_devolucion' devolucion.pk %}" class="dd-btn dd-btn--primary dd-btn--block">
-                <i class="bi bi-file-earmark-text"></i> Ver Comprobante
-              </a>
-              <button type="button" class="dd-btn dd-btn--secondary dd-btn--block btn-print-action" id="btnImprimirComprobante">
-                <i class="bi bi-printer"></i> Imprimir Detalle
-              </button>
-            </div>
-          </div>
-        </section>
-
-      </aside>
-
     </div>
-
   </div>
-</div>
 {% endblock %}
 
 {% block extra_js %}
-<script>
-  (function () {
+  <script>
+    (function () {
     function actualizarTotalUnidades() {
-      var target = document.getElementById('ddTotalUnidades');
-      if (!target) return;
-      var badges = document.querySelectorAll('[data-dd-qty]');
-      if (!badges.length) return;
-      var total = 0;
-      badges.forEach(function (el) {
-        total += parseInt(el.getAttribute('data-dd-qty'), 10) || 0;
-      });
-      target.textContent = total + (total === 1 ? ' und.' : ' unds.');
+    var target = document.getElementById('ddTotalUnidades');
+    if (!target) return;
+    var badges = document.querySelectorAll('[data-dd-qty]');
+    if (!badges.length) return;
+    var total = 0;
+    badges.forEach(function (el) {
+    total += parseInt(el.getAttribute('data-dd-qty'), 10) || 0;
+    });
+    target.textContent = total + (total === 1 ? ' und.' : ' unds.');
     }
 
     if (!window.__cysDetalleDevPrintBound) {
-      window.__cysDetalleDevPrintBound = true;
-      document.addEventListener('click', function (e) {
-        if (e.target.closest('#btnImprimirComprobante, .btn-print, .btn-print-action')) {
-          e.preventDefault();
-          window.print();
-        }
-      });
+    window.__cysDetalleDevPrintBound = true;
+    document.addEventListener('click', function (e) {
+    if (e.target.closest('#btnImprimirComprobante, .btn-print, .btn-print-action')) {
+    e.preventDefault();
+    window.print();
+    }
+    });
     }
 
     actualizarTotalUnidades();
     if (document.body && !window.__cysDetalleDevHtmxBound) {
-      window.__cysDetalleDevHtmxBound = true;
-      document.body.addEventListener('htmx:afterSettle', actualizarTotalUnidades);
+    window.__cysDetalleDevHtmxBound = true;
+    document.body.addEventListener('htmx:afterSettle', actualizarTotalUnidades);
     }
-  })();
-</script>
+    })();
+  </script>
 {% endblock %}

@@ -6,156 +6,156 @@
 {% block nav_ventas %}active{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/devoluciones/devoluciones.css' %}?v=20261203f">
+  <link rel="stylesheet" href="{% static 'css/devoluciones/devoluciones.css' %}?v=20261203f">
 
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid p-0">
-  <div class="cys-snap-section px-3 py-4">
+  <div class="container-fluid p-0">
+    <div class="cys-snap-section px-3 py-4">
 
-    <!-- COMPROBANTE DEVOLUCIÓN -->
-    <div class="comprobante-container">
-      <!-- HEADER -->
-      <div class="comprobante-header">
-        <h1><i class="bi bi-check-circle me-2"></i>Devolución Registrada</h1>
-        <p>Solicitud de devolución procesada exitosamente</p>
-        <div class="comprobante-numero" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Número de la devolución">{{ devolucion.numero }}</div>
-      </div>
-
-      <!-- BODY -->
-      <div class="comprobante-body">
-
-        <!-- INFO PRINCIPAL -->
-        <div class="info-grid">
-          <!-- Venta -->
-          <div class="info-block">
-            <div class="info-block-title" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Venta sobre la que se hizo la devolución"><i class="bi bi-receipt me-1"></i>Venta Original</div>
-            <div class="info-block-value">#{{ devolucion.venta.pk }}</div>
-            <div class="info-block-sub">
-              {{ devolucion.venta.fecha|date:"d/m/Y H:i" }}
-            </div>
-          </div>
-
-          <!-- Cliente -->
-          <div class="info-block">
-            <div class="info-block-title" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cliente de la venta original"><i class="bi bi-person-circle me-1"></i>Cliente</div>
-            <div class="info-block-value">{{ devolucion.venta.cliente.nombre }}</div>
-            <div class="info-block-sub">{{ devolucion.venta.cliente.email }}</div>
-          </div>
-
-          <!-- Motivo -->
-          <div class="info-block">
-            <div class="info-block-title" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Razón de la devolución"><i class="bi bi-question-circle me-1"></i>Motivo</div>
-            <div class="info-block-value">{{ devolucion.get_motivo_display }}</div>
-          </div>
-
-          <!-- Tipo Reembolso -->
-          <div class="info-block">
-            <div class="info-block-title" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cómo se compensó al cliente"><i class="bi bi-arrow-left-right me-1"></i>Tipo Reembolso</div>
-            <div class="info-block-value">{{ devolucion.get_tipo_devolucion_display }}</div>
-          </div>
+      <!-- COMPROBANTE DEVOLUCIÓN -->
+      <div class="comprobante-container">
+        <!-- HEADER -->
+        <div class="comprobante-header">
+          <h1><i class="bi bi-check-circle me-2"></i>Devolución Registrada</h1>
+          <p>Solicitud de devolución procesada exitosamente</p>
+          <div class="comprobante-numero" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Número de la devolución">{{ devolucion.numero }}</div>
         </div>
 
-        <!-- TABLA PRODUCTOS -->
-        {% if devolucion.detalles.all %}
-        <div class="productos-section">
-          <h3 class="productos-title">
-            <i class="bi bi-box-seam me-2"></i>Productos a Devolver
-          </h3>
-          <table class="productos-table">
-            <thead>
-              <tr>
-                <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Producto devuelto">Producto</th>
-                <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Presentación del producto">Presentación</th>
-                <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Unidades devueltas">Cantidad</th>
-                <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Precio por unidad">Precio Unitario</th>
-                <th class="precio-right" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cantidad × precio unitario">Subtotal</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for detalle in devolucion.detalles.all %}
-              <tr>
-                <td>
-                  <div class="producto-nombre">{{ detalle.producto.nombre }}</div>
-                  <div class="producto-presentacion">{{ detalle.producto.marca }}</div>
-                </td>
-                <td>{{ detalle.presentacion|default:"—" }}</td>
-                <td>
-                  <span class="cantidad-badge">{{ detalle.cantidad }}</span>
-                </td>
-                <td>${{ detalle.precio_unitario|floatformat:2 }}</td>
-                <td class="precio-total">${{ detalle.subtotal|floatformat:2 }}</td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-        {% endif %}
+        <!-- BODY -->
+        <div class="comprobante-body">
 
-        <!-- OBSERVACIONES -->
-        {% if devolucion.observaciones %}
-        <div class="observaciones-box" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Comentarios registrados con la devolución">
-          <div class="observaciones-title"><i class="bi bi-chat-left-text me-1"></i>Observaciones</div>
-          <div class="observaciones-text">{{ devolucion.observaciones }}</div>
-        </div>
-        {% endif %}
-
-        <!-- FOOTER / RESUMEN -->
-        <div class="comprobante-footer">
-          <div class="resumen-detalles">
-            <div class="resumen-item">
-              <div class="resumen-label" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cantidad de productos distintos devueltos">Productos</div>
-              <div class="resumen-valor">{{ devolucion.detalles.count }}</div>
-            </div>
-            <div class="resumen-item">
-              <div class="resumen-label" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Total de unidades devueltas">Cantidad Total</div>
-              <div class="resumen-valor">
-                {% for detalle in devolucion.detalles.all %}{{ detalle.cantidad }}{% if not forloop.last %}+{% endif %}{% endfor %}
+          <!-- INFO PRINCIPAL -->
+          <div class="info-grid">
+            <!-- Venta -->
+            <div class="info-block">
+              <div class="info-block-title" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Venta sobre la que se hizo la devolución"><i class="bi bi-receipt me-1"></i>Venta Original</div>
+              <div class="info-block-value">#{{ devolucion.venta.pk }}</div>
+              <div class="info-block-sub">
+                {{ devolucion.venta.fecha|date:"d/m/Y H:i" }}
               </div>
             </div>
-            <div class="resumen-item">
-              <div class="resumen-label" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Estado de la devolución">Estado</div>
-              <div class="estado-margin-top">
-                <span class="estado-badge">
-                  <i class="bi bi-check-circle me-1"></i>Registrada
-                </span>
-              </div>
+
+            <!-- Cliente -->
+            <div class="info-block">
+              <div class="info-block-title" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cliente de la venta original"><i class="bi bi-person-circle me-1"></i>Cliente</div>
+              <div class="info-block-value">{{ devolucion.venta.cliente.nombre }}</div>
+              <div class="info-block-sub">{{ devolucion.venta.cliente.email }}</div>
             </div>
-            <div class="resumen-item">
-              <div class="resumen-label" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Valor total devuelto">Total Devuelto</div>
-              <div class="resumen-valor total">${{ devolucion.total_devuelto|floatformat:2 }}</div>
+
+            <!-- Motivo -->
+            <div class="info-block">
+              <div class="info-block-title" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Razón de la devolución"><i class="bi bi-question-circle me-1"></i>Motivo</div>
+              <div class="info-block-value">{{ devolucion.get_motivo_display }}</div>
+            </div>
+
+            <!-- Tipo Reembolso -->
+            <div class="info-block">
+              <div class="info-block-title" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cómo se compensó al cliente"><i class="bi bi-arrow-left-right me-1"></i>Tipo Reembolso</div>
+              <div class="info-block-value">{{ devolucion.get_tipo_devolucion_display }}</div>
             </div>
           </div>
 
-          <!-- BOTONES -->
-          <div class="botones-accion">
-            <button class="btn-print" id="btnImprimirComprobante" type="button" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Imprimir o guardar como PDF">
-              <i class="bi bi-printer me-2"></i>Imprimir Comprobante
-            </button>
-            <a href="{% url 'detalle_devolucion' devolucion.pk %}" class="btn-volver" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Abrir el detalle completo de la devolución">
-              <i class="bi bi-eye me-1"></i>Ver Detalle Completo
-            </a>
-            <a href="{% url 'lista_devoluciones' %}" class="btn-volver" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Regresar al listado de devoluciones">
-              <i class="bi bi-arrow-left me-1"></i>Volver a Devoluciones
-            </a>
+          <!-- TABLA PRODUCTOS -->
+          {% if devolucion.detalles.all %}
+            <div class="productos-section">
+              <h3 class="productos-title">
+                <i class="bi bi-box-seam me-2"></i>Productos a Devolver
+              </h3>
+              <table class="productos-table">
+                <thead>
+                  <tr>
+                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Producto devuelto">Producto</th>
+                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Presentación del producto">Presentación</th>
+                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Unidades devueltas">Cantidad</th>
+                    <th data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Precio por unidad">Precio Unitario</th>
+                    <th class="precio-right" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cantidad × precio unitario">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for detalle in devolucion.detalles.all %}
+                    <tr>
+                      <td>
+                        <div class="producto-nombre">{{ detalle.producto.nombre }}</div>
+                        <div class="producto-presentacion">{{ detalle.producto.marca }}</div>
+                      </td>
+                      <td>{{ detalle.presentacion|default:"—" }}</td>
+                      <td>
+                        <span class="cantidad-badge">{{ detalle.cantidad }}</span>
+                      </td>
+                      <td>${{ detalle.precio_unitario|floatformat:2 }}</td>
+                      <td class="precio-total">${{ detalle.subtotal|floatformat:2 }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+
+          <!-- OBSERVACIONES -->
+          {% if devolucion.observaciones %}
+            <div class="observaciones-box" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Comentarios registrados con la devolución">
+              <div class="observaciones-title"><i class="bi bi-chat-left-text me-1"></i>Observaciones</div>
+              <div class="observaciones-text">{{ devolucion.observaciones }}</div>
+            </div>
+          {% endif %}
+
+          <!-- FOOTER / RESUMEN -->
+          <div class="comprobante-footer">
+            <div class="resumen-detalles">
+              <div class="resumen-item">
+                <div class="resumen-label" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Cantidad de productos distintos devueltos">Productos</div>
+                <div class="resumen-valor">{{ devolucion.detalles.count }}</div>
+              </div>
+              <div class="resumen-item">
+                <div class="resumen-label" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Total de unidades devueltas">Cantidad Total</div>
+                <div class="resumen-valor">
+                  {% for detalle in devolucion.detalles.all %}{{ detalle.cantidad }}{% if not forloop.last %}+{% endif %}{% endfor %}
+                </div>
+              </div>
+              <div class="resumen-item">
+                <div class="resumen-label" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Estado de la devolución">Estado</div>
+                <div class="estado-margin-top">
+                  <span class="estado-badge">
+                    <i class="bi bi-check-circle me-1"></i>Registrada
+                  </span>
+                </div>
+              </div>
+              <div class="resumen-item">
+                <div class="resumen-label" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Valor total devuelto">Total Devuelto</div>
+                <div class="resumen-valor total">${{ devolucion.total_devuelto|floatformat:2 }}</div>
+              </div>
+            </div>
+
+            <!-- BOTONES -->
+            <div class="botones-accion">
+              <button class="btn-print" id="btnImprimirComprobante" type="button" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Imprimir o guardar como PDF">
+                <i class="bi bi-printer me-2"></i>Imprimir Comprobante
+              </button>
+              <a href="{% url 'detalle_devolucion' devolucion.pk %}" class="btn-volver" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Abrir el detalle completo de la devolución">
+                <i class="bi bi-eye me-1"></i>Ver Detalle Completo
+              </a>
+              <a href="{% url 'lista_devoluciones' %}" class="btn-volver" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Regresar al listado de devoluciones">
+                <i class="bi bi-arrow-left me-1"></i>Volver a Devoluciones
+              </a>
+            </div>
           </div>
         </div>
       </div>
+
     </div>
-
   </div>
-</div>
 {% endblock %}
 
 {% block extra_js %}
-<script>
-  // Imprimir: delegado en el documento para que funcione siempre
-  document.addEventListener('click', function (e) {
+  <script>
+    // Imprimir: delegado en el documento para que funcione siempre
+    document.addEventListener('click', function (e) {
     if (e.target.closest('#btnImprimirComprobante, .btn-print, .btn-print-action')) {
-      e.preventDefault();
-      window.print();
+    e.preventDefault();
+    window.print();
     }
-  });
-</script>
+    });
+  </script>
 {% endblock %}

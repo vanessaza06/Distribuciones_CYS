@@ -1,18 +1,18 @@
 @font-face {
   font-family: "Plus Jakarta Sans";
   src: url("../../fonts/PlusJakartaSans-VariableFont_wght.woff2") format("woff2-variations"),
-    url("../../fonts/PlusJakartaSans-VariableFont_wght.woff2") format("woff2");
+  url("../../fonts/PlusJakartaSans-VariableFont_wght.woff2") format("woff2");
   font-weight: 200 800;
   font-style: normal;
   font-display: swap;
 }
 
 /* =========================================================
-   VARIABLES — ahora salen del sistema de temas (base.js)
-   base.js pone --fondo, --fondo-card, --texto, --azul-claro...
-   en <html>; aquí solo se mapean a los nombres --cys-* de
-   esta página. Los valores de respaldo son el tema oscuro.
-   ========================================================= */
+VARIABLES — ahora salen del sistema de temas (base.js)
+base.js pone --fondo, --fondo-card, --texto, --azul-claro...
+en <html>; aquí solo se mapean a los nombres --cys-* de
+esta página. Los valores de respaldo son el tema oscuro.
+========================================================= */
 :root {
   --cys-bg: var(--fondo, #0a1628);
   --cys-surface: var(--fondo-card, #0f2036);
@@ -1110,8 +1110,8 @@
 }
 
 /* =========================================================
-   BLINDAJE — corrige lo que base.css pueda estar pisando
-   ========================================================= */
+BLINDAJE — corrige lo que base.css pueda estar pisando
+========================================================= */
 
 /* Cabecera: todo en una sola fila, alineado abajo */
 .cys-marcas-page .cys-page-header {
@@ -1288,10 +1288,10 @@
 }
 
 /* ---------- Tarjetas de resumen (blindado) ----------
-   Las 3 tarjetas (Marcas, Activas, Inactivas) usan EXACTAMENTE
-   el mismo estilo que las de Stock & Productos:
-   borde izquierdo de acento, número del color de texto, ícono de acento tenue.
-   Sin variantes de color por tarjeta. */
+Las 3 tarjetas (Marcas, Activas, Inactivas) usan EXACTAMENTE
+el mismo estilo que las de Stock & Productos:
+borde izquierdo de acento, número del color de texto, ícono de acento tenue.
+Sin variantes de color por tarjeta. */
 .cys-marcas-page .cys-stats {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
@@ -1403,9 +1403,9 @@ a.cys-btn--primary,
 }
 
 /* =========================================================
-   BOTONES OVALADOS (píldora)
-   Va después del blindaje para ganar sobre cualquier regla anterior.
-   ========================================================= */
+BOTONES OVALADOS (píldora)
+Va después del blindaje para ganar sobre cualquier regla anterior.
+========================================================= */
 
 /* Botones con texto: Nueva marca, Exportar, Cancelar, Guardar marca */
 .cys-marcas-page .cys-btn,
@@ -1453,7 +1453,7 @@ a.cys-btn--primary,
 }
 
 /* ---------- OPCIONAL: buscador y fechas también ovalados ----------
-   Si los quieres cuadrados otra vez, borra este bloque completo. */
+Si los quieres cuadrados otra vez, borra este bloque completo. */
 .cys-search {
   border-radius: var(--cys-radius-pill) !important;
 }
@@ -1523,8 +1523,8 @@ a.cys-btn--primary,
 }
 
 /* =========================================================
-   TOOLTIP — "Crear nueva marca" (igual al estilo de "Editar")
-   ========================================================= */
+TOOLTIP — "Crear nueva marca" (igual al estilo de "Editar")
+========================================================= */
 .cys-marcas-page [data-tooltip] {
   position: relative;
 }
@@ -1565,9 +1565,9 @@ a.cys-btn--primary,
 }
 
 /* =========================================================
-   FIX MÓVIL — Marcas: encabezado y tarjetas pegados a la izquierda
-   (debe ir al FINAL del archivo para ganar sobre todo lo anterior)
-   ========================================================= */
+FIX MÓVIL — Marcas: encabezado y tarjetas pegados a la izquierda
+(debe ir al FINAL del archivo para ganar sobre todo lo anterior)
+========================================================= */
 @media (max-width: 960px) {
 
   /* Contenedor: sin centrado, sin desplazamientos */
@@ -1673,11 +1673,11 @@ a.cys-btn--primary,
 }
 
 /* =========================================================
-   FIX MÓVIL 2 — Encabezado "Marcas" pegado a la izquierda
-   No depende de .cys-marcas-page y usa mayor especificidad,
-   por si base.css o el layout lo está empujando a la derecha.
-   (mantener SIEMPRE al final del archivo)
-   ========================================================= */
+FIX MÓVIL 2 — Encabezado "Marcas" pegado a la izquierda
+No depende de .cys-marcas-page y usa mayor especificidad,
+por si base.css o el layout lo está empujando a la derecha.
+(mantener SIEMPRE al final del archivo)
+========================================================= */
 @media (max-width: 960px) {
 
   html body .cys-page-header {
@@ -1743,9 +1743,9 @@ a.cys-btn--primary,
   }
 }
 /* ══════════════════════════════════════════
-   EXPORTAR (Marcas): mismo diseño que Categorías / Reportes
-   Azul por defecto, rojo en el tema rojo.
-   ══════════════════════════════════════════ */
+EXPORTAR (Marcas): mismo diseño que Categorías / Reportes
+Azul por defecto, rojo en el tema rojo.
+══════════════════════════════════════════ */
 html body .cys-marcas-page .cys-btn.cys-btn--export,
 html body .cys-marcas-page #cysExportTrigger {
   display: inline-flex !important;
@@ -1780,23 +1780,23 @@ html body .cys-marcas-page .cys-export--open .cys-btn--export {
 
 /* ── Tema ROJO ── */
 html:is(
-  [data-tema="rojo"], [data-theme="rojo"], [data-tema-sistema="rojo"],
-  [data-tema="red"], [data-theme="red"],
-  .tema-rojo, .theme-red, .rojo
+[data-tema="rojo"], [data-theme="rojo"], [data-tema-sistema="rojo"],
+[data-tema="red"], [data-theme="red"],
+.tema-rojo, .theme-red, .rojo
 ) body .cys-marcas-page .cys-btn.cys-btn--export {
   background: color-mix(in srgb, var(--rojo, #d9534f) 12%, var(--fondo-card, #fff)) !important;
   background-color: color-mix(in srgb, var(--rojo, #d9534f) 12%, var(--fondo-card, #fff)) !important;
   border: 1px solid var(--rojo, #d9534f) !important;
 }
 html:is(
-  [data-tema="rojo"], [data-theme="rojo"], [data-tema-sistema="rojo"],
-  [data-tema="red"], [data-theme="red"],
-  .tema-rojo, .theme-red, .rojo
+[data-tema="rojo"], [data-theme="rojo"], [data-tema-sistema="rojo"],
+[data-tema="red"], [data-theme="red"],
+.tema-rojo, .theme-red, .rojo
 ) body .cys-marcas-page .cys-btn.cys-btn--export:is(:hover, :focus, :active),
 html:is(
-  [data-tema="rojo"], [data-theme="rojo"], [data-tema-sistema="rojo"],
-  [data-tema="red"], [data-theme="red"],
-  .tema-rojo, .theme-red, .rojo
+[data-tema="rojo"], [data-theme="rojo"], [data-tema-sistema="rojo"],
+[data-tema="red"], [data-theme="red"],
+.tema-rojo, .theme-red, .rojo
 ) body .cys-marcas-page .cys-export--open .cys-btn--export {
   background: color-mix(in srgb, var(--rojo, #d9534f) 20%, var(--fondo-card, #fff)) !important;
   background-color: color-mix(in srgb, var(--rojo, #d9534f) 20%, var(--fondo-card, #fff)) !important;
@@ -1832,8 +1832,8 @@ html body .cys-marcas-page .cys-export__menu li:hover {
 }
 html body .cys-marcas-page .cys-export__menu li i { font-size: 1.1rem !important; }
 /* ══════════════════════════════════════════
-   FLECHAS DE ORDEN (Marcas): mismo look que DataTables en Reportes
-   ══════════════════════════════════════════ */
+FLECHAS DE ORDEN (Marcas): mismo look que DataTables en Reportes
+══════════════════════════════════════════ */
 html body .cys-table thead th.cys-sortable {
   position: relative !important;
   padding-right: 32px !important;
@@ -1944,8 +1944,8 @@ html body .cys-table-footer .cys-pagination {
 }
 
 /* ══════════════════════════════════════════
-   ESTADO: badge con ícono (Activa / Inactiva)
-   ══════════════════════════════════════════ */
+ESTADO: badge con ícono (Activa / Inactiva)
+══════════════════════════════════════════ */
 html body .cys-table .cys-status {
   display: inline-flex !important;
   align-items: center !important;
@@ -1973,8 +1973,8 @@ html body .cys-table .cys-status--inactiva {
 }
 
 /* ══════════════════════════════════════════
-   MENÚ DE ACCIONES (tres puntos) — versión compacta
-   ══════════════════════════════════════════ */
+MENÚ DE ACCIONES (tres puntos) — versión compacta
+══════════════════════════════════════════ */
 .cys-row-menu {
   position: relative;
   display: inline-flex;
@@ -2067,9 +2067,9 @@ html body .cys-row-menu__list .cys-menu-item--success:hover {
 }
 
 /* ══════════════════════════════════════════
-   FILTROS (Marcas): botón + panel desplegable
-   Estilo igual al de Presentaciones
-   ══════════════════════════════════════════ */
+FILTROS (Marcas): botón + panel desplegable
+Estilo igual al de Presentaciones
+══════════════════════════════════════════ */
 
 /* Fila: buscador + botón Filtros alineados */
 html body .cys-marcas-page .cys-toolbar {
@@ -2236,9 +2236,9 @@ html body .cys-marcas-page .cys-btn--limpiar:hover {
   }
 }
 /* ══════════════════════════════════════════════════════════
-   MARCAS — Primera mayúscula, resto minúscula en TODO
-   excepto los encabezados de las TABLAS (siempre MAYÚSCULAS)
-   ══════════════════════════════════════════════════════════ */
+MARCAS — Primera mayúscula, resto minúscula en TODO
+excepto los encabezados de las TABLAS (siempre MAYÚSCULAS)
+══════════════════════════════════════════════════════════ */
 
 /* 1) Toda la página y sus modales: sin mayúsculas forzadas */
 html body .cys-marcas-page,
@@ -2270,9 +2270,9 @@ html body .cys-marcas-page .cys-table thead th * {
   letter-spacing: .06em !important;
 }
 /* ══════════════════════════════════════════════════════════
-   MARCAS — tarjetas y etiquetas: primera mayúscula, resto minúscula
-   (selectores más específicos para ganar a las reglas "blindadas")
-   ══════════════════════════════════════════════════════════ */
+MARCAS — tarjetas y etiquetas: primera mayúscula, resto minúscula
+(selectores más específicos para ganar a las reglas "blindadas")
+══════════════════════════════════════════════════════════ */
 
 /* Tarjetas: "Marcas", "Activas", "Inactivas" */
 html body .cys-marcas-page .cys-stats .cys-kpi .cys-kpi__body .cys-kpi__label,

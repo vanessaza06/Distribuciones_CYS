@@ -5,74 +5,74 @@
 {% block page_title %}Stock & Productos{% endblock %}
 {% block nav_stock %}active{% endblock %}
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/inventario/inventario.css' %}">
-<link rel="stylesheet" href="{% static 'css/inventario/stock.css' %}?v=2">
-<link rel="stylesheet" href="{% static 'css/datatables.css' %}">
+  <link rel="stylesheet" href="{% static 'css/inventario/inventario.css' %}">
+  <link rel="stylesheet" href="{% static 'css/inventario/stock.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/datatables.css' %}">
 {% endblock %}
 {% block content %}
 
-<!-- Encabezado -->
+  <!-- Encabezado -->
 
-<!-- KPI Cards -->
-<div class="row g-3 mb-4">
-  <div class="col-6 col-md-3">
-    <div class="kpi-card kpi-card--stock">
-      <div>
-        <div class="kpi-label">Productos</div>
-        <div class="kpi-value kpi-value--claro">{{ productos|length }}</div>
+  <!-- KPI Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="kpi-card kpi-card--stock">
+        <div>
+          <div class="kpi-label">Productos</div>
+          <div class="kpi-value kpi-value--claro">{{ productos|length }}</div>
+        </div>
+        <i class="bi bi-box kpi-icon kpi-icon--productos"></i>
       </div>
-      <i class="bi bi-box kpi-icon kpi-icon--productos"></i>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="kpi-card kpi-card--lotes-activos">
+        <div>
+          <div class="kpi-label">Lotes activos</div>
+          <div class="kpi-value kpi-value--claro">{{ lotes_activos|length }}</div>
+        </div>
+        <i class="bi bi-box-seam kpi-icon kpi-icon--lotes-activos"></i>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="kpi-card kpi-card--por-vencer">
+        <div>
+          <div class="kpi-label">Por vencer</div>
+          <div class="kpi-value kpi-value--claro">{{ lotes_por_vencer|length }}</div>
+        </div>
+        <i class="bi bi-exclamation-circle kpi-icon kpi-icon--por-vencer"></i>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="kpi-card kpi-card--vencidos">
+        <div>
+          <div class="kpi-label">Vencidos</div>
+          <div class="kpi-value kpi-value--claro">{{ lotes_vencidos|length }}</div>
+        </div>
+        <i class="bi bi-x-circle kpi-icon kpi-icon--vencidos"></i>
+      </div>
     </div>
   </div>
-  <div class="col-6 col-md-3">
-    <div class="kpi-card kpi-card--lotes-activos">
-      <div>
-        <div class="kpi-label">Lotes activos</div>
-        <div class="kpi-value kpi-value--claro">{{ lotes_activos|length }}</div>
-      </div>
-      <i class="bi bi-box-seam kpi-icon kpi-icon--lotes-activos"></i>
-    </div>
-  </div>
-  <div class="col-6 col-md-3">
-    <div class="kpi-card kpi-card--por-vencer">
-      <div>
-        <div class="kpi-label">Por vencer</div>
-        <div class="kpi-value kpi-value--claro">{{ lotes_por_vencer|length }}</div>
-      </div>
-      <i class="bi bi-exclamation-circle kpi-icon kpi-icon--por-vencer"></i>
-    </div>
-  </div>
-  <div class="col-6 col-md-3">
-    <div class="kpi-card kpi-card--vencidos">
-      <div>
-        <div class="kpi-label">Vencidos</div>
-        <div class="kpi-value kpi-value--claro">{{ lotes_vencidos|length }}</div>
-      </div>
-      <i class="bi bi-x-circle kpi-icon kpi-icon--vencidos"></i>
-    </div>
-  </div>
-</div>
 
-<!-- SECCIÓN: STOCK POR LOTE -->
-<div class="d-flex align-items-center gap-2 mb-3">
-  <i class="bi bi-table lotes-seccion-icon"></i>
-  <h3 class="fw-bold m-0 lotes-seccion-titulo">Stock por lote</h3>
-</div>
+  <!-- SECCIÓN: STOCK POR LOTE -->
+  <div class="d-flex align-items-center gap-2 mb-3">
+    <i class="bi bi-table lotes-seccion-icon"></i>
+    <h3 class="fw-bold m-0 lotes-seccion-titulo">Stock por lote</h3>
+  </div>
 
-<section class="st-card mb-4">
-  <!-- Buscador grande + botón de filtros plegables + lupa + Exportar (igual a Ventas) -->
-  <form id="formFiltrosLotes" class="st-filters" autocomplete="off">
-    <div class="st-filters__top">
-      <div class="st-searchbar">
-        <label class="st-searchbar__field">
-          <i class="bi bi-search"></i>
-          <input type="text" id="buscarLote" name="q"
-                 placeholder="Buscar producto, lote..." autocomplete="off">
-        </label>
-        <button type="button" class="st-searchbar__toggle"
-                data-bs-toggle="collapse" data-bs-target="#filtrosLotes"
-                aria-expanded="false" aria-controls="filtrosLotes"
-                title="Mostrar u ocultar filtros">
+  <section class="st-card mb-4">
+    <!-- Buscador grande + botón de filtros plegables + lupa + Exportar (igual a Ventas) -->
+    <form id="formFiltrosLotes" class="st-filters" autocomplete="off">
+      <div class="st-filters__top">
+        <div class="st-searchbar">
+          <label class="st-searchbar__field">
+            <i class="bi bi-search"></i>
+            <input type="text" id="buscarLote" name="q"
+            placeholder="Buscar producto, lote..." autocomplete="off">
+          </label>
+          <button type="button" class="st-searchbar__toggle"
+          data-bs-toggle="collapse" data-bs-target="#filtrosLotes"
+          aria-expanded="false" aria-controls="filtrosLotes"
+          title="Mostrar u ocultar filtros">
           <i class="bi bi-funnel"></i>
           <span class="badge rounded-pill st-filtros-contador d-none" id="filtrosLotesContador">0</span>
           <i class="bi bi-chevron-down chev"></i>
@@ -85,87 +85,87 @@
       <!-- Botón único "Exportar" con menú desplegable (igual a Ventas) -->
       <div class="st-export-dropdown" id="exportDropdownLotes" hx-boost="false">
         <button type="button" class="st-export-btn" id="btnExportarLotes"
-                aria-haspopup="true" aria-expanded="false">
-          <i class="bi bi-box-arrow-up"></i>
-          <span>Exportar</span>
-          <i class="bi bi-chevron-down st-export-chevron"></i>
+        aria-haspopup="true" aria-expanded="false">
+        <i class="bi bi-box-arrow-up"></i>
+        <span>Exportar</span>
+        <i class="bi bi-chevron-down st-export-chevron"></i>
+      </button>
+
+      <div class="st-export-menu" id="menuExportarLotes" role="menu" hx-boost="false">
+        <a href="{% url 'lote_exportar' 'word' %}" data-base-url="{% url 'lote_exportar' 'word' %}"
+        id="btnExportWordLotes" class="st-export-item st-export-item--word" role="menuitem"
+        hx-boost="false" download>
+        <i class="bi bi-file-earmark-word"></i> Word (.docx)
+      </a>
+      <a href="{% url 'lote_exportar' 'excel' %}" data-base-url="{% url 'lote_exportar' 'excel' %}"
+      id="btnExportExcelLotes" class="st-export-item st-export-item--excel" role="menuitem"
+      hx-boost="false" download>
+      <i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)
+    </a>
+    <a href="{% url 'lote_exportar' 'pdf' %}" data-base-url="{% url 'lote_exportar' 'pdf' %}"
+    id="btnExportPdfLotes" class="st-export-item st-export-item--pdf" role="menuitem"
+    hx-boost="false" download target="_blank">
+    <i class="bi bi-file-earmark-pdf"></i> PDF
+  </a>
+  <a href="{% url 'lote_exportar' 'imprimir' %}" data-base-url="{% url 'lote_exportar' 'imprimir' %}"
+  id="btnImprimirLotes" class="st-export-item st-export-item--print" role="menuitem"
+  hx-boost="false" target="_blank">
+  <i class="bi bi-printer"></i> Imprimir
+</a>
+</div>
+</div>
+</div>
+
+<!-- ═══ PANEL DE FILTROS PLEGABLE (igual a Ventas) ═══ -->
+<div class="collapse" id="filtrosLotes">
+  <div class="st-adv">
+    <div class="st-adv__grid">
+      <div class="st-fbox">
+        <label for="filtroLoteProducto">Producto</label>
+        <select id="filtroLoteProducto" name="producto" class="form-select st-field">
+          <option value="">Todos los productos</option>
+        </select>
+      </div>
+      <div class="st-fbox">
+        <label for="filtroLoteEstado">Estado</label>
+        <select id="filtroLoteEstado" name="estado" class="form-select st-field">
+          <option value="">Todos los estados</option>
+          <option value="ok">En orden</option>
+          <option value="por_vencer">Por vencer</option>
+          <option value="vencido">Vencido</option>
+        </select>
+      </div>
+      <div class="st-fbox">
+        <label for="filtroLoteStockMin">Stock mín.</label>
+        <input type="number" id="filtroLoteStockMin" name="stock_min" class="form-control st-field" min="0" placeholder="0">
+      </div>
+      <div class="st-fbox">
+        <label for="filtroLoteStockMax">Stock máx.</label>
+        <input type="number" id="filtroLoteStockMax" name="stock_max" class="form-control st-field" min="0" placeholder="Sin límite">
+      </div>
+      <div class="st-fbox">
+        <label for="filtroLoteVenceDesde">Vence desde</label>
+        <input type="date" id="filtroLoteVenceDesde" name="vence_desde" class="form-control st-field">
+      </div>
+      <div class="st-fbox">
+        <label for="filtroLoteVenceHasta">Vence hasta</label>
+        <input type="date" id="filtroLoteVenceHasta" name="vence_hasta" class="form-control st-field">
+      </div>
+      <div class="st-adv__actions">
+        <button type="submit" class="st-btn st-btn--accent" id="btnAplicarFiltrosLote">
+          <i class="bi bi-funnel"></i> Filtrar
         </button>
-
-        <div class="st-export-menu" id="menuExportarLotes" role="menu" hx-boost="false">
-          <a href="{% url 'lote_exportar' 'word' %}" data-base-url="{% url 'lote_exportar' 'word' %}"
-             id="btnExportWordLotes" class="st-export-item st-export-item--word" role="menuitem"
-             hx-boost="false" download>
-            <i class="bi bi-file-earmark-word"></i> Word (.docx)
-          </a>
-          <a href="{% url 'lote_exportar' 'excel' %}" data-base-url="{% url 'lote_exportar' 'excel' %}"
-             id="btnExportExcelLotes" class="st-export-item st-export-item--excel" role="menuitem"
-             hx-boost="false" download>
-            <i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)
-          </a>
-          <a href="{% url 'lote_exportar' 'pdf' %}" data-base-url="{% url 'lote_exportar' 'pdf' %}"
-             id="btnExportPdfLotes" class="st-export-item st-export-item--pdf" role="menuitem"
-             hx-boost="false" download target="_blank">
-            <i class="bi bi-file-earmark-pdf"></i> PDF
-          </a>
-          <a href="{% url 'lote_exportar' 'imprimir' %}" data-base-url="{% url 'lote_exportar' 'imprimir' %}"
-             id="btnImprimirLotes" class="st-export-item st-export-item--print" role="menuitem"
-             hx-boost="false" target="_blank">
-            <i class="bi bi-printer"></i> Imprimir
-          </a>
-        </div>
+        <button type="button" id="filtroLoteLimpiar" class="st-btn st-btn--link">
+          Limpiar
+        </button>
       </div>
     </div>
+    <p class="st-adv__hint"><i class="bi bi-info-circle"></i> Estos filtros se aplican a la tabla de stock por lote de abajo.</p>
+  </div>
+</div>
+</form>
 
-    <!-- ═══ PANEL DE FILTROS PLEGABLE (igual a Ventas) ═══ -->
-    <div class="collapse" id="filtrosLotes">
-      <div class="st-adv">
-        <div class="st-adv__grid">
-          <div class="st-fbox">
-            <label for="filtroLoteProducto">Producto</label>
-            <select id="filtroLoteProducto" name="producto" class="form-select st-field">
-              <option value="">Todos los productos</option>
-            </select>
-          </div>
-          <div class="st-fbox">
-            <label for="filtroLoteEstado">Estado</label>
-            <select id="filtroLoteEstado" name="estado" class="form-select st-field">
-              <option value="">Todos los estados</option>
-              <option value="ok">En orden</option>
-              <option value="por_vencer">Por vencer</option>
-              <option value="vencido">Vencido</option>
-            </select>
-          </div>
-          <div class="st-fbox">
-            <label for="filtroLoteStockMin">Stock mín.</label>
-            <input type="number" id="filtroLoteStockMin" name="stock_min" class="form-control st-field" min="0" placeholder="0">
-          </div>
-          <div class="st-fbox">
-            <label for="filtroLoteStockMax">Stock máx.</label>
-            <input type="number" id="filtroLoteStockMax" name="stock_max" class="form-control st-field" min="0" placeholder="Sin límite">
-          </div>
-          <div class="st-fbox">
-            <label for="filtroLoteVenceDesde">Vence desde</label>
-            <input type="date" id="filtroLoteVenceDesde" name="vence_desde" class="form-control st-field">
-          </div>
-          <div class="st-fbox">
-            <label for="filtroLoteVenceHasta">Vence hasta</label>
-            <input type="date" id="filtroLoteVenceHasta" name="vence_hasta" class="form-control st-field">
-          </div>
-          <div class="st-adv__actions">
-            <button type="submit" class="st-btn st-btn--accent" id="btnAplicarFiltrosLote">
-              <i class="bi bi-funnel"></i> Filtrar
-            </button>
-            <button type="button" id="filtroLoteLimpiar" class="st-btn st-btn--link">
-              Limpiar
-            </button>
-          </div>
-        </div>
-        <p class="st-adv__hint"><i class="bi bi-info-circle"></i> Estos filtros se aplican a la tabla de stock por lote de abajo.</p>
-      </div>
-    </div>
-  </form>
-
-  <div class="table-responsive px-3 pt-1 pb-2 lotes-table-wrap">
+<div class="table-responsive px-3 pt-1 pb-2 lotes-table-wrap">
   <table class="table table-hover mb-0 align-middle" id="tablaLotes">
     <thead>
       <tr>
@@ -181,13 +181,13 @@
     </thead>
     <tbody>
       {% for lote in lotes_activos %}
-      <tr class="lote-row"
-          data-nombre="{{ lote.presentacion.producto.nombre|lower }}"
-          data-producto="{{ lote.presentacion.producto.nombre }}"
-          data-lote="{{ lote.numero_lote|lower }}"
-          data-stock="{{ lote.stock_actual|unlocalize }}"
-          data-vence="{% if lote.fecha_vencimiento %}{{ lote.fecha_vencimiento|date:'Y-m-d' }}{% endif %}"
-          data-estado="{% if lote.esta_vencido %}vencido{% elif lote.proximo_a_vencer %}por_vencer{% else %}ok{% endif %}">
+        <tr class="lote-row"
+        data-nombre="{{ lote.presentacion.producto.nombre|lower }}"
+        data-producto="{{ lote.presentacion.producto.nombre }}"
+        data-lote="{{ lote.numero_lote|lower }}"
+        data-stock="{{ lote.stock_actual|unlocalize }}"
+        data-vence="{% if lote.fecha_vencimiento %}{{ lote.fecha_vencimiento|date:'Y-m-d' }}{% endif %}"
+        data-estado="{% if lote.esta_vencido %}vencido{% elif lote.proximo_a_vencer %}por_vencer{% else %}ok{% endif %}">
 
         <td class="ps-3">
           <div class="fw-semibold lote-producto-nombre">{{ lote.presentacion.producto.nombre }}</div>
@@ -259,76 +259,76 @@
 
         <td class="pe-3 text-end">
           <button class="btn-edit-sm"
-                  data-bs-toggle="modal"
-                  data-bs-target="#modalEditarLote{{ lote.pk }}"
-                  title="Editar">
-            <i class="bi bi-pencil"></i>
-          </button>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  </div>
+          data-bs-toggle="modal"
+          data-bs-target="#modalEditarLote{{ lote.pk }}"
+          title="Editar">
+          <i class="bi bi-pencil"></i>
+        </button>
+      </td>
+    </tr>
+  {% endfor %}
+</tbody>
+</table>
+</div>
 </section>
 
 <!-- MODALES EDITAR LOTE -->
 {% for lote in lotes_activos %}
-<div class="modal fade" id="modalEditarLote{{ lote.pk }}" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered lote-modal-dialog">
-    <div class="modal-content lote-modal-content">
-      <div class="modal-header lote-modal-header">
-        <h5 class="modal-title fw-bold lote-modal-titulo">
-          <i class="bi bi-pencil-square me-2 lote-modal-icono-titulo"></i>
-          Editar lote {{ lote.numero_lote }}
-        </h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+  <div class="modal fade" id="modalEditarLote{{ lote.pk }}" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered lote-modal-dialog">
+      <div class="modal-content lote-modal-content">
+        <div class="modal-header lote-modal-header">
+          <h5 class="modal-title fw-bold lote-modal-titulo">
+            <i class="bi bi-pencil-square me-2 lote-modal-icono-titulo"></i>
+            Editar lote {{ lote.numero_lote }}
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form method="post" action="{% url 'lote_ajustar_stock' lote.numero_lote %}">
+          {% csrf_token %}
+          <div class="modal-body p-4">
+            <div class="rounded-3 p-3 mb-3 lote-modal-info-box">
+              <div class="fw-semibold lote-modal-producto-nombre">{{ lote.presentacion.producto.nombre }}</div>
+              <small class="lote-modal-presentacion-nombre">{{ lote.presentacion.nombre }}</small>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold lote-modal-label">
+                Stock de este lote
+              </label>
+              <input type="number" name="nuevo_stock" class="form-control lote-modal-input lote-modal-input--stock"
+              min="0" value="{{ lote.stock_actual }}" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold lote-modal-label">
+                Costo unitario ($)
+              </label>
+              <input type="number" name="costo_unitario" class="form-control lote-modal-input"
+              min="0" step="1" value="{{ lote.costo_unitario|unlocalize|default:0 }}"
+              placeholder="0">
+            </div>
+            <div class="mb-1">
+              <label class="form-label small fw-semibold lote-modal-label">
+                Motivo (opcional)
+              </label>
+              <input type="text" name="motivo" class="form-control lote-modal-input"
+              placeholder="Conteo físico, corrección de error…" maxlength="200">
+            </div>
+          </div>
+          <div class="modal-footer lote-modal-footer">
+            <button type="button" class="btn-accion-ghost" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn-accion-primary">
+              <i class="bi bi-check-lg"></i> Guardar
+            </button>
+          </div>
+        </form>
       </div>
-      <form method="post" action="{% url 'lote_ajustar_stock' lote.numero_lote %}">
-        {% csrf_token %}
-        <div class="modal-body p-4">
-          <div class="rounded-3 p-3 mb-3 lote-modal-info-box">
-            <div class="fw-semibold lote-modal-producto-nombre">{{ lote.presentacion.producto.nombre }}</div>
-            <small class="lote-modal-presentacion-nombre">{{ lote.presentacion.nombre }}</small>
-          </div>
-          <div class="mb-3">
-            <label class="form-label small fw-semibold lote-modal-label">
-              Stock de este lote
-            </label>
-            <input type="number" name="nuevo_stock" class="form-control lote-modal-input lote-modal-input--stock"
-                   min="0" value="{{ lote.stock_actual }}" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label small fw-semibold lote-modal-label">
-              Costo unitario ($)
-            </label>
-            <input type="number" name="costo_unitario" class="form-control lote-modal-input"
-                   min="0" step="1" value="{{ lote.costo_unitario|unlocalize|default:0 }}"
-                   placeholder="0">
-          </div>
-          <div class="mb-1">
-            <label class="form-label small fw-semibold lote-modal-label">
-              Motivo (opcional)
-            </label>
-            <input type="text" name="motivo" class="form-control lote-modal-input"
-                   placeholder="Conteo físico, corrección de error…" maxlength="200">
-          </div>
-        </div>
-        <div class="modal-footer lote-modal-footer">
-          <button type="button" class="btn-accion-ghost" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn-accion-primary">
-            <i class="bi bi-check-lg"></i> Guardar
-          </button>
-        </div>
-      </form>
     </div>
   </div>
-</div>
 {% endfor %}
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
-<script src="{% static 'js/datatables.min.js' %}"></script>
-<script src="{% static 'js/inventario/gestion_stock.js' %}?v=2"></script>
+  <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+  <script src="{% static 'js/datatables.min.js' %}"></script>
+  <script src="{% static 'js/inventario/gestion_stock.js' %}?v=2"></script>
 {% endblock %}

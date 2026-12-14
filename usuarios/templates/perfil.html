@@ -5,27 +5,27 @@
 {% block page_title %}Mi Perfil{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/usuario/perfil.css' %}">
+  <link rel="stylesheet" href="{% static 'css/usuario/perfil.css' %}">
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid p-0">
+  <div class="container-fluid p-0">
 
-  <div class="row gx-4 gy-4">
+    <div class="row gx-4 gy-4">
 
-    <!-- COLUMNA IZQUIERDA -->
-    <div class="col-lg-4 d-flex">
-      <div class="cys-card cys-perfil-hero text-center w-100">
+      <!-- COLUMNA IZQUIERDA -->
+      <div class="col-lg-4 d-flex">
+        <div class="cys-card cys-perfil-hero text-center w-100">
 
-        <!-- AVATAR -->
-        <div class="cys-perfil-avatar-wrap avatar-inline-display">
-          <div class="cys-perfil-avatar {% if request.user.foto %}cys-perfil-avatar--foto{% endif %}"
-               id="avatarBtn"
-               data-bs-toggle="modal" data-bs-target="#modalFoto"
-               class="avatar-clickable">
+          <!-- AVATAR -->
+          <div class="cys-perfil-avatar-wrap avatar-inline-display">
+            <div class="cys-perfil-avatar {% if request.user.foto %}cys-perfil-avatar--foto{% endif %}"
+            id="avatarBtn"
+            data-bs-toggle="modal" data-bs-target="#modalFoto"
+            class="avatar-clickable">
             {% if request.user.foto %}
               <img id="fotoPreview" src="{{ request.user.foto.url }}" alt="Foto de perfil"
-                   class="foto-preview-perfil">
+              class="foto-preview-perfil">
               <div class="cys-perfil-avatar__overlay"><i class="bi bi-camera-fill"></i></div>
             {% else %}
               <i class="bi bi-person-fill cys-perfil-avatar__icon"></i>
@@ -66,81 +66,81 @@
           </div>
         </div>
         <button class="cys-btn cys-btn--primary w-100 mt-3"
-                data-bs-toggle="modal" data-bs-target="#modalEditarInfo">
-          <i class="bi bi-pencil-square"></i> Editar Perfil
-        </button>
-      </div>
-    </div>
-
-    <!-- COLUMNA DERECHA -->
-    <div class="col-lg-8 d-flex flex-column gap-4">
-
-      <div class="cys-card flex-grow-1">
-        <div class="cys-card__title">
-          <i class="bi bi-info-circle-fill text-azul me-2"></i>
-          Información Personal
-        </div>
-        <div class="row gx-3 gy-3">
-          <div class="col-sm-6">
-            <div class="cys-perfil-field">
-              <span class="cys-perfil-field__label">Correo electrónico</span>
-              <span class="cys-perfil-field__val">
-                <i class="bi bi-envelope-fill me-1 email-icon-inline"></i>
-                {{ email|default:"—" }}
-              </span>
-            </div>
-          </div>
-          <div class="col-sm-6">
-            <div class="cys-perfil-field">
-              <span class="cys-perfil-field__label">Rol en el sistema</span>
-              <span class="cys-perfil-field__val">{{ rol_label }}</span>
-            </div>
-          </div>
-          <div class="col-sm-6">
-            <div class="cys-perfil-field">
-              <span class="cys-perfil-field__label">Estado</span>
-              <span class="cys-perfil-field__val active-badge">
-                <i class="bi bi-circle-fill me-1 active-dot"></i>
-                Activo
-              </span>
-            </div>
-          </div>
-          <div class="col-sm-6">
-            <div class="cys-perfil-field">
-              <span class="cys-perfil-field__label">Usuario</span>
-              <span class="cys-perfil-field__val">@{{ usuario }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="cys-card flex-grow-1">
-        <div class="cys-card__title">
-          <i class="bi bi-shield-lock-fill text-azul me-2"></i>
-          Seguridad
-        </div>
-        <div class="cys-perfil-security">
-          <div class="cys-perfil-security__item">
-            <div class="cys-perfil-security__icon"><i class="bi bi-person-badge-fill"></i></div>
-            <div class="cys-perfil-security__body">
-              <div class="cys-perfil-security__title">Nombre de Usuario</div>
-              <div class="cys-perfil-security__sub">@{{ usuario }}</div>
-            </div>
-            <button class="cys-btn cys-btn--outline cys-btn-sm-text" id="btnAbrirCambioUsuario">Cambiar</button>
-          </div>
-          <div class="cys-perfil-security__item">
-            <div class="cys-perfil-security__icon"><i class="bi bi-key-fill"></i></div>
-            <div class="cys-perfil-security__body">
-              <div class="cys-perfil-security__title">Contraseña</div>
-              <div class="cys-perfil-security__sub">••••••••</div>
-            </div>
-            <button class="cys-btn cys-btn--outline cys-btn-sm-text" id="btnAbrirCambioClave">Cambiar</button>
-          </div>
-        </div>
-      </div>
-
+        data-bs-toggle="modal" data-bs-target="#modalEditarInfo">
+        <i class="bi bi-pencil-square"></i> Editar Perfil
+      </button>
     </div>
   </div>
+
+  <!-- COLUMNA DERECHA -->
+  <div class="col-lg-8 d-flex flex-column gap-4">
+
+    <div class="cys-card flex-grow-1">
+      <div class="cys-card__title">
+        <i class="bi bi-info-circle-fill text-azul me-2"></i>
+        Información Personal
+      </div>
+      <div class="row gx-3 gy-3">
+        <div class="col-sm-6">
+          <div class="cys-perfil-field">
+            <span class="cys-perfil-field__label">Correo electrónico</span>
+            <span class="cys-perfil-field__val">
+              <i class="bi bi-envelope-fill me-1 email-icon-inline"></i>
+              {{ email|default:"—" }}
+            </span>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="cys-perfil-field">
+            <span class="cys-perfil-field__label">Rol en el sistema</span>
+            <span class="cys-perfil-field__val">{{ rol_label }}</span>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="cys-perfil-field">
+            <span class="cys-perfil-field__label">Estado</span>
+            <span class="cys-perfil-field__val active-badge">
+              <i class="bi bi-circle-fill me-1 active-dot"></i>
+              Activo
+            </span>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="cys-perfil-field">
+            <span class="cys-perfil-field__label">Usuario</span>
+            <span class="cys-perfil-field__val">@{{ usuario }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cys-card flex-grow-1">
+      <div class="cys-card__title">
+        <i class="bi bi-shield-lock-fill text-azul me-2"></i>
+        Seguridad
+      </div>
+      <div class="cys-perfil-security">
+        <div class="cys-perfil-security__item">
+          <div class="cys-perfil-security__icon"><i class="bi bi-person-badge-fill"></i></div>
+          <div class="cys-perfil-security__body">
+            <div class="cys-perfil-security__title">Nombre de Usuario</div>
+            <div class="cys-perfil-security__sub">@{{ usuario }}</div>
+          </div>
+          <button class="cys-btn cys-btn--outline cys-btn-sm-text" id="btnAbrirCambioUsuario">Cambiar</button>
+        </div>
+        <div class="cys-perfil-security__item">
+          <div class="cys-perfil-security__icon"><i class="bi bi-key-fill"></i></div>
+          <div class="cys-perfil-security__body">
+            <div class="cys-perfil-security__title">Contraseña</div>
+            <div class="cys-perfil-security__sub">••••••••</div>
+          </div>
+          <button class="cys-btn cys-btn--outline cys-btn-sm-text" id="btnAbrirCambioClave">Cambiar</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
 </div>
 
 <!-- TOAST BOOTSTRAP -->
@@ -188,14 +188,14 @@
             <i class="bi bi-upload me-2"></i> Subir nueva foto
           </button>
           <button type="button" class="cys-btn-link w-100 justify-content-center modal-btn-link"
-                  id="btnModalQuitarFoto"
-                  {% if not request.user.foto %}disabled{% endif %}>
-            <i class="bi bi-trash3 me-1"></i> Quitar foto actual
-          </button>
-        </div>
+          id="btnModalQuitarFoto"
+          {% if not request.user.foto %}disabled{% endif %}>
+          <i class="bi bi-trash3 me-1"></i> Quitar foto actual
+        </button>
       </div>
     </div>
   </div>
+</div>
 </div>
 
 
@@ -262,171 +262,171 @@
 
 <!-- MODAL CAMBIAR USUARIO PASO 1 -->
 <div class="modal fade" id="modalUsuarioPaso1" tabindex="-1" aria-hidden="true"
-     data-bs-backdrop="static" data-bs-keyboard="false">
-  <div class="modal-dialog modal-dialog-centered cys-modal-sm">
-    <div class="modal-content cys-modal-content">
-      <div class="modal-header cys-modal-header">
-        <div class="cys-modal-title-wrap">
-          <div class="cys-modal-icon-wrap">
-            <span class="cys-modal-icon"><i class="bi bi-key-fill"></i></span>
-            <div class="cys-modal-icon-glow"></div>
-          </div>
-          <div>
-            <div class="cys-modal-eyebrow">Paso 1 de 2</div>
-            <h5 class="cys-modal-title">Confirmar Contraseña</h5>
-          </div>
+data-bs-backdrop="static" data-bs-keyboard="false">
+<div class="modal-dialog modal-dialog-centered cys-modal-sm">
+  <div class="modal-content cys-modal-content">
+    <div class="modal-header cys-modal-header">
+      <div class="cys-modal-title-wrap">
+        <div class="cys-modal-icon-wrap">
+          <span class="cys-modal-icon"><i class="bi bi-key-fill"></i></span>
+          <div class="cys-modal-icon-glow"></div>
         </div>
-      </div>
-      <div class="modal-body cys-modal-body-simple">
-        <p class="cys-modal-desc">Para cambiar tu nombre de usuario, confirma tu contraseña actual.</p>
-        <label class="cys-form-label">Contraseña Actual</label>
-        <div class="cys-input-eye">
-          <input type="password" id="usuP1Clave" class="cys-input" placeholder="••••••••">
-          <button type="button" class="cys-eye-btn" data-toggle-target="usuP1Clave"><i class="bi bi-eye"></i></button>
+        <div>
+          <div class="cys-modal-eyebrow">Paso 1 de 2</div>
+          <h5 class="cys-modal-title">Confirmar Contraseña</h5>
         </div>
-        <div class="cys-form-error mt-2 hidden-display" id="errUsuP1">
-          <i class="bi bi-x-circle me-1"></i><span id="errUsuP1Txt"></span>
-        </div>
-      </div>
-      <div class="modal-footer cys-modal-footer-row">
-        <button type="button" class="cys-btn-link" data-bs-dismiss="modal"><i class="bi bi-x"></i> Cancelar</button>
-        <button type="button" class="cys-btn-primary cys-btn-sm" id="btnUsuP1Siguiente">
-          Siguiente <i class="bi bi-arrow-right ms-1"></i>
-        </button>
       </div>
     </div>
+    <div class="modal-body cys-modal-body-simple">
+      <p class="cys-modal-desc">Para cambiar tu nombre de usuario, confirma tu contraseña actual.</p>
+      <label class="cys-form-label">Contraseña Actual</label>
+      <div class="cys-input-eye">
+        <input type="password" id="usuP1Clave" class="cys-input" placeholder="••••••••">
+        <button type="button" class="cys-eye-btn" data-toggle-target="usuP1Clave"><i class="bi bi-eye"></i></button>
+      </div>
+      <div class="cys-form-error mt-2 hidden-display" id="errUsuP1">
+        <i class="bi bi-x-circle me-1"></i><span id="errUsuP1Txt"></span>
+      </div>
+    </div>
+    <div class="modal-footer cys-modal-footer-row">
+      <button type="button" class="cys-btn-link" data-bs-dismiss="modal"><i class="bi bi-x"></i> Cancelar</button>
+      <button type="button" class="cys-btn-primary cys-btn-sm" id="btnUsuP1Siguiente">
+        Siguiente <i class="bi bi-arrow-right ms-1"></i>
+      </button>
+    </div>
   </div>
+</div>
 </div>
 
 
 <!-- MODAL CAMBIAR USUARIO PASO 2 -->
 <div class="modal fade" id="modalUsuarioPaso2" tabindex="-1" aria-hidden="true"
-     data-bs-backdrop="static" data-bs-keyboard="false">
-  <div class="modal-dialog modal-dialog-centered cys-modal-sm">
-    <div class="modal-content cys-modal-content">
-      <div class="modal-header cys-modal-header">
-        <div class="cys-modal-title-wrap">
-          <div class="cys-modal-icon-wrap">
-            <span class="cys-modal-icon"><i class="bi bi-person-badge-fill"></i></span>
-            <div class="cys-modal-icon-glow"></div>
-          </div>
-          <div>
-            <div class="cys-modal-eyebrow">Paso 2 de 2</div>
-            <h5 class="cys-modal-title">Nuevo Usuario</h5>
-          </div>
+data-bs-backdrop="static" data-bs-keyboard="false">
+<div class="modal-dialog modal-dialog-centered cys-modal-sm">
+  <div class="modal-content cys-modal-content">
+    <div class="modal-header cys-modal-header">
+      <div class="cys-modal-title-wrap">
+        <div class="cys-modal-icon-wrap">
+          <span class="cys-modal-icon"><i class="bi bi-person-badge-fill"></i></span>
+          <div class="cys-modal-icon-glow"></div>
         </div>
-      </div>
-      <div class="modal-body cys-modal-body-simple">
-        <p class="cys-modal-desc">Elige un nuevo nombre de usuario. Solo letras, números y guiones bajos.</p>
-        <label class="cys-form-label">Nuevo nombre de usuario</label>
-        <div class="cys-input-icon-wrap">
-          <i class="bi bi-at cys-input-icon"></i>
-          <input type="text" id="usuP2Nuevo" class="cys-input" placeholder="nuevo_usuario">
+        <div>
+          <div class="cys-modal-eyebrow">Paso 2 de 2</div>
+          <h5 class="cys-modal-title">Nuevo Usuario</h5>
         </div>
-        <div class="cys-form-error mt-2 hidden-display" id="errUsuP2">
-          <i class="bi bi-x-circle me-1"></i><span id="errUsuP2Txt"></span>
-        </div>
-      </div>
-      <div class="modal-footer cys-modal-footer-row">
-        <button type="button" class="cys-btn-link" id="btnUsuP2Volver"><i class="bi bi-arrow-left"></i> Volver</button>
-        <button type="button" class="cys-btn-primary cys-btn-sm" id="btnUsuP2Guardar">
-          <i class="bi bi-check-lg me-1"></i> Confirmar
-        </button>
       </div>
     </div>
+    <div class="modal-body cys-modal-body-simple">
+      <p class="cys-modal-desc">Elige un nuevo nombre de usuario. Solo letras, números y guiones bajos.</p>
+      <label class="cys-form-label">Nuevo nombre de usuario</label>
+      <div class="cys-input-icon-wrap">
+        <i class="bi bi-at cys-input-icon"></i>
+        <input type="text" id="usuP2Nuevo" class="cys-input" placeholder="nuevo_usuario">
+      </div>
+      <div class="cys-form-error mt-2 hidden-display" id="errUsuP2">
+        <i class="bi bi-x-circle me-1"></i><span id="errUsuP2Txt"></span>
+      </div>
+    </div>
+    <div class="modal-footer cys-modal-footer-row">
+      <button type="button" class="cys-btn-link" id="btnUsuP2Volver"><i class="bi bi-arrow-left"></i> Volver</button>
+      <button type="button" class="cys-btn-primary cys-btn-sm" id="btnUsuP2Guardar">
+        <i class="bi bi-check-lg me-1"></i> Confirmar
+      </button>
+    </div>
   </div>
+</div>
 </div>
 
 
 <!-- MODAL CAMBIAR CLAVE PASO 1 -->
 <div class="modal fade" id="modalClavePaso1" tabindex="-1" aria-hidden="true"
-     data-bs-backdrop="static" data-bs-keyboard="false">
-  <div class="modal-dialog modal-dialog-centered cys-modal-sm">
-    <div class="modal-content cys-modal-content">
-      <div class="modal-header cys-modal-header">
-        <div class="cys-modal-title-wrap">
-          <div class="cys-modal-icon-wrap">
-            <span class="cys-modal-icon"><i class="bi bi-lock-fill"></i></span>
-            <div class="cys-modal-icon-glow"></div>
-          </div>
-          <div>
-            <div class="cys-modal-eyebrow">Paso 1 de 2</div>
-            <h5 class="cys-modal-title">Contraseña Actual</h5>
-          </div>
+data-bs-backdrop="static" data-bs-keyboard="false">
+<div class="modal-dialog modal-dialog-centered cys-modal-sm">
+  <div class="modal-content cys-modal-content">
+    <div class="modal-header cys-modal-header">
+      <div class="cys-modal-title-wrap">
+        <div class="cys-modal-icon-wrap">
+          <span class="cys-modal-icon"><i class="bi bi-lock-fill"></i></span>
+          <div class="cys-modal-icon-glow"></div>
         </div>
-      </div>
-      <div class="modal-body cys-modal-body-simple">
-        <p class="cys-modal-desc">Ingresa tu contraseña actual para continuar con el cambio.</p>
-        <label class="cys-form-label">Contraseña Actual</label>
-        <div class="cys-input-eye">
-          <input type="password" id="clvP1Actual" class="cys-input" placeholder="••••••••">
-          <button type="button" class="cys-eye-btn" data-toggle-target="clvP1Actual"><i class="bi bi-eye"></i></button>
+        <div>
+          <div class="cys-modal-eyebrow">Paso 1 de 2</div>
+          <h5 class="cys-modal-title">Contraseña Actual</h5>
         </div>
-        <div class="cys-form-error mt-2 hidden-display" id="errClvP1">
-          <i class="bi bi-x-circle me-1"></i><span id="errClvP1Txt"></span>
-        </div>
-      </div>
-      <div class="modal-footer cys-modal-footer-row">
-        <button type="button" class="cys-btn-link" data-bs-dismiss="modal"><i class="bi bi-x"></i> Cancelar</button>
-        <button type="button" class="cys-btn-primary cys-btn-sm" id="btnClvP1Siguiente">
-          Siguiente <i class="bi bi-arrow-right ms-1"></i>
-        </button>
       </div>
     </div>
+    <div class="modal-body cys-modal-body-simple">
+      <p class="cys-modal-desc">Ingresa tu contraseña actual para continuar con el cambio.</p>
+      <label class="cys-form-label">Contraseña Actual</label>
+      <div class="cys-input-eye">
+        <input type="password" id="clvP1Actual" class="cys-input" placeholder="••••••••">
+        <button type="button" class="cys-eye-btn" data-toggle-target="clvP1Actual"><i class="bi bi-eye"></i></button>
+      </div>
+      <div class="cys-form-error mt-2 hidden-display" id="errClvP1">
+        <i class="bi bi-x-circle me-1"></i><span id="errClvP1Txt"></span>
+      </div>
+    </div>
+    <div class="modal-footer cys-modal-footer-row">
+      <button type="button" class="cys-btn-link" data-bs-dismiss="modal"><i class="bi bi-x"></i> Cancelar</button>
+      <button type="button" class="cys-btn-primary cys-btn-sm" id="btnClvP1Siguiente">
+        Siguiente <i class="bi bi-arrow-right ms-1"></i>
+      </button>
+    </div>
   </div>
+</div>
 </div>
 
 
 <!-- MODAL CAMBIAR CLAVE PASO 2 -->
 <div class="modal fade" id="modalClavePaso2" tabindex="-1" aria-hidden="true"
-     data-bs-backdrop="static" data-bs-keyboard="false">
-  <div class="modal-dialog modal-dialog-centered cys-modal-sm">
-    <div class="modal-content cys-modal-content">
-      <div class="modal-header cys-modal-header">
-        <div class="cys-modal-title-wrap">
-          <div class="cys-modal-icon-wrap">
-            <span class="cys-modal-icon"><i class="bi bi-shield-lock-fill"></i></span>
-            <div class="cys-modal-icon-glow"></div>
-          </div>
-          <div>
-            <div class="cys-modal-eyebrow">Paso 2 de 2</div>
-            <h5 class="cys-modal-title">Nueva Contraseña</h5>
-          </div>
+data-bs-backdrop="static" data-bs-keyboard="false">
+<div class="modal-dialog modal-dialog-centered cys-modal-sm">
+  <div class="modal-content cys-modal-content">
+    <div class="modal-header cys-modal-header">
+      <div class="cys-modal-title-wrap">
+        <div class="cys-modal-icon-wrap">
+          <span class="cys-modal-icon"><i class="bi bi-shield-lock-fill"></i></span>
+          <div class="cys-modal-icon-glow"></div>
         </div>
-      </div>
-      <div class="modal-body cys-modal-body-simple">
-        <p class="cys-modal-desc">Mínimo 6 caracteres, 2 números y 1 mayúscula.</p>
-        <label class="cys-form-label">Nueva Contraseña</label>
-        <div class="cys-input-eye mb-3">
-          <input type="password" id="clvP2Nueva" class="cys-input" placeholder="••••••••">
-          <button type="button" class="cys-eye-btn" data-toggle-target="clvP2Nueva"><i class="bi bi-eye"></i></button>
+        <div>
+          <div class="cys-modal-eyebrow">Paso 2 de 2</div>
+          <h5 class="cys-modal-title">Nueva Contraseña</h5>
         </div>
-        <label class="cys-form-label">Confirmar Contraseña</label>
-        <div class="cys-input-eye">
-          <input type="password" id="clvP2Confirmar" class="cys-input" placeholder="••••••••">
-          <button type="button" class="cys-eye-btn" data-toggle-target="clvP2Confirmar"><i class="bi bi-eye"></i></button>
-        </div>
-        <div class="cys-form-error mt-2 hidden-display" id="errClvP2">
-          <i class="bi bi-x-circle me-1"></i><span id="errClvP2Txt"></span>
-        </div>
-      </div>
-      <div class="modal-footer cys-modal-footer-row">
-        <button type="button" class="cys-btn-link" id="btnClvP2Volver"><i class="bi bi-arrow-left"></i> Volver</button>
-        <button type="button" class="cys-btn-primary cys-btn-sm" id="btnClvP2Guardar">
-          <i class="bi bi-check-lg me-1"></i> Guardar
-        </button>
       </div>
     </div>
+    <div class="modal-body cys-modal-body-simple">
+      <p class="cys-modal-desc">Mínimo 6 caracteres, 2 números y 1 mayúscula.</p>
+      <label class="cys-form-label">Nueva Contraseña</label>
+      <div class="cys-input-eye mb-3">
+        <input type="password" id="clvP2Nueva" class="cys-input" placeholder="••••••••">
+        <button type="button" class="cys-eye-btn" data-toggle-target="clvP2Nueva"><i class="bi bi-eye"></i></button>
+      </div>
+      <label class="cys-form-label">Confirmar Contraseña</label>
+      <div class="cys-input-eye">
+        <input type="password" id="clvP2Confirmar" class="cys-input" placeholder="••••••••">
+        <button type="button" class="cys-eye-btn" data-toggle-target="clvP2Confirmar"><i class="bi bi-eye"></i></button>
+      </div>
+      <div class="cys-form-error mt-2 hidden-display" id="errClvP2">
+        <i class="bi bi-x-circle me-1"></i><span id="errClvP2Txt"></span>
+      </div>
+    </div>
+    <div class="modal-footer cys-modal-footer-row">
+      <button type="button" class="cys-btn-link" id="btnClvP2Volver"><i class="bi bi-arrow-left"></i> Volver</button>
+      <button type="button" class="cys-btn-primary cys-btn-sm" id="btnClvP2Guardar">
+        <i class="bi bi-check-lg me-1"></i> Guardar
+      </button>
+    </div>
   </div>
+</div>
 </div>
 
 {% endblock %}
 
 
 {% block extra_js %}
-<script>
-  window.EDITAR_URL = "{% url 'perfil_editar' %}";
-  window.FOTO_URL   = "{% url 'actualizar_foto' %}";
-</script>
-<script src="{% static 'js/usuario/perfil.js' %}" defer></script>
+  <script>
+    window.EDITAR_URL = "{% url 'perfil_editar' %}";
+    window.FOTO_URL   = "{% url 'actualizar_foto' %}";
+  </script>
+  <script src="{% static 'js/usuario/perfil.js' %}" defer></script>
 {% endblock %}

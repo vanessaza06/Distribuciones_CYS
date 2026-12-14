@@ -1,53 +1,53 @@
 (function () {
-  'use strict';
+    'use strict';
 
-  const headerEl = document.querySelector('.cys-header');
-  if (!headerEl) return;
-  const URL_STOCK_STATUS = headerEl.dataset.urlStockStatus;
-  if (!URL_STOCK_STATUS) return;
+    const headerEl = document.querySelector('.cys-header');
+    if (!headerEl) return;
+    const URL_STOCK_STATUS = headerEl.dataset.urlStockStatus;
+    if (!URL_STOCK_STATUS) return;
 
-  const INTERVALO = 8000;
+    const INTERVALO = 8000;
 
-  // Claves de localStorage
-  const KEY_HISTORIAL = 'cys_notif_historial';
-  const KEY_VISTOS = 'cys_notif_vistos';
-  const KEY_ARCHIVADAS = 'cys_notif_archivadas';
-  const KEY_BORRADAS = 'cys_notif_borradas';
+    // Claves de localStorage
+    const KEY_HISTORIAL = 'cys_notif_historial';
+    const KEY_VISTOS = 'cys_notif_vistos';
+    const KEY_ARCHIVADAS = 'cys_notif_archivadas';
+    const KEY_BORRADAS = 'cys_notif_borradas';
 
-  let historialNotif = [];
-  try {
-    historialNotif = JSON.parse(localStorage.getItem(KEY_HISTORIAL) || '[]');
-  } catch (e) {
-    historialNotif = [];
-  }
+    let historialNotif = [];
+    try {
+      historialNotif = JSON.parse(localStorage.getItem(KEY_HISTORIAL) || '[]');
+    } catch (e) {
+      historialNotif = [];
+    }
 
-  let vistosPrevios = new Set();
-  try {
-    vistosPrevios = new Set(JSON.parse(localStorage.getItem(KEY_VISTOS) || '[]'));
-  } catch (e) {
-    vistosPrevios = new Set();
-  }
+    let vistosPrevios = new Set();
+    try {
+      vistosPrevios = new Set(JSON.parse(localStorage.getItem(KEY_VISTOS) || '[]'));
+    } catch (e) {
+      vistosPrevios = new Set();
+    }
 
-  let archivadas = new Set();
-  try {
-    archivadas = new Set(JSON.parse(localStorage.getItem(KEY_ARCHIVADAS) || '[]'));
-  } catch (e) {
-    archivadas = new Set();
-  }
+    let archivadas = new Set();
+    try {
+      archivadas = new Set(JSON.parse(localStorage.getItem(KEY_ARCHIVADAS) || '[]'));
+    } catch (e) {
+      archivadas = new Set();
+    }
 
-  let borradas = new Set();
-  try {
-    borradas = new Set(JSON.parse(localStorage.getItem(KEY_BORRADAS) || '[]'));
-  } catch (e) {
-    borradas = new Set();
-  }
+    let borradas = new Set();
+    try {
+      borradas = new Set(JSON.parse(localStorage.getItem(KEY_BORRADAS) || '[]'));
+    } catch (e) {
+      borradas = new Set();
+    }
 
-  let ultimaData = null;
-  let contadorPrevio = -1;
+    let ultimaData = null;
+    let contadorPrevio = -1;
 
-  const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[c]));
+    const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
 
   const fmtCOP = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('es-CO');
 
@@ -126,12 +126,12 @@
     if (key.indexOf('stock:') === 0) {
       const nombre = key.slice(6);
       return [...(ultimaData.criticos || []), ...(ultimaData.bajos || [])]
-        .some(p => p.nombre === nombre);
+      .some(p => p.nombre === nombre);
     }
     if (key.indexOf('compra:') === 0) {
       const id = key.slice(7);
       return (ultimaData.compras_pendientes || [])
-        .some(c => String(c.id) === id);
+      .some(c => String(c.id) === id);
     }
     return true;
   }
@@ -167,7 +167,7 @@
     if (!panel) return;
 
     const fila = Array.from(panel.querySelectorAll('.notif-row'))
-      .find(r => r.dataset.key === key);
+    .find(r => r.dataset.key === key);
     if (!fila) return;
 
     fila.scrollIntoView({ block: 'nearest' });
@@ -357,14 +357,14 @@
       ...(ultimaData.bajos || []).map(p => ({ ...p, nivel: 'bajo' }))
     ];
     const stockVisibles = todosStock.filter(p => {
-      const key = 'stock:' + p.nombre;
-      return !archivadas.has(key) && !borradas.has(key);
+        const key = 'stock:' + p.nombre;
+        return !archivadas.has(key) && !borradas.has(key);
     });
 
     const todasCompras = ultimaData.compras_pendientes || [];
     const comprasVisibles = todasCompras.filter(c => {
-      const key = 'compra:' + c.id;
-      return !archivadas.has(key) && !borradas.has(key);
+        const key = 'compra:' + c.id;
+        return !archivadas.has(key) && !borradas.has(key);
     });
 
     renderStock(stockVisibles);
@@ -388,15 +388,15 @@
       existe.archivada = true;
     } else {
       historialNotif.unshift({
-        key: key,
-        tipo: tipo,
-        nombre: nombre,
-        cantidad: cantidad,
-        nivel: nivel,
-        archivada: true,
-        fecha: new Date().toLocaleString('es-CO', {
-          hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'
-        })
+          key: key,
+          tipo: tipo,
+          nombre: nombre,
+          cantidad: cantidad,
+          nivel: nivel,
+          archivada: true,
+          fecha: new Date().toLocaleString('es-CO', {
+              hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'
+          })
       });
     }
 
@@ -439,8 +439,8 @@
       // El servidor ya no la reporta: no puede volver a la lista
       mostrarAviso(
         esCompra
-          ? 'Esa compra ya no está pendiente, por eso no vuelve a la lista de compras.'
-          : 'Ese producto ya no está en stock bajo ni crítico, por eso no vuelve a las alertas.',
+        ? 'Esa compra ya no está pendiente, por eso no vuelve a la lista de compras.'
+        : 'Ese producto ya no está en stock bajo ni crítico, por eso no vuelve a las alertas.',
         'panel-historial'
       );
     }
@@ -465,30 +465,30 @@
   const dropdownMenu = document.getElementById('notif-dropdown-menu');
   if (dropdownMenu) {
     dropdownMenu.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-act]');
-      if (!btn) return;
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
 
-      const act = btn.dataset.act;
+        const act = btn.dataset.act;
 
-      if (act === 'archivar') {
-        e.stopPropagation();
-        archivarNotif(
-          btn.dataset.key,
-          btn.dataset.tipo,
-          btn.dataset.nombre,
-          btn.dataset.cantidad,
-          btn.dataset.nivel
-        );
-      } else if (act === 'borrar') {
-        e.stopPropagation();
-        borrarNotif(btn.dataset.key);
-      } else if (act === 'restaurar-item') {
-        e.stopPropagation();
-        restaurarItem(Number(btn.dataset.index), btn.dataset.key);
-      } else if (act === 'borrar-historial-item') {
-        e.stopPropagation();
-        borrarHistorialItem(Number(btn.dataset.index));
-      }
+        if (act === 'archivar') {
+          e.stopPropagation();
+          archivarNotif(
+            btn.dataset.key,
+            btn.dataset.tipo,
+            btn.dataset.nombre,
+            btn.dataset.cantidad,
+            btn.dataset.nivel
+          );
+        } else if (act === 'borrar') {
+          e.stopPropagation();
+          borrarNotif(btn.dataset.key);
+        } else if (act === 'restaurar-item') {
+          e.stopPropagation();
+          restaurarItem(Number(btn.dataset.index), btn.dataset.key);
+        } else if (act === 'borrar-historial-item') {
+          e.stopPropagation();
+          borrarHistorialItem(Number(btn.dataset.index));
+        }
     });
   }
 
@@ -496,69 +496,69 @@
   const btnArchivarStock = document.getElementById('notif-archivar-todas-stock');
   if (btnArchivarStock) {
     btnArchivarStock.addEventListener('click', () => {
-      if (!ultimaData) return;
-      const todos = [
-        ...(ultimaData.criticos || []).map(p => ({ ...p, nivel: 'critico' })),
-        ...(ultimaData.bajos || []).map(p => ({ ...p, nivel: 'bajo' }))
-      ];
-      todos.forEach(p => {
-        const key = 'stock:' + p.nombre;
-        if (!archivadas.has(key) && !borradas.has(key)) {
-          archivarNotif(key, 'stock', p.nombre, `${p.total_stock ?? p.cantidad} uds`, p.nivel);
-        }
-      });
+        if (!ultimaData) return;
+        const todos = [
+          ...(ultimaData.criticos || []).map(p => ({ ...p, nivel: 'critico' })),
+          ...(ultimaData.bajos || []).map(p => ({ ...p, nivel: 'bajo' }))
+        ];
+        todos.forEach(p => {
+            const key = 'stock:' + p.nombre;
+            if (!archivadas.has(key) && !borradas.has(key)) {
+              archivarNotif(key, 'stock', p.nombre, `${p.total_stock ?? p.cantidad} uds`, p.nivel);
+            }
+        });
     });
   }
 
   const btnBorrarStock = document.getElementById('notif-borrar-todas-stock');
   if (btnBorrarStock) {
     btnBorrarStock.addEventListener('click', () => {
-      if (!ultimaData) return;
-      const todos = [
-        ...(ultimaData.criticos || []).map(p => ({ ...p, nivel: 'critico' })),
-        ...(ultimaData.bajos || []).map(p => ({ ...p, nivel: 'bajo' }))
-      ];
-      todos.forEach(p => {
-        const key = 'stock:' + p.nombre;
-        borradas.add(key);
-        archivadas.delete(key);
-      });
-      guardarTodo();
-      pintar();
+        if (!ultimaData) return;
+        const todos = [
+          ...(ultimaData.criticos || []).map(p => ({ ...p, nivel: 'critico' })),
+          ...(ultimaData.bajos || []).map(p => ({ ...p, nivel: 'bajo' }))
+        ];
+        todos.forEach(p => {
+            const key = 'stock:' + p.nombre;
+            borradas.add(key);
+            archivadas.delete(key);
+        });
+        guardarTodo();
+        pintar();
     });
   }
 
   const btnArchivarCompras = document.getElementById('notif-archivar-todas-compras');
   if (btnArchivarCompras) {
     btnArchivarCompras.addEventListener('click', () => {
-      if (!ultimaData) return;
-      (ultimaData.compras_pendientes || []).forEach(c => {
-        const key = 'compra:' + c.id;
-        if (!archivadas.has(key) && !borradas.has(key)) {
-          archivarNotif(key, 'compra', `Compra #${c.id} (${c.proveedor})`, c.estado, 'compra');
-        }
-      });
+        if (!ultimaData) return;
+        (ultimaData.compras_pendientes || []).forEach(c => {
+            const key = 'compra:' + c.id;
+            if (!archivadas.has(key) && !borradas.has(key)) {
+              archivarNotif(key, 'compra', `Compra #${c.id} (${c.proveedor})`, c.estado, 'compra');
+            }
+        });
     });
   }
 
   const btnBorrarCompras = document.getElementById('notif-borrar-todas-compras');
   if (btnBorrarCompras) {
     btnBorrarCompras.addEventListener('click', () => {
-      if (!ultimaData) return;
-      (ultimaData.compras_pendientes || []).forEach(c => {
-        const key = 'compra:' + c.id;
-        borradas.add(key);
-        archivadas.delete(key);
-      });
-      guardarTodo();
-      pintar();
+        if (!ultimaData) return;
+        (ultimaData.compras_pendientes || []).forEach(c => {
+            const key = 'compra:' + c.id;
+            borradas.add(key);
+            archivadas.delete(key);
+        });
+        guardarTodo();
+        pintar();
     });
   }
 
   const btnVaciarHistorial = document.getElementById('notif-vaciar-historial');
   if (btnVaciarHistorial) {
     btnVaciarHistorial.addEventListener('click', () => {
-      vaciarHistorial();
+        vaciarHistorial();
     });
   }
 
@@ -566,14 +566,14 @@
 
   function actualizar() {
     fetch(URL_STOCK_STATUS + '?_=' + Date.now(), {
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache' }
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache' }
     })
-      .then(r => {
+    .then(r => {
         if (!r.ok) throw new Error();
         return r.json();
-      })
-      .then(data => {
+    })
+    .then(data => {
         ultimaData = data;
         const criticos = data.criticos || [];
         const bajos = data.bajos || [];
@@ -583,43 +583,43 @@
 
         // Registrar alertas de stock nuevas en historial de registro
         [...criticos.map(p => ({ ...p, nivel: 'critico' })), ...bajos.map(p => ({ ...p, nivel: 'bajo' }))]
-          .forEach(p => {
+        .forEach(p => {
             const key = 'stock:' + p.nombre;
             if (!vistosPrevios.has(key)) {
               vistosPrevios.add(key);
               historialNotif.unshift({
-                key: key,
-                tipo: 'stock',
-                nombre: p.nombre,
-                nivel: p.nivel,
-                cantidad: `${p.total_stock ?? p.cantidad} uds`,
-                archivada: false,
-                fecha: new Date().toLocaleString('es-CO', {
-                  hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'
-                })
+                  key: key,
+                  tipo: 'stock',
+                  nombre: p.nombre,
+                  nivel: p.nivel,
+                  cantidad: `${p.total_stock ?? p.cantidad} uds`,
+                  archivada: false,
+                  fecha: new Date().toLocaleString('es-CO', {
+                      hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'
+                  })
               });
               hayNuevos = true;
             }
-          });
+        });
 
         // Registrar compras pendientes nuevas en historial
         compras.forEach(c => {
-          const key = 'compra:' + c.id;
-          if (!vistosPrevios.has(key)) {
-            vistosPrevios.add(key);
-            historialNotif.unshift({
-              key: key,
-              tipo: 'compra',
-              nombre: `Compra #${c.id} (${c.proveedor})`,
-              nivel: 'compra',
-              cantidad: c.estado,
-              archivada: false,
-              fecha: new Date().toLocaleString('es-CO', {
-                hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'
-              })
-            });
-            hayNuevos = true;
-          }
+            const key = 'compra:' + c.id;
+            if (!vistosPrevios.has(key)) {
+              vistosPrevios.add(key);
+              historialNotif.unshift({
+                  key: key,
+                  tipo: 'compra',
+                  nombre: `Compra #${c.id} (${c.proveedor})`,
+                  nivel: 'compra',
+                  cantidad: c.estado,
+                  archivada: false,
+                  fecha: new Date().toLocaleString('es-CO', {
+                      hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'
+                  })
+              });
+              hayNuevos = true;
+            }
         });
 
         if (hayNuevos) {
@@ -627,8 +627,8 @@
         }
 
         pintar();
-      })
-      .catch(() => {});
+    })
+    .catch(() => {});
   }
 
   // Inicialización

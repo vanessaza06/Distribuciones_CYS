@@ -18,11 +18,11 @@ function aydAplicarFiltros() {
   let visibles = 0;
 
   items.forEach(item => {
-    const coincideCat = aydCategoriaActiva === 'todas' || item.dataset.cat === aydCategoriaActiva;
-    const coincideTexto = !texto || (item.dataset.texto || '').includes(texto);
-    const mostrar = coincideCat && coincideTexto;
-    item.classList.toggle('ayd-oculto', !mostrar);
-    if (mostrar) visibles++;
+      const coincideCat = aydCategoriaActiva === 'todas' || item.dataset.cat === aydCategoriaActiva;
+      const coincideTexto = !texto || (item.dataset.texto || '').includes(texto);
+      const mostrar = coincideCat && coincideTexto;
+      item.classList.toggle('ayd-oculto', !mostrar);
+      if (mostrar) visibles++;
   });
 
   const sinResultados = document.getElementById('ayd-sin-resultados');

@@ -7,137 +7,137 @@
 {% block nav_metodos_pago %}active{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/producto/producto.css' %}?v=2">
-<link rel="stylesheet" href="{% static 'css/venta/ventas.css' %}?v=6">
-<link rel="stylesheet" href="{% static 'css/venta/ventas_inline.css' %}?v=6">
-<link rel="stylesheet" href="{% static 'css/venta/venta_dias.css' %}?v=6">
-<link rel="stylesheet" href="{% static 'css/venta/venta_caja.css' %}?v=6">
-<link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=2">
-{# Este debe ir al final para que sus estilos ganen sobre los anteriores #}
-<link rel="stylesheet" href="{% static 'css/venta/metodos_pago.css' %}?v=9">
+  <link rel="stylesheet" href="{% static 'css/producto/producto.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/venta/ventas.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'css/venta/ventas_inline.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'css/venta/venta_dias.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'css/venta/venta_caja.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=2">
+  {# Este debe ir al final para que sus estilos ganen sobre los anteriores #}
+  <link rel="stylesheet" href="{% static 'css/venta/metodos_pago.css' %}?v=9">
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid p-0 mp-page">
+  <div class="container-fluid p-0 mp-page">
 
-  <!-- ── ENCABEZADO: título + estado de caja + navegación ── -->
-  <div class="mp-topbar">
-    <div class="mp-heading">
-      <div class="mp-heading__row">
-        <h1 class="mp-title">Métodos de pago</h1>
-        {% if caja_abierta %}
-          <div class="cys-status-pill cys-status-pill--abierta">
-            <span class="cys-pulse-dot"></span>
-            Caja abierta
-          </div>
-        {% else %}
-          <div class="cys-status-pill cys-status-pill--cerrada">
-            <i class="bi bi-lock-fill me-1"></i> Caja bloqueada
-          </div>
-        {% endif %}
-      </div>
-
-      <p class="mp-meta">
-        {% if caja_abierta %}
-          Apertura <span class="mp-meta__value cys-pos-hora">{{ caja_abierta.fecha_hora|date:"h:i A" }}</span>
-          <span class="mp-meta__sep">·</span>
-          Base inicial <span class="mp-meta__value cys-pos-base">${{ caja_abierta.monto_base|floatformat:0|intcomma }}</span>
-          <span class="mp-meta__sep">·</span>
-        {% endif %}
-        Cobrado hoy <span class="mp-meta__value mp-meta__value--green">${{ total_cobrado_dia|floatformat:0|intcomma }}</span>
-        {% if total_pendiente_dia > 0 %}
-          <span class="mp-status__pend">-${{ total_pendiente_dia|floatformat:0|intcomma }} pend.</span>
-        {% endif %}
-      </p>
-    </div>
-
-    <nav class="mp-nav" aria-label="Secciones de ventas">
-      <a href="{% url 'ventas' %}" class="mp-nav__link" title="Ventas">Ventas</a>
-      <a href="{% url 'ventas_dia' %}" class="mp-nav__link" title="Ventas del día">Ventas del día</a>
-      <a href="{% url 'caja' %}" class="mp-nav__link" title="Caja">Caja</a>
-      <a href="{% url 'lista_metodos_pago' %}" class="mp-nav__link mp-nav__link--active" title="Métodos de pago" aria-current="page">Métodos de pago</a>
-    </nav>
-  </div>
-
-  <!-- ── PESTAÑAS ──
-       Los números de los círculos vienen de la vista (badge_ventas / badge_compras)
-       y NO dependen de los filtros ni de la pestaña activa. -->
-  <div class="mp-tabs">
-    <nav class="mp-tabs__list" aria-label="Tipo de pagos">
-      <a href="{% url 'lista_metodos_pago' %}?tab=ventas" hx-boost="false" class="mp-tab {% if tab != 'compras' %}mp-tab--active{% endif %}"{% if tab != 'compras' %} aria-current="page"{% endif %}>
-        <span>Ventas y caja</span>
-      </a>
-      <a href="{% url 'lista_metodos_pago' %}?tab=compras" hx-boost="false" class="mp-tab {% if tab == 'compras' %}mp-tab--active{% endif %}"{% if tab == 'compras' %} aria-current="page"{% endif %}>
-        <span>Pagos a proveedores</span>
-      </a>
-    </nav>
-
-    {% if tab == 'compras' %}
-    <div class="mp-tabs__actions">
-      <button type="button" class="mp-btn mp-btn--accent" data-bs-toggle="modal" data-bs-target="#modalNuevoPago">
-        <i class="bi bi-plus-lg"></i> Registrar pago
-      </button>
-    </div>
-    {% endif %}
-  </div>
-
-  {% if tab != 'compras' %}
-  <!-- ═══════════════════════════════════════════════════════════════════
-       VISTA 1: MÉTODOS DE PAGO DE VENTAS Y CAJA
-  ════════════════════════════════════════════════════════════════════ -->
-
-  <!-- Resumen -->
-  <section class="mp-kpi" aria-label="Resumen de caja">
-    <div class="mp-kpi__item mp-kpi__item--hero">
-      <span class="mp-kpi__label">Total físico en caja</span>
-      <span class="mp-kpi__value">${{ total_fisico_en_caja|floatformat:0|intcomma }}</span>
-      <span class="mp-kpi__sub">Base (${{ monto_base_caja|floatformat:0|intcomma }}) + efectivo (${{ total_efectivo_ventas|floatformat:0|intcomma }})</span>
-    </div>
-
-    <div class="mp-kpi__item">
-      <span class="mp-kpi__label">Efectivo cobrado</span>
-      <span class="mp-kpi__value">${{ total_efectivo_ventas|floatformat:0|intcomma }}</span>
-      <span class="mp-kpi__sub">{{ cant_efectivo }} cobro{{ cant_efectivo|pluralize }} en efectivo</span>
-    </div>
-
-    <div class="mp-kpi__item">
-      <span class="mp-kpi__label">Canales digitales</span>
-      <span class="mp-kpi__value">${{ total_digital_ventas|floatformat:0|intcomma }}</span>
-      <span class="mp-kpi__sub">Nequi, Daviplata, tarjeta, transf.</span>
-    </div>
-
-    <div class="mp-kpi__item">
-      <span class="mp-kpi__label">Pendiente por cobrar</span>
-      <span class="mp-kpi__value {% if total_pendiente_ventas > 0 %}mp-kpi__value--danger{% endif %}">${{ total_pendiente_ventas|floatformat:0|intcomma }}</span>
-      <span class="mp-kpi__sub">{{ cant_pendiente }} venta{{ cant_pendiente|pluralize }} a crédito</span>
-    </div>
-  </section>
-
-  <!-- Tarjeta principal: filtros + tabla de ventas -->
-  <div class="mp-card">
-        <form method="GET" class="mp-filters">
-      <input type="hidden" name="tab" value="ventas">
-
-      <!-- Buscador grande + botón de filtros + lupa + Exportar -->
-      <div class="mp-filters__top">
-        <div class="mp-searchbar">
-          <label class="mp-searchbar__field">
-            <i class="bi bi-search"></i>
-            <input type="text" name="q" id="buscadorTablaMetodosPago"
-                   value="{{ q }}" placeholder="Buscar cliente o # venta..." autocomplete="off">
-          </label>
-          <button type="button" class="mp-searchbar__toggle" data-bs-toggle="collapse" data-bs-target="#mpFiltrosVentas"
-                  aria-expanded="false"
-                  aria-controls="mpFiltrosVentas" title="Mostrar u ocultar filtros">
-            <i class="bi bi-funnel"></i><i class="bi bi-chevron-down chev"></i>
-          </button>
-          <button type="submit" class="mp-searchbar__go" title="Aplicar filtros"><i class="bi bi-search"></i></button>
+    <!-- ── ENCABEZADO: título + estado de caja + navegación ── -->
+    <div class="mp-topbar">
+      <div class="mp-heading">
+        <div class="mp-heading__row">
+          <h1 class="mp-title">Métodos de pago</h1>
+          {% if caja_abierta %}
+            <div class="cys-status-pill cys-status-pill--abierta">
+              <span class="cys-pulse-dot"></span>
+              Caja abierta
+            </div>
+          {% else %}
+            <div class="cys-status-pill cys-status-pill--cerrada">
+              <i class="bi bi-lock-fill me-1"></i> Caja bloqueada
+            </div>
+          {% endif %}
         </div>
 
-        <!-- Botón único "Exportar" con menú desplegable -->
-        <div class="mp-export-dropdown" id="exportDropdownMP" data-tab="ventas" hx-boost="false">
-          <button type="button" class="mp-export-btn" id="btnExportarMP"
-                  aria-haspopup="true" aria-expanded="false">
+        <p class="mp-meta">
+          {% if caja_abierta %}
+            Apertura <span class="mp-meta__value cys-pos-hora">{{ caja_abierta.fecha_hora|date:"h:i A" }}</span>
+            <span class="mp-meta__sep">·</span>
+            Base inicial <span class="mp-meta__value cys-pos-base">${{ caja_abierta.monto_base|floatformat:0|intcomma }}</span>
+            <span class="mp-meta__sep">·</span>
+          {% endif %}
+          Cobrado hoy <span class="mp-meta__value mp-meta__value--green">${{ total_cobrado_dia|floatformat:0|intcomma }}</span>
+          {% if total_pendiente_dia > 0 %}
+            <span class="mp-status__pend">-${{ total_pendiente_dia|floatformat:0|intcomma }} pend.</span>
+          {% endif %}
+        </p>
+      </div>
+
+      <nav class="mp-nav" aria-label="Secciones de ventas">
+        <a href="{% url 'ventas' %}" class="mp-nav__link" title="Ventas">Ventas</a>
+        <a href="{% url 'ventas_dia' %}" class="mp-nav__link" title="Ventas del día">Ventas del día</a>
+        <a href="{% url 'caja' %}" class="mp-nav__link" title="Caja">Caja</a>
+        <a href="{% url 'lista_metodos_pago' %}" class="mp-nav__link mp-nav__link--active" title="Métodos de pago" aria-current="page">Métodos de pago</a>
+      </nav>
+    </div>
+
+    <!-- ── PESTAÑAS ──
+    Los números de los círculos vienen de la vista (badge_ventas / badge_compras)
+    y NO dependen de los filtros ni de la pestaña activa. -->
+    <div class="mp-tabs">
+      <nav class="mp-tabs__list" aria-label="Tipo de pagos">
+        <a href="{% url 'lista_metodos_pago' %}?tab=ventas" hx-boost="false" class="mp-tab {% if tab != 'compras' %}mp-tab--active{% endif %}"{% if tab != 'compras' %} aria-current="page"{% endif %}>
+          <span>Ventas y caja</span>
+        </a>
+        <a href="{% url 'lista_metodos_pago' %}?tab=compras" hx-boost="false" class="mp-tab {% if tab == 'compras' %}mp-tab--active{% endif %}"{% if tab == 'compras' %} aria-current="page"{% endif %}>
+          <span>Pagos a proveedores</span>
+        </a>
+      </nav>
+
+      {% if tab == 'compras' %}
+        <div class="mp-tabs__actions">
+          <button type="button" class="mp-btn mp-btn--accent" data-bs-toggle="modal" data-bs-target="#modalNuevoPago">
+            <i class="bi bi-plus-lg"></i> Registrar pago
+          </button>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if tab != 'compras' %}
+      <!-- ═══════════════════════════════════════════════════════════════════
+      VISTA 1: MÉTODOS DE PAGO DE VENTAS Y CAJA
+      ════════════════════════════════════════════════════════════════════ -->
+
+      <!-- Resumen -->
+      <section class="mp-kpi" aria-label="Resumen de caja">
+        <div class="mp-kpi__item mp-kpi__item--hero">
+          <span class="mp-kpi__label">Total físico en caja</span>
+          <span class="mp-kpi__value">${{ total_fisico_en_caja|floatformat:0|intcomma }}</span>
+          <span class="mp-kpi__sub">Base (${{ monto_base_caja|floatformat:0|intcomma }}) + efectivo (${{ total_efectivo_ventas|floatformat:0|intcomma }})</span>
+        </div>
+
+        <div class="mp-kpi__item">
+          <span class="mp-kpi__label">Efectivo cobrado</span>
+          <span class="mp-kpi__value">${{ total_efectivo_ventas|floatformat:0|intcomma }}</span>
+          <span class="mp-kpi__sub">{{ cant_efectivo }} cobro{{ cant_efectivo|pluralize }} en efectivo</span>
+        </div>
+
+        <div class="mp-kpi__item">
+          <span class="mp-kpi__label">Canales digitales</span>
+          <span class="mp-kpi__value">${{ total_digital_ventas|floatformat:0|intcomma }}</span>
+          <span class="mp-kpi__sub">Nequi, Daviplata, tarjeta, transf.</span>
+        </div>
+
+        <div class="mp-kpi__item">
+          <span class="mp-kpi__label">Pendiente por cobrar</span>
+          <span class="mp-kpi__value {% if total_pendiente_ventas > 0 %}mp-kpi__value--danger{% endif %}">${{ total_pendiente_ventas|floatformat:0|intcomma }}</span>
+          <span class="mp-kpi__sub">{{ cant_pendiente }} venta{{ cant_pendiente|pluralize }} a crédito</span>
+        </div>
+      </section>
+
+      <!-- Tarjeta principal: filtros + tabla de ventas -->
+      <div class="mp-card">
+        <form method="GET" class="mp-filters">
+          <input type="hidden" name="tab" value="ventas">
+
+          <!-- Buscador grande + botón de filtros + lupa + Exportar -->
+          <div class="mp-filters__top">
+            <div class="mp-searchbar">
+              <label class="mp-searchbar__field">
+                <i class="bi bi-search"></i>
+                <input type="text" name="q" id="buscadorTablaMetodosPago"
+                value="{{ q }}" placeholder="Buscar cliente o # venta..." autocomplete="off">
+              </label>
+              <button type="button" class="mp-searchbar__toggle" data-bs-toggle="collapse" data-bs-target="#mpFiltrosVentas"
+              aria-expanded="false"
+              aria-controls="mpFiltrosVentas" title="Mostrar u ocultar filtros">
+              <i class="bi bi-funnel"></i><i class="bi bi-chevron-down chev"></i>
+            </button>
+            <button type="submit" class="mp-searchbar__go" title="Aplicar filtros"><i class="bi bi-search"></i></button>
+          </div>
+
+          <!-- Botón único "Exportar" con menú desplegable -->
+          <div class="mp-export-dropdown" id="exportDropdownMP" data-tab="ventas" hx-boost="false">
+            <button type="button" class="mp-export-btn" id="btnExportarMP"
+            aria-haspopup="true" aria-expanded="false">
             <i class="bi bi-box-arrow-up"></i>
             <span>Exportar</span>
             <i class="bi bi-chevron-down mp-export-chevron"></i>
@@ -145,388 +145,388 @@
 
           <div class="mp-export-menu" id="menuExportarMP" role="menu" hx-boost="false">
             <a href="{% url 'exportar_metodos_pago_word' %}?tab=ventas&q={{ q|urlencode }}&caja_id={{ selected_caja|urlencode }}&metodo={{ selected_metodo|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-               data-base-url="{% url 'exportar_metodos_pago_word' %}"
-               id="btnExportWordMP"
-               class="mp-export-item mp-export-item--word" role="menuitem"
-               hx-boost="false" download>
-              <i class="bi bi-file-earmark-word"></i> Word (.docx)
-            </a>
-            <a href="{% url 'exportar_metodos_pago_excel' %}?tab=ventas&q={{ q|urlencode }}&caja_id={{ selected_caja|urlencode }}&metodo={{ selected_metodo|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-               data-base-url="{% url 'exportar_metodos_pago_excel' %}"
-               id="btnExportExcelMP"
-               class="mp-export-item mp-export-item--excel" role="menuitem"
-               hx-boost="false" download>
-              <i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)
-            </a>
-            <a href="{% url 'exportar_metodos_pago_pdf' %}?tab=ventas&q={{ q|urlencode }}&caja_id={{ selected_caja|urlencode }}&metodo={{ selected_metodo|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-               data-base-url="{% url 'exportar_metodos_pago_pdf' %}"
-               id="btnExportPdfMP"
-               class="mp-export-item mp-export-item--pdf" role="menuitem"
-               hx-boost="false" download target="_blank">
-              <i class="bi bi-file-earmark-pdf"></i> PDF
-            </a>
-            <a href="{% url 'exportar_metodos_pago_imprimir' %}?tab=ventas&q={{ q|urlencode }}&caja_id={{ selected_caja|urlencode }}&metodo={{ selected_metodo|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-               data-base-url="{% url 'exportar_metodos_pago_imprimir' %}"
-               id="btnImprimirMP"
-               class="mp-export-item mp-export-item--print" role="menuitem"
-               hx-boost="false" target="_blank" rel="noopener">
-              <i class="bi bi-printer"></i> Imprimir
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Filtros plegables -->
-      <div class="collapse" id="mpFiltrosVentas">
-        <div class="mp-adv">
-          <div class="mp-adv__grid">
-            <div class="mp-fbox">
-              <label for="filtroTurnoMP">Turno de caja</label>
-              <select name="caja_id" id="filtroTurnoMP" class="form-select mp-field">
-                <option value="">Todos los turnos</option>
-                {% for c in cajas_disponibles %}
-                  <option value="{{ c.id }}" {% if selected_caja == c.id|stringformat:"s" %}selected{% endif %}>
-                    {{ c.label }}
-                  </option>
-                {% endfor %}
-              </select>
-            </div>
-
-            <div class="mp-fbox">
-              <label for="filtroMetodoMP">Método de pago</label>
-              <select name="metodo" id="filtroMetodoMP" class="form-select mp-field">
-                <option value="">Todos los métodos</option>
-                <option value="efectivo" {% if selected_metodo == 'efectivo' %}selected{% endif %}>Efectivo</option>
-                <option value="nequi" {% if selected_metodo == 'nequi' %}selected{% endif %}>Nequi</option>
-                <option value="daviplata" {% if selected_metodo == 'daviplata' %}selected{% endif %}>Daviplata</option>
-                <option value="tarjeta" {% if selected_metodo == 'tarjeta' %}selected{% endif %}>Tarjeta</option>
-                <option value="transferencia" {% if selected_metodo == 'transferencia' %}selected{% endif %}>Transferencia</option>
-                <option value="pendiente" {% if selected_metodo == 'pendiente' %}selected{% endif %}>Con saldo pendiente</option>
-              </select>
-            </div>
-
-            <div class="mp-fbox">
-              <label for="filtroFechaIniMP">Desde</label>
-              <input type="date" name="fecha_inicio" id="filtroFechaIniMP" value="{{ fecha_inicio }}"
-                     class="form-control mp-field" title="Desde">
-            </div>
-
-            <div class="mp-fbox">
-              <label for="filtroFechaFinMP">Hasta</label>
-              <input type="date" name="fecha_fin" id="filtroFechaFinMP" value="{{ fecha_fin }}"
-                     class="form-control mp-field" title="Hasta">
-            </div>
-
-            <div class="mp-adv__actions">
-              <button type="submit" class="mp-btn mp-btn--accent">
-                <i class="bi bi-funnel"></i> Filtrar
-              </button>
-              {% if q or selected_caja or selected_metodo or fecha_inicio or fecha_fin %}
-              <a href="?tab=ventas" class="mp-btn mp-btn--link">Limpiar</a>
-              {% endif %}
-            </div>
-          </div>
-
-          <p class="mp-adv__hint"><i class="bi bi-info-circle"></i> Estos filtros se aplican a la tabla de pagos de abajo.</p>
-        </div>
-      </div>
-    </form>
-
-    {% if cant_pendiente > 0 %}
-    <div class="px-3 pt-3 pb-1">
-      <div class="cys-pending-banner">
-        <div class="d-flex align-items-center gap-3">
-          <span class="cys-pending-banner__icon">
-            <i class="bi bi-exclamation-triangle-fill"></i>
-          </span>
-          <div>
-            <div class="cys-pending-banner__title">
-              ¡Atención! Hay {{ cant_pendiente }} venta{{ cant_pendiente|pluralize }} con saldo pendiente
-            </div>
-            <div class="cys-pending-banner__sub">
-              Total pendiente de cobro:
-              <span class="cys-pending-banner__amount">${{ total_pendiente_ventas|floatformat:0|intcomma }}</span>
-            </div>
-          </div>
-        </div>
-        <a href="?tab=ventas&metodo=pendiente" class="cys-pending-banner__cta">
-          <i class="bi bi-funnel-fill"></i> Ver pendientes
+            data-base-url="{% url 'exportar_metodos_pago_word' %}"
+            id="btnExportWordMP"
+            class="mp-export-item mp-export-item--word" role="menuitem"
+            hx-boost="false" download>
+            <i class="bi bi-file-earmark-word"></i> Word (.docx)
+          </a>
+          <a href="{% url 'exportar_metodos_pago_excel' %}?tab=ventas&q={{ q|urlencode }}&caja_id={{ selected_caja|urlencode }}&metodo={{ selected_metodo|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+          data-base-url="{% url 'exportar_metodos_pago_excel' %}"
+          id="btnExportExcelMP"
+          class="mp-export-item mp-export-item--excel" role="menuitem"
+          hx-boost="false" download>
+          <i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)
         </a>
-      </div>
-    </div>
-    {% endif %}
-
-    <!-- Tabla (DataTables). El mensaje de "sin registros" lo pinta DataTables
-         con los data-empty-*; NO se usa fila con colspan dentro del tbody. -->
-    <div class="table-responsive px-3 pt-1 pb-2">
-      <table id="tablaVentasMetodosPago" class="cys-inv-table table mb-0 align-middle mp-table w-100"
-             data-empty-icon="bi-wallet2"
-             data-empty-title="No hay registros de pago para los filtros seleccionados."
-             data-empty-text="Prueba con otro turno, método o rango de fechas.">
-        <thead>
-          <tr>
-            <th class="text-center" style="width: 90px;"># venta</th>
-            <th>Fecha</th>
-            <th>Cliente</th>
-            <th class="text-center">Turno</th>
-            <th>Método de pago</th>
-            <th class="text-center">Estado</th>
-            <th class="text-end">Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for item in ventas %}
-            <tr class="fila-metodo-pago {% if item.saldo_pendiente > 0 %}cys-tr-pendiente{% endif %}">
-              <td class="text-center fw-bold" data-order="{{ item.venta.codigo_venta|unlocalize }}">#{{ item.venta.codigo_venta }}</td>
-
-              <td style="white-space: nowrap;" data-order="{{ item.venta.fecha|date:'Y-m-d H:i:s' }}">
-                <span>{{ item.venta.fecha|date:"d/m/Y" }}</span>
-                <small class="text-muted ms-1">{{ item.venta.fecha|date:"h:i A" }}</small>
-              </td>
-
-              <td>
-                <span class="fw-semibold">{{ item.venta.cliente_nombre|default:"Consumidor final" }}</span>
-              </td>
-
-              <td class="text-center">
-                {% if item.caja_info %}
-                  <a href="{% url 'caja' %}#collapseTurno{{ item.caja_info.id }}" class="mp-turno-link" title="Ver en caja">
-                    Turno #{{ item.caja_info.id }}
-                  </a>
-                {% else %}
-                  <span class="text-muted small">—</span>
-                {% endif %}
-              </td>
-
-              <td>
-                <div class="d-flex flex-wrap align-items-center gap-1">
-                  {% for badge in item.desglose_badges %}
-                    {# Estos colores vienen de la vista, por eso se quedan inline #}
-                    <span class="mp-method-chip" style="background:{{ badge.bg }}; color:{{ badge.color }}; border:1px solid {{ badge.color }}35;">
-                      <i class="bi {{ badge.icon }}"></i>
-                      {{ badge.tipo }}{% if item.desglose_badges|length > 1 %}: ${{ badge.monto|floatformat:0|intcomma }}{% endif %}
-                    </span>
-                  {% empty %}
-                    <span class="mp-method-chip mp-method-chip--default">
-                      {{ item.venta.metodo_pago|capfirst|default:"Efectivo" }}
-                    </span>
-                  {% endfor %}
-                </div>
-              </td>
-
-              <td class="text-center">
-                {% if item.saldo_pendiente > 0 %}
-                  <span class="mp-badge mp-badge--debe">Debe ${{ item.saldo_pendiente|floatformat:0|intcomma }}</span>
-                {% else %}
-                  <span class="mp-badge mp-badge--ok">Pagado</span>
-                {% endif %}
-              </td>
-
-              <td class="text-end mp-money" data-order="{{ item.monto_total|unlocalize }}">${{ item.monto_total|floatformat:0|intcomma }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Barra inferior: solo el total. El "Mostrando X a Y de Z" y la paginación
-         los dibuja DataTables dentro de la tabla. -->
-    <div class="mp-footer-bar">
-      <span class="mp-footer-bar__label">Total de las ventas filtradas</span>
-      <div class="d-flex align-items-center gap-2">
-        <span class="small text-muted fw-semibold">Total:</span>
-        <span class="mp-footer-bar__total">${{ total_ventas_monto|floatformat:0|intcomma }}</span>
-      </div>
-    </div>
+        <a href="{% url 'exportar_metodos_pago_pdf' %}?tab=ventas&q={{ q|urlencode }}&caja_id={{ selected_caja|urlencode }}&metodo={{ selected_metodo|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+        data-base-url="{% url 'exportar_metodos_pago_pdf' %}"
+        id="btnExportPdfMP"
+        class="mp-export-item mp-export-item--pdf" role="menuitem"
+        hx-boost="false" download target="_blank">
+        <i class="bi bi-file-earmark-pdf"></i> PDF
+      </a>
+      <a href="{% url 'exportar_metodos_pago_imprimir' %}?tab=ventas&q={{ q|urlencode }}&caja_id={{ selected_caja|urlencode }}&metodo={{ selected_metodo|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+      data-base-url="{% url 'exportar_metodos_pago_imprimir' %}"
+      id="btnImprimirMP"
+      class="mp-export-item mp-export-item--print" role="menuitem"
+      hx-boost="false" target="_blank" rel="noopener">
+      <i class="bi bi-printer"></i> Imprimir
+    </a>
   </div>
+</div>
+</div>
 
-  {% else %}
-  <!-- ═══════════════════════════════════════════════════════════════════
-       VISTA 2: PAGOS A PROVEEDORES (COMPRAS)
-  ════════════════════════════════════════════════════════════════════ -->
+<!-- Filtros plegables -->
+<div class="collapse" id="mpFiltrosVentas">
+  <div class="mp-adv">
+    <div class="mp-adv__grid">
+      <div class="mp-fbox">
+        <label for="filtroTurnoMP">Turno de caja</label>
+        <select name="caja_id" id="filtroTurnoMP" class="form-select mp-field">
+          <option value="">Todos los turnos</option>
+          {% for c in cajas_disponibles %}
+            <option value="{{ c.id }}" {% if selected_caja == c.id|stringformat:"s" %}selected{% endif %}>
+              {{ c.label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
 
-  <section class="mp-kpi" aria-label="Resumen de pagos a proveedores">
-    <div class="mp-kpi__item mp-kpi__item--hero">
-      <span class="mp-kpi__label">Total pagado</span>
-      <span class="mp-kpi__value">${{ total_recaudado_compras|floatformat:0|intcomma }}</span>
-      <span class="mp-kpi__sub">Pagos a proveedores</span>
+      <div class="mp-fbox">
+        <label for="filtroMetodoMP">Método de pago</label>
+        <select name="metodo" id="filtroMetodoMP" class="form-select mp-field">
+          <option value="">Todos los métodos</option>
+          <option value="efectivo" {% if selected_metodo == 'efectivo' %}selected{% endif %}>Efectivo</option>
+          <option value="nequi" {% if selected_metodo == 'nequi' %}selected{% endif %}>Nequi</option>
+          <option value="daviplata" {% if selected_metodo == 'daviplata' %}selected{% endif %}>Daviplata</option>
+          <option value="tarjeta" {% if selected_metodo == 'tarjeta' %}selected{% endif %}>Tarjeta</option>
+          <option value="transferencia" {% if selected_metodo == 'transferencia' %}selected{% endif %}>Transferencia</option>
+          <option value="pendiente" {% if selected_metodo == 'pendiente' %}selected{% endif %}>Con saldo pendiente</option>
+        </select>
+      </div>
+
+      <div class="mp-fbox">
+        <label for="filtroFechaIniMP">Desde</label>
+        <input type="date" name="fecha_inicio" id="filtroFechaIniMP" value="{{ fecha_inicio }}"
+        class="form-control mp-field" title="Desde">
+      </div>
+
+      <div class="mp-fbox">
+        <label for="filtroFechaFinMP">Hasta</label>
+        <input type="date" name="fecha_fin" id="filtroFechaFinMP" value="{{ fecha_fin }}"
+        class="form-control mp-field" title="Hasta">
+      </div>
+
+      <div class="mp-adv__actions">
+        <button type="submit" class="mp-btn mp-btn--accent">
+          <i class="bi bi-funnel"></i> Filtrar
+        </button>
+        {% if q or selected_caja or selected_metodo or fecha_inicio or fecha_fin %}
+          <a href="?tab=ventas" class="mp-btn mp-btn--link">Limpiar</a>
+        {% endif %}
+      </div>
     </div>
 
-    <div class="mp-kpi__item">
-      <span class="mp-kpi__label">Efectivo</span>
-      <span class="mp-kpi__value">${{ total_efectivo_compras|floatformat:0|intcomma }}</span>
-      <span class="mp-kpi__sub">Desembolso físico</span>
-    </div>
+    <p class="mp-adv__hint"><i class="bi bi-info-circle"></i> Estos filtros se aplican a la tabla de pagos de abajo.</p>
+  </div>
+</div>
+</form>
 
-    <div class="mp-kpi__item">
-      <span class="mp-kpi__label">Transferencia / banco</span>
-      <span class="mp-kpi__value">${{ total_transaccion_compras|floatformat:0|intcomma }}</span>
-      <span class="mp-kpi__sub">Canales bancarios</span>
-    </div>
-
-    <div class="mp-kpi__item">
-      <span class="mp-kpi__label">Comprobantes</span>
-      <span class="mp-kpi__value">{{ total_registros_compras }}</span>
-      <span class="mp-kpi__sub">Registros guardados</span>
-    </div>
-  </section>
-
-  <div class="mp-card">
-        <form method="GET" class="mp-filters">
-      <input type="hidden" name="tab" value="compras">
-
-      <div class="mp-filters__top">
-        <div class="mp-searchbar">
-          <label class="mp-searchbar__field">
-            <i class="bi bi-search"></i>
-            <input type="text" name="q" id="buscadorTablaMetodosPago"
-                   value="{{ q }}" placeholder="Buscar referencia o compra..." autocomplete="off">
-          </label>
-          <button type="button" class="mp-searchbar__toggle" data-bs-toggle="collapse" data-bs-target="#mpFiltrosCompras"
-                  aria-expanded="false"
-                  aria-controls="mpFiltrosCompras" title="Mostrar u ocultar filtros">
-            <i class="bi bi-funnel"></i><i class="bi bi-chevron-down chev"></i>
-          </button>
-          <button type="submit" class="mp-searchbar__go" title="Aplicar filtros"><i class="bi bi-search"></i></button>
-        </div>
-
-        <!-- Botón único "Exportar" con menú desplegable -->
-        <div class="mp-export-dropdown" id="exportDropdownMP" data-tab="compras" hx-boost="false">
-          <button type="button" class="mp-export-btn" id="btnExportarMP"
-                  aria-haspopup="true" aria-expanded="false">
-            <i class="bi bi-box-arrow-up"></i>
-            <span>Exportar</span>
-            <i class="bi bi-chevron-down mp-export-chevron"></i>
-          </button>
-
-          <div class="mp-export-menu" id="menuExportarMP" role="menu" hx-boost="false">
-            <a href="{% url 'exportar_metodos_pago_word' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-               data-base-url="{% url 'exportar_metodos_pago_word' %}"
-               id="btnExportWordMP"
-               class="mp-export-item mp-export-item--word" role="menuitem"
-               hx-boost="false" download>
-              <i class="bi bi-file-earmark-word"></i> Word (.docx)
-            </a>
-            <a href="{% url 'exportar_metodos_pago_excel' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-               data-base-url="{% url 'exportar_metodos_pago_excel' %}"
-               id="btnExportExcelMP"
-               class="mp-export-item mp-export-item--excel" role="menuitem"
-               hx-boost="false" download>
-              <i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)
-            </a>
-            <a href="{% url 'exportar_metodos_pago_pdf' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-               data-base-url="{% url 'exportar_metodos_pago_pdf' %}"
-               id="btnExportPdfMP"
-               class="mp-export-item mp-export-item--pdf" role="menuitem"
-               hx-boost="false" download target="_blank">
-              <i class="bi bi-file-earmark-pdf"></i> PDF
-            </a>
-            <a href="{% url 'exportar_metodos_pago_imprimir' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
-               data-base-url="{% url 'exportar_metodos_pago_imprimir' %}"
-               id="btnImprimirMP"
-               class="mp-export-item mp-export-item--print" role="menuitem"
-               hx-boost="false" target="_blank" rel="noopener">
-              <i class="bi bi-printer"></i> Imprimir
-            </a>
+{% if cant_pendiente > 0 %}
+  <div class="px-3 pt-3 pb-1">
+    <div class="cys-pending-banner">
+      <div class="d-flex align-items-center gap-3">
+        <span class="cys-pending-banner__icon">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+        </span>
+        <div>
+          <div class="cys-pending-banner__title">
+            ¡Atención! Hay {{ cant_pendiente }} venta{{ cant_pendiente|pluralize }} con saldo pendiente
+          </div>
+          <div class="cys-pending-banner__sub">
+            Total pendiente de cobro:
+            <span class="cys-pending-banner__amount">${{ total_pendiente_ventas|floatformat:0|intcomma }}</span>
           </div>
         </div>
       </div>
-
-      <div class="collapse" id="mpFiltrosCompras">
-        <div class="mp-adv">
-          <div class="mp-adv__grid mp-adv__grid--2">
-            <div class="mp-fbox">
-              <label for="filtroFechaIniMP">Desde</label>
-              <input type="date" name="fecha_inicio" id="filtroFechaIniMP" value="{{ fecha_inicio }}"
-                     class="form-control mp-field" title="Desde">
-            </div>
-
-            <div class="mp-fbox">
-              <label for="filtroFechaFinMP">Hasta</label>
-              <input type="date" name="fecha_fin" id="filtroFechaFinMP" value="{{ fecha_fin }}"
-                     class="form-control mp-field" title="Hasta">
-            </div>
-
-            <div class="mp-adv__actions">
-              <button type="submit" class="mp-btn mp-btn--accent">
-                <i class="bi bi-funnel"></i> Filtrar
-              </button>
-              {% if q or fecha_inicio or fecha_fin %}
-              <a href="?tab=compras" class="mp-btn mp-btn--link">Limpiar</a>
-              {% endif %}
-            </div>
-          </div>
-
-          <p class="mp-adv__hint"><i class="bi bi-info-circle"></i> Estos filtros se aplican a la tabla de pagos de abajo.</p>
-        </div>
-      </div>
-    </form>
-
-    <div class="table-responsive px-3 pt-1 pb-2">
-      <table id="tablaPagosCompras" class="cys-inv-table table mb-0 align-middle mp-table w-100"
-             data-empty-icon="bi-truck"
-             data-empty-title="No se encontraron pagos a proveedores."
-             data-empty-text="Prueba con otro rango de fechas o registra un pago nuevo.">
-        <thead>
-          <tr>
-            <th class="text-center" style="width: 90px;"># pago</th>
-            <th>Fecha</th>
-            <th>Referencia</th>
-            <th>Compra</th>
-            <th>Método</th>
-            <th class="text-end">Valor</th>
-            <th class="text-center" style="width: 80px;">Acción</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for p in pagos_compras %}
-            <tr class="fila-metodo-pago">
-              <td class="text-center fw-bold" data-order="{{ p.codigo_metodo|unlocalize }}">#{{ p.codigo_metodo }}</td>
-              <td style="white-space: nowrap;" data-order="{{ p.fecha|date:'Y-m-d H:i:s' }}">
-                <span>{{ p.fecha|date:"d/m/Y" }}</span>
-                <small class="text-muted ms-1">{{ p.fecha|date:"h:i A" }}</small>
-              </td>
-              <td>{{ p.referencia|default:"—" }}</td>
-              <td>
-                {% if p.compra %}
-                  <span class="mp-turno-link mp-turno-link--accent">Compra #{{ p.compra.codigo_compra }}</span>
-                {% else %}
-                  <span class="text-muted small">General</span>
-                {% endif %}
-              </td>
-              <td>
-                {% if p.efectivo > 0 %}
-                  <span class="mp-method-chip mp-method-chip--default"><i class="bi bi-cash"></i> Efectivo</span>
-                {% elif p.transaccion > 0 %}
-                  <span class="mp-method-chip mp-method-chip--default"><i class="bi bi-bank"></i> Transferencia</span>
-                {% else %}
-                  <span class="text-muted small">—</span>
-                {% endif %}
-              </td>
-              <td class="text-end mp-money" data-order="{{ p.valor|unlocalize }}">${{ p.valor|floatformat:0|intcomma }}</td>
-              <td class="text-center">
-                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1.5" data-bs-toggle="modal" data-bs-target="#modalEliminarPago{{ p.codigo_metodo }}" title="Eliminar">
-                  <i class="bi bi-trash"></i>
-                </button>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-
-    <div class="mp-footer-bar">
-      <span class="mp-footer-bar__label">Total de los pagos filtrados</span>
-      <div class="d-flex align-items-center gap-2">
-        <span class="small text-muted fw-semibold">Total pagado:</span>
-        <span class="mp-footer-bar__total">${{ total_recaudado_compras|floatformat:0|intcomma }}</span>
-      </div>
+      <a href="?tab=ventas&metodo=pendiente" class="cys-pending-banner__cta">
+        <i class="bi bi-funnel-fill"></i> Ver pendientes
+      </a>
     </div>
   </div>
+{% endif %}
 
-  <!-- Modales de eliminación FUERA de la tabla (DataTables quita del DOM las filas
-       de las páginas no visibles; así los modales no se pierden). -->
-  {% for p in pagos_compras %}
+<!-- Tabla (DataTables). El mensaje de "sin registros" lo pinta DataTables
+con los data-empty-*; NO se usa fila con colspan dentro del tbody. -->
+<div class="table-responsive px-3 pt-1 pb-2">
+  <table id="tablaVentasMetodosPago" class="cys-inv-table table mb-0 align-middle mp-table w-100"
+  data-empty-icon="bi-wallet2"
+  data-empty-title="No hay registros de pago para los filtros seleccionados."
+  data-empty-text="Prueba con otro turno, método o rango de fechas.">
+  <thead>
+    <tr>
+      <th class="text-center" style="width: 90px;"># venta</th>
+      <th>Fecha</th>
+      <th>Cliente</th>
+      <th class="text-center">Turno</th>
+      <th>Método de pago</th>
+      <th class="text-center">Estado</th>
+      <th class="text-end">Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in ventas %}
+      <tr class="fila-metodo-pago {% if item.saldo_pendiente > 0 %}cys-tr-pendiente{% endif %}">
+        <td class="text-center fw-bold" data-order="{{ item.venta.codigo_venta|unlocalize }}">#{{ item.venta.codigo_venta }}</td>
+
+        <td style="white-space: nowrap;" data-order="{{ item.venta.fecha|date:'Y-m-d H:i:s' }}">
+          <span>{{ item.venta.fecha|date:"d/m/Y" }}</span>
+          <small class="text-muted ms-1">{{ item.venta.fecha|date:"h:i A" }}</small>
+        </td>
+
+        <td>
+          <span class="fw-semibold">{{ item.venta.cliente_nombre|default:"Consumidor final" }}</span>
+        </td>
+
+        <td class="text-center">
+          {% if item.caja_info %}
+            <a href="{% url 'caja' %}#collapseTurno{{ item.caja_info.id }}" class="mp-turno-link" title="Ver en caja">
+              Turno #{{ item.caja_info.id }}
+            </a>
+          {% else %}
+            <span class="text-muted small">—</span>
+          {% endif %}
+        </td>
+
+        <td>
+          <div class="d-flex flex-wrap align-items-center gap-1">
+            {% for badge in item.desglose_badges %}
+              {# Estos colores vienen de la vista, por eso se quedan inline #}
+              <span class="mp-method-chip" style="background:{{ badge.bg }}; color:{{ badge.color }}; border:1px solid {{ badge.color }}35;">
+                <i class="bi {{ badge.icon }}"></i>
+                {{ badge.tipo }}{% if item.desglose_badges|length > 1 %}: ${{ badge.monto|floatformat:0|intcomma }}{% endif %}
+              </span>
+            {% empty %}
+              <span class="mp-method-chip mp-method-chip--default">
+                {{ item.venta.metodo_pago|capfirst|default:"Efectivo" }}
+              </span>
+            {% endfor %}
+          </div>
+        </td>
+
+        <td class="text-center">
+          {% if item.saldo_pendiente > 0 %}
+            <span class="mp-badge mp-badge--debe">Debe ${{ item.saldo_pendiente|floatformat:0|intcomma }}</span>
+          {% else %}
+            <span class="mp-badge mp-badge--ok">Pagado</span>
+          {% endif %}
+        </td>
+
+        <td class="text-end mp-money" data-order="{{ item.monto_total|unlocalize }}">${{ item.monto_total|floatformat:0|intcomma }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<!-- Barra inferior: solo el total. El "Mostrando X a Y de Z" y la paginación
+los dibuja DataTables dentro de la tabla. -->
+<div class="mp-footer-bar">
+  <span class="mp-footer-bar__label">Total de las ventas filtradas</span>
+  <div class="d-flex align-items-center gap-2">
+    <span class="small text-muted fw-semibold">Total:</span>
+    <span class="mp-footer-bar__total">${{ total_ventas_monto|floatformat:0|intcomma }}</span>
+  </div>
+</div>
+</div>
+
+{% else %}
+<!-- ═══════════════════════════════════════════════════════════════════
+VISTA 2: PAGOS A PROVEEDORES (COMPRAS)
+════════════════════════════════════════════════════════════════════ -->
+
+<section class="mp-kpi" aria-label="Resumen de pagos a proveedores">
+  <div class="mp-kpi__item mp-kpi__item--hero">
+    <span class="mp-kpi__label">Total pagado</span>
+    <span class="mp-kpi__value">${{ total_recaudado_compras|floatformat:0|intcomma }}</span>
+    <span class="mp-kpi__sub">Pagos a proveedores</span>
+  </div>
+
+  <div class="mp-kpi__item">
+    <span class="mp-kpi__label">Efectivo</span>
+    <span class="mp-kpi__value">${{ total_efectivo_compras|floatformat:0|intcomma }}</span>
+    <span class="mp-kpi__sub">Desembolso físico</span>
+  </div>
+
+  <div class="mp-kpi__item">
+    <span class="mp-kpi__label">Transferencia / banco</span>
+    <span class="mp-kpi__value">${{ total_transaccion_compras|floatformat:0|intcomma }}</span>
+    <span class="mp-kpi__sub">Canales bancarios</span>
+  </div>
+
+  <div class="mp-kpi__item">
+    <span class="mp-kpi__label">Comprobantes</span>
+    <span class="mp-kpi__value">{{ total_registros_compras }}</span>
+    <span class="mp-kpi__sub">Registros guardados</span>
+  </div>
+</section>
+
+<div class="mp-card">
+  <form method="GET" class="mp-filters">
+    <input type="hidden" name="tab" value="compras">
+
+    <div class="mp-filters__top">
+      <div class="mp-searchbar">
+        <label class="mp-searchbar__field">
+          <i class="bi bi-search"></i>
+          <input type="text" name="q" id="buscadorTablaMetodosPago"
+          value="{{ q }}" placeholder="Buscar referencia o compra..." autocomplete="off">
+        </label>
+        <button type="button" class="mp-searchbar__toggle" data-bs-toggle="collapse" data-bs-target="#mpFiltrosCompras"
+        aria-expanded="false"
+        aria-controls="mpFiltrosCompras" title="Mostrar u ocultar filtros">
+        <i class="bi bi-funnel"></i><i class="bi bi-chevron-down chev"></i>
+      </button>
+      <button type="submit" class="mp-searchbar__go" title="Aplicar filtros"><i class="bi bi-search"></i></button>
+    </div>
+
+    <!-- Botón único "Exportar" con menú desplegable -->
+    <div class="mp-export-dropdown" id="exportDropdownMP" data-tab="compras" hx-boost="false">
+      <button type="button" class="mp-export-btn" id="btnExportarMP"
+      aria-haspopup="true" aria-expanded="false">
+      <i class="bi bi-box-arrow-up"></i>
+      <span>Exportar</span>
+      <i class="bi bi-chevron-down mp-export-chevron"></i>
+    </button>
+
+    <div class="mp-export-menu" id="menuExportarMP" role="menu" hx-boost="false">
+      <a href="{% url 'exportar_metodos_pago_word' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+      data-base-url="{% url 'exportar_metodos_pago_word' %}"
+      id="btnExportWordMP"
+      class="mp-export-item mp-export-item--word" role="menuitem"
+      hx-boost="false" download>
+      <i class="bi bi-file-earmark-word"></i> Word (.docx)
+    </a>
+    <a href="{% url 'exportar_metodos_pago_excel' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+    data-base-url="{% url 'exportar_metodos_pago_excel' %}"
+    id="btnExportExcelMP"
+    class="mp-export-item mp-export-item--excel" role="menuitem"
+    hx-boost="false" download>
+    <i class="bi bi-file-earmark-excel"></i> Excel (.xlsx)
+  </a>
+  <a href="{% url 'exportar_metodos_pago_pdf' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+  data-base-url="{% url 'exportar_metodos_pago_pdf' %}"
+  id="btnExportPdfMP"
+  class="mp-export-item mp-export-item--pdf" role="menuitem"
+  hx-boost="false" download target="_blank">
+  <i class="bi bi-file-earmark-pdf"></i> PDF
+</a>
+<a href="{% url 'exportar_metodos_pago_imprimir' %}?tab=compras&q={{ q|urlencode }}&fecha_inicio={{ fecha_inicio|urlencode }}&fecha_fin={{ fecha_fin|urlencode }}"
+data-base-url="{% url 'exportar_metodos_pago_imprimir' %}"
+id="btnImprimirMP"
+class="mp-export-item mp-export-item--print" role="menuitem"
+hx-boost="false" target="_blank" rel="noopener">
+<i class="bi bi-printer"></i> Imprimir
+</a>
+</div>
+</div>
+</div>
+
+<div class="collapse" id="mpFiltrosCompras">
+  <div class="mp-adv">
+    <div class="mp-adv__grid mp-adv__grid--2">
+      <div class="mp-fbox">
+        <label for="filtroFechaIniMP">Desde</label>
+        <input type="date" name="fecha_inicio" id="filtroFechaIniMP" value="{{ fecha_inicio }}"
+        class="form-control mp-field" title="Desde">
+      </div>
+
+      <div class="mp-fbox">
+        <label for="filtroFechaFinMP">Hasta</label>
+        <input type="date" name="fecha_fin" id="filtroFechaFinMP" value="{{ fecha_fin }}"
+        class="form-control mp-field" title="Hasta">
+      </div>
+
+      <div class="mp-adv__actions">
+        <button type="submit" class="mp-btn mp-btn--accent">
+          <i class="bi bi-funnel"></i> Filtrar
+        </button>
+        {% if q or fecha_inicio or fecha_fin %}
+          <a href="?tab=compras" class="mp-btn mp-btn--link">Limpiar</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <p class="mp-adv__hint"><i class="bi bi-info-circle"></i> Estos filtros se aplican a la tabla de pagos de abajo.</p>
+  </div>
+</div>
+</form>
+
+<div class="table-responsive px-3 pt-1 pb-2">
+  <table id="tablaPagosCompras" class="cys-inv-table table mb-0 align-middle mp-table w-100"
+  data-empty-icon="bi-truck"
+  data-empty-title="No se encontraron pagos a proveedores."
+  data-empty-text="Prueba con otro rango de fechas o registra un pago nuevo.">
+  <thead>
+    <tr>
+      <th class="text-center" style="width: 90px;"># pago</th>
+      <th>Fecha</th>
+      <th>Referencia</th>
+      <th>Compra</th>
+      <th>Método</th>
+      <th class="text-end">Valor</th>
+      <th class="text-center" style="width: 80px;">Acción</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in pagos_compras %}
+      <tr class="fila-metodo-pago">
+        <td class="text-center fw-bold" data-order="{{ p.codigo_metodo|unlocalize }}">#{{ p.codigo_metodo }}</td>
+        <td style="white-space: nowrap;" data-order="{{ p.fecha|date:'Y-m-d H:i:s' }}">
+          <span>{{ p.fecha|date:"d/m/Y" }}</span>
+          <small class="text-muted ms-1">{{ p.fecha|date:"h:i A" }}</small>
+        </td>
+        <td>{{ p.referencia|default:"—" }}</td>
+        <td>
+          {% if p.compra %}
+            <span class="mp-turno-link mp-turno-link--accent">Compra #{{ p.compra.codigo_compra }}</span>
+          {% else %}
+            <span class="text-muted small">General</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if p.efectivo > 0 %}
+            <span class="mp-method-chip mp-method-chip--default"><i class="bi bi-cash"></i> Efectivo</span>
+          {% elif p.transaccion > 0 %}
+            <span class="mp-method-chip mp-method-chip--default"><i class="bi bi-bank"></i> Transferencia</span>
+          {% else %}
+            <span class="text-muted small">—</span>
+          {% endif %}
+        </td>
+        <td class="text-end mp-money" data-order="{{ p.valor|unlocalize }}">${{ p.valor|floatformat:0|intcomma }}</td>
+        <td class="text-center">
+          <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1.5" data-bs-toggle="modal" data-bs-target="#modalEliminarPago{{ p.codigo_metodo }}" title="Eliminar">
+            <i class="bi bi-trash"></i>
+          </button>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<div class="mp-footer-bar">
+  <span class="mp-footer-bar__label">Total de los pagos filtrados</span>
+  <div class="d-flex align-items-center gap-2">
+    <span class="small text-muted fw-semibold">Total pagado:</span>
+    <span class="mp-footer-bar__total">${{ total_recaudado_compras|floatformat:0|intcomma }}</span>
+  </div>
+</div>
+</div>
+
+<!-- Modales de eliminación FUERA de la tabla (DataTables quita del DOM las filas
+de las páginas no visibles; así los modales no se pierden). -->
+{% for p in pagos_compras %}
   <div class="modal fade" id="modalEliminarPago{{ p.codigo_metodo }}" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm">
       <div class="modal-content prod-modal">
@@ -547,8 +547,8 @@
       </div>
     </div>
   </div>
-  {% endfor %}
-  {% endif %}
+{% endfor %}
+{% endif %}
 
 </div>
 
@@ -607,7 +607,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
-<script src="{% static 'js/datatables.min.js' %}"></script>
-<script src="{% static 'js/ventas/metodos_pago.js' %}?v=7"></script>
+  <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+  <script src="{% static 'js/datatables.min.js' %}"></script>
+  <script src="{% static 'js/ventas/metodos_pago.js' %}?v=7"></script>
 {% endblock %}

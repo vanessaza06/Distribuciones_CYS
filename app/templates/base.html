@@ -30,220 +30,220 @@
   </head>
 
   <body hx-boost="true"
-        hx-ext="head-support"
-        hx-target="#cys-page-wrap"
-        hx-select="#cys-page-wrap"
-        hx-swap="outerHTML">
-    <div id="cys-layout">
-      {% include 'partials/header.html' %}
+  hx-ext="head-support"
+  hx-target="#cys-page-wrap"
+  hx-select="#cys-page-wrap"
+  hx-swap="outerHTML">
+  <div id="cys-layout">
+    {% include 'partials/header.html' %}
 
-      <!--
-        Todo lo que cambia de una página a otra (título del subnav,
-        breadcrumb, contenido) vive dentro de #cys-page-wrap. htmx
-        solo toca esto en cada navegación — el aside, el header y el
-        widget de accesibilidad, al estar fuera de este contenedor,
-        nunca se tocan ni se re-renderizan.
-      -->
-      <div id="cys-page-wrap">
-        <nav class="cys-subnav">
-          <span class="cys-subnav__page"
-            >{% block page_title %}Tablero{% endblock %}</span
-          >
-          <div class="d-flex align-items-center gap-2">
-            <button class="cys-menu-btn" id="menuBtn" title="Abrir menú">
-              <i class="bi bi-list"></i>
-            </button>
-          </div>
-        </nav>
+    <!--
+    Todo lo que cambia de una página a otra (título del subnav,
+    breadcrumb, contenido) vive dentro de #cys-page-wrap. htmx
+    solo toca esto en cada navegación — el aside, el header y el
+    widget de accesibilidad, al estar fuera de este contenedor,
+    nunca se tocan ni se re-renderizan.
+    -->
+    <div id="cys-page-wrap">
+      <nav class="cys-subnav">
+        <span class="cys-subnav__page"
+        >{% block page_title %}Tablero{% endblock %}</span
+        >
+        <div class="d-flex align-items-center gap-2">
+          <button class="cys-menu-btn" id="menuBtn" title="Abrir menú">
+            <i class="bi bi-list"></i>
+          </button>
+        </div>
+      </nav>
 
-        <main class="cys-main">
-          {% include 'partials/breadcrumb.html' %}
-          {% include 'partials/notificaciones_modulo.html' %}
-          {% block content %}{% endblock %}
-          {% include 'partials/footer.html' %}
-        </main>
+      <main class="cys-main">
+        {% include 'partials/breadcrumb.html' %}
+        {% include 'partials/notificaciones_modulo.html' %}
+        {% block content %}{% endblock %}
+        {% include 'partials/footer.html' %}
+      </main>
 
-        {% block extra_js %}{% endblock %}
-      </div>
-
-      {% include 'partials/aside.html' %}
+      {% block extra_js %}{% endblock %}
     </div>
 
-<!-- ===== WIDGET DE ACCESIBILIDAD (global, en todas las páginas) ===== -->
-<div id="cys-a11y-widget" hx-preserve="true">
-  <button
+    {% include 'partials/aside.html' %}
+  </div>
+
+  <!-- ===== WIDGET DE ACCESIBILIDAD (global, en todas las páginas) ===== -->
+  <div id="cys-a11y-widget" hx-preserve="true">
+    <button
     type="button"
     class="cys-a11y-toggle"
     id="cysA11yToggle"
     aria-label="Abrir panel de accesibilidad"
-  >
+    >
     <i class="bi bi-universal-access-circle"></i>
   </button>
 
   <div
-    class="cys-a11y-panel"
-    id="cysA11yPanel"
-    role="dialog"
-    aria-label="Panel de accesibilidad"
+  class="cys-a11y-panel"
+  id="cysA11yPanel"
+  role="dialog"
+  aria-label="Panel de accesibilidad"
   >
-    <div class="cys-a11y-panel__header">
-      <span class="cys-a11y-panel__title">Accesibilidad</span>
-      <button
-        type="button"
-        class="cys-a11y-panel__close"
-        id="cysA11yClose"
-        aria-label="Cerrar panel"
-      >
-        <i class="bi bi-x-lg"></i>
-      </button>
+  <div class="cys-a11y-panel__header">
+    <span class="cys-a11y-panel__title">Accesibilidad</span>
+    <button
+    type="button"
+    class="cys-a11y-panel__close"
+    id="cysA11yClose"
+    aria-label="Cerrar panel"
+    >
+    <i class="bi bi-x-lg"></i>
+  </button>
+</div>
+
+<div class="cys-a11y-panel__body">
+  <div class="cys-a11y-block">
+    <span class="cys-a11y-block__label">Tamaño de texto</span>
+    <div class="cys-a11y-fontsize">
+      <button type="button" class="cys-a11y-fontsize__btn" id="cysA11yFontMinus" aria-label="Disminuir texto">A-</button>
+      <span class="cys-a11y-fontsize__val" id="cysA11yFontVal">100%</span>
+      <button type="button" class="cys-a11y-fontsize__btn" id="cysA11yFontPlus" aria-label="Aumentar texto">A+</button>
     </div>
+  </div>
 
-    <div class="cys-a11y-panel__body">
-      <div class="cys-a11y-block">
-        <span class="cys-a11y-block__label">Tamaño de texto</span>
-        <div class="cys-a11y-fontsize">
-          <button type="button" class="cys-a11y-fontsize__btn" id="cysA11yFontMinus" aria-label="Disminuir texto">A-</button>
-          <span class="cys-a11y-fontsize__val" id="cysA11yFontVal">100%</span>
-          <button type="button" class="cys-a11y-fontsize__btn" id="cysA11yFontPlus" aria-label="Aumentar texto">A+</button>
-        </div>
-      </div>
-
-      <div class="cys-a11y-block">
-        <span class="cys-a11y-block__label">Modo de color</span>
-        <div class="cys-a11y-colormode">
-          <button type="button" class="cys-a11y-colormode__btn" data-modo="claro" aria-label="Modo predeterminado (claro)">
-            <i class="bi bi-sun"></i><span>Predeterminado</span>
-          </button>
-          <button type="button" class="cys-a11y-colormode__btn" data-modo="alto-contraste" aria-label="Alto contraste">
-            <i class="bi bi-brightness-high"></i><span>Alto contraste</span>
-          </button>
-          <button type="button" class="cys-a11y-colormode__btn" data-modo="oscuro" aria-label="Modo oscuro">
-            <i class="bi bi-moon-stars"></i><span>Oscuro</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="cys-a11y-block">
-        <div class="cys-a11y-switch-row">
-          <span>Alto contraste</span>
-          <label class="cys-a11y-switch">
-            <input type="checkbox" id="cysA11yContraste" />
-            <span class="cys-a11y-switch__track"></span>
-          </label>
-        </div>
-        <div class="cys-a11y-switch-row">
-          <span>Espaciado de texto</span>
-          <label class="cys-a11y-switch">
-            <input type="checkbox" id="cysA11yEspaciado" />
-            <span class="cys-a11y-switch__track"></span>
-          </label>
-        </div>
-        <div class="cys-a11y-switch-row">
-          <span>Resaltar enlaces</span>
-          <label class="cys-a11y-switch">
-            <input type="checkbox" id="cysA11yEnlaces" />
-            <span class="cys-a11y-switch__track"></span>
-          </label>
-        </div>
-        <div class="cys-a11y-switch-row">
-          <span>Fuente legible</span>
-          <label class="cys-a11y-switch">
-            <input type="checkbox" id="cysA11yFuente" />
-            <span class="cys-a11y-switch__track"></span>
-          </label>
-        </div>
-      </div>
-
-      <button type="button" class="cys-a11y-reset" id="cysA11yReset">
-        <i class="bi bi-arrow-counterclockwise"></i> Restablecer configuración
+  <div class="cys-a11y-block">
+    <span class="cys-a11y-block__label">Modo de color</span>
+    <div class="cys-a11y-colormode">
+      <button type="button" class="cys-a11y-colormode__btn" data-modo="claro" aria-label="Modo predeterminado (claro)">
+        <i class="bi bi-sun"></i><span>Predeterminado</span>
+      </button>
+      <button type="button" class="cys-a11y-colormode__btn" data-modo="alto-contraste" aria-label="Alto contraste">
+        <i class="bi bi-brightness-high"></i><span>Alto contraste</span>
+      </button>
+      <button type="button" class="cys-a11y-colormode__btn" data-modo="oscuro" aria-label="Modo oscuro">
+        <i class="bi bi-moon-stars"></i><span>Oscuro</span>
       </button>
     </div>
   </div>
+
+  <div class="cys-a11y-block">
+    <div class="cys-a11y-switch-row">
+      <span>Alto contraste</span>
+      <label class="cys-a11y-switch">
+        <input type="checkbox" id="cysA11yContraste" />
+        <span class="cys-a11y-switch__track"></span>
+      </label>
+    </div>
+    <div class="cys-a11y-switch-row">
+      <span>Espaciado de texto</span>
+      <label class="cys-a11y-switch">
+        <input type="checkbox" id="cysA11yEspaciado" />
+        <span class="cys-a11y-switch__track"></span>
+      </label>
+    </div>
+    <div class="cys-a11y-switch-row">
+      <span>Resaltar enlaces</span>
+      <label class="cys-a11y-switch">
+        <input type="checkbox" id="cysA11yEnlaces" />
+        <span class="cys-a11y-switch__track"></span>
+      </label>
+    </div>
+    <div class="cys-a11y-switch-row">
+      <span>Fuente legible</span>
+      <label class="cys-a11y-switch">
+        <input type="checkbox" id="cysA11yFuente" />
+        <span class="cys-a11y-switch__track"></span>
+      </label>
+    </div>
+  </div>
+
+  <button type="button" class="cys-a11y-reset" id="cysA11yReset">
+    <i class="bi bi-arrow-counterclockwise"></i> Restablecer configuración
+  </button>
+</div>
+</div>
 </div>
 <!-- ===== FIN WIDGET DE ACCESIBILIDAD ===== -->
 
-  <!-- ===== BOTELLÍN: mascota flotante + chat con IA (global) ===== -->
+<!-- ===== BOTELLÍN: mascota flotante + chat con IA (global) ===== -->
 {% if user.is_authenticated %}
   {% include 'partials/botellin.html' %}
 
 {% endif %}
 
-    <script src="{% static 'js/cuerpo/reloj.js' %}" defer></script>
-    <script src="{% static 'js/cuerpo/principal.js' %}" defer></script>
-    <script src="{% static 'js/cuerpo/sidebar-init.js' %}" defer></script>
-    <script src="{% static 'js/cys-a11y-extra.js' %}" defer></script>
-    <script src="{% static 'js/cuerpo/botellin.js' %}" defer></script>
-      <script src="{% static 'js/cuerpo/cys-tooltips.js' %}" defer></script>
+<script src="{% static 'js/cuerpo/reloj.js' %}" defer></script>
+<script src="{% static 'js/cuerpo/principal.js' %}" defer></script>
+<script src="{% static 'js/cuerpo/sidebar-init.js' %}" defer></script>
+<script src="{% static 'js/cys-a11y-extra.js' %}" defer></script>
+<script src="{% static 'js/cuerpo/botellin.js' %}" defer></script>
+<script src="{% static 'js/cuerpo/cys-tooltips.js' %}" defer></script>
 
-    <!-- ══════════════════════════════════════════
-         SOPORTE GLOBAL Y HTMX: Tooltips estrictos SOLO Hover
-         y limpieza automática de mensajes flotantes
-    ═══════════════════════════════════════════ -->
-    <script>
-      window.cysCleanTooltips = function() {
-        document.querySelectorAll('.tooltip').forEach(function(t) {
-          t.remove();
-        });
-      };
+<!-- ══════════════════════════════════════════
+SOPORTE GLOBAL Y HTMX: Tooltips estrictos SOLO Hover
+y limpieza automática de mensajes flotantes
+═══════════════════════════════════════════ -->
+<script>
+  window.cysCleanTooltips = function() {
+  document.querySelectorAll('.tooltip').forEach(function(t) {
+  t.remove();
+  });
+  };
 
-      window.setupStrictCYSTooltips = function(container) {
-        if (!window.bootstrap || !bootstrap.Tooltip) return;
-        var root = container || document;
-        root.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function(el) {
-          if (el.getAttribute('data-bs-toggle') === 'modal') return;
-          // Los tooltips del aside los maneja aside.js (solo en modo compacto)
-          if (el.closest('#sidebarRight')) return;
+  window.setupStrictCYSTooltips = function(container) {
+  if (!window.bootstrap || !bootstrap.Tooltip) return;
+  var root = container || document;
+  root.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function(el) {
+  if (el.getAttribute('data-bs-toggle') === 'modal') return;
+  // Los tooltips del aside los maneja aside.js (solo en modo compacto)
+  if (el.closest('#sidebarRight')) return;
 
-          var existing = bootstrap.Tooltip.getInstance(el);
-          if (existing) {
-            try { existing.dispose(); } catch(e) {}
-          }
+  var existing = bootstrap.Tooltip.getInstance(el);
+  if (existing) {
+  try { existing.dispose(); } catch(e) {}
+  }
 
-          var instance = new bootstrap.Tooltip(el, {
-            trigger: 'hover',
-            container: 'body',
-            animation: false
-          });
+  var instance = new bootstrap.Tooltip(el, {
+  trigger: 'hover',
+  container: 'body',
+  animation: false
+  });
 
-          var hideAndClean = function() {
-            try { instance.hide(); } catch(e) {}
-            el.blur();
-            window.cysCleanTooltips();
-          };
+  var hideAndClean = function() {
+  try { instance.hide(); } catch(e) {}
+  el.blur();
+  window.cysCleanTooltips();
+  };
 
-          el.addEventListener('click', hideAndClean);
-          el.addEventListener('mouseleave', hideAndClean);
-          el.addEventListener('blur', hideAndClean);
-        });
-      };
+  el.addEventListener('click', hideAndClean);
+  el.addEventListener('mouseleave', hideAndClean);
+  el.addEventListener('blur', hideAndClean);
+  });
+  };
 
-      document.addEventListener('DOMContentLoaded', function() {
-        window.setupStrictCYSTooltips();
-      });
+  document.addEventListener('DOMContentLoaded', function() {
+  window.setupStrictCYSTooltips();
+  });
 
-      document.addEventListener('show.bs.modal', window.cysCleanTooltips);
-      document.addEventListener('hide.bs.modal', window.cysCleanTooltips);
-      document.addEventListener('submit', window.cysCleanTooltips);
+  document.addEventListener('show.bs.modal', window.cysCleanTooltips);
+  document.addEventListener('hide.bs.modal', window.cysCleanTooltips);
+  document.addEventListener('submit', window.cysCleanTooltips);
 
-      // Prevenir que htmx intercepte descargas de archivos o exportaciones y deje la pantalla en blanco
-      document.addEventListener('htmx:beforeRequest', function(evt) {
-        var elt = evt.detail.elt;
-        var path = (evt.detail.requestConfig && evt.detail.requestConfig.path) || '';
-        if (elt && (elt.hasAttribute('download') || elt.getAttribute('target') === '_blank' || path.indexOf('export=') !== -1 || path.indexOf('exportar') !== -1)) {
-          evt.preventDefault();
-          window.open(path, '_blank');
-        }
-      });
-      window.addEventListener('beforeunload', window.cysCleanTooltips);
-      window.addEventListener('pagehide', window.cysCleanTooltips);
+  // Prevenir que htmx intercepte descargas de archivos o exportaciones y deje la pantalla en blanco
+  document.addEventListener('htmx:beforeRequest', function(evt) {
+  var elt = evt.detail.elt;
+  var path = (evt.detail.requestConfig && evt.detail.requestConfig.path) || '';
+  if (elt && (elt.hasAttribute('download') || elt.getAttribute('target') === '_blank' || path.indexOf('export=') !== -1 || path.indexOf('exportar') !== -1)) {
+  evt.preventDefault();
+  window.open(path, '_blank');
+  }
+  });
+  window.addEventListener('beforeunload', window.cysCleanTooltips);
+  window.addEventListener('pagehide', window.cysCleanTooltips);
 
-      if (document.body) {
-        document.body.addEventListener('htmx:beforeSwap', window.cysCleanTooltips);
-        document.body.addEventListener('htmx:afterSettle', function (evt) {
-          window.cysCleanTooltips();
-          window.setupStrictCYSTooltips(evt.target);
-        });
-      }
-    </script>
-  </body>
+  if (document.body) {
+  document.body.addEventListener('htmx:beforeSwap', window.cysCleanTooltips);
+  document.body.addEventListener('htmx:afterSettle', function (evt) {
+  window.cysCleanTooltips();
+  window.setupStrictCYSTooltips(evt.target);
+  });
+  }
+</script>
+</body>
 </html>

@@ -7,244 +7,244 @@
 {% block nav_detalle_compra %}active{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/proveedores/proveedores.css' %}?v=20261125g">
-<link rel="stylesheet" href="{% static 'css/proveedores/compras.css' %}?v=20261203c">
-<link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=20261203c">
-<link rel="stylesheet" href="{% static 'css/proveedores/detalle_compra.css' %}?v=20261126b">
+  <link rel="stylesheet" href="{% static 'css/proveedores/proveedores.css' %}?v=20261125g">
+  <link rel="stylesheet" href="{% static 'css/proveedores/compras.css' %}?v=20261203c">
+  <link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=20261203c">
+  <link rel="stylesheet" href="{% static 'css/proveedores/detalle_compra.css' %}?v=20261126b">
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid dc-page">
-  <div class="dc-container">
+  <div class="container-fluid dc-page">
+    <div class="dc-container">
 
-    <!-- ====== BARRA SUPERIOR: VOLVER + ACCIONES + EXPORTAR ====== -->
-    <div class="dc-topbar">
-      <a href="{{ url_lista|default:'' }}" class="dc-back-link" data-cys-volver>
-        <i class="bi bi-arrow-left"></i> Volver a Compras
-      </a>
+      <!-- ====== BARRA SUPERIOR: VOLVER + ACCIONES + EXPORTAR ====== -->
+      <div class="dc-topbar">
+        <a href="{{ url_lista|default:'' }}" class="dc-back-link" data-cys-volver>
+          <i class="bi bi-arrow-left"></i> Volver a Compras
+        </a>
 
-      <div class="d-flex align-items-center gap-2 flex-wrap">
-        <div id="cys-dt-export-compra" class="d-flex align-items-center">
-          <div class="dropdown d-inline-block">
-            <button class="btn cat-btn-exportar dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="Exportar">
-              <i class="bi bi-box-arrow-up"></i> Exportar
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <div id="cys-dt-export-compra" class="d-flex align-items-center">
+            <div class="dropdown d-inline-block">
+              <button class="btn cat-btn-exportar dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="Exportar">
+                <i class="bi bi-box-arrow-up"></i> Exportar
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end cat-dropdown-export shadow-sm">
+                <li>
+                  <button class="dropdown-item d-flex align-items-center" type="button" data-cys-export="excel">
+                    <i class="bi bi-file-earmark-excel"></i> Excel
+                  </button>
+                </li>
+                <li>
+                  <button class="dropdown-item d-flex align-items-center" type="button" data-cys-export="pdf">
+                    <i class="bi bi-file-earmark-pdf"></i> PDF
+                  </button>
+                </li>
+                <li>
+                  <button class="dropdown-item d-flex align-items-center" type="button" data-cys-export="imprimir">
+                    <i class="bi bi-printer"></i> Imprimir
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {% if compra.estado == 'pendiente' or compra.estado == 'confirmada' %}
+            <form id="formEstadoDetalle" method="POST" action="{% url 'cambiar_estado_compra_id' compra.codigo_compra %}" class="d-inline" hx-boost="false">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{% url 'detalle_compra' compra.codigo_compra %}">
+              <input type="hidden" name="estado"
+              value="{% if compra.estado == 'pendiente' %}confirmada{% else %}recibida{% endif %}">
+              <button type="submit" class="dc-btn-pill dc-btn-pill--success">
+                <i class="bi bi-check2-circle"></i>
+                {% if compra.estado == 'pendiente' %}Confirmar Compra{% else %}Marcar como Recibida{% endif %}
+              </button>
+            </form>
+          {% endif %}
+
+          {% if compra.estado_pago != 'pagada' and compra.estado != 'cancelada' %}
+            <button type="button" class="dc-btn-pill dc-btn-pill--primary" data-bs-toggle="modal" data-bs-target="#modalPagoDetalle">
+              <i class="bi bi-credit-card"></i> Registrar Pago
             </button>
-            <ul class="dropdown-menu dropdown-menu-end cat-dropdown-export shadow-sm">
-              <li>
-                <button class="dropdown-item d-flex align-items-center" type="button" data-cys-export="excel">
-                  <i class="bi bi-file-earmark-excel"></i> Excel
-                </button>
-              </li>
-              <li>
-                <button class="dropdown-item d-flex align-items-center" type="button" data-cys-export="pdf">
-                  <i class="bi bi-file-earmark-pdf"></i> PDF
-                </button>
-              </li>
-              <li>
-                <button class="dropdown-item d-flex align-items-center" type="button" data-cys-export="imprimir">
-                  <i class="bi bi-printer"></i> Imprimir
-                </button>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        {% if compra.estado == 'pendiente' or compra.estado == 'confirmada' %}
-        <form id="formEstadoDetalle" method="POST" action="{% url 'cambiar_estado_compra_id' compra.codigo_compra %}" class="d-inline" hx-boost="false">
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{% url 'detalle_compra' compra.codigo_compra %}">
-          <input type="hidden" name="estado"
-            value="{% if compra.estado == 'pendiente' %}confirmada{% else %}recibida{% endif %}">
-          <button type="submit" class="dc-btn-pill dc-btn-pill--success">
-            <i class="bi bi-check2-circle"></i>
-            {% if compra.estado == 'pendiente' %}Confirmar Compra{% else %}Marcar como Recibida{% endif %}
-          </button>
-        </form>
-        {% endif %}
-
-        {% if compra.estado_pago != 'pagada' and compra.estado != 'cancelada' %}
-        <button type="button" class="dc-btn-pill dc-btn-pill--primary" data-bs-toggle="modal" data-bs-target="#modalPagoDetalle">
-          <i class="bi bi-credit-card"></i> Registrar Pago
-        </button>
-        {% endif %}
-      </div>
-    </div>
-
-    <!-- ====== ENCABEZADO COMPRA ====== -->
-    <header class="dc-hero">
-      <div class="dc-hero__left">
-        <span class="dc-hero__eyebrow">Orden de Compra</span>
-        <div class="dc-hero__title-row">
-          <h1 class="dc-hero__title">Compra #{{ compra.codigo_compra }}</h1>
-          {% if compra.estado == 'recibida' %}
-            <span class="dc-status-badge dc-status--recibida"><i class="bi bi-check-circle-fill"></i> Recibida</span>
-          {% elif compra.estado == 'confirmada' %}
-            <span class="dc-status-badge dc-status--confirmada"><i class="bi bi-check2-circle"></i> Confirmada</span>
-          {% elif compra.estado == 'cancelada' %}
-            <span class="dc-status-badge dc-status--cancelada"><i class="bi bi-x-circle-fill"></i> Cancelada</span>
-          {% else %}
-            <span class="dc-status-badge dc-status--pendiente"><i class="bi bi-clock-history"></i> {{ compra.get_estado_display }}</span>
-          {% endif %}
-        </div>
-        <div class="dc-hero__meta">
-          {% if compra.proveedor %}
-            <span><i class="bi bi-building"></i>{{ compra.proveedor.nombre_empresa }}</span>
-            <span>·</span>
-          {% endif %}
-          <span><i class="bi bi-calendar3"></i>{{ compra.fecha|date:"d/m/Y, H:i" }}</span>
-          {% if compra.numero_lote %}
-            <span>·</span>
-            <span><i class="bi bi-upc-scan"></i>Lote {{ compra.numero_lote }}</span>
           {% endif %}
         </div>
       </div>
 
-      <div class="dc-hero__total">
-        <span>Total de la compra</span>
-        <strong>{% if compra.precio_unitario %}{{ compra.total|cop }}{% else %}$0{% endif %}</strong>
-        <small>{{ compra.cantidad|default:0 }} und. × {{ compra.precio_unitario|default:0|cop }}</small>
-      </div>
-    </header>
-
-    <!-- ====== RESUMEN RÁPIDO (SOBRIO) ====== -->
-    <section class="dc-metrics" aria-label="Resumen de la compra">
-      <div class="dc-metric-card">
-        <span class="dc-metric-card__label">Estado de pago</span>
-        <span class="dc-metric-card__value">
-          {% if compra.estado_pago == 'pagada' %}Pagada{% elif compra.estado_pago == 'parcial' %}Parcial{% else %}Pendiente{% endif %}
-        </span>
-        <span class="dc-metric-card__sub">Condición actual</span>
-      </div>
-
-      <div class="dc-metric-card">
-        <span class="dc-metric-card__label">Monto pagado</span>
-        <span class="dc-metric-card__value">{{ compra.monto_pagado|default:0|cop }}</span>
-        <span class="dc-metric-card__sub">Abonos aplicados</span>
-      </div>
-
-      <div class="dc-metric-card">
-        <span class="dc-metric-card__label">Saldo pendiente</span>
-        <span class="dc-metric-card__value">
-          {{ compra.saldo|default:0|cop }}
-        </span>
-        <span class="dc-metric-card__sub">{% if compra.saldo <= 0 %}Al día{% else %}Por pagar{% endif %}</span>
-      </div>
-
-      <div class="dc-metric-card">
-        <span class="dc-metric-card__label">Cantidad total</span>
-        <span class="dc-metric-card__value">{{ compra.cantidad|default:0 }} und.</span>
-        <span class="dc-metric-card__sub">Unitario: {{ compra.precio_unitario|default:0|cop }}</span>
-      </div>
-    </section>
-
-    <!-- ====== CONTENIDO PRINCIPAL EN 2 COLUMNAS ====== -->
-    <div class="dc-layout">
-
-      <!-- COLUMNA PRINCIPAL -->
-      <div class="dc-main">
-
-        <!-- TABLA DE PRODUCTOS EN LA COMPRA -->
-        <section class="card card-dev">
-          <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <h5><i class="bi bi-box-seam"></i> Ítems de la Compra</h5>
-            <span class="dc-count-pill">
-              {{ compra.detalles.count|default:1 }} ítem{{ compra.detalles.count|pluralize:"s" }}
-            </span>
+      <!-- ====== ENCABEZADO COMPRA ====== -->
+      <header class="dc-hero">
+        <div class="dc-hero__left">
+          <span class="dc-hero__eyebrow">Orden de Compra</span>
+          <div class="dc-hero__title-row">
+            <h1 class="dc-hero__title">Compra #{{ compra.codigo_compra }}</h1>
+            {% if compra.estado == 'recibida' %}
+              <span class="dc-status-badge dc-status--recibida"><i class="bi bi-check-circle-fill"></i> Recibida</span>
+            {% elif compra.estado == 'confirmada' %}
+              <span class="dc-status-badge dc-status--confirmada"><i class="bi bi-check2-circle"></i> Confirmada</span>
+            {% elif compra.estado == 'cancelada' %}
+              <span class="dc-status-badge dc-status--cancelada"><i class="bi bi-x-circle-fill"></i> Cancelada</span>
+            {% else %}
+              <span class="dc-status-badge dc-status--pendiente"><i class="bi bi-clock-history"></i> {{ compra.get_estado_display }}</span>
+            {% endif %}
           </div>
-          <div class="card-body dc-table-body">
-            <div class="table-responsive">
-              <table id="tablaDetalleCompra" class="table align-middle mb-0 w-100" data-codigo="{{ compra.codigo_compra }}" data-fecha="{{ compra.fecha|date:'Ymd' }}">
-                <thead>
-                  <tr>
-                    <th class="text-center" style="width: 40px;">#</th>
-                    <th>Producto</th>
-                    <th>Categoría</th>
-                    <th>Lote</th>
-                    <th class="text-center">Cant.</th>
-                    <th class="text-end">Precio Unit.</th>
-                    <th class="text-end">Subtotal</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for d in compra.detalles.all %}
-                  <tr>
-                    <td class="text-center text-muted">{{ forloop.counter }}</td>
-                    <td class="fw-semibold">{{ d.producto.nombre|default:"Sin producto" }}</td>
-                    <td>
-                      <span class="dc-tag-neutral">{{ d.producto.categoria.nombre|default:"—" }}</span>
-                    </td>
-                    <td>
-                      <span class="dc-lote-badge">{{ d.numero_lote|default:"—" }}</span>
-                    </td>
-                    <td class="text-center"><span class="dc-qty-badge">{{ d.cantidad }}</span></td>
-                    <td class="text-end text-muted">{{ d.precio_unitario|cop }}</td>
-                    <td class="text-end fw-bold">{{ d.subtotal|cop }}</td>
-                  </tr>
-                  {% empty %}
-                  {% if compra.producto %}
-                  <tr>
-                    <td class="text-center text-muted">1</td>
-                    <td class="fw-semibold">{{ compra.producto.nombre }}</td>
-                    <td><span class="dc-tag-neutral">{{ compra.producto.categoria.nombre|default:"—" }}</span></td>
-                    <td><span class="dc-lote-badge">{{ compra.numero_lote|default:"—" }}</span></td>
-                    <td class="text-center"><span class="dc-qty-badge">{{ compra.cantidad|default:1 }}</span></td>
-                    <td class="text-end text-muted">{{ compra.precio_unitario|cop }}</td>
-                    <td class="text-end fw-bold">{{ compra.total|cop }}</td>
-                  </tr>
-                  {% endif %}
-                  {% endfor %}
-                </tbody>
-              </table>
+          <div class="dc-hero__meta">
+            {% if compra.proveedor %}
+              <span><i class="bi bi-building"></i>{{ compra.proveedor.nombre_empresa }}</span>
+              <span>·</span>
+            {% endif %}
+            <span><i class="bi bi-calendar3"></i>{{ compra.fecha|date:"d/m/Y, H:i" }}</span>
+            {% if compra.numero_lote %}
+              <span>·</span>
+              <span><i class="bi bi-upc-scan"></i>Lote {{ compra.numero_lote }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="dc-hero__total">
+          <span>Total de la compra</span>
+          <strong>{% if compra.precio_unitario %}{{ compra.total|cop }}{% else %}$0{% endif %}</strong>
+          <small>{{ compra.cantidad|default:0 }} und. × {{ compra.precio_unitario|default:0|cop }}</small>
+        </div>
+      </header>
+
+      <!-- ====== RESUMEN RÁPIDO (SOBRIO) ====== -->
+      <section class="dc-metrics" aria-label="Resumen de la compra">
+        <div class="dc-metric-card">
+          <span class="dc-metric-card__label">Estado de pago</span>
+          <span class="dc-metric-card__value">
+            {% if compra.estado_pago == 'pagada' %}Pagada{% elif compra.estado_pago == 'parcial' %}Parcial{% else %}Pendiente{% endif %}
+          </span>
+          <span class="dc-metric-card__sub">Condición actual</span>
+        </div>
+
+        <div class="dc-metric-card">
+          <span class="dc-metric-card__label">Monto pagado</span>
+          <span class="dc-metric-card__value">{{ compra.monto_pagado|default:0|cop }}</span>
+          <span class="dc-metric-card__sub">Abonos aplicados</span>
+        </div>
+
+        <div class="dc-metric-card">
+          <span class="dc-metric-card__label">Saldo pendiente</span>
+          <span class="dc-metric-card__value">
+            {{ compra.saldo|default:0|cop }}
+          </span>
+          <span class="dc-metric-card__sub">{% if compra.saldo <= 0 %}Al día{% else %}Por pagar{% endif %}</span>
+        </div>
+
+        <div class="dc-metric-card">
+          <span class="dc-metric-card__label">Cantidad total</span>
+          <span class="dc-metric-card__value">{{ compra.cantidad|default:0 }} und.</span>
+          <span class="dc-metric-card__sub">Unitario: {{ compra.precio_unitario|default:0|cop }}</span>
+        </div>
+      </section>
+
+      <!-- ====== CONTENIDO PRINCIPAL EN 2 COLUMNAS ====== -->
+      <div class="dc-layout">
+
+        <!-- COLUMNA PRINCIPAL -->
+        <div class="dc-main">
+
+          <!-- TABLA DE PRODUCTOS EN LA COMPRA -->
+          <section class="card card-dev">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <h5><i class="bi bi-box-seam"></i> Ítems de la Compra</h5>
+              <span class="dc-count-pill">
+                {{ compra.detalles.count|default:1 }} ítem{{ compra.detalles.count|pluralize:"s" }}
+              </span>
             </div>
-          </div>
-        </section>
-
-        <!-- INFORMACIÓN FINANCIERA Y PROGRESO -->
-        <section class="card card-dev">
-          <div class="card-header">
-            <h5><i class="bi bi-cash-coin"></i> Información Financiera</h5>
-          </div>
-          <div class="card-body">
-            <div class="dc-fin-grid">
-              <div>
-                <div class="dc-fin-item__label">Precio Unitario</div>
-                <div class="dc-fin-item__value">
-                  {% if compra.precio_unitario %}{{ compra.precio_unitario|cop }}{% else %}—{% endif %}
-                </div>
-              </div>
-              <div>
-                <div class="dc-fin-item__label">Total Compra</div>
-                <div class="dc-fin-item__value">
-                  {% if compra.precio_unitario %}{{ compra.total|cop }}{% else %}—{% endif %}
-                </div>
-              </div>
-              <div>
-                <div class="dc-fin-item__label">Monto Pagado</div>
-                <div class="dc-fin-item__value text-success">{{ compra.monto_pagado|default:0|cop }}</div>
-              </div>
-              <div>
-                <div class="dc-fin-item__label">Saldo Pendiente</div>
-                <div class="dc-fin-item__value {% if compra.saldo <= 0 %}text-success{% else %}text-danger{% endif %}">
-                  {{ compra.saldo|default:0|cop }}
-                </div>
+            <div class="card-body dc-table-body">
+              <div class="table-responsive">
+                <table id="tablaDetalleCompra" class="table align-middle mb-0 w-100" data-codigo="{{ compra.codigo_compra }}" data-fecha="{{ compra.fecha|date:'Ymd' }}">
+                  <thead>
+                    <tr>
+                      <th class="text-center" style="width: 40px;">#</th>
+                      <th>Producto</th>
+                      <th>Categoría</th>
+                      <th>Lote</th>
+                      <th class="text-center">Cant.</th>
+                      <th class="text-end">Precio Unit.</th>
+                      <th class="text-end">Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for d in compra.detalles.all %}
+                      <tr>
+                        <td class="text-center text-muted">{{ forloop.counter }}</td>
+                        <td class="fw-semibold">{{ d.producto.nombre|default:"Sin producto" }}</td>
+                        <td>
+                          <span class="dc-tag-neutral">{{ d.producto.categoria.nombre|default:"—" }}</span>
+                        </td>
+                        <td>
+                          <span class="dc-lote-badge">{{ d.numero_lote|default:"—" }}</span>
+                        </td>
+                        <td class="text-center"><span class="dc-qty-badge">{{ d.cantidad }}</span></td>
+                        <td class="text-end text-muted">{{ d.precio_unitario|cop }}</td>
+                        <td class="text-end fw-bold">{{ d.subtotal|cop }}</td>
+                      </tr>
+                    {% empty %}
+                      {% if compra.producto %}
+                        <tr>
+                          <td class="text-center text-muted">1</td>
+                          <td class="fw-semibold">{{ compra.producto.nombre }}</td>
+                          <td><span class="dc-tag-neutral">{{ compra.producto.categoria.nombre|default:"—" }}</span></td>
+                          <td><span class="dc-lote-badge">{{ compra.numero_lote|default:"—" }}</span></td>
+                          <td class="text-center"><span class="dc-qty-badge">{{ compra.cantidad|default:1 }}</span></td>
+                          <td class="text-end text-muted">{{ compra.precio_unitario|cop }}</td>
+                          <td class="text-end fw-bold">{{ compra.total|cop }}</td>
+                        </tr>
+                      {% endif %}
+                    {% endfor %}
+                  </tbody>
+                </table>
               </div>
             </div>
+          </section>
 
-            {% if compra.total and compra.total > 0 %}
-            <div class="dc-progress-wrap">
-              <div class="dc-progress-labels d-flex justify-content-between small text-muted mb-2">
-                <span>Progreso de pago</span>
-                <span class="fw-semibold">
-                  {% if compra.monto_pagado %}{{ compra.monto_pagado|cop }}{% else %}$0{% endif %} / {{ compra.total|cop }}
-                </span>
-              </div>
-              <div class="progress">
-                <div class="progress-bar dc-progress-bar-fill bg-success" role="progressbar"
-                  data-progreso="{% if compra.monto_pagado and compra.total %}{% widthratio compra.monto_pagado compra.total 100 %}{% else %}0{% endif %}"
-                  style="width: {% if compra.monto_pagado and compra.total %}{% widthratio compra.monto_pagado compra.total 100 %}{% else %}0{% endif %}%;">
+          <!-- INFORMACIÓN FINANCIERA Y PROGRESO -->
+          <section class="card card-dev">
+            <div class="card-header">
+              <h5><i class="bi bi-cash-coin"></i> Información Financiera</h5>
+            </div>
+            <div class="card-body">
+              <div class="dc-fin-grid">
+                <div>
+                  <div class="dc-fin-item__label">Precio Unitario</div>
+                  <div class="dc-fin-item__value">
+                    {% if compra.precio_unitario %}{{ compra.precio_unitario|cop }}{% else %}—{% endif %}
+                  </div>
+                </div>
+                <div>
+                  <div class="dc-fin-item__label">Total Compra</div>
+                  <div class="dc-fin-item__value">
+                    {% if compra.precio_unitario %}{{ compra.total|cop }}{% else %}—{% endif %}
+                  </div>
+                </div>
+                <div>
+                  <div class="dc-fin-item__label">Monto Pagado</div>
+                  <div class="dc-fin-item__value text-success">{{ compra.monto_pagado|default:0|cop }}</div>
+                </div>
+                <div>
+                  <div class="dc-fin-item__label">Saldo Pendiente</div>
+                  <div class="dc-fin-item__value {% if compra.saldo <= 0 %}text-success{% else %}text-danger{% endif %}">
+                    {{ compra.saldo|default:0|cop }}
+                  </div>
                 </div>
               </div>
-            </div>
+
+              {% if compra.total and compra.total > 0 %}
+                <div class="dc-progress-wrap">
+                  <div class="dc-progress-labels d-flex justify-content-between small text-muted mb-2">
+                    <span>Progreso de pago</span>
+                    <span class="fw-semibold">
+                      {% if compra.monto_pagado %}{{ compra.monto_pagado|cop }}{% else %}$0{% endif %} / {{ compra.total|cop }}
+                    </span>
+                  </div>
+                  <div class="progress">
+                    <div class="progress-bar dc-progress-bar-fill bg-success" role="progressbar"
+                    data-progreso="{% if compra.monto_pagado and compra.total %}{% widthratio compra.monto_pagado compra.total 100 %}{% else %}0{% endif %}"
+                    style="width: {% if compra.monto_pagado and compra.total %}{% widthratio compra.monto_pagado compra.total 100 %}{% else %}0{% endif %}%;">
+                  </div>
+                </div>
+              </div>
             {% endif %}
           </div>
         </section>
@@ -261,41 +261,41 @@
           </div>
           <div class="card-body">
             {% if compra.proveedor %}
-            <div class="dc-prov-head">
-              <h6>{{ compra.proveedor.nombre_empresa|default:"N/A" }}</h6>
-              {% if compra.proveedor.tipo_proveedor %}
-              <span class="dc-tag-neutral">{{ compra.proveedor.get_tipo_proveedor_display }}</span>
-              {% endif %}
-            </div>
+              <div class="dc-prov-head">
+                <h6>{{ compra.proveedor.nombre_empresa|default:"N/A" }}</h6>
+                {% if compra.proveedor.tipo_proveedor %}
+                  <span class="dc-tag-neutral">{{ compra.proveedor.get_tipo_proveedor_display }}</span>
+                {% endif %}
+              </div>
 
-            <div>
-              <div class="dc-info-row">
-                <span class="dc-info-key">NIT</span>
-                <span class="fw-semibold">{{ compra.proveedor.pk }}</span>
+              <div>
+                <div class="dc-info-row">
+                  <span class="dc-info-key">NIT</span>
+                  <span class="fw-semibold">{{ compra.proveedor.pk }}</span>
+                </div>
+                <div class="dc-info-row">
+                  <span class="dc-info-key">Teléfono</span>
+                  <span class="fw-semibold">
+                    {% if compra.proveedor.telefono %}
+                      <a href="tel:{{ compra.proveedor.telefono }}">{{ compra.proveedor.telefono }}</a>
+                    {% else %}
+                      <span class="text-muted">No especificado</span>
+                    {% endif %}
+                  </span>
+                </div>
+                <div class="dc-info-row">
+                  <span class="dc-info-key">Correo</span>
+                  <span class="fw-semibold text-break text-end">
+                    {% if compra.proveedor.correo %}
+                      <a href="mailto:{{ compra.proveedor.correo }}">{{ compra.proveedor.correo }}</a>
+                    {% else %}
+                      <span class="text-muted">No especificado</span>
+                    {% endif %}
+                  </span>
+                </div>
               </div>
-              <div class="dc-info-row">
-                <span class="dc-info-key">Teléfono</span>
-                <span class="fw-semibold">
-                  {% if compra.proveedor.telefono %}
-                    <a href="tel:{{ compra.proveedor.telefono }}">{{ compra.proveedor.telefono }}</a>
-                  {% else %}
-                    <span class="text-muted">No especificado</span>
-                  {% endif %}
-                </span>
-              </div>
-              <div class="dc-info-row">
-                <span class="dc-info-key">Correo</span>
-                <span class="fw-semibold text-break text-end">
-                  {% if compra.proveedor.correo %}
-                    <a href="mailto:{{ compra.proveedor.correo }}">{{ compra.proveedor.correo }}</a>
-                  {% else %}
-                    <span class="text-muted">No especificado</span>
-                  {% endif %}
-                </span>
-              </div>
-            </div>
             {% else %}
-            <div class="text-center py-3 text-muted small">Sin información de proveedor</div>
+              <div class="text-center py-3 text-muted small">Sin información de proveedor</div>
             {% endif %}
           </div>
         </section>
@@ -307,17 +307,17 @@
           </div>
           <div class="card-body">
             {% for pago in pagos %}
-            <div class="dc-pago-row">
-              <div>
-                <div class="fw-semibold small">{{ pago.referencia|default:"Pago" }}</div>
-                <small class="text-muted">{{ pago.fecha|date:"d/m/Y H:i" }} · {% if pago.efectivo %}Efectivo{% else %}Transferencia{% endif %}</small>
+              <div class="dc-pago-row">
+                <div>
+                  <div class="fw-semibold small">{{ pago.referencia|default:"Pago" }}</div>
+                  <small class="text-muted">{{ pago.fecha|date:"d/m/Y H:i" }} · {% if pago.efectivo %}Efectivo{% else %}Transferencia{% endif %}</small>
+                </div>
+                <span class="fw-bold text-success">{{ pago.valor|cop }}</span>
               </div>
-              <span class="fw-bold text-success">{{ pago.valor|cop }}</span>
-            </div>
             {% empty %}
-            <div class="text-center py-3 text-muted small">
-              Aún no hay pagos registrados
-            </div>
+              <div class="text-center py-3 text-muted small">
+                Aún no hay pagos registrados
+              </div>
             {% endfor %}
           </div>
         </section>
@@ -337,40 +337,40 @@
                 </div>
               </div>
               {% if compra.estado == 'confirmada' or compra.estado == 'recibida' %}
-              <div class="dc-timeline-item">
-                <div class="dc-timeline-dot dc-tl-blue"><i class="bi bi-check2"></i></div>
-                <div class="dc-timeline-content">
-                  <div class="dc-timeline-title">Compra confirmada</div>
-                  <div class="dc-timeline-sub">Estado: Confirmada</div>
+                <div class="dc-timeline-item">
+                  <div class="dc-timeline-dot dc-tl-blue"><i class="bi bi-check2"></i></div>
+                  <div class="dc-timeline-content">
+                    <div class="dc-timeline-title">Compra confirmada</div>
+                    <div class="dc-timeline-sub">Estado: Confirmada</div>
+                  </div>
                 </div>
-              </div>
               {% endif %}
               {% if compra.estado == 'recibida' %}
-              <div class="dc-timeline-item">
-                <div class="dc-timeline-dot dc-tl-green"><i class="bi bi-box-arrow-in-down"></i></div>
-                <div class="dc-timeline-content">
-                  <div class="dc-timeline-title">Mercancía recibida</div>
-                  <div class="dc-timeline-sub">Estado: Recibida</div>
+                <div class="dc-timeline-item">
+                  <div class="dc-timeline-dot dc-tl-green"><i class="bi bi-box-arrow-in-down"></i></div>
+                  <div class="dc-timeline-content">
+                    <div class="dc-timeline-title">Mercancía recibida</div>
+                    <div class="dc-timeline-sub">Estado: Recibida</div>
+                  </div>
                 </div>
-              </div>
               {% endif %}
               {% if compra.estado == 'cancelada' %}
-              <div class="dc-timeline-item">
-                <div class="dc-timeline-dot dc-tl-red"><i class="bi bi-x-lg"></i></div>
-                <div class="dc-timeline-content">
-                  <div class="dc-timeline-title">Compra cancelada</div>
-                  <div class="dc-timeline-sub">Estado: Cancelada</div>
+                <div class="dc-timeline-item">
+                  <div class="dc-timeline-dot dc-tl-red"><i class="bi bi-x-lg"></i></div>
+                  <div class="dc-timeline-content">
+                    <div class="dc-timeline-title">Compra cancelada</div>
+                    <div class="dc-timeline-sub">Estado: Cancelada</div>
+                  </div>
                 </div>
-              </div>
               {% endif %}
               {% if compra.usuario %}
-              <div class="dc-timeline-item">
-                <div class="dc-timeline-dot dc-tl-purple"><i class="bi bi-person"></i></div>
-                <div class="dc-timeline-content">
-                  <div class="dc-timeline-title">Registrado por</div>
-                  <div class="dc-timeline-sub">{{ compra.usuario.get_full_name|default:compra.usuario.correo }}</div>
+                <div class="dc-timeline-item">
+                  <div class="dc-timeline-dot dc-tl-purple"><i class="bi bi-person"></i></div>
+                  <div class="dc-timeline-content">
+                    <div class="dc-timeline-title">Registrado por</div>
+                    <div class="dc-timeline-sub">{{ compra.usuario.get_full_name|default:compra.usuario.correo }}</div>
+                  </div>
                 </div>
-              </div>
               {% endif %}
             </div>
           </div>
@@ -384,98 +384,98 @@
 
 <!-- ====== MODAL DE PAGO PARA DETALLE DE COMPRA ====== -->
 {% if compra.estado_pago != 'pagada' and compra.estado != 'cancelada' %}
-<div class="modal fade" id="modalPagoDetalle" tabindex="-1" aria-hidden="true" data-saldo="{{ compra.saldo|stringformat:'.2f' }}" data-codigo="{{ compra.codigo_compra }}" data-fecha="{{ compra.fecha|date:'Ymd' }}">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header border-bottom">
-        <h5 class="modal-title fw-bold">
-          <i class="bi bi-credit-card me-2 text-muted"></i>Registrar Pago - Compra #{{ compra.codigo_compra }}
-        </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+  <div class="modal fade" id="modalPagoDetalle" tabindex="-1" aria-hidden="true" data-saldo="{{ compra.saldo|stringformat:'.2f' }}" data-codigo="{{ compra.codigo_compra }}" data-fecha="{{ compra.fecha|date:'Ymd' }}">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold">
+            <i class="bi bi-credit-card me-2 text-muted"></i>Registrar Pago - Compra #{{ compra.codigo_compra }}
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+
+        <form id="formPagoDetalle" method="POST" action="{% url 'registrar_pago_compra_id' compra.codigo_compra %}" hx-boost="false">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'detalle_compra' compra.codigo_compra %}">
+
+          <div class="modal-body p-4">
+            <div class="p-3 mb-4 dc-modal-summary">
+              <div class="row g-2 text-center">
+                <div class="col-4 dc-modal-sep">
+                  <small class="text-muted d-block" style="font-size: 0.75rem;">Total Compra</small>
+                  <span class="fw-bold">{{ compra.total|cop }}</span>
+                </div>
+                <div class="col-4 dc-modal-sep">
+                  <small class="text-muted d-block" style="font-size: 0.75rem;">Ya Pagado</small>
+                  <span class="fw-bold text-success">{{ compra.monto_pagado|cop }}</span>
+                </div>
+                <div class="col-4">
+                  <small class="text-muted fw-semibold d-block" style="font-size: 0.75rem;">Saldo pendiente</small>
+                  <span class="fw-bold text-danger fs-5">{{ compra.saldo|cop }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label class="form-label mb-0 fw-semibold">Monto a Pagar Ahora ($) <span class="text-danger">*</span></label>
+                <button type="button" id="btnPagarTodoDetalle" class="btn btn-sm dc-btn-pill dc-btn-pill--ghost py-1 px-2" style="font-size: 0.78rem !important;">
+                  <i class="bi bi-check2-all"></i>Pagar Todo ({{ compra.saldo|cop }})
+                </button>
+              </div>
+              <div class="input-group input-group-lg">
+                <span class="input-group-text fw-bold">$</span>
+                <input type="text" id="inputMontoDetalle" inputmode="numeric" autocomplete="off" class="form-control form-control-lg cmp-input" placeholder="Ej: 50.000" required>
+                <input type="hidden" id="inputMontoDetalleRaw" name="monto_pagado" value="">
+              </div>
+              <div id="errorMontoDetalle" class="small text-danger mt-1 d-none">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i><span></span>
+              </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <small class="text-muted d-block mb-1">Saldo restante después:</small>
+                <div id="saldoRestanteDetalleTexto" class="fw-bold text-danger fs-6">{{ compra.saldo|cop }}</div>
+              </div>
+              <div class="col-6">
+                <small class="text-muted d-block mb-1">Estado que quedará:</small>
+                <span id="badgeEstadoDetalle" class="badge badge-pending-custom px-2 py-1">Sin abono</span>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Método de Pago</label>
+              <select name="metodo_pago" class="form-select cmp-input">
+                <option value="efectivo" selected>Efectivo</option>
+                <option value="nequi">Nequi</option>
+                <option value="daviplata">Daviplata</option>
+                <option value="bancolombia">Bancolombia a la Mano</option>
+                <option value="breb">Bre-B</option>
+              </select>
+            </div>
+
+            <div class="mb-2">
+              <label class="form-label fw-semibold">N° Factura / Referencia (Opcional)</label>
+              <input type="text" name="numero_factura" class="form-control cmp-input" placeholder="Ej: RECIBO-001">
+            </div>
+          </div>
+
+          <div class="modal-footer border-top">
+            <button type="button" class="dc-btn-pill dc-btn-pill--ghost" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" id="btnConfirmarPagoDetalle" class="dc-btn-pill dc-btn-pill--primary" disabled>
+              <i class="bi bi-check-circle"></i>Confirmar Pago
+            </button>
+          </div>
+        </form>
       </div>
-
-      <form id="formPagoDetalle" method="POST" action="{% url 'registrar_pago_compra_id' compra.codigo_compra %}" hx-boost="false">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{% url 'detalle_compra' compra.codigo_compra %}">
-
-        <div class="modal-body p-4">
-          <div class="p-3 mb-4 dc-modal-summary">
-            <div class="row g-2 text-center">
-              <div class="col-4 dc-modal-sep">
-                <small class="text-muted d-block" style="font-size: 0.75rem;">Total Compra</small>
-                <span class="fw-bold">{{ compra.total|cop }}</span>
-              </div>
-              <div class="col-4 dc-modal-sep">
-                <small class="text-muted d-block" style="font-size: 0.75rem;">Ya Pagado</small>
-                <span class="fw-bold text-success">{{ compra.monto_pagado|cop }}</span>
-              </div>
-              <div class="col-4">
-                <small class="text-muted fw-semibold d-block" style="font-size: 0.75rem;">Saldo pendiente</small>
-                <span class="fw-bold text-danger fs-5">{{ compra.saldo|cop }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <label class="form-label mb-0 fw-semibold">Monto a Pagar Ahora ($) <span class="text-danger">*</span></label>
-              <button type="button" id="btnPagarTodoDetalle" class="btn btn-sm dc-btn-pill dc-btn-pill--ghost py-1 px-2" style="font-size: 0.78rem !important;">
-                <i class="bi bi-check2-all"></i>Pagar Todo ({{ compra.saldo|cop }})
-              </button>
-            </div>
-            <div class="input-group input-group-lg">
-              <span class="input-group-text fw-bold">$</span>
-              <input type="text" id="inputMontoDetalle" inputmode="numeric" autocomplete="off" class="form-control form-control-lg cmp-input" placeholder="Ej: 50.000" required>
-              <input type="hidden" id="inputMontoDetalleRaw" name="monto_pagado" value="">
-            </div>
-            <div id="errorMontoDetalle" class="small text-danger mt-1 d-none">
-              <i class="bi bi-exclamation-triangle-fill me-1"></i><span></span>
-            </div>
-          </div>
-
-          <div class="row g-2 mb-3">
-            <div class="col-6">
-              <small class="text-muted d-block mb-1">Saldo restante después:</small>
-              <div id="saldoRestanteDetalleTexto" class="fw-bold text-danger fs-6">{{ compra.saldo|cop }}</div>
-            </div>
-            <div class="col-6">
-              <small class="text-muted d-block mb-1">Estado que quedará:</small>
-              <span id="badgeEstadoDetalle" class="badge badge-pending-custom px-2 py-1">Sin abono</span>
-            </div>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label fw-semibold">Método de Pago</label>
-            <select name="metodo_pago" class="form-select cmp-input">
-              <option value="efectivo" selected>Efectivo</option>
-              <option value="nequi">Nequi</option>
-              <option value="daviplata">Daviplata</option>
-              <option value="bancolombia">Bancolombia a la Mano</option>
-              <option value="breb">Bre-B</option>
-            </select>
-          </div>
-
-          <div class="mb-2">
-            <label class="form-label fw-semibold">N° Factura / Referencia (Opcional)</label>
-            <input type="text" name="numero_factura" class="form-control cmp-input" placeholder="Ej: RECIBO-001">
-          </div>
-        </div>
-
-        <div class="modal-footer border-top">
-          <button type="button" class="dc-btn-pill dc-btn-pill--ghost" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" id="btnConfirmarPagoDetalle" class="dc-btn-pill dc-btn-pill--primary" disabled>
-            <i class="bi bi-check-circle"></i>Confirmar Pago
-          </button>
-        </div>
-      </form>
     </div>
   </div>
-</div>
 {% endif %}
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
-<script src="{% static 'js/datatables.js' %}"></script>
-<script src="{% static 'js/proveedores/detalle_compra.js' %}?v=20261203a"></script>
+  <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+  <script src="{% static 'js/datatables.js' %}"></script>
+  <script src="{% static 'js/proveedores/detalle_compra.js' %}?v=20261203a"></script>
 {% endblock %}
