@@ -140,7 +140,7 @@
             <i class="bi bi-calendar-day"></i>
           </div>
           <div class="flex-grow-1">
-            <div class="cys-report-card__title">Resumen Diario</div>
+            <div class="cys-report-card__title">Resumen diario</div>
             <div class="cys-report-card__desc">Ingresos, ventas y entradas de hoy</div>
             <div class="cys-report-card__stats-grid">
               <div class="cys-report-card__stat-item">
@@ -177,7 +177,7 @@
             <i class="bi bi-graph-up-arrow"></i>
           </div>
           <div class="flex-grow-1">
-            <div class="cys-report-card__title">Análisis de Ventas</div>
+            <div class="cys-report-card__title">Análisis de ventas</div>
             <div class="cys-report-card__desc">Resumen de ventas y top productos</div>
             <div class="cys-report-card__stats-grid">
               <div class="cys-report-card__stat-item">
@@ -246,13 +246,14 @@
     <!-- ══════════════════════════════════════
          HISTORIAL DE VENTAS
     ══════════════════════════════════════ -->
-    <section class="cys-card mb-4">
+    <section class="cys-card mb-4" id="historial-ventas">
       <div class="cys-card__title">
         <i class="bi bi-graph-up cys-card__title-icon"></i>Historial de ventas
       </div>
 
       <!-- Barra de filtros (mismo estilo que Métodos de pago) -->
-      <form method="GET" action="{% url 'reportes' %}" class="mp-filters">
+      <!-- SIN #historial-ventas en el action: el navegador ya no salta a la sección; reportes.js restaura la posición -->
+      <form method="GET" action="{% url 'reportes' %}" class="mp-filters" hx-boost="false">
 
         <div class="mp-filters__top">
           <div class="mp-searchbar">
@@ -267,11 +268,9 @@
                     aria-controls="mpFiltrosHistorial" title="Mostrar u ocultar filtros">
               <i class="bi bi-funnel"></i><i class="bi bi-chevron-down chev"></i>
             </button>
-            <button type="submit" class="mp-searchbar__go" title="Aplicar filtros">
-              <i class="bi bi-search"></i>
-            </button>
           </div>
 
+          <!-- ═══ MENÚ EXPORTAR (corregido: íconos sin clases de color; el CSS los controla) ═══ -->
           <div class="mp-export-dropdown dropdown" hx-boost="false">
             <button type="button" class="mp-export-btn dropdown-toggle" id="dropdownExportar"
                     data-bs-toggle="dropdown" aria-expanded="false">
@@ -284,21 +283,21 @@
                 <a id="btn-export-excel"
                    href="?export=excel&seccion=ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
                    class="dropdown-item" download="historial_ventas.xlsx" hx-boost="false">
-                  <i class="bi bi-file-earmark-excel me-2 text-success"></i>Excel (.xlsx)
+                  <i class="bi bi-file-earmark-excel"></i>Excel 
                 </a>
               </li>
               <li>
                 <a id="btn-export-pdf"
                    href="?export=pdf&seccion=ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
                    class="dropdown-item" download="historial_ventas.pdf" hx-boost="false">
-                  <i class="bi bi-file-earmark-pdf me-2 text-danger"></i>PDF
+                  <i class="bi bi-file-earmark-pdf"></i>PDF
                 </a>
               </li>
               <li>
                 <a id="btn-export-print"
                    href="?export=imprimir&seccion=ventas&fecha_inicio={{ fecha_inicio|default:'' }}&fecha_fin={{ fecha_fin|default:'' }}"
                    class="dropdown-item" target="_blank" hx-boost="false">
-                  <i class="bi bi-printer me-2 text-info"></i>Imprimir
+                  <i class="bi bi-printer"></i>Imprimir
                 </a>
               </li>
             </ul>
@@ -325,7 +324,7 @@
                   <i class="bi bi-funnel"></i> Filtrar
                 </button>
                 {% if fecha_inicio or fecha_fin %}
-                <a href="{% url 'reportes' %}" class="mp-btn">
+                <a href="{% url 'reportes' %}" class="mp-btn js-limpiar-historial">
                   <i class="bi bi-x-lg"></i> Limpiar
                 </a>
                 {% endif %}
@@ -343,8 +342,8 @@
         <span class="cys-busqueda-activa__count">
           — {{ ventas_count }} resultado{{ ventas_count|pluralize:",s" }}
         </span>
-        <a href="{% url 'reportes' %}" class="cys-busqueda-activa__clear">
-          ✕ Limpiar
+        <a href="{% url 'reportes' %}" class="cys-busqueda-activa__clear js-limpiar-historial">
+          <i class="bi bi-x-lg"></i> Limpiar
         </a>
       </div>
       {% endif %}
@@ -425,7 +424,7 @@
             <i class="bi bi-box-seam"></i>
           </div>
           <div>
-            <div class="cys-modal__title">Reporte de Inventario</div>
+            <div class="cys-modal__title">Reporte de inventario</div>
             <div class="cys-modal__subtitle">CYS Ltda · {{ productos|length }} productos registrados</div>
           </div>
         </div>
@@ -622,7 +621,7 @@
             <i class="bi bi-truck"></i>
           </div>
           <div>
-            <div class="cys-modal__title">Reporte de Proveedores</div>
+            <div class="cys-modal__title">Reporte de proveedores</div>
             <div class="cys-modal__subtitle">CYS Ltda · {{ proveedores|length }} proveedores registrados</div>
           </div>
         </div>
@@ -747,7 +746,7 @@
             <i class="bi bi-cart3"></i>
           </div>
           <div>
-            <div class="cys-modal__title">Reporte de Compras</div>
+            <div class="cys-modal__title">Reporte de compras</div>
             <div class="cys-modal__subtitle">CYS Ltda · Control de compras y abastecimiento</div>
           </div>
         </div>
@@ -845,7 +844,7 @@
             <i class="bi bi-calendar-check"></i>
           </div>
           <div>
-            <div class="cys-modal__title">Resumen Diario</div>
+            <div class="cys-modal__title">Resumen diario</div>
             <div class="cys-modal__subtitle">CYS Ltda · {{ hoy }}</div>
           </div>
         </div>
@@ -1081,7 +1080,7 @@
             <i class="bi bi-graph-up-arrow"></i>
           </div>
           <div>
-            <div class="cys-modal__title">Análisis de Ventas</div>
+            <div class="cys-modal__title">Análisis de ventas</div>
             <div class="cys-modal__subtitle">CYS Ltda · Resumen y top productos</div>
           </div>
         </div>

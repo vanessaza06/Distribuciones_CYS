@@ -38,7 +38,7 @@ from app.models import Marca  # type: ignore
 
 # ---------------------------------------------------------------------------
 # Validación de marcas.
-# Nombre: solo letras (con tildes/ñ) y espacios.
+# Nombre: solo letras (con tildes/ñ) y espacios, mínimo dos palabras.
 # Descripción (opcional): solo letras; espacio único solo entre palabras.
 # ---------------------------------------------------------------------------
 PATRON_TEXTO = re.compile(r'^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$')
@@ -51,6 +51,9 @@ MSG_DESCRIPCION_INVALIDA = (
     'sin números ni caracteres especiales.'
 )
 MSG_NOMBRE_PEGADO = 'Separa las palabras con un espacio (ej: Aguardiente Lider).'
+MSG_NOMBRE_DOS_PALABRAS = (
+    'El nombre debe tener al menos dos palabras separadas por un espacio.'
+)
 
 
 def _limpiar_texto(valor):
@@ -60,6 +63,11 @@ def _limpiar_texto(valor):
 
 def nombre_marca_valido(nombre):
     return bool(PATRON_TEXTO.match(nombre))
+
+
+def nombre_dos_palabras(nombre):
+    """True si el nombre tiene al menos dos palabras."""
+    return len((nombre or "").split()) >= 2
 
 
 def descripcion_valida(descripcion):
@@ -280,6 +288,8 @@ def crear_marca(request):
             messages.error(request, 'El nombre de la marca es obligatorio.')
         elif not nombre_marca_valido(nombre):
             messages.error(request, MSG_NOMBRE_INVALIDO)
+        elif not nombre_dos_palabras(nombre):
+            messages.error(request, MSG_NOMBRE_DOS_PALABRAS)
         elif nombre_pegado(nombre):
             messages.error(request, MSG_NOMBRE_PEGADO)
         elif not descripcion_valida(descripcion):
@@ -299,23 +309,47 @@ def editar_marca(request, codigo_marca):
         nombre = _limpiar_texto(request.POST.get('nombre'))
         descripcion = _limpiar_texto(request.POST.get('descripcion'))
 
+        estado = request.POST.get('estado', marca.estado)
+        if estado not in ('activo', 'inactivo'):
+            estado = marca.estado
+
+        # ¿El nombre sigue siendo el mismo (ignorando mayúsculas, tildes y espacios)?
+        nombre_igual = _normalizar_nombre(nombre) == _normalizar_nombre(marca.nombre)
+
         if not nombre:
             messages.error(request, 'El nombre de la marca es obligatorio.')
         elif not nombre_marca_valido(nombre):
             messages.error(request, MSG_NOMBRE_INVALIDO)
-        elif nombre_pegado(nombre):
+        elif not nombre_igual and not nombre_dos_palabras(nombre):
+            messages.error(request, MSG_NOMBRE_DOS_PALABRAS)
+        elif not nombre_igual and nombre_pegado(nombre):
             messages.error(request, MSG_NOMBRE_PEGADO)
         elif not descripcion_valida(descripcion):
             messages.error(request, MSG_DESCRIPCION_INVALIDA)
-        elif marca_duplicada(nombre, excluir_codigo=marca.codigo_marca):
+        elif not nombre_igual and marca_duplicada(nombre, excluir_codigo=marca.codigo_marca):
+            # Solo se revisa duplicado si el nombre CAMBIÓ
             messages.error(request, msg_marca_duplicada(nombre))
         else:
-            marca.nombre = nombre
-            marca.descripcion = descripcion
-            estado = request.POST.get('estado', marca.estado)
-            marca.estado = estado if estado in ('activo', 'inactivo') else marca.estado
-            marca.save()
-            messages.success(request, f'La marca "{marca.nombre}" se actualizó correctamente.')
+            # Qué se editó realmente
+            cambios = []
+            if nombre != marca.nombre:
+                cambios.append(f'nombre (antes: "{marca.nombre}")')
+            if descripcion != (marca.descripcion or ""):
+                cambios.append('descripción')
+            if estado != marca.estado:
+                cambios.append('estado (ahora: ' + ('Activa' if estado == 'activo' else 'Inactiva') + ')')
+
+            if not cambios:
+                messages.info(request, f'La marca "{marca.nombre}" no tuvo cambios.')
+            else:
+                marca.nombre = nombre
+                marca.descripcion = descripcion
+                marca.estado = estado
+                marca.save()
+                messages.success(
+                    request,
+                    f'Se editó la marca "{marca.nombre}": ' + ', '.join(cambios) + '.'
+                )
 
     return redirect('lista_marcas')
 
@@ -326,11 +360,14 @@ def cambiar_estado_marca(request, codigo_marca):
     if request.method == 'POST':
         if marca.estado == 'activo':
             marca.estado = 'inactivo'
-            messages.success(request, f'La marca "{marca.nombre}" se desactivó correctamente.')
+            marca.save()
+            # error = aviso en rojo
+            messages.error(request, f'La marca "{marca.nombre}" se desactivó correctamente.')
         else:
             marca.estado = 'activo'
+            marca.save()
+            # success = aviso en verde
             messages.success(request, f'La marca "{marca.nombre}" se activó correctamente.')
-        marca.save()
 
     return redirect('lista_marcas')
 

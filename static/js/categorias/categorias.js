@@ -113,6 +113,7 @@
   window.__cysCatCleanup = function () {
     cerrarMenus();
     $$("body > .cys-menu-acciones").forEach(function (m) { m.remove(); });
+    $$(".cys-toasts").forEach(function (b) { b.remove(); });
     ctrl.abort();
     if (resizeObs) resizeObs.disconnect();
     if (temaObs) temaObs.disconnect();
@@ -127,6 +128,20 @@
     if (!menu) return;
     btn.__cysMenu = menu;
     btn.__cysHogar = btn.parentElement;
+    menu.__cysBtn = btn;
+
+    // Solo puede haber un menú abierto: se cierran los demás
+    $$("body > .cys-menu-acciones").forEach(function (otro) {
+      if (otro === menu) return;
+      const b = otro.__cysBtn;
+      if (!b) { otro.remove(); return; }
+      const inst = window.bootstrap && bootstrap.Dropdown.getInstance(b);
+      if (inst) inst.hide();
+      b.classList.remove("show");
+      b.setAttribute("aria-expanded", "false");
+      otro.classList.remove("show");
+      b.__cysHogar.appendChild(otro);
+    });
     document.body.appendChild(menu);
     aplicarTema();
   }, opt);
@@ -155,6 +170,147 @@
     o.classList.remove("is-open");
     if (!$(".cys-modal-overlay.is-open")) document.body.style.overflow = "";
   }
+
+  /* ---------- Avisos (toast) ---------- */
+  const TOAST = {
+    error:   { ico: "bi-x-circle",             tit: "ATENCIÓN" },
+    warning: { ico: "bi-exclamation-triangle", tit: "ATENCIÓN" },
+    success: { ico: "bi-check-circle",         tit: "OPERACIÓN EXITOSA" },
+    info:    { ico: "bi-info-circle",          tit: "AVISO" }
+  };
+  // Los estilos del aviso van aquí mismo para que se vea aunque el CSS externo no cargue
+  if (!document.getElementById("cysToastEstilos")) {
+    const st = document.createElement("style");
+    st.id = "cysToastEstilos";
+    st.textContent = `
+/* ===== Avisos (toast) ===== */
+.cys-toasts {
+  position: fixed; top: 1.2rem; left: 50%; transform: translateX(-50%);
+  z-index: 3000; display: flex; flex-direction: column; gap: .7rem;
+  width: min(560px, calc(100vw - 2rem)); pointer-events: none;
+}
+.cys-toast {
+  --c: #ef4444;
+  position: relative; overflow: hidden; pointer-events: auto;
+  display: flex; align-items: center; gap: .9rem;
+  padding: 1rem 1.1rem 1.1rem 1.2rem;
+  background: #0f1f3d; color: #fff;
+  border: 1px solid rgba(255,255,255,.08); border-left: 4px solid var(--c);
+  border-radius: .9rem; box-shadow: 0 12px 32px rgba(0,0,0,.45);
+  animation: cysToastIn .25s ease-out;
+}
+.cys-toast--success { --c: #22c55e; }
+.cys-toast--warning { --c: #f59e0b; }
+.cys-toast--info    { --c: #3b82f6; }
+.cys-toast.is-saliendo { opacity: 0; transform: translateY(-10px); transition: .25s; }
+.cys-toast__ico {
+  flex: none; width: 44px; height: 44px; display: grid; place-items: center;
+  font-size: 1.3rem; color: var(--c); border-radius: .7rem;
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+}
+.cys-toast__txt { flex: 1; min-width: 0; }
+.cys-toast__tit { font-size: .75rem; font-weight: 700; letter-spacing: .08em; color: var(--c); }
+.cys-toast__msg { font-size: 1rem; font-weight: 600; line-height: 1.3; }
+.cys-toast__x { background: none; border: 0; color: #9fb0cc; cursor: pointer; font-size: 1rem; }
+.cys-toast__x:hover { color: #fff; }
+.cys-toast__bar {
+  position: absolute; left: 0; bottom: 0; height: 3px; width: 100%;
+  background: var(--c); transform-origin: left;
+  animation: cysToastBar var(--dur, 5s) linear forwards;
+}
+.cys-toast:hover .cys-toast__bar { animation-play-state: paused; }
+@keyframes cysToastBar { to { transform: scaleX(0); } }
+@keyframes cysToastIn { from { opacity: 0; transform: translateY(-12px); } }
+`;
+    document.head.appendChild(st);
+  }
+  let toastBox = $(".cys-toasts");
+  if (!toastBox) {
+    toastBox = document.createElement("div");
+    toastBox.className = "cys-toasts";
+    document.body.appendChild(toastBox);
+  }
+
+  function toast(msg, tipo, ms) {
+    tipo = TOAST[tipo] ? tipo : (tipo === "danger" ? "error" : "info");
+    ms = ms || 5000;
+    const t = document.createElement("div");
+    t.className = "cys-toast cys-toast--" + tipo;
+    t.style.setProperty("--dur", ms + "ms");
+    t.setAttribute("role", "alert");
+    t.innerHTML =
+      '<div class="cys-toast__ico"><i class="bi ' + TOAST[tipo].ico + '"></i></div>' +
+      '<div class="cys-toast__txt"><div class="cys-toast__tit">' + TOAST[tipo].tit + '</div>' +
+      '<div class="cys-toast__msg"></div></div>' +
+      '<button type="button" class="cys-toast__x" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>' +
+      '<div class="cys-toast__bar"></div>';
+    t.querySelector(".cys-toast__msg").textContent = msg; // textContent: evita inyección HTML
+
+    function cerrar() {
+      t.classList.add("is-saliendo");
+      setTimeout(function () { t.remove(); }, 250);
+    }
+    t.querySelector(".cys-toast__x").addEventListener("click", cerrar);
+    t.querySelector(".cys-toast__bar").addEventListener("animationend", cerrar);
+    toastBox.appendChild(t);
+  }
+
+  // Mensajes que vienen de Django (messages.success / messages.error ...)
+  $$("#cysMensajes span").forEach(function (s) {
+    const tag = (s.dataset.tipo || "info").split(" ").pop();
+    // Quita el emoji del inicio (el aviso ya trae su propio ícono)
+    const texto = s.textContent.trim().replace(/^[^\p{L}\p{N}"¿¡]+/u, "");
+    toast(texto, tag);
+  });
+
+  /* ---------- Envío por fetch: el aviso sale al instante ---------- */
+  const CLAVE_AVISO = "cysAvisoPendiente";
+
+  // Si antes de recargar la página quedó un aviso guardado, se muestra ahora
+  (function mostrarAvisoPendiente() {
+    try {
+      const raw = sessionStorage.getItem(CLAVE_AVISO);
+      if (!raw) return;
+      sessionStorage.removeItem(CLAVE_AVISO);
+      const a = JSON.parse(raw);
+      toast(a.mensaje, a.tipo);
+    } catch (err) { /* ignorar */ }
+  })();
+
+  function enviarPorAjax(form) {
+    if (form.__enviando) return;
+    form.__enviando = true;
+    fetch(form.action, {
+      method: "POST",
+      body: new FormData(form),
+      credentials: "same-origin",
+      headers: { "X-Requested-With": "XMLHttpRequest" }
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.recargar) {
+          // Recarga de inmediato; el aviso se guarda y sale al volver a cargar
+          try { sessionStorage.setItem(CLAVE_AVISO, JSON.stringify({ tipo: d.tipo, mensaje: d.mensaje })); } catch (err) { /* ignorar */ }
+          window.location.reload();
+          return;
+        }
+        form.__enviando = false;
+        toast(d.mensaje, d.tipo);   // error o "sin cambios": el formulario sigue abierto
+      })
+      .catch(function () {
+        form.__enviando = false;
+        form.submit();              // plan B: envío normal de siempre
+      });
+  }
+
+  // Activar categoría (botón dentro del menú ···)
+  document.addEventListener("submit", function (e) {
+    const f = e.target.closest && e.target.closest(".cys-form-toggle");
+    if (!f) return;
+    e.preventDefault();
+    enviarPorAjax(f);
+  }, opt);
 
   /* ---------- Exportar ---------- */
   const exportWrap = $("#cysExport");
@@ -187,7 +343,6 @@
   /* ---------- Validación ---------- */
   const INV_NOMBRE = /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g;
   const OK_NOMBRE = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$/;
-  const PEGADA_MAYUS = /[a-záéíóúüñ][A-ZÁÉÍÓÚÜÑ]/;
   const INV_CODIGO = /[^A-Za-z0-9]/g;
   const OK_CODIGO = /^[A-Za-z0-9]+$/;
 
@@ -199,6 +354,55 @@
       .replace(/ {2,}/g, " ")
       .replace(/^ +/, "")
       .replace(/(^|\s)([a-záéíóúüñ])/g, function (m, a, b) { return a + b.toUpperCase(); });
+  }
+
+  // Palabras que suelen usar en CYS. Agrega aquí las de tus categorías.
+  const PALABRAS = [
+    "cerveza","cervezas","rubia","negra","roja","poker","aguila","club","colombia",
+    "vino","vinos","tinto","blanco","rosado","espumoso","ron","whisky","vodka","tequila",
+    "aguardiente","licor","licores","gaseosa","gaseosas","agua","aguas","jugo","jugos",
+    "snack","snacks","mecato","pasabocas","cigarrillo","cigarrillos","hielo",
+    "energizante","energizantes","bebida","bebidas","aseo","carne","carnes",
+    "lacteo","lacteos","dulce","dulces","importado","importada","nacional","artesanal"
+  ];
+
+  function sinTildes(s) {
+    return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+
+  // ¿La palabra se puede armar juntando 2 o más palabras de la lista?
+  // (cervezarubia = cerveza + rubia)
+  function seArmaConVarias(palabra) {
+    const p = sinTildes(palabra);
+    const n = p.length;
+    const dp = new Array(n + 1).fill(Infinity);
+    dp[0] = 0;
+    for (let i = 1; i <= n; i++) {
+      PALABRAS.forEach(function (w) {
+        const ini = i - w.length;
+        if (ini >= 0 && p.slice(ini, i) === sinTildes(w) && dp[ini] + 1 < dp[i]) {
+          dp[i] = dp[ini] + 1;
+        }
+      });
+    }
+    return dp[n] !== Infinity && dp[n] >= 2;
+  }
+
+  // Palabras largas que SÍ son válidas (agrega aquí las que necesites)
+  const LARGAS_OK = [
+    "aguardiente","aguardientes","cigarrillos","energizantes","refrescantes",
+    "importados","importadas","artesanales","espumosos","alcoholicas","alcoholicos",
+    "congelados","embutidos","chocolates","galletas","mecatos","tradicional","tradicionales"
+  ].map(sinTildes);
+
+  // Una palabra de más de 10 letras que no esté en LARGAS_OK se considera pegada.
+  // Así se detectan también las mal escritas (ej: caervezarubia).
+  const MAX_PALABRA = 10;
+  function hayPalabraPegada(v) {
+    return v.split(" ").some(function (p) {
+      if (seArmaConVarias(p)) return true;
+      return p.length > MAX_PALABRA && LARGAS_OK.indexOf(sinTildes(p)) === -1;
+    });
   }
 
   function mostrarError(input, msg) {
@@ -219,7 +423,7 @@
       const v = formatearNombre(fNombre.value.replace(/\s+/g, " ").trim());
       if (!v) { mostrarError(fNombre, "El nombre es obligatorio."); return false; }
       if (!OK_NOMBRE.test(v)) { mostrarError(fNombre, "Solo letras y espacios."); return false; }
-      if (PEGADA_MAYUS.test(v)) {
+      if (hayPalabraPegada(v)) {
         mostrarError(fNombre, "Separa las palabras con un espacio (ej: Cerveza Rubia).");
         return false;
       }
@@ -248,6 +452,11 @@
       }
     }, opt);
 
+    // Al salir del campo se valida, para mostrar el error antes de enviar
+    fNombre.addEventListener("blur", function () {
+      if (fNombre.value.trim()) okNombre();
+    }, opt);
+
     fCodigo.addEventListener("input", function () {
       const cod = fCodigo.value.replace(INV_CODIGO, "").toUpperCase();
       mostrarError(fCodigo, cod !== fCodigo.value.toUpperCase() ? "Solo letras y números." : "");
@@ -257,7 +466,16 @@
     form.addEventListener("submit", function (e) {
       const a = okNombre();
       const b = okCodigo();
-      if (!a || !b) { e.preventDefault(); (a ? fCodigo : fNombre).focus(); }
+      if (!a || !b) {
+        e.preventDefault();
+        const campo = a ? fCodigo : fNombre;
+        campo.focus();
+        const err = campo.closest(".cys-field").querySelector(".cys-error");
+        toast(err && err.textContent ? err.textContent : "Revisa los datos del formulario.", "error");
+        return;
+      }
+      e.preventDefault();
+      enviarPorAjax(form);
     }, opt);
   }
 
@@ -315,6 +533,7 @@
   $("#cysCancelBtn").addEventListener("click", function () { cerrarOverlay(modalOverlay); }, opt);
 
   $("#cysConfirmOk").addEventListener("click", function () {
+    // Envío normal (sin fetch): Django guarda el mensaje y sale al recargar
     if (formPendiente) formPendiente.submit();
     cerrarOverlay(confirmOverlay);
   }, opt);
@@ -459,7 +678,7 @@
     }
   }
 
-  /* ---------- Alertas ---------- */
+  /* ---------- Alertas antiguas (.cys-alert) ---------- */
   $$(".cys-alert").forEach(function (a) {
     setTimeout(function () {
       a.style.opacity = "0";

@@ -7,6 +7,17 @@
 <link rel="stylesheet" href="{% static 'css/marcas/marcas.css' %}?v=20" />
 {% endblock %}
 {% block content %}
+{{ marcas_existentes|json_script:"cysMarcasExistentes" }}
+
+{% if messages %}
+<div id="cysMessages" style="position:fixed;top:24px;right:24px;z-index:99999;display:flex;flex-direction:column;gap:10px;max-width:440px;">
+  {% for message in messages %}
+  <div class="cys-alert {% if message.tags == 'success' %}cys-alert--success{% elif message.tags == 'error' %}cys-alert--error{% elif message.tags == 'warning' %}cys-alert--warning{% else %}cys-alert--info{% endif %}" role="alert" style="margin:0;box-shadow:0 10px 30px rgba(0,0,0,.25);background:var(--cys-surface);">
+    {{ message }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
 
 <div
   class="container-fluid p-0 cys-marcas-page"
@@ -177,7 +188,7 @@
           </div>
         </div>
 
-        <!-- Limpiar filtros (ahora es una celda más de la cuadrícula) -->
+        <!-- Limpiar filtros -->
         <div class="cys-filtro-item cys-filtro-item--accion">
           <a class="cys-btn cys-btn--limpiar" href="{% url 'lista_marcas' %}">
             <i class="bi bi-x-circle"></i> Limpiar filtros
@@ -477,7 +488,7 @@
 {% endblock %}
 {% block extra_js %}
 <script
-  src="{% static 'js/marcas/marcas.js' %}?v=14"
+  src="{% static 'js/marcas/marcas.js' %}?v=16"
   onerror="
     var s = document.createElement('script');
     s.src = this.src.replace('/js/marcas/', '/js/marca/');
@@ -497,6 +508,19 @@
       "Revisa que el archivo esté en static/js/marcas/marcas.js (o static/js/marca/marcas.js).";
     page.insertBefore(aviso, page.firstChild);
   });
+</script>
+
+<!-- Avisos: se ocultan solos a los 5 segundos -->
+<script>
+  (function () {
+    var cont = document.getElementById("cysMessages");
+    if (!cont) return;
+    setTimeout(function () {
+      cont.style.transition = "opacity .4s";
+      cont.style.opacity = "0";
+      setTimeout(function () { cont.remove(); }, 450);
+    }, 5000);
+  })();
 </script>
 
 <!-- Menú de acciones (tres puntos) -->
@@ -559,6 +583,77 @@
       var abierto = btn.getAttribute("aria-expanded") === "true";
       btn.setAttribute("aria-expanded", abierto ? "false" : "true");
       panel.hidden = abierto;
+    });
+  })();
+</script>
+
+<!-- Validación: el nombre debe tener al menos dos palabras (solo si es nuevo o cambió) -->
+<script>
+  (function () {
+    var MSG = "El nombre debe tener al menos dos palabras separadas por un espacio.";
+    var form = document.getElementById("cysMarcaForm");
+    var input = document.getElementById("fieldNombre");
+    if (!form || !input) return;
+
+    var toast = null;
+    var timer = null;
+
+    function cerrarAviso() {
+      if (toast) { toast.remove(); toast = null; }
+      clearTimeout(timer);
+      input.style.borderColor = "";
+    }
+
+    function mostrarAviso(texto) {
+      cerrarAviso();
+      toast = document.createElement("div");
+      toast.setAttribute("role", "alert");
+      toast.style.cssText =
+        "position:fixed;top:24px;right:24px;z-index:99999;max-width:440px;" +
+        "display:flex;gap:14px;align-items:flex-start;background:#fff5f5;" +
+        "border:1px solid #f3c4c4;border-left:6px solid #e11d2e;border-radius:14px;" +
+        "padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.18);" +
+        "font-family:inherit;color:#1f2937;";
+      toast.innerHTML =
+        '<div style="flex:1">' +
+        '<div style="color:#e11d2e;font-weight:700;font-size:13px;letter-spacing:.5px;margin-bottom:4px">ATENCIÓN</div>' +
+        '<div style="font-size:15px;line-height:1.4"></div></div>' +
+        '<button type="button" aria-label="Cerrar" style="border:0;background:#eceef1;' +
+        'border-radius:10px;width:34px;height:34px;cursor:pointer;font-size:16px">✕</button>';
+      toast.querySelector("div div:last-child").textContent = texto;
+      toast.querySelector("button").addEventListener("click", cerrarAviso);
+      document.body.appendChild(toast);
+      input.style.borderColor = "#e11d2e";
+      input.focus();
+      timer = setTimeout(cerrarAviso, 6000);
+    }
+
+    function dosPalabras(v) {
+      return v.trim().split(/\s+/).filter(Boolean).length >= 2;
+    }
+
+    function limpio(v) {
+      return String(v || "").replace(/\s+/g, " ").trim().toLowerCase();
+    }
+
+    // ¿Estoy editando y el nombre sigue igual al original?
+    function nombreSinCambio() {
+      return !!form.dataset.editId && limpio(input.value) === limpio(form.dataset.nombreOriginal);
+    }
+
+    // Captura: corre antes que marcas.js y frena el envío si es inválido
+    form.addEventListener("submit", function (e) {
+      var v = input.value;
+      if (nombreSinCambio()) return;   // no se exige al editar sin cambiar el nombre
+      if (v.trim() !== "" && !dosPalabras(v)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        mostrarAviso(MSG);
+      }
+    }, true);
+
+    input.addEventListener("input", function () {
+      if (dosPalabras(input.value) || nombreSinCambio()) cerrarAviso();
     });
   })();
 </script>
