@@ -9,7 +9,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('app', '0009_alter_detalleproducto_options_and_more'),
+        ('app', '0009_agendainventario_hallazgo'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

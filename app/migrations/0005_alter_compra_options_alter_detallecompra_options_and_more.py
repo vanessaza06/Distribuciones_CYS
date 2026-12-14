@@ -10,7 +10,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('app', '0004_alter_categoria_options_categoria_codigo_and_more'),
+        ('app', '0004_categoria_codigo'),
     ]
 
     operations = [
