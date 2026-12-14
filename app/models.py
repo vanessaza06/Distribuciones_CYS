@@ -368,7 +368,7 @@ class Marca(models.Model):
 
     def __str__(self):
         return self.nombre
-    
+
 # ── 8. DETALLE PRODUCTO ──
 class DetalleProducto(models.Model):
     numero_producto = models.AutoField(primary_key=True, db_column="numero_producto")

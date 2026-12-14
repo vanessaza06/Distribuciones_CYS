@@ -753,11 +753,11 @@ def ventas_dia(request):
 
     for key, label, sublabel, icon, color, bg, m_ini, m_fin in franjas_config:
         ventas_franja = [
-            v for v in ventas_list 
+            v for v in ventas_list
             if v.fecha and m_ini <= (timezone.localtime(v.fecha).hour * 60 + timezone.localtime(v.fecha).minute) < m_fin
         ]
         monto_f = sum(
-            float(v.total_venta or 0) for v in ventas_list 
+            float(v.total_venta or 0) for v in ventas_list
             if v.fecha and m_ini <= (timezone.localtime(v.fecha).hour * 60 + timezone.localtime(v.fecha).minute) < m_fin
         )
         cant_f = len(ventas_franja)
@@ -831,7 +831,7 @@ def ventas_dia(request):
         r_val = 38 - (idx * 11)  # concentric rings: 38, 27, 16, ...
         c_val = 2 * 3.14159265 * r_val
         dash_offset = c_val - (c_val * (pct_v / 100.0))
-        
+
         cliente_nombre = 'Consumidor final'
         if getattr(v, 'cliente_nombre', None):
             cliente_nombre = v.cliente_nombre

@@ -110,8 +110,8 @@ function crearTarjetaProducto(p) {
     precioMostrar = parseFloat(presentaciones[0].precio) || 0;
   }
 
-  const precioStr = precioMostrar > 0 
-    ? '$' + Math.round(precioMostrar).toLocaleString('es-CO') 
+  const precioStr = precioMostrar > 0
+    ? '$' + Math.round(precioMostrar).toLocaleString('es-CO')
     : '<span style="font-size:0.75rem; color:var(--texto-muted);">Sin precio</span>';
 
   const bloqueado = (stockVal <= 0 || !CAJA_ABIERTA);
@@ -196,7 +196,7 @@ document.querySelectorAll('[data-cat-id]').forEach(card => {
     const id     = this.dataset.catId;
     const nombre = this.dataset.catNombre;
     categoriaActualNombre = nombre;
-    
+
     const catTit = document.getElementById('catTitulo');
     if (catTit) catTit.textContent = nombre;
     const presCatTit = document.getElementById('presCatTitulo');
@@ -427,7 +427,7 @@ function agregarAlCarrito(prodId, presId, nombreProd, nombrePres, precio, stockM
   }
   renderCarrito();
 }
- 
+
 function renderCarrito() {
   const lista   = document.getElementById('listaCarrito');
   const vacio   = document.getElementById('carritoVacio');
@@ -438,7 +438,7 @@ function renderCarrito() {
   const btnReg  = document.getElementById('btnRegistrar');
   const ocultos = document.getElementById('camposOcultos');
   const badgeCount = document.getElementById('badgeCountItems');
- 
+
   let totalCant = 0;
   carrito.forEach(i => totalCant += i.cantidad);
   if (badgeCount) badgeCount.textContent = `${totalCant} ítem${totalCant !== 1 ? 's' : ''}`;
@@ -452,14 +452,14 @@ function renderCarrito() {
     ocultos.innerHTML = '';
     return;
   }
- 
+
   vacio.style.display = 'none';
   items.style.display = desc.style.display = total.style.display = pagos.style.display = 'block';
   btnReg.disabled = !CAJA_ABIERTA;
- 
+
   lista.innerHTML = '';
   ocultos.innerHTML = '';
- 
+
   let subtotal = 0;
   carrito.forEach((item, idx) => {
     subtotal += item.precio * item.cantidad;
@@ -480,7 +480,7 @@ function renderCarrito() {
         <span class="cys-cart-item-total">$${(item.precio * item.cantidad).toLocaleString('es-CO')}</span>
       </div>`;
     lista.appendChild(div);
- 
+
     ocultos.innerHTML += `
       <input type="hidden" name="producto_id[]"     value="${item.prodId}">
       <input type="hidden" name="presentacion_id[]" value="${item.presId || ''}">
@@ -515,7 +515,7 @@ function cambiarCantidad(idx, delta) {
 }
 window.quitarDelCarrito = quitarDelCarrito;
 window.cambiarCantidad = cambiarCantidad;
- 
+
   const inpDesc = document.getElementById('inputDescuento');
   if (inpDesc) {
     inpDesc.addEventListener('input', function() {
@@ -999,9 +999,9 @@ window.cambiarCantidad = cambiarCantidad;
     busqProd.addEventListener('input', function() {
       const q = this.value.toLowerCase().trim();
       if (btnLimpiar) btnLimpiar.style.display = q ? 'flex' : 'none';
-      if (!q) { 
-        mostrar(vistaCats); 
-        return; 
+      if (!q) {
+        mostrar(vistaCats);
+        return;
       }
       mostrar(vistaProds);
       const catTit = document.getElementById('catTitulo');

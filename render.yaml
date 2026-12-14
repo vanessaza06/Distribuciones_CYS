@@ -1,0 +1,23 @@
+databases:
+  - name: distribuciones-cys-db
+    databaseName: distribuciones_cys
+    user: cys_app
+    plan: free
+
+services:
+  - type: web
+    name: distribuciones-cys
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_USE_HTTPS
+        value: "True"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: distribuciones-cys-db
+          property: connectionString

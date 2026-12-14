@@ -42,6 +42,10 @@ ALLOWED_HOSTS = [
     if h.strip()
 ]
 
+RENDER_EXTERNAL_HOSTNAME = os.getenv('RENDER_EXTERNAL_HOSTNAME', '').strip()
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
 CSRF_TRUSTED_ORIGINS = [
     'http://localhost:8000',
     'http://127.0.0.1:8000',
@@ -49,14 +53,25 @@ CSRF_TRUSTED_ORIGINS = [
     'http://localhost',
     'http://127.0.0.1',
 ]
+if RENDER_EXTERNAL_HOSTNAME:
+    CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_EXTERNAL_HOSTNAME}')
+for _origin in os.getenv('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(','):
+    _origin = _origin.strip()
+    if _origin and _origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_origin)
 
 CSRF_COOKIE_HTTPONLY = False
 CSRF_COOKIE_SAMESITE = 'Lax'
 SESSION_COOKIE_SAMESITE = 'Lax'
 SESSION_COOKIE_HTTPONLY = True
 
-# Si algún día sirves el sistema con HTTPS, pon DJANGO_USE_HTTPS=True en el .env
-if os.getenv('DJANGO_USE_HTTPS', 'False').lower() == 'true':
+# En Render (HTTPS detrás de proxy) o si pones DJANGO_USE_HTTPS=True en el .env
+USAR_HTTPS = (
+    os.getenv('DJANGO_USE_HTTPS', 'False').lower() == 'true'
+    or bool(RENDER_EXTERNAL_HOSTNAME)
+)
+if USAR_HTTPS:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_SSL_REDIRECT = True
@@ -83,7 +98,6 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
-    'app.perf_middleware.PerfLogMiddleware',  # TEMPORAL: diagnóstico de lentitud (escribe perf.log)
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -93,6 +107,10 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+# Diagnóstico de lentitud (escribe perf.log): solo en desarrollo o si se activa explícitamente
+if DEBUG or os.getenv('DJANGO_PERF_LOG', 'False').lower() == 'true':
+    MIDDLEWARE.insert(0, 'app.perf_middleware.PerfLogMiddleware')
 
 # WhiteNoise sirve los estáticos con DEBUG=False. Se activa solo si está instalado:
 #   pip install whitenoise
@@ -134,6 +152,7 @@ WSGI_APPLICATION = 'core.wsgi.application'
 
 USAR_TESTS = 'test' in sys.argv
 USAR_SQLITE = USAR_TESTS or os.getenv('DJANGO_USE_SQLITE', 'False').lower() == 'true'
+DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
 
 if USAR_SQLITE:
     DATABASES = {
@@ -142,6 +161,15 @@ if USAR_SQLITE:
             # En memoria solo para los tests; para desarrollo, un archivo real
             'NAME': ':memory:' if USAR_TESTS else BASE_DIR / 'db.sqlite3',
         }
+    }
+elif DATABASE_URL and find_spec('dj_database_url') is not None:
+    import dj_database_url
+    DATABASES = {
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=60,
+            conn_health_checks=True,
+        )
     }
 else:
     DATABASES = {
@@ -196,11 +224,21 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
 STATIC_ROOT = BASE_DIR / 'staticfiles'   # destino de: python manage.py collectstatic
+
+if find_spec('whitenoise') is not None:
+    STORAGES = {
+        'default': {
+            'BACKEND': 'django.core.files.storage.FileSystemStorage',
+        },
+        'staticfiles': {
+            'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
+        },
+    }
 
 
 # Email
@@ -224,7 +262,7 @@ else:
 
 AUTH_USER_MODEL = 'usuarios.Usuario'
 
-MEDIA_URL = 'media/'
+MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 

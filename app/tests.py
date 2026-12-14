@@ -458,7 +458,7 @@ class LoteModelTest(BaseTestCase):
         )
         primero = Lote.objects.first()
         self.assertEqual(primero, lote2)
-        
+
         # app/tests.py — DetalleProducto (modelo + vistas)
 
 

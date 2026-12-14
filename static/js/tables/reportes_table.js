@@ -6,10 +6,10 @@ $.fn.dataTable.ext.search.push(
         }
         var minVal = $('#filtro-fecha-inicio').val();
         var maxVal = $('#filtro-fecha-fin').val();
-        
+
         // La columna de fecha es la 6 (0-indexed: #, Cliente, Producto, Cantidad, Precio Unit, Total, Fecha)
-        var dateVal = data[6] || ""; 
-        
+        var dateVal = data[6] || "";
+
         if (minVal === "" && maxVal === "") {
             return true;
         }

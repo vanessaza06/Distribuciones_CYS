@@ -170,7 +170,7 @@ urlpatterns = [
     path("reportes/", rep_views.reportes, name="reportes"),
 
     # CONFIGURACION
-    
+
     path("configuracion/", config_views.index, name="configuracion_index"),
     path("configuracion/actividad/", config_views.actividad, name="configuracion_actividad"),
     path("configuracion/empresa/", config_views.guardar_empresa, name="guardar_empresa"),
@@ -179,7 +179,7 @@ urlpatterns = [
     path("configuracion/impuestos/", config_views.guardar_impuestos, name="guardar_impuestos"),
     path("configuracion/tema-sistema/", config_views.guardar_tema_sistema, name="guardar_tema_sistema"),
     path("configuracion/backup/", config_views.crear_backup, name="crear_backup"),
-    
+
     # AYUDA
     path("ayuda/", ayuda_views.index, name="ayuda_index"),
     path('ayuda/chatbot/', chatbot_responder, name='ayuda_chatbot'),

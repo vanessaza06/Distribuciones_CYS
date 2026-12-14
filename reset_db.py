@@ -1,4 +1,4 @@
-﻿from django.db import connection
+from django.db import connection
 
 with connection.cursor() as cursor:
     cursor.execute("SET FOREIGN_KEY_CHECKS=0;")

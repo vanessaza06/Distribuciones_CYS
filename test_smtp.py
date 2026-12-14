@@ -1,4 +1,4 @@
-﻿import smtplib
+import smtplib
 from django.conf import settings
 
 if __name__ == "__main__":
