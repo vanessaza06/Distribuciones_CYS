@@ -916,16 +916,66 @@ de .dropdown-toggle / .dropdown-menu / .dropdown-item.
   border-radius: 10px;
 }
 
-/* ── Pie de la tabla de códigos: selector + info + paginación ── */
+/* ── Pie de la tabla de códigos: todo centrado ──
+   Orden: "Mostrar [10]" → "Mostrando X a Y de Z" → paginación */
 #modalRegistrarCodigos .gp-dt-footer {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  text-align: center;
   gap: 0.75rem;
   padding-top: 0.85rem;
   color: var(--texto-muted);
   font-size: 0.82rem;
+}
+
+/* Cada pieza (Mostrar / info / paginación) centrada y sin float */
+#modalRegistrarCodigos .gp-dt-footer > * {
+  float: none !important;
+  width: auto;
+  max-width: 100%;
+  margin: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+/* "Mostrar [10]" en una sola línea */
+#modalRegistrarCodigos :is(.dt-length, .dataTables_length),
+#modalRegistrarCodigos :is(.dt-length, .dataTables_length) label {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  white-space: nowrap;
+  margin: 0 !important;
+}
+#modalRegistrarCodigos :is(.dt-length, .dataTables_length) select {
+  width: auto !important;
+  min-width: 72px;
+  display: inline-block !important;
+}
+
+/* Botones de paginación centrados */
+#modalRegistrarCodigos :is(.dt-paging, .dataTables_paginate) {
+  float: none !important;
+  display: flex !important;
+  justify-content: center !important;
+  width: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#modalRegistrarCodigos :is(.dt-paging nav, .pagination) {
+  display: flex !important;
+  justify-content: center !important;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 !important;
 }
 /* ── Card "Registrar Códigos" en rojo claro (igual que las cards de estadísticas) ── */
 .qc-borde-rojo {
@@ -1129,4 +1179,28 @@ de .dropdown-toggle / .dropdown-menu / .dropdown-item.
   left: auto;
   right: 0;
   transform: none;
+}
+/* ── Pie de #tabla-codigos generado por DataTables 2.x: centrado ── */
+#modalRegistrarCodigos .dt-layout-row:not(.dt-layout-table) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: .65rem;
+  margin: 0 !important;
+  padding-top: .85rem;
+}
+#modalRegistrarCodigos .dt-layout-row:not(.dt-layout-table) > .dt-layout-cell {
+  display: flex !important;
+  justify-content: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#modalRegistrarCodigos :is(.dt-info, .dataTables_info) {
+  float: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: center !important;
 }

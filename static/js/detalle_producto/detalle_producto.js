@@ -604,22 +604,6 @@ $(document).ready(function () {
       var detalleBox = document.querySelector('.gp-md-detail');
       if (detalleBox) detalleBox.classList.add('d-none');
     };
-
-    window.gpFiltrarProductos = function (q) {
-      var term = q.toLowerCase().trim();
-      var visibles = 0;
-
-      document.querySelectorAll('.gp-md-row').forEach(function (row) {
-          var nombre = row.dataset.nombre || '';
-          var codigo = row.dataset.codigo || '';
-          var match = !term || nombre.includes(term) || codigo.includes(term);
-          row.style.display = match ? '' : 'none';
-          if (match) visibles++;
-      });
-
-      var noRes = document.getElementById('gpNoResultados');
-      if (noRes) noRes.classList.toggle('d-none', visibles > 0 || !term);
-    };
 })();
 document.getElementById('modalRegistrarCodigos')
 .addEventListener('shown.bs.modal', function () {
@@ -739,4 +723,69 @@ document.getElementById('modalRegistrarCodigos')
 
   render();
   document.addEventListener('DOMContentLoaded', render);
+})();
+// ── FILTROS DE LA LISTA DE PRODUCTOS (categoría, estado, stock) ──
+(function () {
+  const lista    = document.getElementById('gpListaProductos');
+  const buscador = document.getElementById('buscadorProductos');
+  const selCat   = document.getElementById('filtroProdCategoria');
+  const selEst   = document.getElementById('filtroProdEstado');
+  const selStock = document.getElementById('filtroProdStock');
+  const btnLimp  = document.getElementById('filtroProdLimpiar');
+  const noRes    = document.getElementById('gpNoResultados');
+  if (!lista) return;
+
+  const filas = () => Array.from(lista.querySelectorAll('.gp-md-row'));
+
+  // Llenar el select de categorías con las que existen en la lista
+  if (selCat) {
+    const cats = [...new Set(filas().map(f => f.dataset.categoria).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, 'es'));
+    cats.forEach(c => {
+      const o = document.createElement('option');
+      o.value = c;
+      o.textContent = c;
+      selCat.appendChild(o);
+    });
+  }
+
+  // Filtro combinado: texto + categoría + estado + stock
+  function aplicarFiltros() {
+    const term  = (buscador ? buscador.value : '').toLowerCase().trim();
+    const cat   = selCat ? selCat.value : '';
+    const est   = selEst ? selEst.value : '';
+    const stock = selStock ? selStock.value : '';
+    const hayFiltro = term || cat || est !== '' || stock !== '';
+
+    let visibles = 0;
+    filas().forEach(row => {
+      const okTexto = !term ||
+        (row.dataset.nombre || '').includes(term) ||
+        (row.dataset.codigo || '').includes(term);
+      const okCat   = !cat || row.dataset.categoria === cat;
+      const okEst   = est === '' || row.dataset.activo === est;
+      const okStock = stock === '' || row.dataset.critico === stock;
+
+      const match = okTexto && okCat && okEst && okStock;
+      row.style.display = match ? '' : 'none';
+      if (match) visibles++;
+    });
+
+    if (noRes) noRes.classList.toggle('d-none', visibles > 0 || !hayFiltro);
+  }
+
+  // El buscador (oninput en el HTML) usa el filtro combinado
+  window.gpFiltrarProductos = aplicarFiltros;
+
+  [selCat, selEst, selStock].forEach(s => s && s.addEventListener('change', aplicarFiltros));
+
+  if (btnLimp) {
+    btnLimp.addEventListener('click', function () {
+      if (buscador) buscador.value = '';
+      if (selCat)   selCat.value = '';
+      if (selEst)   selEst.value = '';
+      if (selStock) selStock.value = '';
+      aplicarFiltros();
+    });
+  }
 })();
