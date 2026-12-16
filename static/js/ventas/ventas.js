@@ -1130,6 +1130,21 @@ function cargarPresentaciones(prodId, nombre, precio, stock, unidad, presJsonStr
             }
           }
 
+          function limpiarWrappersHuerfanosVentas(el) {
+            if (!el) return;
+            let wrap = el.closest('.dt-container, .dataTables_wrapper');
+            if (!wrap) return;
+            while (wrap.parentElement && wrap.parentElement.closest('.dt-container, .dataTables_wrapper')) {
+              wrap = wrap.parentElement.closest('.dt-container, .dataTables_wrapper');
+            }
+            if (wrap.parentElement) {
+              wrap.parentElement.insertBefore(el, wrap);
+              wrap.remove();
+            }
+            el.classList.remove('dataTable', 'dtr-inline', 'collapsed');
+            el.removeAttribute('style');
+          }
+
           function iniciarDataTableHistorial() {
             if (!window.jQuery || !jQuery.fn.DataTable) return null;
             const sel = '#tablaHistorial';
@@ -1143,6 +1158,8 @@ function cargarPresentaciones(prodId, nombre, precio, stock, unidad, presJsonStr
             if (jQuery.fn.DataTable.isDataTable(sel)) {
               return jQuery(sel).DataTable();
             }
+
+            limpiarWrappersHuerfanosVentas(tablaEl);
 
             // Limpiar filas inválidas (colspan / dt-empty) antes de inicializar DataTables
             const numCols = tablaEl.querySelectorAll('thead th').length;
@@ -1271,7 +1288,7 @@ function cargarPresentaciones(prodId, nombre, precio, stock, unidad, presJsonStr
             }
 
             if (window._vnDtCleanup) {
-              document.body.removeEventListener('htmx:beforeCache', window._vnDtCleanup);
+              document.body.removeEventListener('htmx:beforeHistorySave', window._vnDtCleanup);
               document.body.removeEventListener('htmx:beforeSwap', window._vnDtCleanup);
             }
             window._vnDtCleanup = function () {
@@ -1279,7 +1296,7 @@ function cargarPresentaciones(prodId, nombre, precio, stock, unidad, presJsonStr
                 try { jQuery(sel).DataTable().destroy(); } catch (_e) {}
               }
             };
-            document.body.addEventListener('htmx:beforeCache', window._vnDtCleanup);
+            document.body.addEventListener('htmx:beforeHistorySave', window._vnDtCleanup);
             document.body.addEventListener('htmx:beforeSwap', window._vnDtCleanup);
 
             return dt;
@@ -1332,45 +1349,125 @@ function cargarPresentaciones(prodId, nombre, precio, stock, unidad, presJsonStr
             }
           }
 
-          const fDesde = document.getElementById('filtroDesde');
-          if (fDesde) {
-            fDesde.addEventListener('change', () => aplicarFiltroHistorial('desde'));
-            fDesde.addEventListener('input', () => aplicarFiltroHistorial('desde'));
-          }
+          let cargandoFiltroHist = false;
+          function recargarSeccionHistorial(url, mantenerFiltrosAbiertos) {
+            if (cargandoFiltroHist) return;
+            cargandoFiltroHist = true;
+            const mainEl = document.querySelector('.cys-main');
+            const scrollMain = mainEl ? mainEl.scrollTop : 0;
+            const scrollWin = window.scrollY || 0;
+            const advActual = document.getElementById('mpFiltrosVentasHist');
+            const estabaAbierto = Boolean(mantenerFiltrosAbiertos && advActual && advActual.classList.contains('show'));
+            const secActual = document.getElementById('seccionHistorial');
+            if (secActual) secActual.style.opacity = '0.7';
 
-          const fHasta = document.getElementById('filtroHasta');
-          if (fHasta) {
-            fHasta.addEventListener('change', () => aplicarFiltroHistorial('hasta'));
-            fHasta.addEventListener('input', () => aplicarFiltroHistorial('hasta'));
-          }
-
-          const fCaja = document.getElementById('filtroCajaHistorial');
-          if (fCaja) {
-            fCaja.addEventListener('change', () => aplicarFiltroHistorial('caja'));
-          }
-
-          const fMetodo = document.getElementById('filtroMetodoHistorial');
-          if (fMetodo) {
-            fMetodo.addEventListener('change', () => aplicarFiltroHistorial('metodo'));
-          }
-
-          const fBusc = document.getElementById('buscadorHistorial');
-          if (fBusc) {
-            fBusc.addEventListener('input', () => aplicarFiltroHistorial('busqueda'));
-            fBusc.addEventListener('keydown', function(e) {
-                if (e.key === 'Enter') {
-                  const f = document.getElementById('formFiltroHistorial');
-                  if (f) f.submit();
+            fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+              .then(function (r) { return r.text(); })
+              .then(function (html) {
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const nuevaSec = doc.getElementById('seccionHistorial');
+                const actual = document.getElementById('seccionHistorial');
+                if (!nuevaSec || !actual) {
+                  window.location.href = url;
+                  return;
                 }
-            });
+                if (estabaAbierto) {
+                  const nuevoAdv = nuevaSec.querySelector('#mpFiltrosVentasHist');
+                  const nuevoToggle = nuevaSec.querySelector('.mp-searchbar__toggle');
+                  if (nuevoAdv) nuevoAdv.classList.add('show');
+                  if (nuevoToggle) nuevoToggle.setAttribute('aria-expanded', 'true');
+                }
+                if (window.jQuery && jQuery.fn.DataTable && jQuery('#tablaHistorial').length && jQuery.fn.DataTable.isDataTable('#tablaHistorial')) {
+                  try { jQuery('#tablaHistorial').DataTable().destroy(); } catch (_e) {}
+                }
+                dtHistorial = null;
+                actual.replaceWith(nuevaSec);
+                try { window.history.replaceState({}, '', url); } catch (_e) {}
+                enlazarControlesHistorial();
+                if (window.setupStrictCYSTooltips) window.setupStrictCYSTooltips();
+                const restaurar = function () {
+                  if (mainEl) mainEl.scrollTop = scrollMain;
+                  else window.scrollTo(0, scrollWin);
+                };
+                restaurar();
+                requestAnimationFrame(restaurar);
+              })
+              .catch(function () {
+                window.location.href = url;
+              })
+              .finally(function () {
+                cargandoFiltroHist = false;
+                const sec = document.getElementById('seccionHistorial');
+                if (sec) sec.style.opacity = '';
+              });
           }
 
-          const btnLimp = document.getElementById('btnLimpiarFiltro');
-          if (btnLimp) {
-            btnLimp.addEventListener('click', function(e) {
-                const tieneParams = window.location.search && window.location.search.length > 1;
-                if (!tieneParams) {
+          function enlazarControlesHistorial() {
+            const formHist = document.getElementById('formFiltroHistorial');
+            if (formHist && !formHist.dataset.vnSubmitBound) {
+              formHist.dataset.vnSubmitBound = '1';
+              formHist.addEventListener('submit', function(e) {
+                e.preventDefault();
+                validarYEnlazarFechas();
+                const params = new URLSearchParams();
+                const fd = new FormData(formHist);
+                fd.forEach(function (val, key) {
+                  const v = String(val || '').trim();
+                  if (v) params.set(key, v);
+                });
+                const base = formHist.getAttribute('action') || window.location.pathname;
+                const url = params.toString() ? (base + '?' + params.toString()) : base;
+                recargarSeccionHistorial(url, true);
+              });
+            }
+
+            const fDesde = document.getElementById('filtroDesde');
+            if (fDesde && !fDesde.dataset.vnBound) {
+              fDesde.dataset.vnBound = '1';
+              fDesde.addEventListener('change', () => aplicarFiltroHistorial('desde'));
+              fDesde.addEventListener('input', () => aplicarFiltroHistorial('desde'));
+            }
+
+            const fHasta = document.getElementById('filtroHasta');
+            if (fHasta && !fHasta.dataset.vnBound) {
+              fHasta.dataset.vnBound = '1';
+              fHasta.addEventListener('change', () => aplicarFiltroHistorial('hasta'));
+              fHasta.addEventListener('input', () => aplicarFiltroHistorial('hasta'));
+            }
+
+            const fCaja = document.getElementById('filtroCajaHistorial');
+            if (fCaja && !fCaja.dataset.vnBound) {
+              fCaja.dataset.vnBound = '1';
+              fCaja.addEventListener('change', () => aplicarFiltroHistorial('caja'));
+            }
+
+            const fMetodo = document.getElementById('filtroMetodoHistorial');
+            if (fMetodo && !fMetodo.dataset.vnBound) {
+              fMetodo.dataset.vnBound = '1';
+              fMetodo.addEventListener('change', () => aplicarFiltroHistorial('metodo'));
+            }
+
+            const fBusc = document.getElementById('buscadorHistorial');
+            if (fBusc && !fBusc.dataset.vnBound) {
+              fBusc.dataset.vnBound = '1';
+              fBusc.addEventListener('input', () => aplicarFiltroHistorial('busqueda'));
+              fBusc.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
                   e.preventDefault();
+                  aplicarFiltroHistorial('busqueda');
+                }
+              });
+            }
+
+            const btnLimp = document.getElementById('btnLimpiarFiltro');
+            if (btnLimp && !btnLimp.dataset.vnBound) {
+              btnLimp.dataset.vnBound = '1';
+              btnLimp.addEventListener('click', function(e) {
+                e.preventDefault();
+                const tieneParams = window.location.search && window.location.search.length > 1;
+                if (tieneParams) {
+                  recargarSeccionHistorial(btnLimp.getAttribute('href') || window.location.pathname, true);
+                } else {
                   const f1 = document.getElementById('filtroDesde');
                   const f2 = document.getElementById('filtroHasta');
                   const f3 = document.getElementById('buscadorHistorial');
@@ -1384,18 +1481,20 @@ function cargarPresentaciones(prodId, nombre, precio, stock, unidad, presJsonStr
                   aplicarFiltroHistorial();
                   mostrarToast('Filtros limpiados.', 'success');
                 }
-            });
+              });
+            }
+
+            validarYEnlazarFechas();
+            aplicarFiltroHistorial();
+            initMenuExportar();
           }
 
-          // Inicializar restricciones al cargar
-          validarYEnlazarFechas();
-          aplicarFiltroHistorial();
-
           // ══ MENÚ DESPLEGABLE "EXPORTAR" (Word / Excel / PDF / Imprimir) ══
-          (function initMenuExportar() {
+          function initMenuExportar() {
               const btn  = document.getElementById('btnExportar');
               const menu = document.getElementById('menuExportar');
-              if (!btn || !menu) return;
+              if (!btn || !menu || btn.dataset.vnExpBound) return;
+              btn.dataset.vnExpBound = '1';
 
               function cerrarMenu() {
                 menu.classList.remove('show');
@@ -1449,11 +1548,16 @@ function cargarPresentaciones(prodId, nombre, precio, stock, unidad, presJsonStr
                     setTimeout(function() { window.print(); }, 120);
                 });
               }
-              window.addEventListener('afterprint', function() {
-                  document.body.classList.remove('imprimiendo-historial');
-                  if (dtHistorial) dtHistorial.page.len(10).draw();
-              });
-          })();
+              if (!window._cysVentasAfterPrintBound) {
+                window._cysVentasAfterPrintBound = true;
+                window.addEventListener('afterprint', function() {
+                    document.body.classList.remove('imprimiendo-historial');
+                    if (dtHistorial) dtHistorial.page.len(10).draw();
+                });
+              }
+          }
+
+          enlazarControlesHistorial();
 
           // ══ MODAL DE COBRO DE SALDO PENDIENTE (CAMBIAR A PAGADA) ══
           function configurarModalCobro(btn) {

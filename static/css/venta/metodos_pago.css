@@ -26,7 +26,8 @@ Cárgalo DESPUÉS de producto.css, ventas*.css y datatables.css.
 
 html.cys-a11y-modo-claro .mp-page,
 html.cys-modo-claro .mp-page,
-html[data-cys-tema="claro"] .mp-page {
+html[data-cys-tema="claro"] .mp-page,
+html[data-tema="claro"] .mp-page {
   --mp-surface: #ffffff;
   --mp-surface-soft: #f1f5f9;
   --mp-field: #f8fafc;
@@ -1192,4 +1193,90 @@ Con min-width: 0 la tarjeta mantiene su ancho y el número no la estira. */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   ENCABEZADO DE TABLAS EN MÉTODOS DE PAGO (igual a Ventas y Caja)
+   - Franja rosada suave + texto rojo corporativo #a82315 en claro
+   - Adaptado a temas oscuros sin parpadeo ni celdas negras
+   - Indicadores de ordenamiento visibles al presionar cada columna
+   ════════════════════════════════════════════════════════════════ */
+.mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead,
+.mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead tr {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+.mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th,
+.mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-orderable-asc,
+.mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-orderable-desc,
+.mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-ordering-asc,
+.mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-ordering-desc,
+.mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-orderable-none {
+  background: color-mix(in srgb, var(--mp-accent) 13%, var(--mp-surface)) !important;
+  background-color: color-mix(in srgb, var(--mp-accent) 13%, var(--mp-surface)) !important;
+  color: var(--mp-accent) !important;
+  font-weight: 800 !important;
+  font-size: 0.78rem !important;
+  letter-spacing: 0.04em !important;
+  padding: 0.9rem 0.95rem !important;
+  border-top: 0 !important;
+  border-bottom: 2px solid color-mix(in srgb, var(--mp-accent) 32%, transparent) !important;
+  vertical-align: middle !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+.mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-orderable-asc,
+.mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-orderable-desc {
+  cursor: pointer !important;
+  user-select: none;
+}
+
+.mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-orderable-asc:hover,
+.mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-orderable-desc:hover {
+  background: color-mix(in srgb, var(--mp-accent) 20%, var(--mp-surface)) !important;
+  background-color: color-mix(in srgb, var(--mp-accent) 20%, var(--mp-surface)) !important;
+}
+
+.mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th .dt-column-order {
+  display: inline-flex !important;
+  margin-left: 0.35rem !important;
+}
+.mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th .dt-column-order::before,
+.mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th .dt-column-order::after {
+  color: var(--mp-accent) !important;
+}
+.mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-orderable-asc .dt-column-order::before,
+.mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-orderable-desc .dt-column-order::after {
+  opacity: 0.5 !important;
+}
+.mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-ordering-asc .dt-column-order::before,
+.mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-ordering-desc .dt-column-order::after {
+  opacity: 1 !important;
+}
+
+/* Tema claro: franja rosada sólida + texto rojo corporativo #a82315 (sin manchas negras al cambiar de tema) */
+html:is(.cys-a11y-modo-claro, .cys-modo-claro, [data-cys-tema="claro"], [data-tema="claro"]) .mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th,
+html:is(.cys-a11y-modo-claro, .cys-modo-claro, [data-cys-tema="claro"], [data-tema="claro"]) .mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-orderable-asc,
+html:is(.cys-a11y-modo-claro, .cys-modo-claro, [data-cys-tema="claro"], [data-tema="claro"]) .mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-orderable-desc,
+html:is(.cys-a11y-modo-claro, .cys-modo-claro, [data-cys-tema="claro"], [data-tema="claro"]) .mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-ordering-asc,
+html:is(.cys-a11y-modo-claro, .cys-modo-claro, [data-cys-tema="claro"], [data-tema="claro"]) .mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-ordering-desc,
+html:is(.cys-a11y-modo-claro, .cys-modo-claro, [data-cys-tema="claro"], [data-tema="claro"]) .mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-orderable-none {
+  background: #f5e4e2 !important;
+  background-color: #f5e4e2 !important;
+  color: #a82315 !important;
+  border-bottom-color: rgba(168, 35, 21, 0.28) !important;
+}
+
+html:is(.cys-a11y-modo-claro, .cys-modo-claro, [data-cys-tema="claro"], [data-tema="claro"]) .mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-orderable-asc:hover,
+html:is(.cys-a11y-modo-claro, .cys-modo-claro, [data-cys-tema="claro"], [data-tema="claro"]) .mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th.dt-orderable-desc:hover {
+  background: #edd0cd !important;
+  background-color: #edd0cd !important;
+}
+
+html:is(.cys-a11y-modo-claro, .cys-modo-claro, [data-cys-tema="claro"], [data-tema="claro"]) .mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th .dt-column-order::before,
+html:is(.cys-a11y-modo-claro, .cys-modo-claro, [data-cys-tema="claro"], [data-tema="claro"]) .mp-page :is(#tablaVentasMetodosPago, #tablaPagosCompras) thead th .dt-column-order::after {
+  color: #a82315 !important;
 }

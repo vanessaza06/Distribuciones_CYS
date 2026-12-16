@@ -80,6 +80,14 @@
           root.classList.remove('cys-a11y-modo-claro');
         }
       }
+      // Forzar repintado inmediato en encabezados de DataTables para evitar colores pegados en Chromium
+      if (document.body) {
+        document.querySelectorAll('table.dataTable thead').forEach(function (thead) {
+          thead.style.display = 'none';
+          void thead.offsetHeight;
+          thead.style.display = '';
+        });
+      }
     }
 
     function aplicarDensidad(nombreDensidad) {
@@ -241,6 +249,13 @@ así nunca queda desincronizado con el sistema de temas.
       a11yRoot.classList.toggle('cys-modo-claro', esClaro);
       if (esClaro) {
         a11yRoot.dataset.cysTema = 'claro';
+      }
+      if (document.body) {
+        document.querySelectorAll('table.dataTable thead').forEach(function (thead) {
+          thead.style.display = 'none';
+          void thead.offsetHeight;
+          thead.style.display = '';
+        });
       }
 
       // Alto contraste

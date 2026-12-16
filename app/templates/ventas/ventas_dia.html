@@ -8,12 +8,11 @@
 
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/venta/ventas.css' %}?v=6">
-  <link rel="stylesheet" href="{% static 'css/venta/ventas_inline.css' %}?v=6">
-  <link rel="stylesheet" href="{% static 'css/venta/venta_dias.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'css/venta/ventas_inline.css' %}?v=7">
   <link rel="stylesheet" href="{% static 'css/datatables.css' %}?v=2">
-  <link rel="stylesheet" href="{% static 'css/venta/venta_dias.css' %}?v=10">
-  <link rel="stylesheet" href="{% static 'css/venta/metodos_pago.css' %}?v=9">
-  <link rel="stylesheet" href="{% static 'css/venta/ventas_design.css' %}?v=18">
+  <link rel="stylesheet" href="{% static 'css/venta/metodos_pago.css' %}?v=12">
+  <link rel="stylesheet" href="{% static 'css/venta/ventas_design.css' %}?v=20">
+  <link rel="stylesheet" href="{% static 'css/venta/venta_dias.css' %}?v=13">
 {% endblock %}
 
 {% block content %}
@@ -372,27 +371,8 @@
             {% else %}
               <span class="vd-pill vd-pill--ok"><i class="bi bi-check-circle-fill"></i> Pagada</span>
             {% endif %}
-
-            <a href="{% url 'exportar_venta_word' venta.pk %}" hx-boost="false" download
-            class="vd-act vd-act--icon"
-            data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Exportar venta en Word">
-            <i class="bi bi-file-earmark-word"></i>
-          </a>
-
-          <button type="button"
-          class="vd-act vd-act--icon btn-imprimir-venta-individual"
-          data-venta-id="{{ venta.pk }}"
-          data-cliente="{{ venta.cliente_nombre|default:'Consumidor final' }}"
-          data-fecha="{{ venta.fecha|date:'d/m/Y h:i A' }}"
-          data-metodo="{{ venta.metodo_pago|default:'Efectivo'|capfirst }}"
-          data-total="{{ venta.total_venta|floatformat:0|intcomma }}"
-          data-cobrado="{{ venta.total_cobrado|floatformat:0|intcomma }}"
-          data-saldo="{{ venta.saldo_pendiente|floatformat:0|intcomma }}"
-          data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Imprimir comprobante de venta">
-          <i class="bi bi-printer"></i>
-        </button>
-      </div>
-    </td>
+          </div>
+        </td>
   </tr>
 {% endfor %}
 </tbody>
@@ -519,5 +499,5 @@
 {% block extra_js %}
   <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
   <script src="{% static 'js/datatables.min.js' %}"></script>
-  <script src="{% static 'js/ventas/ventas_dia.js' %}?v=2"></script>
+  <script src="{% static 'js/ventas/ventas_dia.js' %}?v=5"></script>
 {% endblock %}

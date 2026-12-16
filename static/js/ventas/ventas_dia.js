@@ -95,10 +95,41 @@
         });
       }
 
+      function limpiarWrappersHuerfanos(el) {
+        if (!el) return;
+        const resp = el.closest('.table-responsive');
+        let wrap = el.closest('.dt-container, .dataTables_wrapper');
+        if (!wrap) return;
+        // Encontrar el wrapper más externo si hubo anidamiento
+        while (wrap.parentElement && wrap.parentElement.closest('.dt-container, .dataTables_wrapper')) {
+          wrap = wrap.parentElement.closest('.dt-container, .dataTables_wrapper');
+        }
+        const destino = resp || wrap.parentElement;
+        if (destino && wrap.parentElement) {
+          wrap.parentElement.insertBefore(el, wrap);
+          wrap.remove();
+        }
+        el.classList.remove('dataTable', 'dtr-inline', 'collapsed');
+        el.removeAttribute('style');
+      }
+
+      function destruirTabla() {
+        const el = document.querySelector(TABLA);
+        if (el && typeof DataTable !== 'undefined' && DataTable.isDataTable(el)) {
+          try { new DataTable(el).destroy(); } catch (_e) {}
+        }
+        dt = null;
+      }
+
       function iniciarTabla() {
         const el = document.querySelector(TABLA);
         if (!el || typeof DataTable === 'undefined') return;
-        if (DataTable.isDataTable(el)) { dt = new DataTable(el); return; }
+        if (DataTable.isDataTable(el)) {
+          dt = new DataTable(el);
+          return;
+        }
+        // Si HTMX restauró un snapshot con el wrapper viejo, limpiarlo antes de crear DataTables
+        limpiarWrappersHuerfanos(el);
 
         registrarFiltro();
 
@@ -109,18 +140,10 @@
             ordering: true,
             order: [],
             autoWidth: false,
-            responsive: true,
+            responsive: false,
             pagingType: 'full_numbers',
             layout: { topStart: null, topEnd: null, bottomStart: 'info', bottomEnd: 'paging' },
             columnDefs: [
-              { responsivePriority: 1, targets: 0 },
-              { responsivePriority: 2, targets: 2 },
-              { responsivePriority: 3, targets: 5 },
-              { responsivePriority: 4, targets: 7 },
-              { responsivePriority: 5, targets: 1 },
-              { responsivePriority: 6, targets: 3 },
-              { responsivePriority: 7, targets: 4 },
-              { responsivePriority: 8, targets: 6 },
               { targets: [2, 3, 4, 7], orderable: false }
             ],
             language: {
@@ -160,13 +183,72 @@
         }
       }
 
+      // ═══════ RECARGA AJAX SIN MOVER EL SCROLL ═══════
+      let cargandoFiltroDia = false;
+      function recargarTablaVentasDia(url, mantenerFiltrosAbiertos) {
+        if (cargandoFiltroDia) return;
+        cargandoFiltroDia = true;
+        const mainEl = document.querySelector('.cys-main');
+        const scrollMain = mainEl ? mainEl.scrollTop : 0;
+        const scrollWin = window.scrollY || 0;
+        const advActual = $id('vdFiltrosAvanzados');
+        const estabaAbierto = Boolean(mantenerFiltrosAbiertos && advActual && advActual.classList.contains('show'));
+        const seccionActual = $id('seccionTablaVentasDia');
+        if (seccionActual) seccionActual.style.opacity = '0.7';
+
+        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+          .then(function (r) { return r.text(); })
+          .then(function (html) {
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const nuevaSeccion = doc.getElementById('seccionTablaVentasDia');
+            const actual = $id('seccionTablaVentasDia');
+            if (!nuevaSeccion || !actual) {
+              window.location.href = url;
+              return;
+            }
+            if (estabaAbierto) {
+              const nuevoAdv = nuevaSeccion.querySelector('#vdFiltrosAvanzados');
+              const nuevoToggle = nuevaSeccion.querySelector('.vd-searchbar__toggle');
+              if (nuevoAdv) nuevoAdv.classList.add('show');
+              if (nuevoToggle) nuevoToggle.setAttribute('aria-expanded', 'true');
+            }
+            destruirTabla();
+            actual.replaceWith(nuevaSeccion);
+            try { window.history.replaceState({}, '', url); } catch (_e) {}
+            initVentasDia();
+            const restaurar = function () {
+              if (mainEl) mainEl.scrollTop = scrollMain;
+              else window.scrollTo(0, scrollWin);
+            };
+            restaurar();
+            requestAnimationFrame(restaurar);
+          })
+          .catch(function () {
+            window.location.href = url;
+          })
+          .finally(function () {
+            cargandoFiltroDia = false;
+            const sec = $id('seccionTablaVentasDia');
+            if (sec) sec.style.opacity = '';
+          });
+      }
+
       // ═══════ FILTROS, BUSCADOR Y LIMPIAR ═══════
       function iniciarFiltros() {
+        const form = $id('formFiltroVentasDia');
         const buscador = $id('buscadorTablaVentasDia');
         const fIni = $id('filtroFechaIni');
         const fFin = $id('filtroFechaFin');
         const fEst = $id('filtroEstadoVentasDia');
         const fMet = $id('filtroMetodoVentasDia');
+
+        if (!form || form.dataset.vdBound === '1') {
+          validarFechas();
+          actualizarUrlsExport();
+          if (dt) dt.draw();
+          return;
+        }
+        form.dataset.vdBound = '1';
 
         if (fIni) {
           fIni.addEventListener('change', () => aplicarFiltros('ini'));
@@ -185,7 +267,10 @@
               if (dt) dt.search(this.value.trim()).draw();
           });
           buscador.addEventListener('keydown', function (e) {
-              if (e.key === 'Enter') e.preventDefault();
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                if (dt) dt.search(this.value.trim()).draw();
+              }
           });
           if (dt && buscador.value.trim()) dt.search(buscador.value.trim());
         }
@@ -193,9 +278,11 @@
         const btnLimp = $id('btnLimpiarVentasDia');
         if (btnLimp) {
           btnLimp.addEventListener('click', function (e) {
+              e.preventDefault();
               const tieneParams = window.location.search && window.location.search.length > 1;
-              if (!tieneParams) {
-                e.preventDefault();
+              if (tieneParams) {
+                recargarTablaVentasDia(btnLimp.getAttribute('href') || window.location.pathname, true);
+              } else {
                 if (fIni) { fIni.value = ''; fIni.removeAttribute('max'); }
                 if (fFin) { fFin.value = ''; fFin.removeAttribute('min'); }
                 if (fEst) fEst.value = '';
@@ -207,14 +294,21 @@
           });
         }
 
-        const form = $id('formFiltroVentasDia');
-        if (form) {
-          form.addEventListener('submit', function () {
-              if (fIni && fFin && fIni.value && fFin.value && fIni.value > fFin.value) {
-                fFin.value = fIni.value;
-              }
-          });
-        }
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (fIni && fFin && fIni.value && fFin.value && fIni.value > fFin.value) {
+              fFin.value = fIni.value;
+            }
+            const params = new URLSearchParams();
+            const fd = new FormData(form);
+            fd.forEach(function (val, key) {
+              const v = String(val || '').trim();
+              if (v) params.set(key, v);
+            });
+            const base = form.getAttribute('action') || window.location.pathname;
+            const url = params.toString() ? (base + '?' + params.toString()) : base;
+            recargarTablaVentasDia(url, true);
+        });
 
         validarFechas();
         actualizarUrlsExport();
@@ -418,10 +512,25 @@
         if (window.setupStrictCYSTooltips) window.setupStrictCYSTooltips();
       }
 
+      window._vdInitVentasDia = initVentasDia;
+      window._vdDestruirTabla = destruirTabla;
+
+      if (!window._vdHtmxListenersBound) {
+        window._vdHtmxListenersBound = true;
+        document.body.addEventListener('htmx:beforeSwap', function () {
+          if (typeof window._vdDestruirTabla === 'function') window._vdDestruirTabla();
+        });
+        document.body.addEventListener('htmx:beforeHistorySave', function () {
+          if (typeof window._vdDestruirTabla === 'function') window._vdDestruirTabla();
+        });
+        document.body.addEventListener('htmx:afterSettle', function () {
+          if (typeof window._vdInitVentasDia === 'function') window._vdInitVentasDia();
+        });
+      }
+
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initVentasDia);
       } else {
         initVentasDia();
       }
-      document.body.addEventListener('htmx:afterSettle', initVentasDia);
   })();

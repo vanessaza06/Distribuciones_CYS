@@ -14,7 +14,8 @@ Cárgalo DESPUÉS de ventas.css, ventas_inline.css y metodos_pago.css.
 
 html.cys-a11y-modo-claro .vn-page,
 html.cys-modo-claro .vn-page,
-html[data-cys-tema="claro"] .vn-page {
+html[data-cys-tema="claro"] .vn-page,
+html[data-tema="claro"] .vn-page {
   --vn-warning: #b45309;
   --vn-warning-soft: #fef3c7;
   --vn-warning-border: #fcd34d;
@@ -1531,7 +1532,7 @@ html[data-cys-tema] .vn-page #seccionHistorialCaja,
   background-color: var(--mp-surface) !important;
   transform: none !important;
   box-shadow: none !important;
-  transition: background-color 0.12s ease !important;
+  transition: none !important;
 }
 
 .vn-page :is(#tablaHistorial, #tablaTurnos) tbody tr:hover,
@@ -1554,8 +1555,18 @@ html[data-cys-tema] .vn-page #seccionHistorialCaja,
 }
 
 .vn-page :is(#tablaHistorial, #tablaTurnos) thead,
-.vn-page :is(#tablaHistorial, #tablaTurnos) thead tr,
-.vn-page :is(#tablaHistorial, #tablaTurnos) thead th {
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead tr {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th,
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-asc,
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-desc,
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-ordering-asc,
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-ordering-desc,
+.vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-none {
+  background: color-mix(in srgb, var(--mp-accent) 13%, var(--mp-surface)) !important;
   background-color: color-mix(in srgb, var(--mp-accent) 13%, var(--mp-surface)) !important;
   color: var(--mp-accent) !important;
   font-weight: 800 !important;
@@ -1567,17 +1578,19 @@ html[data-cys-tema] .vn-page #seccionHistorialCaja,
   border-bottom: 2px solid color-mix(in srgb, var(--mp-accent) 32%, transparent) !important;
   vertical-align: middle !important;
   white-space: nowrap !important;
+  box-shadow: none !important;
+  transition: none !important;
 }
 
 .vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-asc,
 .vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-desc {
   cursor: pointer !important;
   user-select: none;
-  transition: background-color 0.15s ease;
 }
 
 .vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-asc:hover,
 .vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-desc:hover {
+  background: color-mix(in srgb, var(--mp-accent) 20%, var(--mp-surface)) !important;
   background-color: color-mix(in srgb, var(--mp-accent) 20%, var(--mp-surface)) !important;
 }
 
@@ -1586,19 +1599,23 @@ html[data-cys-tema] .vn-page #seccionHistorialCaja,
   color: var(--mp-accent) !important;
 }
 
-/* Tema claro: franja rosada suave + texto rojo corporativo #a82315 (igual a Proveedores) */
-html.cys-a11y-modo-claro .vn-page :is(#tablaHistorial, #tablaTurnos) thead,
-html.cys-a11y-modo-claro .vn-page :is(#tablaHistorial, #tablaTurnos) thead tr,
-html.cys-a11y-modo-claro .vn-page :is(#tablaHistorial, #tablaTurnos) thead th,
-html.cys-modo-claro .vn-page :is(#tablaHistorial, #tablaTurnos) thead,
-html.cys-modo-claro .vn-page :is(#tablaHistorial, #tablaTurnos) thead tr,
-html.cys-modo-claro .vn-page :is(#tablaHistorial, #tablaTurnos) thead th,
-html[data-cys-tema="claro"] .vn-page :is(#tablaHistorial, #tablaTurnos) thead,
-html[data-cys-tema="claro"] .vn-page :is(#tablaHistorial, #tablaTurnos) thead tr,
-html[data-cys-tema="claro"] .vn-page :is(#tablaHistorial, #tablaTurnos) thead th {
-  background-color: rgba(168, 35, 21, 0.12) !important;
+/* Tema claro: franja rosada suave sólida + texto rojo corporativo #a82315 en TODAS las columnas */
+html:is(.cys-a11y-modo-claro, .cys-modo-claro, [data-cys-tema="claro"], [data-tema="claro"]) .vn-page :is(#tablaHistorial, #tablaTurnos) thead th,
+html:is(.cys-a11y-modo-claro, .cys-modo-claro, [data-cys-tema="claro"], [data-tema="claro"]) .vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-asc,
+html:is(.cys-a11y-modo-claro, .cys-modo-claro, [data-cys-tema="claro"], [data-tema="claro"]) .vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-desc,
+html:is(.cys-a11y-modo-claro, .cys-modo-claro, [data-cys-tema="claro"], [data-tema="claro"]) .vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-ordering-asc,
+html:is(.cys-a11y-modo-claro, .cys-modo-claro, [data-cys-tema="claro"], [data-tema="claro"]) .vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-ordering-desc,
+html:is(.cys-a11y-modo-claro, .cys-modo-claro, [data-cys-tema="claro"], [data-tema="claro"]) .vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-none {
+  background: #f5e4e2 !important;
+  background-color: #f5e4e2 !important;
   color: #a82315 !important;
   border-bottom-color: rgba(168, 35, 21, 0.28) !important;
+}
+
+html:is(.cys-a11y-modo-claro, .cys-modo-claro, [data-cys-tema="claro"], [data-tema="claro"]) .vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-asc:hover,
+html:is(.cys-a11y-modo-claro, .cys-modo-claro, [data-cys-tema="claro"], [data-tema="claro"]) .vn-page :is(#tablaHistorial, #tablaTurnos) thead th.dt-orderable-desc:hover {
+  background: #edd0cd !important;
+  background-color: #edd0cd !important;
 }
 
 /* Pie de DataTables centrado (info arriba, paginación debajo) */

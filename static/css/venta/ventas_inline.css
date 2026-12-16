@@ -2530,12 +2530,27 @@ VENTAS CON SALDO PENDIENTE / FIADOS / ARQUEO Y CIERRE
   100% { box-shadow: 0 0 16px rgba(245, 158, 11, 0.35); }
 }
 
-/* Indicador de selector de fecha limpio y visible */
+/* Indicador de selector de fecha limpio y visible en modo claro y oscuro */
 input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(0.85) brightness(1.2);
+  filter: none !important;
+  background: var(--texto, #1a2a3a) !important;
+  background-image: none !important;
+  -webkit-mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath d='M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z'/%3e%3c/svg%3e") center / 15px no-repeat;
+  mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath d='M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z'/%3e%3c/svg%3e") center / 15px no-repeat;
   cursor: pointer;
-  opacity: 0.8;
+  opacity: 0.85;
   transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+/* Popup nativo del calendario acorde al tema activo */
+html:not(.cys-modo-claro):not(.cys-a11y-modo-claro):not([data-tema="claro"]) input[type="date"] {
+  color-scheme: dark;
+}
+html.cys-modo-claro input[type="date"],
+html.cys-a11y-modo-claro input[type="date"],
+html[data-cys-tema="claro"] input[type="date"],
+html[data-tema="claro"] input[type="date"] {
+  color-scheme: light;
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator:hover {
