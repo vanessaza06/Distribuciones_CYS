@@ -320,9 +320,6 @@
       </div>
 
       <div class="mp-adv__actions">
-        <button type="submit" class="mp-btn mp-btn--accent">
-          <i class="bi bi-funnel"></i> Filtrar
-        </button>
         {% if fecha_inicio or fecha_fin %}
           <a href="{% url 'reportes' %}" class="mp-btn js-limpiar-historial">
             <i class="bi bi-x-lg"></i> Limpiar
@@ -333,20 +330,6 @@
   </div><!-- /mp-adv -->
 </div><!-- /collapse -->
 </form>
-
-{% if fecha_inicio or fecha_fin %}
-  <div class="cys-busqueda-activa mb-2">
-    <i class="bi bi-funnel"></i>
-    <span>Filtros activos:</span>
-    <strong>{{ fecha_inicio|default:"…" }} → {{ fecha_fin|default:"…" }}</strong>
-    <span class="cys-busqueda-activa__count">
-      — {{ ventas_count }} resultado{{ ventas_count|pluralize:",s" }}
-    </span>
-    <a href="{% url 'reportes' %}" class="cys-busqueda-activa__clear js-limpiar-historial">
-      <i class="bi bi-x-lg"></i> Limpiar
-    </a>
-  </div>
-{% endif %}
 
 <div class="table-responsive mt-3">
   <table id="reportes-table" class="cys-inv-table table w-100"
