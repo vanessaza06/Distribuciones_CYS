@@ -171,6 +171,9 @@
             data-pk="{{ p.pk }}"
             data-nombre="{{ p.nombre|lower }}"
             data-codigo="{{ p.detalle_principal.codigo_barras|default:''|lower }}"
+            data-categoria="{{ p.categoria.nombre|default:'' }}"
+            data-activo="{{ p.activo|yesno:'1,0' }}"
+            data-critico="{{ p.stock_critico|yesno:'1,0' }}"
             onclick="gpSeleccionarProducto(Number(this.dataset.pk))">
             <div class="gp-cat-icon-box gp-md-icon"></div>
             <div class="gp-md-row-info">
