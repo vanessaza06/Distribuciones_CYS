@@ -734,24 +734,33 @@ en rojo/dorado y por-vencer en ámbar, dímelo y les doy color real */
   border-color: var(--azul-claro);
   box-shadow: none;
 }
-
-/* ── Campos de fecha: ícono visible y campo clicable ── */
-.lotes-filtro-input[type="date"] {
-  color-scheme: light;
+/* ── Campos de fecha: oscuro por defecto, claro solo si el tema es claro ── */
+.lotes-filtro-input[type="date"],
+.st-field[type="date"] {
+  color-scheme: dark;
   min-height: 38px;
   cursor: pointer;
 }
 
-html[data-tema="oscuro"] .lotes-filtro-input[type="date"],
-html[data-cys-tema="oscuro"] .lotes-filtro-input[type="date"] {
-  color-scheme: dark;
+html.cys-modo-claro .lotes-filtro-input[type="date"],
+html.cys-a11y-modo-claro .lotes-filtro-input[type="date"],
+html[data-cys-tema="claro"] .lotes-filtro-input[type="date"],
+html.cys-modo-claro .st-field[type="date"],
+html.cys-a11y-modo-claro .st-field[type="date"],
+html[data-cys-tema="claro"] .st-field[type="date"] {
+  color-scheme: light;
 }
 
-.lotes-filtro-input[type="date"]::-webkit-calendar-picker-indicator {
+.lotes-filtro-input[type="date"]::-webkit-calendar-picker-indicator,
+.st-field[type="date"]::-webkit-calendar-picker-indicator {
   display: block;
-  opacity: 1;
+  opacity: .85;
   cursor: pointer;
-  filter: none;
+  filter: none; /* con color-scheme correcto el navegador ya lo pinta bien */
+}
+.lotes-filtro-input[type="date"]::-webkit-calendar-picker-indicator:hover,
+.st-field[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
 }
 .kpi-card--stock :is(span, small, p, h6, label, div):not([class*="kpi-value"]),
 .kpi-card--lotes-activos :is(span, small, p, h6, label, div):not([class*="kpi-value"]),
