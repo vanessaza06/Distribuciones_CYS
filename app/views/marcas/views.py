@@ -38,7 +38,8 @@ from app.models import Marca  # type: ignore
 
 # ---------------------------------------------------------------------------
 # Validación de marcas.
-# Nombre: solo letras (con tildes/ñ) y espacios, mínimo dos palabras.
+# Nombre: solo letras (con tildes/ñ) y espacios. Se permite una sola palabra
+# (ej: Poker) o varias (ej: Cerveza Rubia).
 # Descripción (opcional): solo letras; espacio único solo entre palabras.
 # ---------------------------------------------------------------------------
 PATRON_TEXTO = re.compile(r'^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$')
@@ -51,9 +52,6 @@ MSG_DESCRIPCION_INVALIDA = (
     'sin números ni caracteres especiales.'
 )
 MSG_NOMBRE_PEGADO = 'Separa las palabras con un espacio (ej: Aguardiente Lider).'
-MSG_NOMBRE_DOS_PALABRAS = (
-    'El nombre debe tener al menos dos palabras separadas por un espacio.'
-)
 
 
 def _limpiar_texto(valor):
@@ -63,11 +61,6 @@ def _limpiar_texto(valor):
 
 def nombre_marca_valido(nombre):
     return bool(PATRON_TEXTO.match(nombre))
-
-
-def nombre_dos_palabras(nombre):
-    """True si el nombre tiene al menos dos palabras."""
-    return len((nombre or "").split()) >= 2
 
 
 def descripcion_valida(descripcion):
@@ -288,8 +281,6 @@ def crear_marca(request):
             messages.error(request, 'El nombre de la marca es obligatorio.')
         elif not nombre_marca_valido(nombre):
             messages.error(request, MSG_NOMBRE_INVALIDO)
-        elif not nombre_dos_palabras(nombre):
-            messages.error(request, MSG_NOMBRE_DOS_PALABRAS)
         elif nombre_pegado(nombre):
             messages.error(request, MSG_NOMBRE_PEGADO)
         elif not descripcion_valida(descripcion):
@@ -320,8 +311,6 @@ def editar_marca(request, codigo_marca):
             messages.error(request, 'El nombre de la marca es obligatorio.')
         elif not nombre_marca_valido(nombre):
             messages.error(request, MSG_NOMBRE_INVALIDO)
-        elif not nombre_igual and not nombre_dos_palabras(nombre):
-            messages.error(request, MSG_NOMBRE_DOS_PALABRAS)
         elif not nombre_igual and nombre_pegado(nombre):
             messages.error(request, MSG_NOMBRE_PEGADO)
         elif not descripcion_valida(descripcion):

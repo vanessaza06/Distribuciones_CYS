@@ -12,649 +12,579 @@
   {% if messages %}
     <div id="cysMessages" style="position:fixed;top:24px;right:24px;z-index:99999;display:flex;flex-direction:column;gap:10px;max-width:440px;">
       {% for message in messages %}
-        <div class="cys-alert {% if message.tags == 'success' %}cys-alert--success{% elif message.tags == 'error' %}cys-alert--error{% elif message.tags == 'warning' %}cys-alert--warning{% else %}cys-alert--info{% endif %}" role="alert" style="margin:0;box-shadow:0 10px 30px rgba(0,0,0,.25);background:var(--cys-surface);">
-          {{ message }}
-        </div>
+        {% if message.tags != 'success' %}
+          <div class="cys-alert {% if message.tags == 'error' %}cys-alert--error{% elif message.tags == 'warning' %}cys-alert--warning{% else %}cys-alert--info{% endif %}" role="alert" style="margin:0;box-shadow:0 10px 30px rgba(0,0,0,.25);background:var(--cys-surface);">
+            {{ message }}
+          </div>
+        {% endif %}
       {% endfor %}
     </div>
   {% endif %}
 
   <div
-  class="container-fluid p-0 cys-marcas-page"
-  data-url-crear="{% url 'crear_marca' %}"
-  data-url-lista="{% url 'lista_marcas' %}"
+    class="container-fluid p-0 cys-marcas-page"
+    data-url-crear="{% url 'crear_marca' %}"
+    data-url-lista="{% url 'lista_marcas' %}"
   >
-  <!-- Encabezado de página -->
-  <section class="cys-page-header">
-    <div class="cys-page-header__left">
-      <div class="cys-page-icon"><i class="bi bi-tag"></i></div>
-      <div>
-        <h1 class="cys-page-title">Marcas</h1>
-        <p class="cys-page-subtitle">
-          Gestiona las marcas de productos de la licorera
-        </p>
-      </div>
-    </div>
-
-    <div class="cys-page-header__right">
-      {% if filtro_fechas %}
-        <div class="cys-date-field">
-          <label for="fieldDesde">Desde</label>
-          <input
-          type="date"
-          id="fieldDesde"
-          name="desde"
-          form="cysFiltroForm"
-          value="{{ desde }}"
-          />
-        </div>
-
-        <div class="cys-date-field">
-          <label for="fieldHasta">Hasta</label>
-          <input
-          type="date"
-          id="fieldHasta"
-          name="hasta"
-          form="cysFiltroForm"
-          value="{{ hasta }}"
-          />
-        </div>
-      {% endif %}
-
-      <!-- Exportar -->
-      <div class="cys-export" id="cysExport">
-        <button
-        class="cys-btn cys-btn--export"
-        id="cysExportTrigger"
-        type="button"
-        aria-haspopup="true"
-        >
-        <i class="bi bi-box-arrow-up"></i>
-        <span id="cysExportLabel">Exportar</span>
-        <i class="bi bi-chevron-down cys-export__chevron"></i>
-      </button>
-      <ul class="cys-export__menu" id="cysExportMenu">
-        <li data-export="excel">
-          <i
-          class="bi bi-file-earmark-excel"
-          style="color: var(--cys-green)"
-          ></i>
-        Excel
-      </li>
-      <li data-export="pdf">
-        <i class="bi bi-file-earmark-pdf" style="color: var(--cys-red)"></i>
-        PDF
-      </li>
-      <li data-export="imprimir">
-        <i class="bi bi-printer" style="color: #4da8da"></i> Imprimir
-      </li>
-    </ul>
-  </div>
-
-  <!-- Botón Nueva marca -->
-  <button
-  class="cys-btn cys-btn--primary"
-  id="btnNuevaMarca"
-  type="button"
-  data-tooltip="Crear nueva marca"
-  aria-label="Crear nueva marca"
-  >
-  <i class="bi bi-plus-lg"></i>
-  Nueva marca
-</button>
-</div>
-</section>
-
-<!-- Tarjetas de resumen -->
-<section class="cys-stats" id="cysStats">
-  <article class="cys-kpi cys-kpi--total">
-    <div class="cys-kpi__body">
-      <p class="cys-kpi__label">Marcas</p>
-      <p class="cys-kpi__value">{{ total_marcas }}</p>
-    </div>
-    <i class="bi bi-tag cys-kpi__icon"></i>
-  </article>
-
-  <article class="cys-kpi cys-kpi--active">
-    <div class="cys-kpi__body">
-      <p class="cys-kpi__label">Activas</p>
-      <p class="cys-kpi__value">{{ total_activas }}</p>
-    </div>
-    <i class="bi bi-check-circle cys-kpi__icon"></i>
-  </article>
-
-  <article class="cys-kpi cys-kpi--inactive">
-    <div class="cys-kpi__body">
-      <p class="cys-kpi__label">Inactivas</p>
-      <p class="cys-kpi__value">{{ total_inactivas }}</p>
-    </div>
-    <i class="bi bi-x-circle cys-kpi__icon"></i>
-  </article>
-</section>
-
-<!-- Búsqueda y filtros (GET real al servidor) -->
-<form class="cys-toolbar" id="cysFiltroForm" method="get">
-  <div class="cys-search">
-    <span class="cys-search__icon"><i class="bi bi-search"></i></span>
-    <input
-    type="text"
-    id="inputBuscar"
-    name="q"
-    placeholder="Buscar marca..."
-    value="{{ query }}"
-    autocomplete="off"
-    />
-  </div>
-
-  <button
-  type="button"
-  class="cys-btn cys-btn--filtros"
-  id="cysFiltrosBtn"
-  aria-expanded="{% if estado_filtro == 'activo' or estado_filtro == 'inactivo' %}true{% else %}false{% endif %}"
-  aria-controls="cysFiltrosPanel"
-  >
-  <i class="bi bi-funnel"></i>
-  Filtros
-  {% if estado_filtro == "activo" or estado_filtro == "inactivo" %}<span class="cys-filtros-badge">1</span>{% endif %}
-  <i class="bi bi-chevron-down cys-filtro-chevron"></i>
-</button>
-
-<div
-class="cys-filtros-panel"
-id="cysFiltrosPanel"
-{% if estado_filtro != "activo" and estado_filtro != "inactivo" %}hidden{% endif %}
->
-<div class="cys-filtros-grid">
-  <!-- Estado -->
-  <div class="cys-filtro-item">
-    <span class="cys-filtro-label">Estado</span>
-    <div class="cys-select" id="cysEstadoSelect">
-      <button class="cys-select__trigger" id="cysEstadoTrigger" type="button">
-        {# IMPORTANTE: cada {% ... %} debe ir completo en UNA sola línea #}
-        <span id="cysEstadoLabel">{% if estado_filtro == "activo" %}Activa{% elif estado_filtro == "inactivo" %}Inactiva{% else %}Todos los estados{% endif %}</span>
-        <i class="bi bi-chevron-down"></i>
-      </button>
-      <ul class="cys-select__menu" id="cysEstadoMenu">
-        <li data-value="todos">Todos los estados</li>
-        <li data-value="activo">Activa</li>
-        <li data-value="inactivo">Inactiva</li>
-      </ul>
-      <input
-      type="hidden"
-      name="estado"
-      id="fieldEstadoFiltro"
-      value="{{ estado_filtro }}"
-      />
-    </div>
-  </div>
-
-  <!-- Limpiar filtros -->
-  <div class="cys-filtro-item cys-filtro-item--accion">
-    <a class="cys-btn cys-btn--limpiar" href="{% url 'lista_marcas' %}">
-      <i class="bi bi-x-circle"></i> Limpiar filtros
-    </a>
-  </div>
-</div>
-</div>
-</form>
-
-<!-- Tabla -->
-<section
-class="cys-table-card {% if not marcas %}cys-table-card--empty{% endif %}"
-id="cysTableCard"
->
-<table class="cys-table" id="tablaMarcas">
-  <thead>
-    <tr>
-      <th class="cys-col-num">#</th>
-      <th class="cys-sortable" data-col="1" data-type="text">Marca</th>
-      <th class="cys-sortable" data-col="2" data-type="text">
-        Descripción
-      </th>
-      <th class="cys-sortable cys-col-center" data-col="3" data-type="num">
-        Productos
-      </th>
-      <th class="cys-sortable" data-col="4" data-type="text">Estado</th>
-      <th class="cys-col-actions">Acciones</th>
-    </tr>
-  </thead>
-  <tbody id="cysTableBody">
-    {% for marca in marcas %}
-      <tr data-id="{{ marca.codigo_marca }}">
-        <td class="cys-col-num">
-          {{ page_obj.start_index|add:forloop.counter0 }}
-        </td>
-        <td class="cys-marca-name">{{ marca.nombre }}</td>
-        <td class="cys-marca-desc">{{ marca.descripcion|default:"—" }}</td>
-        <td class="cys-col-center">{{ marca.total_productos }}</td>
-        <td>
-          {% if marca.estado == "activo" %}
-            <span class="cys-status"><i class="bi bi-check-circle"></i>Activa</span>
-          {% else %}
-            <span class="cys-status cys-status--inactiva"><i class="bi bi-x-circle"></i>Inactiva</span>
-          {% endif %}
-        </td>
-        <td>
-          <div class="cys-row-actions">
-            <div class="cys-row-menu">
-              <button
-              class="cys-row-menu__trigger"
-              type="button"
-              aria-haspopup="true"
-              aria-label="Acciones"
-              >
-              <i class="bi bi-three-dots"></i>
-            </button>
-
-            <ul class="cys-row-menu__list">
-              <li>
-                <button
-                class="cys-menu-item cys-action-btn cys-action-btn--edit"
-                type="button"
-                data-id="{{ marca.codigo_marca }}"
-                data-url="{% url 'editar_marca' marca.codigo_marca %}"
-                data-nombre="{{ marca.nombre }}"
-                data-descripcion="{{ marca.descripcion|default:'' }}"
-                data-estado="{{ marca.estado }}"
-                >
-                <i class="bi bi-pencil"></i>
-                <span>Editar</span>
-              </button>
-            </li>
-            <li>
-              <form
-              method="post"
-              action="{% url 'cambiar_estado_marca' marca.codigo_marca %}"
-              >
-              {% csrf_token %}
-              {% if marca.estado == "activo" %}
-                <button
-                class="cys-menu-item cys-menu-item--danger cys-action-btn cys-action-btn--deactivate"
-                type="submit"
-                >
-                <i class="bi bi-pause-circle"></i>
-                <span>Desactivar</span>
-              </button>
-            {% else %}
-              <button
-              class="cys-menu-item cys-menu-item--success cys-action-btn cys-action-btn--activate"
-              type="submit"
-              >
-              <i class="bi bi-play-circle"></i>
-              <span>Activar</span>
-            </button>
-          {% endif %}
-        </form>
-      </li>
-    </ul>
-  </div>
-</div>
-</td>
-</tr>
-{% endfor %}
-</tbody>
-</table>
-
-<p class="cys-empty" id="cysEmptyState">No hay marcas para mostrar.</p>
-</section>
-
-<!-- Pie: resumen + paginación -->
-<section class="cys-table-footer">
-  {# Importante: cada {{ ... }} y {% ... %} debe ir completo en UNA sola línea #}
-  <p class="cys-table-count">{% if marcas %}Mostrando {{ page_obj.start_index }} de {{ paginator.count }} marcas{% else %}Mostrando 0 marcas{% endif %}</p>
-  <div class="cys-pagination">
-    {% if page_obj.has_previous %}
-      <a
-      class="cys-page-btn"
-      aria-label="Página anterior"
-      href="?q={{ query|urlencode }}&estado={{ estado_filtro|urlencode }}&desde={{ desde|urlencode }}&hasta={{ hasta|urlencode }}&page={{ page_obj.previous_page_number }}"
-      >
-      <i class="bi bi-chevron-left"></i>
-    </a>
-  {% else %}
-    <button
-    class="cys-page-btn"
-    disabled
-    aria-label="Página anterior"
-    type="button"
-    >
-    <i class="bi bi-chevron-left"></i>
-  </button>
-{% endif %}
-
-<div class="cys-page-numbers">
-  {% for num in page_range %}
-    {% if num == paginator.ELLIPSIS %}
-      <span class="cys-page-ellipsis">…</span>
-    {% else %}
-      <a
-      class="{% if num == page_obj.number %}cys-page-numbers__active{% endif %}"
-      href="?q={{ query|urlencode }}&estado={{ estado_filtro|urlencode }}&desde={{ desde|urlencode }}&hasta={{ hasta|urlencode }}&page={{ num }}"
-      >{{ num }}</a
-      >
-    {% endif %}
-  {% endfor %}
-</div>
-
-{% if page_obj.has_next %}
-  <a
-  class="cys-page-btn"
-  aria-label="Página siguiente"
-  href="?q={{ query|urlencode }}&estado={{ estado_filtro|urlencode }}&desde={{ desde|urlencode }}&hasta={{ hasta|urlencode }}&page={{ page_obj.next_page_number }}"
-  >
-  <i class="bi bi-chevron-right"></i>
-</a>
-{% else %}
-<button
-class="cys-page-btn"
-disabled
-aria-label="Página siguiente"
-type="button"
->
-<i class="bi bi-chevron-right"></i>
-</button>
-{% endif %}
-</div>
-</section>
-</div>
-
-<!-- ===== MODAL: Nueva / Editar marca ===== -->
-<div class="cys-modal-overlay" id="cysModalOverlay">
-  <div class="cys-modal">
-    <header class="cys-modal__header">
-      <div class="cys-modal__header-left">
-        <div class="cys-modal-icon"><i class="bi bi-tag-fill"></i></div>
+    <!-- Encabezado de página -->
+    <section class="cys-page-header">
+      <div class="cys-page-header__left">
+        <div class="cys-page-icon"><i class="bi bi-tag"></i></div>
         <div>
-          <h2 id="cysModalTitle">Nueva marca</h2>
-          <p class="cys-modal-subtitle" id="cysModalSubtitle">
-            Registra una nueva marca de productos
+          <h1 class="cys-page-title">Marcas</h1>
+          <p class="cys-page-subtitle">
+            Gestiona las marcas de productos de la licorera
           </p>
         </div>
       </div>
+
+      <div class="cys-page-header__right">
+        {% if filtro_fechas %}
+          <div class="cys-date-field">
+            <label for="fieldDesde">Desde</label>
+            <input
+              type="date"
+              id="fieldDesde"
+              name="desde"
+              form="cysFiltroForm"
+              value="{{ desde }}"
+            />
+          </div>
+
+          <div class="cys-date-field">
+            <label for="fieldHasta">Hasta</label>
+            <input
+              type="date"
+              id="fieldHasta"
+              name="hasta"
+              form="cysFiltroForm"
+              value="{{ hasta }}"
+            />
+          </div>
+        {% endif %}
+
+        <!-- Exportar -->
+        <div class="cys-export" id="cysExport">
+          <button
+            class="cys-btn cys-btn--export"
+            id="cysExportTrigger"
+            type="button"
+            aria-haspopup="true"
+          >
+            <i class="bi bi-box-arrow-up"></i>
+            <span id="cysExportLabel">Exportar</span>
+            <i class="bi bi-chevron-down cys-export__chevron"></i>
+          </button>
+          <ul class="cys-export__menu" id="cysExportMenu">
+            <li data-export="excel">
+              <i
+                class="bi bi-file-earmark-excel"
+                style="color: var(--cys-green)"
+              ></i>
+              Excel
+            </li>
+            <li data-export="pdf">
+              <i class="bi bi-file-earmark-pdf" style="color: var(--cys-red)"></i>
+              PDF
+            </li>
+            <li data-export="imprimir">
+              <i class="bi bi-printer" style="color: #4da8da"></i> Imprimir
+            </li>
+          </ul>
+        </div>
+
+        <!-- Botón Nueva marca -->
+        <button
+          class="cys-btn cys-btn--primary"
+          id="btnNuevaMarca"
+          type="button"
+          data-tooltip="Crear nueva marca"
+          aria-label="Crear nueva marca"
+        >
+          <i class="bi bi-plus-lg"></i>
+          Nueva marca
+        </button>
+      </div>
+    </section>
+
+    <!-- Tarjetas de resumen -->
+    <section class="cys-stats" id="cysStats">
+      <article class="cys-kpi cys-kpi--total">
+        <div class="cys-kpi__body">
+          <p class="cys-kpi__label">Marcas</p>
+          <p class="cys-kpi__value">{{ total_marcas }}</p>
+        </div>
+        <i class="bi bi-tag cys-kpi__icon"></i>
+      </article>
+
+      <article class="cys-kpi cys-kpi--active">
+        <div class="cys-kpi__body">
+          <p class="cys-kpi__label">Activas</p>
+          <p class="cys-kpi__value">{{ total_activas }}</p>
+        </div>
+        <i class="bi bi-check-circle cys-kpi__icon"></i>
+      </article>
+
+      <article class="cys-kpi cys-kpi--inactive">
+        <div class="cys-kpi__body">
+          <p class="cys-kpi__label">Inactivas</p>
+          <p class="cys-kpi__value">{{ total_inactivas }}</p>
+        </div>
+        <i class="bi bi-x-circle cys-kpi__icon"></i>
+      </article>
+    </section>
+
+    <!-- Búsqueda y filtros (GET real al servidor) -->
+    <form class="cys-toolbar" id="cysFiltroForm" method="get">
+      <div class="cys-search">
+        <span class="cys-search__icon"><i class="bi bi-search"></i></span>
+        <input
+          type="text"
+          id="inputBuscar"
+          name="q"
+          placeholder="Buscar marca..."
+          value="{{ query }}"
+          autocomplete="off"
+        />
+      </div>
+
       <button
-      class="cys-icon-btn"
-      id="cysModalClose"
-      aria-label="Cerrar"
-      type="button"
+        type="button"
+        class="cys-btn cys-btn--filtros"
+        id="cysFiltrosBtn"
+        aria-expanded="{% if estado_filtro == 'activo' or estado_filtro == 'inactivo' %}true{% else %}false{% endif %}"
+        aria-controls="cysFiltrosPanel"
       >
-      <i class="bi bi-x-lg"></i>
-    </button>
-  </header>
+        <i class="bi bi-funnel"></i>
+        Filtros
+        {% if estado_filtro == "activo" or estado_filtro == "inactivo" %}<span class="cys-filtros-badge">1</span>{% endif %}
+        <i class="bi bi-chevron-down cys-filtro-chevron"></i>
+      </button>
 
-  <form
-  class="cys-modal__body"
-  id="cysMarcaForm"
-  method="post"
-  action="{% url 'crear_marca' %}"
-  >
-  {% csrf_token %}
+      <div
+        class="cys-filtros-panel"
+        id="cysFiltrosPanel"
+        {% if estado_filtro != "activo" and estado_filtro != "inactivo" %}hidden{% endif %}
+      >
+        <div class="cys-filtros-grid">
+          <!-- Estado -->
+          <div class="cys-filtro-item">
+            <span class="cys-filtro-label">Estado</span>
+            <div class="cys-select" id="cysEstadoSelect">
+              <button class="cys-select__trigger" id="cysEstadoTrigger" type="button">
+                {# IMPORTANTE: cada {% ... %} debe ir completo en UNA sola línea #}
+                <span id="cysEstadoLabel">{% if estado_filtro == "activo" %}Activa{% elif estado_filtro == "inactivo" %}Inactiva{% else %}Todos los estados{% endif %}</span>
+                <i class="bi bi-chevron-down"></i>
+              </button>
+              <ul class="cys-select__menu" id="cysEstadoMenu">
+                <li data-value="todos">Todos los estados</li>
+                <li data-value="activo">Activa</li>
+                <li data-value="inactivo">Inactiva</li>
+              </ul>
+              <input
+                type="hidden"
+                name="estado"
+                id="fieldEstadoFiltro"
+                value="{{ estado_filtro }}"
+              />
+            </div>
+          </div>
 
-  <label class="cys-field">
-    <span>Nombre de la marca <em>*</em></span>
-    <div class="cys-input-icon">
-      <i class="bi bi-tag"></i>
-      <input
-      type="text"
-      id="fieldNombre"
-      name="nombre"
-      placeholder="Ej. Corona"
-      required
-      />
+          <!-- Limpiar filtros -->
+          <div class="cys-filtro-item cys-filtro-item--accion">
+            <a class="cys-btn cys-btn--limpiar" href="{% url 'lista_marcas' %}">
+              <i class="bi bi-x-circle"></i> Limpiar filtros
+            </a>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <!-- Tabla -->
+    <section
+      class="cys-table-card {% if not marcas %}cys-table-card--empty{% endif %}"
+      id="cysTableCard"
+    >
+      <table class="cys-table" id="tablaMarcas">
+        <thead>
+          <tr>
+            <th class="cys-col-num">#</th>
+            <th class="cys-sortable" data-col="1" data-type="text">Marca</th>
+            <th class="cys-sortable" data-col="2" data-type="text">
+              Descripción
+            </th>
+            <th class="cys-sortable cys-col-center" data-col="3" data-type="num">
+              Productos
+            </th>
+            <th class="cys-sortable" data-col="4" data-type="text">Estado</th>
+            <th class="cys-col-actions">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="cysTableBody">
+          {% for marca in marcas %}
+            <tr data-id="{{ marca.codigo_marca }}">
+              <td class="cys-col-num">
+                {{ page_obj.start_index|add:forloop.counter0 }}
+              </td>
+              <td class="cys-marca-name">{{ marca.nombre }}</td>
+              <td class="cys-marca-desc">{{ marca.descripcion|default:"—" }}</td>
+              <td class="cys-col-center">{{ marca.total_productos }}</td>
+              <td>
+                {% if marca.estado == "activo" %}
+                  <span class="cys-status"><i class="bi bi-check-circle"></i>Activa</span>
+                {% else %}
+                  <span class="cys-status cys-status--inactiva"><i class="bi bi-x-circle"></i>Inactiva</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="cys-row-actions">
+                  <div class="cys-row-menu">
+                    <button
+                      class="cys-row-menu__trigger"
+                      type="button"
+                      aria-haspopup="true"
+                      aria-label="Acciones"
+                    >
+                      <i class="bi bi-three-dots"></i>
+                    </button>
+
+                    <ul class="cys-row-menu__list">
+                      <li>
+                        <button
+                          class="cys-menu-item cys-action-btn cys-action-btn--edit"
+                          type="button"
+                          data-id="{{ marca.codigo_marca }}"
+                          data-url="{% url 'editar_marca' marca.codigo_marca %}"
+                          data-nombre="{{ marca.nombre }}"
+                          data-descripcion="{{ marca.descripcion|default:'' }}"
+                          data-estado="{{ marca.estado }}"
+                        >
+                          <i class="bi bi-pencil"></i>
+                          <span>Editar</span>
+                        </button>
+                      </li>
+                      <li>
+                        <form
+                          method="post"
+                          action="{% url 'cambiar_estado_marca' marca.codigo_marca %}"
+                        >
+                          {% csrf_token %}
+                          {% if marca.estado == "activo" %}
+                            <button
+                              class="cys-menu-item cys-menu-item--danger cys-action-btn cys-action-btn--deactivate"
+                              type="submit"
+                            >
+                              <i class="bi bi-pause-circle"></i>
+                              <span>Desactivar</span>
+                            </button>
+                          {% else %}
+                            <button
+                              class="cys-menu-item cys-menu-item--success cys-action-btn cys-action-btn--activate"
+                              type="submit"
+                            >
+                              <i class="bi bi-play-circle"></i>
+                              <span>Activar</span>
+                            </button>
+                          {% endif %}
+                        </form>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <p class="cys-empty" id="cysEmptyState">No hay marcas para mostrar.</p>
+    </section>
+
+    <!-- Pie: resumen + paginación -->
+    <section class="cys-table-footer">
+      {# Importante: cada {{ ... }} y {% ... %} debe ir completo en UNA sola línea #}
+      <p class="cys-table-count">{% if marcas %}Mostrando {{ page_obj.start_index }} de {{ paginator.count }} marcas{% else %}Mostrando 0 marcas{% endif %}</p>
+      <div class="cys-pagination">
+        {% if page_obj.has_previous %}
+          <a
+            class="cys-page-btn"
+            aria-label="Página anterior"
+            href="?q={{ query|urlencode }}&estado={{ estado_filtro|urlencode }}&desde={{ desde|urlencode }}&hasta={{ hasta|urlencode }}&page={{ page_obj.previous_page_number }}"
+          >
+            <i class="bi bi-chevron-left"></i>
+          </a>
+        {% else %}
+          <button
+            class="cys-page-btn"
+            disabled
+            aria-label="Página anterior"
+            type="button"
+          >
+            <i class="bi bi-chevron-left"></i>
+          </button>
+        {% endif %}
+
+        <div class="cys-page-numbers">
+          {% for num in page_range %}
+            {% if num == paginator.ELLIPSIS %}
+              <span class="cys-page-ellipsis">…</span>
+            {% else %}
+              <a
+                class="{% if num == page_obj.number %}cys-page-numbers__active{% endif %}"
+                href="?q={{ query|urlencode }}&estado={{ estado_filtro|urlencode }}&desde={{ desde|urlencode }}&hasta={{ hasta|urlencode }}&page={{ num }}"
+              >{{ num }}</a>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        {% if page_obj.has_next %}
+          <a
+            class="cys-page-btn"
+            aria-label="Página siguiente"
+            href="?q={{ query|urlencode }}&estado={{ estado_filtro|urlencode }}&desde={{ desde|urlencode }}&hasta={{ hasta|urlencode }}&page={{ page_obj.next_page_number }}"
+          >
+            <i class="bi bi-chevron-right"></i>
+          </a>
+        {% else %}
+          <button
+            class="cys-page-btn"
+            disabled
+            aria-label="Página siguiente"
+            type="button"
+          >
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== MODAL: Nueva / Editar marca ===== -->
+  <div class="cys-modal-overlay" id="cysModalOverlay">
+    <div class="cys-modal">
+      <header class="cys-modal__header">
+        <div class="cys-modal__header-left">
+          <div class="cys-modal-icon"><i class="bi bi-tag-fill"></i></div>
+          <div>
+            <h2 id="cysModalTitle">Nueva marca</h2>
+            <p class="cys-modal-subtitle" id="cysModalSubtitle">
+              Registra una nueva marca de productos
+            </p>
+          </div>
+        </div>
+        <button
+          class="cys-icon-btn"
+          id="cysModalClose"
+          aria-label="Cerrar"
+          type="button"
+        >
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </header>
+
+      <form
+        class="cys-modal__body"
+        id="cysMarcaForm"
+        method="post"
+        action="{% url 'crear_marca' %}"
+      >
+        {% csrf_token %}
+
+        <label class="cys-field">
+          <span>Nombre de la marca <em>*</em></span>
+          <div class="cys-input-icon">
+            <i class="bi bi-tag"></i>
+            <input
+              type="text"
+              id="fieldNombre"
+              name="nombre"
+              placeholder="Ej. Corona"
+              required
+            />
+          </div>
+        </label>
+
+        <label class="cys-field">
+          <span>Descripción</span>
+          <textarea
+            id="fieldDescripcion"
+            name="descripcion"
+            maxlength="200"
+            placeholder="Ej. Marca de cerveza reconocida por su calidad y tradición. (Opcional)"
+          ></textarea>
+          <span class="cys-char-count" id="cysCharCount">0/200</span>
+        </label>
+
+        <div class="cys-field">
+          <span>Estado <em>*</em></span>
+          <div class="cys-estado-options">
+            <label
+              class="cys-estado-card cys-estado-card--activa"
+              id="cysEstadoActivaCard"
+            >
+              <input
+                type="radio"
+                name="estado_radio"
+                value="activo"
+                id="fieldEstadoActivo"
+                checked
+              />
+              <span class="cys-estado-card__radio"></span>
+              <span class="cys-estado-card__content">
+                <span class="cys-estado-card__title"
+                  ><span class="cys-dot cys-dot--green"></span>Activa</span
+                >
+                <span class="cys-estado-card__desc"
+                  >La marca estará disponible en el sistema.</span
+                >
+              </span>
+            </label>
+
+            <label
+              class="cys-estado-card cys-estado-card--inactiva"
+              id="cysEstadoInactivaCard"
+            >
+              <input
+                type="radio"
+                name="estado_radio"
+                value="inactivo"
+                id="fieldEstadoInactivo"
+              />
+              <span class="cys-estado-card__radio"></span>
+              <span class="cys-estado-card__content">
+                <span class="cys-estado-card__title"
+                  ><span class="cys-dot cys-dot--red"></span>Inactiva</span
+                >
+                <span class="cys-estado-card__desc"
+                  >La marca no estará disponible temporalmente.</span
+                >
+              </span>
+            </label>
+          </div>
+          <input
+            type="hidden"
+            id="fieldEstadoValue"
+            name="estado"
+            value="activo"
+          />
+        </div>
+
+        <footer class="cys-modal__footer">
+          <button type="button" class="cys-btn cys-btn--ghost" id="cysCancelBtn">
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="cys-btn cys-btn--primary"
+            id="cysGuardarBtn"
+          >
+            <i class="bi bi-save"></i>
+            Guardar marca
+          </button>
+        </footer>
+      </form>
     </div>
-  </label>
-
-  <label class="cys-field">
-    <span>Descripción</span>
-    <textarea
-    id="fieldDescripcion"
-    name="descripcion"
-    maxlength="200"
-    placeholder="Ej. Marca de cerveza reconocida por su calidad y tradición. (Opcional)"
-    ></textarea>
-  <span class="cys-char-count" id="cysCharCount">0/200</span>
-</label>
-
-<div class="cys-field">
-  <span>Estado <em>*</em></span>
-  <div class="cys-estado-options">
-    <label
-    class="cys-estado-card cys-estado-card--activa"
-    id="cysEstadoActivaCard"
-    >
-    <input
-    type="radio"
-    name="estado_radio"
-    value="activo"
-    id="fieldEstadoActivo"
-    checked
-    />
-    <span class="cys-estado-card__radio"></span>
-    <span class="cys-estado-card__content">
-      <span class="cys-estado-card__title"
-      ><span class="cys-dot cys-dot--green"></span>Activa</span
-      >
-      <span class="cys-estado-card__desc"
-      >La marca estará disponible en el sistema.</span
-      >
-    </span>
-  </label>
-
-  <label
-  class="cys-estado-card cys-estado-card--inactiva"
-  id="cysEstadoInactivaCard"
-  >
-  <input
-  type="radio"
-  name="estado_radio"
-  value="inactivo"
-  id="fieldEstadoInactivo"
-  />
-  <span class="cys-estado-card__radio"></span>
-  <span class="cys-estado-card__content">
-    <span class="cys-estado-card__title"
-    ><span class="cys-dot cys-dot--red"></span>Inactiva</span
-    >
-    <span class="cys-estado-card__desc"
-    >La marca no estará disponible temporalmente.</span
-    >
-  </span>
-</label>
-</div>
-<input
-type="hidden"
-id="fieldEstadoValue"
-name="estado"
-value="activo"
-/>
-</div>
-
-<footer class="cys-modal__footer">
-  <button type="button" class="cys-btn cys-btn--ghost" id="cysCancelBtn">
-    Cancelar
-  </button>
-  <button
-  type="submit"
-  class="cys-btn cys-btn--primary"
-  id="cysGuardarBtn"
-  >
-  <i class="bi bi-save"></i>
-  Guardar marca
-</button>
-</footer>
-</form>
-</div>
-</div>
+  </div>
 
 {% endblock %}
 {% block extra_js %}
   <script
-  src="{% static 'js/marcas/marcas.js' %}?v=16"
-  onerror="
-  var s = document.createElement('script');
-  s.src = this.src.replace('/js/marcas/', '/js/marca/');
-  document.body.appendChild(s);
-  "
+    src="{% static 'js/marcas/marcas.js' %}?v=16"
+    onerror="
+      var s = document.createElement('script');
+      s.src = this.src.replace('/js/marcas/', '/js/marca/');
+      document.body.appendChild(s);
+    "
   ></script>
 
-<script>
-  window.addEventListener("load", function () {
-  if (window.CYS_MARCAS_OK) return;
-  var page = document.querySelector(".cys-marcas-page");
-  if (!page) return;
-  var aviso = document.createElement("div");
-  aviso.className = "cys-alert cys-alert--error";
-  aviso.textContent =
-  "No se pudo cargar marcas.js: por eso los botones no funcionan. " +
-  "Revisa que el archivo esté en static/js/marcas/marcas.js (o static/js/marca/marcas.js).";
-  page.insertBefore(aviso, page.firstChild);
-  });
-</script>
+  <script>
+    window.addEventListener("load", function () {
+      if (window.CYS_MARCAS_OK) return;
+      var page = document.querySelector(".cys-marcas-page");
+      if (!page) return;
+      var aviso = document.createElement("div");
+      aviso.className = "cys-alert cys-alert--error";
+      aviso.textContent =
+        "No se pudo cargar marcas.js: por eso los botones no funcionan. " +
+        "Revisa que el archivo esté en static/js/marcas/marcas.js (o static/js/marca/marcas.js).";
+      page.insertBefore(aviso, page.firstChild);
+    });
+  </script>
 
-<!-- Avisos: se ocultan solos a los 5 segundos -->
-<script>
-  (function () {
-  var cont = document.getElementById("cysMessages");
-  if (!cont) return;
-  setTimeout(function () {
-  cont.style.transition = "opacity .4s";
-  cont.style.opacity = "0";
-  setTimeout(function () { cont.remove(); }, 450);
-  }, 5000);
-  })();
-</script>
+  <!-- Avisos: se ocultan solos a los 5 segundos -->
+  <script>
+    (function () {
+      var cont = document.getElementById("cysMessages");
+      if (!cont) return;
+      setTimeout(function () {
+        cont.style.transition = "opacity .4s";
+        cont.style.opacity = "0";
+        setTimeout(function () { cont.remove(); }, 450);
+      }, 5000);
+    })();
+  </script>
 
-<!-- Menú de acciones (tres puntos) -->
-<script>
-  (function () {
-  var openMenu = null;
+  <!-- Menú de acciones (tres puntos) -->
+  <script>
+    (function () {
+      var openMenu = null;
 
-  function closeMenu() {
-  if (openMenu) {
-  openMenu.classList.remove("cys-row-menu--open");
-  openMenu = null;
-  }
-  }
+      function closeMenu() {
+        if (openMenu) {
+          openMenu.classList.remove("cys-row-menu--open");
+          openMenu = null;
+        }
+      }
 
-  document.addEventListener("click", function (e) {
-  var btn = e.target.closest(".cys-row-menu__trigger");
+      document.addEventListener("click", function (e) {
+        var btn = e.target.closest(".cys-row-menu__trigger");
 
-  if (btn) {
-  e.stopPropagation();
-  var menu = btn.parentElement.querySelector(".cys-row-menu__list");
-  var same = openMenu === menu;
-  closeMenu();
-  if (same) return;
+        if (btn) {
+          e.stopPropagation();
+          var menu = btn.parentElement.querySelector(".cys-row-menu__list");
+          var same = openMenu === menu;
+          closeMenu();
+          if (same) return;
 
-  menu.classList.add("cys-row-menu--open");
-  var r = btn.getBoundingClientRect();
-  var w = menu.offsetWidth;
-  var h = menu.offsetHeight;
-  var left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
-  var top = r.bottom + 6;
-  if (top + h > window.innerHeight - 8) top = r.top - h - 6;
-  menu.style.left = left + "px";
-  menu.style.top = top + "px";
-  openMenu = menu;
-  return;
-  }
+          menu.classList.add("cys-row-menu--open");
+          var r = btn.getBoundingClientRect();
+          var w = menu.offsetWidth;
+          var h = menu.offsetHeight;
+          var left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
+          var top = r.bottom + 6;
+          if (top + h > window.innerHeight - 8) top = r.top - h - 6;
+          menu.style.left = left + "px";
+          menu.style.top = top + "px";
+          openMenu = menu;
+          return;
+        }
 
-  if (e.target.closest(".cys-row-menu__list")) {
-  setTimeout(closeMenu, 0);
-  return;
-  }
-  closeMenu();
-  });
+        if (e.target.closest(".cys-row-menu__list")) {
+          setTimeout(closeMenu, 0);
+          return;
+        }
+        closeMenu();
+      });
 
-  window.addEventListener("scroll", closeMenu, true);
-  window.addEventListener("resize", closeMenu);
-  document.addEventListener("keydown", function (e) {
-  if (e.key === "Escape") closeMenu();
-  });
-  })();
-</script>
+      window.addEventListener("scroll", closeMenu, true);
+      window.addEventListener("resize", closeMenu);
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeMenu();
+      });
+    })();
+  </script>
 
-<!-- Panel de filtros -->
-<script>
-  (function () {
-  var btn = document.getElementById("cysFiltrosBtn");
-  var panel = document.getElementById("cysFiltrosPanel");
-  if (!btn || !panel) return;
-  btn.addEventListener("click", function () {
-  var abierto = btn.getAttribute("aria-expanded") === "true";
-  btn.setAttribute("aria-expanded", abierto ? "false" : "true");
-  panel.hidden = abierto;
-  });
-  })();
-</script>
-
-<!-- Validación: el nombre debe tener al menos dos palabras (solo si es nuevo o cambió) -->
-<script>
-  (function () {
-  var MSG = "El nombre debe tener al menos dos palabras separadas por un espacio.";
-  var form = document.getElementById("cysMarcaForm");
-  var input = document.getElementById("fieldNombre");
-  if (!form || !input) return;
-
-  var toast = null;
-  var timer = null;
-
-  function cerrarAviso() {
-  if (toast) { toast.remove(); toast = null; }
-  clearTimeout(timer);
-  input.style.borderColor = "";
-  }
-
-  function mostrarAviso(texto) {
-  cerrarAviso();
-  toast = document.createElement("div");
-  toast.setAttribute("role", "alert");
-  toast.style.cssText =
-  "position:fixed;top:24px;right:24px;z-index:99999;max-width:440px;" +
-  "display:flex;gap:14px;align-items:flex-start;background:#fff5f5;" +
-  "border:1px solid #f3c4c4;border-left:6px solid #e11d2e;border-radius:14px;" +
-  "padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.18);" +
-  "font-family:inherit;color:#1f2937;";
-  toast.innerHTML =
-  '<div style="flex:1">' +
-  '<div style="color:#e11d2e;font-weight:700;font-size:13px;letter-spacing:.5px;margin-bottom:4px">ATENCIÓN</div>' +
-  '<div style="font-size:15px;line-height:1.4"></div></div>' +
-  '<button type="button" aria-label="Cerrar" style="border:0;background:#eceef1;' +
-  'border-radius:10px;width:34px;height:34px;cursor:pointer;font-size:16px">✕</button>';
-  toast.querySelector("div div:last-child").textContent = texto;
-  toast.querySelector("button").addEventListener("click", cerrarAviso);
-  document.body.appendChild(toast);
-  input.style.borderColor = "#e11d2e";
-  input.focus();
-  timer = setTimeout(cerrarAviso, 6000);
-  }
-
-  function dosPalabras(v) {
-  return v.trim().split(/\s+/).filter(Boolean).length >= 2;
-  }
-
-  function limpio(v) {
-  return String(v || "").replace(/\s+/g, " ").trim().toLowerCase();
-  }
-
-  // ¿Estoy editando y el nombre sigue igual al original?
-  function nombreSinCambio() {
-  return !!form.dataset.editId && limpio(input.value) === limpio(form.dataset.nombreOriginal);
-  }
-
-  // Captura: corre antes que marcas.js y frena el envío si es inválido
-  form.addEventListener("submit", function (e) {
-  var v = input.value;
-  if (nombreSinCambio()) return;   // no se exige al editar sin cambiar el nombre
-  if (v.trim() !== "" && !dosPalabras(v)) {
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  mostrarAviso(MSG);
-  }
-  }, true);
-
-  input.addEventListener("input", function () {
-  if (dosPalabras(input.value) || nombreSinCambio()) cerrarAviso();
-  });
-  })();
-</script>
+  <!-- Panel de filtros -->
+  <script>
+    (function () {
+      var btn = document.getElementById("cysFiltrosBtn");
+      var panel = document.getElementById("cysFiltrosPanel");
+      if (!btn || !panel) return;
+      btn.addEventListener("click", function () {
+        var abierto = btn.getAttribute("aria-expanded") === "true";
+        btn.setAttribute("aria-expanded", abierto ? "false" : "true");
+        panel.hidden = abierto;
+      });
+    })();
+  </script>
 {% endblock %}

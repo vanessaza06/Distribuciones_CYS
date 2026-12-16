@@ -464,3 +464,46 @@ TABLAS DE BODEGA — mismo estilo que la tabla de productos
   #wrap-tabla-pres-sin-lote .dt-layout-row:not(.dt-layout-table),
   #wrap-tabla-lotes-bodega .dt-layout-row:not(.dt-layout-table) { justify-content: center; }
 }
+/* Quitar el recuadro exterior duplicado */
+.table-responsive .pagination .page-item,
+.table-responsive .pagination .paginate_button,
+.table-responsive .pagination .paginate_button:hover {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+}
+
+/* Centrar el texto "Mostrando..." y la paginación */
+.table-responsive .row:has(.pagination) {
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+}
+
+.table-responsive .row:has(.pagination) > div {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: 100%;
+  margin: 0 !important;
+  text-align: center;
+}
+
+.table-responsive .pagination {
+  justify-content: center !important;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 !important;
+}
+/* Evitar que se corten los botones y asegurar el centrado */
+.table-responsive .row:has(.pagination) {
+  width: 100%;
+  margin: 0 !important;
+  padding: .75rem 0;
+}
+
+.table-responsive .pagination {
+  padding: 4px 0 8px !important;
+}
