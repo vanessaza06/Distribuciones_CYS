@@ -74,6 +74,22 @@
         return;
       }
 
+      const tablaDom = document.querySelector(selector);
+      if (tablaDom) {
+        let wrap = tablaDom.closest('.dt-container, .dataTables_wrapper');
+        if (wrap) {
+          while (wrap.parentElement && wrap.parentElement.closest('.dt-container, .dataTables_wrapper')) {
+            wrap = wrap.parentElement.closest('.dt-container, .dataTables_wrapper');
+          }
+          if (wrap.parentElement) {
+            wrap.parentElement.insertBefore(tablaDom, wrap);
+            wrap.remove();
+          }
+          tablaDom.classList.remove('dataTable', 'dtr-inline', 'collapsed');
+          tablaDom.removeAttribute('style');
+        }
+      }
+
       limpiarFilasInvalidas(selector);
 
       const base = {
@@ -348,7 +364,7 @@
       document.body.removeEventListener('htmx:load', window._mpInitHandler);
     }
     if (window._mpCleanupHandler) {
-      document.body.removeEventListener('htmx:beforeCache', window._mpCleanupHandler);
+      document.body.removeEventListener('htmx:beforeHistorySave', window._mpCleanupHandler);
       document.body.removeEventListener('htmx:beforeSwap', window._mpCleanupHandler);
     }
 
@@ -357,7 +373,7 @@
 
     document.body.addEventListener('htmx:afterSettle', window._mpInitHandler);
     document.body.addEventListener('htmx:load', window._mpInitHandler);
-    document.body.addEventListener('htmx:beforeCache', window._mpCleanupHandler);
+    document.body.addEventListener('htmx:beforeHistorySave', window._mpCleanupHandler);
     document.body.addEventListener('htmx:beforeSwap', window._mpCleanupHandler);
 })();
 // ── Ajusta el tamaño de las cifras KPI para que quepan en su tarjeta ──
